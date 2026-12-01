@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { MealItem } from "../design-system/molecules/MealItem/index.ts";
 import { ServingsPrompt } from "../design-system/molecules/ServingsPrompt/index.ts";
+import { WeekNav } from "../design-system/molecules/WeekNav/index.ts";
 import { RecipePicker } from "../design-system/organisms/RecipePicker/index.ts";
 import { MealActionsMenu } from "../design-system/organisms/MealActionsMenu/index.ts";
 import { CaloriesCard } from "../design-system/organisms/CaloriesCard/index.ts";
@@ -172,32 +173,17 @@ export function TodayPage() {
     <main>
       <header className={styles.dateBar}>
         <h1>Today</h1>
-        <div role="group" aria-label="Diary date">
-          <Button
-            variant="ghost"
-            aria-keyshortcuts="["
-            onClick={() => go(shifted(-1))}
-          >
-            Previous day
-          </Button>
-          <time dateTime={date}>{date}</time>
-          <Button
-            variant="ghost"
-            aria-keyshortcuts="]"
-            onClick={() => go(shifted(1))}
-          >
-            Next day
-          </Button>
-          {date !== today && (
-            <Button
-              variant="ghost"
-              aria-keyshortcuts="T"
-              onClick={() => go(today)}
-            >
-              Today
-            </Button>
-          )}
-        </div>
+        <WeekNav
+          period="day"
+          label={new Intl.DateTimeFormat("en-US", {
+            dateStyle: "medium",
+            timeZone: "UTC",
+          }).format(new Date(`${date}T00:00:00Z`))}
+          isCurrentWeek={date === today}
+          onPrevious={() => go(shifted(-1))}
+          onNext={() => go(shifted(1))}
+          onToday={() => go(today)}
+        />
         <Button
           icon="add"
           aria-keyshortcuts="N"
@@ -229,7 +215,9 @@ export function TodayPage() {
             }}
           />
           {day.projected !== undefined && (
-            <p>Projected {Math.round(day.projected)} kcal</p>
+            <p className={styles.projected}>
+              Projected {Math.round(day.projected)} kcal
+            </p>
           )}
           {week.target ? (
             <section className={styles.trend}>
@@ -272,7 +260,7 @@ export function TodayPage() {
                     eatenServings={e.eatenServings ?? undefined}
                     eaten={!!e.eatenAt}
                     next={e.id === next}
-                    disabled={saving}
+                    disabled={saving || date > today}
                     photo={null}
                     mosaic={[]}
                     onToggle={(eaten) =>
@@ -282,17 +270,12 @@ export function TodayPage() {
                           : setAsking(e)
                         : change("DELETE", e.id)
                     }
-                  />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
+                    onActions={() => {
+                      if (saving) return;
                       setProblem(null);
                       setEditing(e);
                     }}
-                  >
-                    Actions for {e.recipeName}
-                  </Button>
+                  />
                 </li>
               ))}
             </ul>

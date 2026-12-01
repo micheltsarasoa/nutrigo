@@ -1,5 +1,6 @@
 import { useId, type ComponentProps } from "react";
 import { MealCheck } from "../../atoms/MealCheck/index.ts";
+import { IconButton } from "../../atoms/IconButton/index.ts";
 import { Pill } from "../../atoms/Pill/index.ts";
 import { PhotoOrPlaceholder } from "../PhotoOrPlaceholder/index.ts";
 import { useNumber } from "../../../locale.tsx";
@@ -23,6 +24,7 @@ type Props = Pick<
   /** A future day: dimmed, the check cannot be used. */
   disabled?: boolean;
   onToggle: (eaten: boolean) => void;
+  onActions?: () => void;
 };
 
 const plural = (n: number) => `${n} serving${n === 1 ? "" : "s"}`;
@@ -41,6 +43,7 @@ export function MealItem({
   photo,
   mosaic,
   onToggle,
+  onActions,
 }: Props) {
   const n = useNumber();
   const hintId = useId();
@@ -96,6 +99,14 @@ export function MealItem({
         </Pill>
       )}
       <div className={styles.kcal}>{n(kcal)} kcal</div>
+      {onActions && (
+        <IconButton
+          icon="chevron"
+          label={`Actions for ${name}`}
+          aria-haspopup="dialog"
+          onClick={onActions}
+        />
+      )}
     </div>
   );
 }

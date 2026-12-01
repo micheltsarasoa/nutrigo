@@ -59,3 +59,46 @@ it("logs food in grams and includes a future ingredient in the shopping list", a
     items: [{ label: "Rice", quantity: 100, unit: "g" }],
   });
 });
+
+it("previews a local suggestion and rejects a stale confirmation", async () => {
+  const app = createApp({
+    db: freshDb(),
+    version: "test",
+    now: () => new Date("2026-10-04T12:00:00Z"),
+  });
+  const send = (method: string, url: string, body?: unknown) =>
+    app.request(url, {
+      method,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  await send("PUT", "/api/targets", { kcal: 2000, protein: 75 });
+  const food = (await (
+    await send("POST", "/api/ingredients", {
+      name: "Beans",
+      category: "protein",
+      defaultUnit: "g",
+      kcal100g: 150,
+      carbs100g: 20,
+      protein100g: 12,
+      fat100g: 1,
+    })
+  ).json()) as { id: number };
+  await send("POST", "/api/recipes", {
+    name: "Beans",
+    mealType: "dinner",
+    servings: 1,
+    steps: [],
+    tools: [],
+    ingredients: [{ ingredientId: food.id, quantity: 300, unit: "g" }],
+  });
+  const path = "/api/plans/2026-W40/suggestions";
+  const first = (await (await send("GET", path)).json()) as {
+    date: string;
+    slot: string;
+  }[];
+  expect(first).toMatchObject([{ date: "2026-10-04", slot: "dinner" }]);
+  expect((await send("POST", path, first)).status).toBe(200);
+  expect((await send("POST", path, first)).status).toBe(409);
+  expect(await (await send("GET", path)).json()).toEqual([]);
+});

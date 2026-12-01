@@ -26,7 +26,8 @@ test("SPEC-001 AC-10: the bottom tab bar switches to the sidebar at 1200 px", as
 
   await page.setViewportSize({ width: 1200, height: 800 });
   await expect(lockup).toBeVisible();
-  await expect(nav.getByRole("link")).toHaveCount(5);
+  await expect(nav.getByRole("link")).toHaveCount(6);
+  await expect(nav.getByRole("link", { name: "Ingredients" })).toBeVisible();
   expect((await nav.boundingBox())!.x).toBeLessThan(300);
 
   await page.setViewportSize({ width: 1199, height: 800 });

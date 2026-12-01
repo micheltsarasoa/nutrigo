@@ -57,3 +57,8 @@
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
+
+.projected {
+  margin: 0;
+  color: var(--color-neutral-muted);
+}

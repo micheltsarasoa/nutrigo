@@ -72,4 +72,45 @@ describe("nutrition catalogue", () => {
       name: "Reviewed spread",
     });
   });
+
+  it("honours disabled sources and searches Open Food Facts by text when active", async () => {
+    const upstream = vi
+      .fn()
+      .mockResolvedValue(
+        Response.json({
+          hits: [
+            {
+              code: "3017620422003",
+              product_name: "Example spread",
+              nutriments: { sodium_100g: 0.1 },
+            },
+            { code: "invalid" },
+          ],
+        }),
+      );
+    vi.stubGlobal("fetch", upstream);
+    const app = createApp({ db: freshDb(), version: "test" });
+    const set = (off: boolean) =>
+      app.request("/api/settings/nutrition-sources", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ciqual: false, off }),
+      });
+    const search = () => app.request("/api/ingredients/search?q=spread");
+    await set(false);
+    expect(await (await search()).json()).toEqual({
+      items: [],
+      manualOnly: true,
+      offUnavailable: false,
+    });
+    expect(upstream).not.toHaveBeenCalled();
+    await set(true);
+    expect(await (await search()).json()).toMatchObject({
+      manualOnly: false,
+      items: [{ name: "Example spread", sodiumMg100g: 100 }],
+    });
+    expect(String(upstream.mock.calls[0]?.[0])).toContain(
+      "search.openfoodfacts.org/search?q=spread",
+    );
+  });
 });

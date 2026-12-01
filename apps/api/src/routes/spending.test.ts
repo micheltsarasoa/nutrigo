@@ -84,4 +84,27 @@ describe("GET /api/spending", () => {
     for (const q of ["?weeks=0", "?weeks=53", "?weeks=x", "?weeks=1.5"])
       expect((await get(q)).status).toBe(400);
   });
+
+  it("compares actual and estimated costs for the same items", async () => {
+    const { get } = setup();
+    const res = await get("/details/2026-W39");
+    expect(await res.json()).toMatchObject({
+      weeks: [
+        { isoWeek: "2026-W38", totalCents: 100, estimatedCount: 1 },
+        {
+          isoWeek: "2026-W39",
+          totalCents: 350,
+          estimatedCount: 1,
+          paidCents: 300,
+          estimateOfPaidCents: 200,
+        },
+        { isoWeek: "2026-W40", totalCents: 350, estimatedCount: 0 },
+      ],
+      biggest: [
+        { cents: 300, paid: true },
+        { cents: 50, paid: false },
+      ],
+    });
+    expect((await get("/details/not-a-week")).status).toBe(400);
+  });
 });

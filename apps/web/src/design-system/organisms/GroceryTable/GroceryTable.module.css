@@ -68,3 +68,13 @@
 .empty button {
   margin-top: var(--space-2);
 }
+
+@media (width <= 600px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .head {
+    display: none;
+  }
+}

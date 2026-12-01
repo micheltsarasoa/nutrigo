@@ -54,3 +54,13 @@
 .sync {
   box-shadow: inset var(--space-1) 0 0 var(--color-yellow-base);
 }
+
+@media (width <= 600px) {
+  .row {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  }
+
+  .name {
+    overflow-wrap: anywhere;
+  }
+}

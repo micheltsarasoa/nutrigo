@@ -23,6 +23,12 @@ const MACROS = [
   ["protein", "Protein", "120"],
   ["fat", "Fat", "70"],
 ] as const;
+const PRESETS = [
+  { label: "Maintain", kcal: 2200, carbs: 250, protein: 140, fat: 73 },
+  { label: "Lean cut", kcal: 1850, carbs: 170, protein: 170, fat: 55 },
+  { label: "High protein", kcal: 2200, carbs: 200, protein: 200, fat: 64 },
+  { label: "Endurance", kcal: 2600, carbs: 360, protein: 140, fat: 68 },
+] as const;
 
 const num = (s: string) =>
   s.trim() === "" ? undefined : Number(s.replace(",", "."));
@@ -64,7 +70,7 @@ export function TargetsForm({
   });
   const [tried, setTried] = useState(false);
   const [percent, setPercent] = useState(false);
-  const [preview, setPreview] = useState<number>();
+  const [preview, setPreview] = useState<(typeof PRESETS)[number]>();
   const actions = useRef<HTMLDivElement>(null);
   const errors = check(v);
   const empty = v.kcal!.trim() === "";
@@ -159,29 +165,30 @@ export function TargetsForm({
               </Button>
             </div>
             <div role="group" aria-label="Target presets">
-              {[1800, 2000, 2200, 2500].map((kcal) => (
+              {PRESETS.map((preset) => (
                 <Button
-                  key={kcal}
+                  key={preset.label}
                   variant="ghost"
-                  aria-pressed={preview === kcal}
-                  onClick={() => setPreview(kcal)}
+                  aria-pressed={preview === preset}
+                  onClick={() => setPreview(preset)}
                 >
-                  {kcal} kcal
+                  {preset.label}
                 </Button>
               ))}
             </div>
             {preview !== undefined && (
               <div>
                 <p role="status">
-                  Preview {preview} kcal · 45% carbs · 25% protein · 30% fat
+                  {preview.kcal} kcal · {preview.carbs} g carbs ·{" "}
+                  {preview.protein} g protein · {preview.fat} g fat
                 </p>
                 <Button
                   onClick={() => {
                     setV({
-                      kcal: String(preview),
-                      carbs: String(Math.round((preview * 0.45) / 4)),
-                      protein: String(Math.round((preview * 0.25) / 4)),
-                      fat: String(Math.round((preview * 0.3) / 9)),
+                      kcal: String(preview.kcal),
+                      carbs: String(preview.carbs),
+                      protein: String(preview.protein),
+                      fat: String(preview.fat),
                     });
                     setPercent(false);
                     setPreview(undefined);
