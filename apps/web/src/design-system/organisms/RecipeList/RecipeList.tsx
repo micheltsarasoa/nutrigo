@@ -53,6 +53,7 @@ type Props = {
   recipes: RecipeListItem[];
   loading?: boolean;
   query: string;
+  searchInHeader?: boolean;
   mealType: "all" | MealType;
   sort: Sort;
   view: View;
@@ -72,6 +73,7 @@ export function RecipeList({
   recipes,
   loading = false,
   query,
+  searchInHeader,
   mealType,
   sort,
   view,
@@ -174,14 +176,16 @@ export function RecipeList({
         />
       </div>
       <div className={styles.toolbar}>
-        <span className={styles.search}>
-          <SearchField
-            label="Search recipes"
-            size="sm"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-          />
-        </span>
+        {!searchInHeader && (
+          <span className={styles.search}>
+            <SearchField
+              label="Search recipes"
+              size="sm"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+            />
+          </span>
+        )}
         <FilterTabs
           label="Meal type"
           options={MEALS}

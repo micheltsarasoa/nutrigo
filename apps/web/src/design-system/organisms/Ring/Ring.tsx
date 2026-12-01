@@ -13,9 +13,21 @@ type Props = {
   target?: number;
   /** Draw the arc with no animation (the playground's reduced-motion state). */
   still?: boolean;
+  orbit?: readonly {
+    kind: "carbs" | "protein" | "fat";
+    value: number;
+    target: number;
+  }[];
+  orbitLabel?: string;
 };
 
-export function Ring({ kcal, target = 0, still = false }: Props) {
+export function Ring({
+  kcal,
+  target = 0,
+  still = false,
+  orbit,
+  orbitLabel,
+}: Props) {
   const n = useNumber();
   const over = target > 0 && kcal > target;
   const drawn = target > 0 && kcal > 0 ? Math.min(1, kcal / target) : 0;
@@ -30,8 +42,24 @@ export function Ring({ kcal, target = 0, still = false }: Props) {
     .filter(Boolean)
     .join(" ");
   return (
-    <div role="img" aria-label={label} className={styles.ring}>
+    <div
+      role="img"
+      aria-label={label}
+      className={`${styles.ring} ${orbit ? styles.orbit : ""}`}
+    >
       <svg viewBox="0 0 184 184" className={styles.svg} aria-hidden="true">
+        {orbit &&
+          Array.from({ length: 60 }, (_, i) => (
+            <line
+              key={i}
+              className={styles.tick}
+              x1="92"
+              x2="92"
+              y1={i % 5 === 0 ? 1 : 3}
+              y2="6"
+              transform={`rotate(${i * 6} 92 92)`}
+            />
+          ))}
         <circle cx="92" cy="92" r={R} className={styles.track} />
         {drawn > 0 && (
           <circle
@@ -45,10 +73,39 @@ export function Ring({ kcal, target = 0, still = false }: Props) {
             style={{ "--circumference": C.toFixed(2) } as CSSProperties}
           />
         )}
+        {orbit?.map(({ kind, value, target }, i) => {
+          const progress = target > 0 ? Math.min(value / target, 1) : 0;
+          const r = 66 - 9 * i;
+          return (
+            <g key={kind}>
+              <circle className={styles.innerTrack} cx="92" cy="92" r={r} />
+              <circle
+                className={`${styles.innerArc} ${styles[kind]}`}
+                cx="92"
+                cy="92"
+                r={r}
+                pathLength="100"
+                strokeDasharray={`${progress * 100} 100`}
+                transform="rotate(-90 92 92)"
+              />
+            </g>
+          );
+        })}
       </svg>
       <div className={styles.label}>
+        {orbit && (
+          <div className={styles.kicker}>
+            {orbitLabel ?? (target <= 0 ? "Eaten" : over ? "Over" : "Left")}
+          </div>
+        )}
         <div className={styles.value}>
-          {n(kcal)} <small>kcal</small>
+          {orbit && target > 0 && !orbitLabel ? (
+            n(Math.abs(target - kcal))
+          ) : (
+            <>
+              {n(kcal)} <small>kcal</small>
+            </>
+          )}
         </div>
         <div className={over ? styles.captionOver : styles.caption}>
           {caption}

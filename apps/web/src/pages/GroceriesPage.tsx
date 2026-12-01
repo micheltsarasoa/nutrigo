@@ -10,13 +10,16 @@ import {
   weekDays,
   weekLabel,
 } from "@nutrigo/shared";
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
+import { FeaturePanel } from "../design-system/organisms/FeaturePanel/index.ts";
+import { ProgressBar } from "../design-system/atoms/ProgressBar/index.ts";
+import { Logo } from "../design-system/atoms/Logo/index.ts";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { Field } from "../design-system/atoms/Field/index.ts";
 import { MoneyField } from "../design-system/atoms/MoneyField/index.ts";
 import { Select } from "../design-system/atoms/Select/index.ts";
 import { OfflineBanner } from "../design-system/molecules/OfflineBanner/index.ts";
-import { KpiCard } from "../design-system/molecules/KpiCard/index.ts";
 import { WeekNav } from "../design-system/molecules/WeekNav/index.ts";
 import { Checkbox } from "../design-system/atoms/Checkbox/index.ts";
 import { GroceryPreview } from "../design-system/organisms/GroceryPreview/index.ts";
@@ -333,7 +336,7 @@ export function GroceriesPage({
           direction: now > before ? ("up" as const) : ("down" as const),
           text: `${sign(now - before)}${text(Math.abs(now - before))} vs last week`,
         };
-  const kpis: ComponentProps<typeof KpiCard>[] = [
+  const kpis = [
     {
       label: "Estimated cost",
       value: `~${formatEUR(estimated, locale)}`,
@@ -348,13 +351,24 @@ export function GroceriesPage({
       delta: delta(rows.length, previous?.items.length, String),
       hint: previous ? undefined : "No previous list",
     },
-    { label: "Total kcal", value: "–", hint: "Not available yet" },
   ];
   const week = isoWeek ?? isoWeekOf(today);
   const openedRow = rows.find((r) => r.id === opened);
   const showTable = wide && !storeMode;
   const storeRows = storeMode ? rows.filter((row) => !row.atHome) : rows;
   const picked = rows.filter((row) => selected.includes(row.id));
+  const toBuy = rows.filter((row) => !row.atHome);
+  const bought = toBuy.filter((row) => row.purchased);
+  const paid = bought.reduce((sum, item) => sum + (item.actualCents ?? 0), 0);
+  const remaining = toBuy
+    .filter((row) => !row.purchased)
+    .reduce((sum, item) => sum + (item.estCents ?? 0), 0);
+  const aisles = Category.options.flatMap((category) => {
+    const cents = (items ?? [])
+      .filter((item) => item.category === category && !item.atHome)
+      .reduce((sum, item) => sum + (item.estCostCents ?? 0), 0);
+    return cents > 0 ? [{ category, cents }] : [];
+  });
   async function copyList() {
     const text = rows
       .filter((row) => !row.purchased && !row.atHome)
@@ -369,8 +383,10 @@ export function GroceriesPage({
 
   return (
     <main>
-      <div className={styles.head}>
-        <h1>Groceries</h1>
+      <PageHeader
+        title="Groceries"
+        subtitle={`Week ${Number(week.slice(-2))}${state === "ready" ? ` · ${plural(rows.length)}` : ""}`}
+      >
         {isoWeek && (
           <WeekNav
             label={weekLabel(isoWeek)}
@@ -411,7 +427,7 @@ export function GroceriesPage({
             </Button>
           </>
         )}
-      </div>
+      </PageHeader>
       {previewOpen && (
         <GroceryPreview
           {...groceryPreview}
@@ -433,67 +449,6 @@ export function GroceriesPage({
             Done
           </Button>
         </div>
-      )}
-      {state === "ready" && !storeMode && (
-        <details>
-          <summary>Select items</summary>
-          <div className={styles.form}>
-            <Button
-              variant="ghost"
-              disabled={!picked.length}
-              onClick={() =>
-                void changeItems(
-                  picked.map((row) => row.id),
-                  { purchased: true },
-                )
-              }
-            >
-              Mark purchased
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={!picked.length}
-              onClick={() =>
-                void changeItems(
-                  picked.map((row) => row.id),
-                  { purchased: false, atHome: false },
-                )
-              }
-            >
-              Mark pending
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={!picked.some((row) => !row.manual)}
-              onClick={() =>
-                void changeItems(
-                  picked.filter((row) => !row.manual).map((row) => row.id),
-                  { atHome: true },
-                )
-              }
-            >
-              At home
-            </Button>
-            <Button variant="ghost" onClick={() => setSelected([])}>
-              Clear
-            </Button>
-            {rows.map((row) => (
-              <Checkbox
-                key={row.id}
-                label={`Select ${row.name}`}
-                checked={selected.includes(row.id)}
-                onChange={(event) => {
-                  const checked = event.target.checked;
-                  setSelected((ids) =>
-                    checked
-                      ? [...ids, row.id]
-                      : ids.filter((id) => id !== row.id),
-                  );
-                }}
-              />
-            ))}
-          </div>
-        </details>
       )}
       {net !== "idle" && (net !== "syncing" || pending > 0) && (
         <OfflineBanner
@@ -557,13 +512,179 @@ export function GroceriesPage({
           </Button>
         </form>
       )}
+      {state === "ready" && !storeMode && (
+        <FeaturePanel
+          label={`Week ${Number(week.slice(-2))} · ${weekLabel(week)}`}
+          title={`${bought.length} of ${toBuy.length} in the basket. About ${formatEUR(remaining, locale)} left to buy.`}
+          compactMedia
+          media={
+            showTable && (
+              <div className={styles.receipt} aria-hidden="true">
+                <div className={styles.receiptBrand}>
+                  <Logo size="sm" orbit />
+                  <b>NUTRIGO</b>
+                </div>
+                <p>WEEK {Number(week.slice(-2))} · ESTIMATE</p>
+                <dl>
+                  {aisles.map(({ category, cents }) => (
+                    <div key={category}>
+                      <dt>{cap(category)}</dt>
+                      <dd>{formatEUR(cents, locale)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <dl>
+                  <div>
+                    <dt>ESTIMATE</dt>
+                    <dd>{formatEUR(estimated, locale)}</dd>
+                  </div>
+                  <div>
+                    <dt>PAID SO FAR</dt>
+                    <dd>{formatEUR(paid, locale)}</dd>
+                  </div>
+                  <div>
+                    <dt>STILL TO BUY</dt>
+                    <dd>{formatEUR(remaining, locale)}</dd>
+                  </div>
+                </dl>
+                <div className={styles.barcode} />
+              </div>
+            )
+          }
+          metrics={[
+            ...kpis.map(({ label, value, delta, hint }) => ({
+              label,
+              value,
+              detail: (delta || hint) && (
+                <>
+                  {delta && (
+                    <span className={styles.metricDetail}>{delta.text}</span>
+                  )}
+                  {hint && <span className={styles.metricDetail}>{hint}</span>}
+                </>
+              ),
+            })),
+            { label: "Paid so far", value: formatEUR(paid, locale) },
+            { label: "At home", value: rows.length - toBuy.length },
+          ]}
+        >
+          {!showTable && toBuy.length > 0 && (
+            <div
+              aria-hidden="true"
+              className={styles.basketRing}
+              style={
+                {
+                  "--basket-fill": `${(bought.length / toBuy.length) * 100}%`,
+                } as CSSProperties
+              }
+            >
+              <span>
+                <b>{bought.length}</b>
+                <small> of {toBuy.length}</small>
+              </span>
+            </div>
+          )}
+          <ProgressBar
+            label="Shopping progress"
+            value={bought.length}
+            max={Math.max(1, toBuy.length)}
+          />
+          {aisles.length > 0 && (
+            <div className={styles.aisles}>
+              <div aria-hidden="true" className={styles.aisleBar}>
+                {aisles.map(({ category, cents }) => (
+                  <i
+                    key={category}
+                    style={{
+                      width: `${(cents / estimated) * 100}%`,
+                      background: `var(--food-category-${category})`,
+                    }}
+                  />
+                ))}
+              </div>
+              <ul>
+                {aisles.map(({ category, cents }) => (
+                  <li key={category}>
+                    <i
+                      style={{ background: `var(--food-category-${category})` }}
+                    />
+                    {cap(category)} {formatEUR(cents, locale)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </FeaturePanel>
+      )}
+      {state === "ready" && <h2 className={styles.listTitle}>Shopping list</h2>}
+      {state === "ready" && !storeMode && (
+        <details>
+          <summary>Select items</summary>
+          <div className={styles.form}>
+            <Button
+              variant="ghost"
+              disabled={!picked.length}
+              onClick={() =>
+                void changeItems(
+                  picked.map((row) => row.id),
+                  { purchased: true },
+                )
+              }
+            >
+              Mark purchased
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={!picked.length}
+              onClick={() =>
+                void changeItems(
+                  picked.map((row) => row.id),
+                  { purchased: false, atHome: false },
+                )
+              }
+            >
+              Mark pending
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={!picked.some((row) => !row.manual)}
+              onClick={() =>
+                void changeItems(
+                  picked.filter((row) => !row.manual).map((row) => row.id),
+                  { atHome: true },
+                )
+              }
+            >
+              At home
+            </Button>
+            <Button variant="ghost" onClick={() => setSelected([])}>
+              Clear
+            </Button>
+            {rows.map((row) => (
+              <Checkbox
+                key={row.id}
+                label={`Select ${row.name}`}
+                checked={selected.includes(row.id)}
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  setSelected((ids) =>
+                    checked
+                      ? [...ids, row.id]
+                      : ids.filter((id) => id !== row.id),
+                  );
+                }}
+              />
+            ))}
+          </div>
+        </details>
+      )}
       {view.status === "ready" &&
         (showTable ? (
           <GroceryTable
             state={state}
             weekLabel={`week ${Number(week.slice(-2))}`}
             items={rows}
-            kpis={kpis}
+            kpis={[]}
             locale={locale}
             onToggle={(id, purchased) => void change(id, { purchased })}
             onQuantity={(id, quantity) => void change(id, { quantity })}

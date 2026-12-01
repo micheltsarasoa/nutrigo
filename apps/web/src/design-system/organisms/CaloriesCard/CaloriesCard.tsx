@@ -1,5 +1,6 @@
 import { MacroBar } from "../../molecules/MacroBar/MacroBar.tsx";
 import { Ring } from "../Ring/Ring.tsx";
+import { FeaturePanel } from "../FeaturePanel/index.ts";
 import { useNumber } from "../../../locale.tsx";
 import styles from "./CaloriesCard.module.css";
 
@@ -13,6 +14,8 @@ type Props = {
   targets?: Macros;
   /** Planned kcal for the day, shown under the heading. */
   planned?: number;
+  projected?: number;
+  overview?: boolean;
 };
 
 // CaloriesCard from the Today sketch (#216): Ring left, MacroBars right. Burned calories are out.
@@ -22,8 +25,66 @@ export function CaloriesCard({
   macros,
   targets,
   planned,
+  projected,
+  overview,
 }: Props) {
   const n = useNumber();
+  if (overview) {
+    const kinds = ["carbs", "protein", "fat"] as const;
+    const orbit = kinds.map((kind) => ({
+      kind,
+      value: macros[kind],
+      target: targets?.[kind] ?? 0,
+    }));
+    const estimate = projected ?? planned ?? kcal;
+    return (
+      <FeaturePanel
+        label="Calories & macros"
+        title={
+          estimate > 0
+            ? `On pace for ${n(estimate)} kcal today`
+            : "Your nutrition today"
+        }
+        compactMedia
+        media={target > 0 && <Ring kcal={kcal} target={target} orbit={orbit} />}
+        metrics={[
+          { label: "Eaten", value: `${n(kcal)} kcal` },
+          {
+            label: "Planned",
+            value: `${n(Math.max(0, estimate - kcal))} kcal`,
+          },
+          { label: "Goal", value: target ? `${n(target)} kcal` : "—" },
+          { label: "Projected", value: `${n(estimate)} kcal` },
+        ]}
+        footer={
+          target ? (
+            <span>
+              <b>{n(Math.abs(target - estimate))} kcal</b>{" "}
+              {estimate <= target
+                ? "left after planned meals"
+                : "over target with planned meals"}
+            </span>
+          ) : (
+            <a className={styles.link} href="/targets">
+              Set targets
+            </a>
+          )
+        }
+      >
+        <div className={styles.overviewMacros}>
+          {orbit.map(({ kind, value, target }) => (
+            <MacroBar
+              key={kind}
+              macro={kind}
+              label={`${kind[0]!.toUpperCase()}${kind.slice(1)}`}
+              value={value}
+              target={target}
+            />
+          ))}
+        </div>
+      </FeaturePanel>
+    );
+  }
   if (target <= 0) {
     return (
       <section className={styles.card}>

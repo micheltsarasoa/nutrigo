@@ -6,7 +6,13 @@ import {
   weekDays,
   weekNutrition,
 } from "@nutrigo/shared";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "../axe.ts";
 import { TodayPage } from "./TodayPage.tsx";
@@ -139,7 +145,12 @@ describe("TodayPage", () => {
     fakeApi();
     render(<TodayPage />);
     expect(await ring()).toBeTruthy();
-    expect(screen.getByText("2150 kcal planned")).toBeTruthy();
+    const overview = within(
+      screen.getByRole("region", { name: "Calories & macros" }),
+    );
+    expect(overview.getByText("Planned").nextElementSibling?.textContent).toBe(
+      "2150 kcal",
+    );
     expect(screen.getAllByRole("checkbox")).toHaveLength(4);
   });
 

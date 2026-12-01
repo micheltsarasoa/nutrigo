@@ -9,6 +9,14 @@ const save = () => screen.getByRole("button", { name: "Save targets" });
 const filled = { kcal: 2000, carbs: 250, protein: 120, fat: 70 };
 
 describe("TargetsForm", () => {
+  it("calculates protein per kg without storing weight in the target payload", () => {
+    const onSave = vi.fn();
+    render(<TargetsForm advanced initial={filled} onSave={onSave} />);
+    type("Body weight", "75");
+    expect(screen.getByText("1.60 g/kg")).toBeTruthy();
+    fireEvent.click(save());
+    expect(onSave).toHaveBeenCalledWith(filled);
+  });
   it("is a card titled Daily targets with a hint and four labelled fields", () => {
     render(<TargetsForm onSave={() => {}} />);
     expect(screen.getByRole("region", { name: "Daily targets" })).toBeTruthy();

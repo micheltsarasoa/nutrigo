@@ -24,7 +24,7 @@ describe("App", () => {
     ["/recipes", "Recipes"],
     ["/groceries", "Groceries"],
     ["/groceries/2026-W40", "Groceries"],
-    ["/targets", "Targets"],
+    ["/targets", "Targets & settings"],
   ])("%s shows the %s page inside the shell, marked current", (path, name) => {
     render(<App path={path} wide={false} />);
     expect(heading().textContent).toBe(name);
@@ -37,7 +37,7 @@ describe("App", () => {
       vi.stubGlobal("fetch", () => new Promise(() => {}));
       render(<App path={path} wide={false} />);
       expect(heading().textContent).toBe("Meal plan");
-      expect(current()).toEqual(["Plan"]);
+      expect(current()).toEqual(["Meal plan"]);
       vi.unstubAllGlobals();
     },
   );
@@ -51,7 +51,7 @@ describe("App", () => {
     },
   );
 
-  it("uses the bottom tab bar below 1200 px and the sidebar from 1200 px (SPEC-001 AC-10)", () => {
+  it("uses compact navigation below 1200 px and the sidebar from 1200 px (SPEC-001 AC-10)", () => {
     const { rerender } = render(<App path="/" wide={false} />);
     expect(screen.queryByText("NutriGo")).toBeNull();
     rerender(<App path="/" wide />);
@@ -79,10 +79,10 @@ describe("App", () => {
 });
 
 describe("App /ingredients (SPEC-002)", () => {
-  it("renders the ingredients page, with the Recipes tab current", () => {
+  it("renders the ingredients page, with the Ingredients tab current", () => {
     render(<App path="/ingredients" wide={false} />);
     expect(heading().textContent).toBe("Ingredients");
-    expect(current()).toEqual(["Recipes"]);
+    expect(current()).toEqual(["Ingredients"]);
   });
 
   it("/ingredients/abc shows Page not found", () => {

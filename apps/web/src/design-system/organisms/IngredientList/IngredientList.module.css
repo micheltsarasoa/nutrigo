@@ -174,26 +174,21 @@
   z-index: 1;
 }
 
+.row .num {
+  position: relative;
+}
+
 .editable {
-  min-height: var(--size-touch-target);
-  padding: 0 var(--space-1);
-  color: inherit;
-  font: inherit;
+  position: absolute;
+  inset: 0;
+  padding: 0;
   cursor: pointer;
   background: none;
   border: none;
 }
 
-.readOnly {
-  display: none;
-}
-
 @media (width < 1200px) {
   .editable {
     display: none;
-  }
-
-  .readOnly {
-    display: inline;
   }
 }

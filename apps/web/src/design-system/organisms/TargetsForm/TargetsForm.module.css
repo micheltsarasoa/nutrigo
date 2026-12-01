@@ -24,3 +24,105 @@
 .actions button[aria-disabled="true"]:not([aria-busy]) {
   opacity: var(--opacity-disabled);
 }
+
+.units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.units button[aria-pressed="true"] {
+  background: var(--color-neutral-ink);
+  color: var(--color-neutral-surface);
+}
+
+.controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.controls > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.controls input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: var(--size-touch-target);
+  margin: 0;
+  accent-color: var(--color-green-on-light);
+  cursor: pointer;
+}
+
+.controls .carbs input[type="range"] {
+  accent-color: var(--macro-carbs);
+}
+.controls .protein input[type="range"] {
+  accent-color: var(--macro-protein);
+}
+.controls .fat input[type="range"] {
+  accent-color: var(--proposal-color-fat);
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--size-block-label)), 1fr)
+  );
+  gap: var(--space-3);
+}
+
+.preset {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: thin solid var(--color-neutral-line);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  background: var(--color-neutral-subtle);
+  font: inherit;
+  cursor: pointer;
+}
+
+.preset[aria-pressed="true"],
+.preset:hover {
+  border-color: var(--color-green-on-light);
+}
+
+.preset b {
+  font: var(--font-weight-bold) var(--font-size-figure-sm)/1
+    var(--proposal-font-display);
+}
+.preset small {
+  color: var(--color-neutral-muted);
+}
+
+.presetLayout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width >= 1000px) {
+  .presetLayout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.calculatorHint {
+  margin: 0 0 var(--space-3);
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-caption);
+}
+
+.calculator {
+  display: block;
+  margin-block-start: var(--space-3);
+  font: var(--font-weight-bold) var(--font-size-figure-sm)/1
+    var(--proposal-font-display);
+}

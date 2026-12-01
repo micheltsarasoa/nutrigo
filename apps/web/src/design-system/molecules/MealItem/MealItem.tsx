@@ -16,6 +16,7 @@ type Props = Pick<
   /** Planned servings. */
   servings: number;
   grams?: boolean;
+  grouped?: boolean;
   /** Servings actually eaten, when they differ from the plan. */
   eatenServings?: number;
   eaten: boolean;
@@ -36,6 +37,7 @@ export function MealItem({
   kcal,
   servings,
   grams,
+  grouped,
   eatenServings,
   eaten,
   next = false,
@@ -49,7 +51,12 @@ export function MealItem({
   const hintId = useId();
   const slot = mealType.charAt(0).toUpperCase() + mealType.slice(1);
   const differs = eaten && eatenServings != null && eatenServings !== servings;
-  const cls = [styles.row, next && styles.next, disabled && styles.off]
+  const cls = [
+    styles.row,
+    next && styles.next,
+    disabled && styles.off,
+    grouped && styles.grouped,
+  ]
     .filter(Boolean)
     .join(" ");
   return (
@@ -77,7 +84,9 @@ export function MealItem({
         />
       </div>
       <div className={styles.body}>
-        <div className={styles.slot}>{next ? `${slot} · next` : slot}</div>
+        {(!grouped || next) && (
+          <div className={styles.slot}>{next ? `${slot} · next` : slot}</div>
+        )}
         <div
           className={eaten ? `${styles.title} ${styles.muted}` : styles.title}
           title={name}

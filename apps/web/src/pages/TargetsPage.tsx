@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { Select } from "../design-system/atoms/Select/index.ts";
 import { ActionList } from "../design-system/molecules/ActionList/index.ts";
+import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
 import { TargetsForm } from "../design-system/organisms/TargetsForm/index.ts";
 import styles from "./TargetsPage.module.css";
 import { useTheme, type Theme } from "../theme.ts";
@@ -11,7 +12,9 @@ import { useTheme, type Theme } from "../theme.ts";
 type TargetVersion = Targets & { id: number; savedAt: string };
 const jsonHeaders = { "content-type": "application/json" };
 
-export function TargetsPage() {
+export function TargetsPage({
+  onTargetsChange,
+}: { onTargetsChange?: (targets: Targets) => void } = {}) {
   const { theme, setTheme } = useTheme();
   const [diagnostics, setDiagnostics] = useState<string>();
   // undefined: loading; null: nothing saved yet.
@@ -114,7 +117,9 @@ export function TargetsPage() {
         method: "POST",
       });
       if (!res.ok) throw new Error();
-      setTargets((await res.json()) as Targets);
+      const restored = (await res.json()) as Targets;
+      setTargets(restored);
+      onTargetsChange?.(restored);
       setRevision((n) => n + 1);
       setSaved(true);
       setError(undefined);
@@ -150,7 +155,9 @@ export function TargetsPage() {
         body: JSON.stringify(next),
       });
       if (!res.ok) throw new Error();
-      setTargets((await res.json()) as Targets);
+      const updated = (await res.json()) as Targets;
+      setTargets(updated);
+      onTargetsChange?.(updated);
       setSaved(true);
       if (history) void loadHistory();
     } catch {
@@ -164,7 +171,12 @@ export function TargetsPage() {
 
   return (
     <main className={styles.page}>
-      <h1>Targets</h1>
+      <PageHeader
+        title="Targets & settings"
+        subtitle={
+          targets ? `Daily targets · ${targets.kcal} kcal` : "Daily targets"
+        }
+      />
       {loadError ? (
         <p role="alert" className={styles.message}>
           Couldn’t load your targets. Check the connection and reload the page.

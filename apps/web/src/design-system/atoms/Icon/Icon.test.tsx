@@ -16,6 +16,9 @@ const EXPECTED: IconName[] = [
   "fat",
   "cost",
   "search",
+  "sun",
+  "moon",
+  "system",
   "filter",
   "add",
   "check",
@@ -32,7 +35,7 @@ const EXPECTED: IconName[] = [
 ];
 
 describe("Icon", () => {
-  it("has exactly the 24 in-scope icons", () => {
+  it("includes the approved icons and the Proposals theme controls", () => {
     expect([...ICON_NAMES].sort()).toEqual([...EXPECTED].sort());
   });
 

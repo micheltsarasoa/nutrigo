@@ -143,3 +143,47 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
 }
+
+.ribbon p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--proposal-font-eyebrow);
+  text-transform: uppercase;
+}
+
+.ribbon svg {
+  display: block;
+  width: 100%;
+}
+
+.ribbon text {
+  fill: var(--color-neutral-ink);
+  font: var(--font-weight-semibold) var(--font-size-micro)
+    var(--proposal-font-display);
+}
+
+.goalLine {
+  stroke: var(--color-green-on-light);
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+
+.ribbonFill {
+  fill: var(--color-green-base);
+  opacity: 0.23;
+}
+
+.ribbonLine {
+  fill: none;
+  stroke: var(--color-green-on-light);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ribbonDot {
+  fill: var(--color-green-light);
+  stroke: var(--color-green-on-light);
+  stroke-width: 1.5;
+}

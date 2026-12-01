@@ -68,3 +68,47 @@
 .dinner {
   background: var(--meal-slot-dinner);
 }
+
+/* The Proposals illustrate a meal type when no photo or ingredient mosaic is available. */
+:global([data-design="proposal"]) .placeholder {
+  position: relative;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 var(--space-2),
+    color-mix(in srgb, var(--color-neutral-surface) 26%, transparent)
+      var(--space-2) var(--space-3)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--tint) 62%,
+    var(--color-neutral-subtle)
+  );
+}
+
+:global([data-design="proposal"]) .breakfast {
+  --tint: var(--color-green-light);
+  --dish: url("./art/breakfast.svg");
+}
+:global([data-design="proposal"]) .lunch {
+  --tint: var(--color-yellow-light);
+  --dish: url("./art/lunch.svg");
+}
+:global([data-design="proposal"]) .snack {
+  --tint: var(--color-neutral-track);
+  --dish: url("./art/snack.svg");
+}
+:global([data-design="proposal"]) .dinner {
+  --tint: var(--color-orange-light);
+  --dish: url("./art/dinner.svg");
+}
+
+:global([data-design="proposal"]) .placeholder svg {
+  display: none;
+}
+
+:global([data-design="proposal"]) .placeholder::before {
+  position: absolute;
+  inset: 9%;
+  background: var(--dish) center / contain no-repeat;
+  content: "";
+}

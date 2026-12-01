@@ -63,6 +63,7 @@ type Props = {
   counts: Record<"all" | Category, number>;
   loading?: boolean;
   query: string;
+  searchInHeader?: boolean;
   category: "all" | Category;
   sort: Sort;
   onQueryChange: (query: string) => void;
@@ -84,6 +85,7 @@ export function IngredientList({
   counts,
   loading = false,
   query,
+  searchInHeader,
   category,
   sort,
   onQueryChange,
@@ -217,9 +219,7 @@ export function IngredientList({
                         </form>
                       ) : onEdit ? (
                         <>
-                          <span className={styles.readOnly}>
-                            {c.show(i[c.key])}
-                          </span>
+                          {c.show(i[c.key])}
                           <button
                             className={styles.editable}
                             type="button"
@@ -231,9 +231,7 @@ export function IngredientList({
                                 value: String(i[c.key]),
                               })
                             }
-                          >
-                            {c.show(i[c.key])}
-                          </button>
+                          />
                         </>
                       ) : (
                         c.show(i[c.key])
@@ -253,14 +251,16 @@ export function IngredientList({
     // Not a landmark: the page's <main> is one.
     <div className={styles.ingredients}>
       <div className={styles.toolbar}>
-        <span className={styles.search}>
-          <SearchField
-            label="Search ingredients"
-            size="sm"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-          />
-        </span>
+        {!searchInHeader && (
+          <span className={styles.search}>
+            <SearchField
+              label="Search ingredients"
+              size="sm"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+            />
+          </span>
+        )}
         <FilterTabs
           label="Category"
           options={tabs}

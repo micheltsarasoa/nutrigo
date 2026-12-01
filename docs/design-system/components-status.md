@@ -65,6 +65,7 @@ Every component that has, or will have, a `/playground/<level>/<name>` page. **R
 | MacroBar | #212 | #223 | `done` |
 | MealItem | #213 | #228 | `done` |
 | ServingsPrompt | #214 | #227 | `done` |
+| PageHeader | SPEC-009 | #301 | `draft` |
 | ActionList | SPEC-009 | v1 integration | `draft` |
 | KpiCard | #251 | #282 | `draft` |
 | OfflineBanner | #252 | #283 | `draft` |
@@ -89,6 +90,7 @@ Every component that has, or will have, a `/playground/<level>/<name>` page. **R
 | ColumnChart | #217 | #229 | `done` |
 | CaloriesCard | #216 | #226 | `done` |
 | TargetsForm | #218 | #225 | `done` |
+| FeaturePanel | SPEC-009 | #301 | `draft` |
 | SearchPicker | SPEC-009 | v1 integration | `draft` |
 | GroceryPreview | SPEC-009 | v1 integration | `draft` |
 | NutritionPlot | SPEC-009 | v1 integration | `draft` |

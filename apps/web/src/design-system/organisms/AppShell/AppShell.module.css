@@ -101,3 +101,151 @@
   background: var(--color-neutral-surface);
   box-shadow: var(--shadow-card);
 }
+
+/* The six Proposals share one canvas and shell. */
+.proposal {
+  color: var(--color-neutral-ink);
+}
+
+:global(:root:not([data-theme="dark"])) .proposal {
+  --color-neutral-cream: var(--proposal-color-canvas);
+  --color-neutral-subtle: var(--proposal-color-surface);
+  --color-neutral-track: var(--proposal-color-sunken);
+  --color-neutral-grey-fill: var(--proposal-color-sunken);
+  --color-neutral-line: var(--proposal-color-line);
+  --color-neutral-outline: var(--proposal-color-outline);
+  --color-neutral-ink: var(--proposal-color-ink);
+  --color-neutral-muted: var(--proposal-color-muted);
+  --color-neutral-faint: var(--proposal-color-faint);
+  --color-green-light: var(--proposal-color-soft);
+  --color-green-on-light: var(--proposal-color-active);
+  --focus-color: var(--proposal-color-active);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global([data-theme="auto"]) .proposal {
+    --color-neutral-cream: var(--color-dark-canvas);
+    --color-neutral-subtle: var(--color-dark-raised);
+    --color-neutral-track: var(--color-dark-line);
+    --color-neutral-grey-fill: var(--color-dark-raised);
+    --color-neutral-line: var(--color-dark-line);
+    --color-neutral-outline: var(--color-dark-outline);
+    --color-neutral-ink: var(--color-dark-ink);
+    --color-neutral-muted: var(--color-dark-muted);
+    --color-neutral-faint: var(--color-dark-faint);
+    --color-green-light: var(--proposal-color-hero-dark-start);
+    --color-green-on-light: var(--color-dark-focus);
+    --focus-color: var(--color-dark-focus);
+  }
+}
+
+:global([data-theme="dark"]) .proposal {
+  --color-green-light: var(--proposal-color-hero-dark-start);
+  --color-green-on-light: var(--color-dark-focus);
+}
+
+.proposal.sidebar {
+  grid-template-columns: var(--proposal-size-sidebar) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.proposal .side {
+  top: var(--space-4);
+  height: calc(100dvh - var(--space-8));
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-3);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--proposal-shadow-edge);
+}
+
+.proposal .brand {
+  padding-inline: var(--space-2);
+}
+
+.proposal .list a[aria-current="page"] {
+  position: relative;
+  background: var(--color-green-light);
+}
+
+.proposal.sidebar .list a[aria-current="page"]::before {
+  position: absolute;
+  inset-block: var(--space-3);
+  inset-inline-start: calc(-1 * var(--space-3));
+  inline-size: var(--space-1);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  background: var(--color-green-base);
+  content: "";
+}
+
+.proposal.sidebar .page {
+  padding: 0;
+}
+
+.sidebarDetails {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-3);
+  margin-block-start: auto;
+}
+
+.commands {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-touch-target);
+  padding-inline: var(--space-2) var(--size-touch-target);
+  border: thin solid var(--color-neutral-line);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-subtle);
+  color: var(--color-neutral-muted);
+  font: inherit;
+  font-size: var(--font-size-micro);
+  cursor: pointer;
+}
+
+.commandsWrap {
+  position: relative;
+}
+
+.commandsWrap kbd {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  padding: var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--color-neutral-track);
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.compactBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin: var(--space-2) var(--space-4) 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-neutral-surface);
+  box-shadow: var(--proposal-shadow-edge);
+}
+
+.compactBar nav {
+  flex: 1;
+}
+
+.compactBar .list {
+  justify-content: space-evenly;
+}
+
+.compactBar a span {
+  position: absolute;
+  width: var(--size-border);
+  height: var(--size-border);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

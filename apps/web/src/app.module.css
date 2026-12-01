@@ -1,0 +1,35 @@
+.targetSummary {
+  border: thin solid var(--color-neutral-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-neutral-subtle);
+}
+
+.targetSummary > section {
+  padding: var(--space-3);
+  background: transparent;
+  box-shadow: none;
+}
+
+.targetSummary h2 {
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-micro);
+  letter-spacing: var(--proposal-font-eyebrow);
+  text-transform: uppercase;
+}
+
+.targetValue {
+  margin: 0 0 var(--space-2);
+  font: var(--font-weight-bold) var(--font-size-figure-sm)/1
+    var(--proposal-font-display);
+}
+
+.targetValue small {
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-caption);
+}
+
+.targetMacros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}

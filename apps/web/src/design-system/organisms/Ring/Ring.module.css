@@ -76,3 +76,77 @@
   font-weight: var(--font-weight-semibold);
   color: var(--color-orange-on-light);
 }
+
+.orbit {
+  width: min(100%, var(--proposal-size-hero-media));
+  height: auto;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-green-base) 27%, transparent),
+    transparent 70%
+  );
+  border-radius: var(--radius-pill);
+}
+
+.orbit .track {
+  stroke: color-mix(in srgb, var(--color-neutral-ink) 9%, transparent);
+}
+
+.orbit .value {
+  font: var(--font-weight-bold) var(--proposal-font-orbit)/1
+    var(--proposal-font-display);
+  letter-spacing: var(--proposal-font-tracking);
+}
+
+.orbit .caption,
+.kicker {
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-caption);
+}
+
+.kicker {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--proposal-font-eyebrow);
+  text-transform: uppercase;
+}
+
+.tick {
+  stroke: var(--color-neutral-outline);
+  stroke-width: 1;
+}
+
+.innerTrack,
+.innerArc {
+  fill: none;
+  stroke-width: 5;
+}
+
+.innerTrack {
+  stroke: color-mix(in srgb, var(--color-neutral-ink) 9%, transparent);
+}
+
+.innerArc {
+  stroke-linecap: round;
+}
+
+.carbs {
+  stroke: var(--macro-carbs);
+}
+.protein {
+  stroke: var(--macro-protein);
+}
+.fat {
+  stroke: var(--proposal-color-fat);
+}
+
+@media (width <= 600px) {
+  .orbit {
+    width: min(100%, var(--proposal-size-mobile-hero-ring));
+  }
+
+  .orbit .value {
+    font-size: var(--proposal-font-statement);
+  }
+}

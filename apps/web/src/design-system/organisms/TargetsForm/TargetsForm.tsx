@@ -3,6 +3,8 @@ import type { Targets } from "@nutrigo/shared";
 import { Button } from "../../atoms/Button/index.ts";
 import { Card } from "../../atoms/Card/index.ts";
 import { Field } from "../../atoms/Field/index.ts";
+import { FeaturePanel } from "../FeaturePanel/index.ts";
+import { Ring } from "../Ring/index.ts";
 import styles from "./TargetsForm.module.css";
 
 type Props = {
@@ -70,6 +72,7 @@ export function TargetsForm({
   });
   const [tried, setTried] = useState(false);
   const [percent, setPercent] = useState(false);
+  const [weight, setWeight] = useState("");
   const [preview, setPreview] = useState<(typeof PRESETS)[number]>();
   const actions = useRef<HTMLDivElement>(null);
   const errors = check(v);
@@ -140,40 +143,141 @@ export function TargetsForm({
     />
   );
 
-  return (
-    <Card title="Daily targets">
-      <form className={styles.form} onSubmit={submit} noValidate>
-        <p className={styles.hint}>
-          Used by the Today ring and the week chart.
+  const target = Math.max(0, num(v.kcal!) || 0);
+  const macros = MACROS.map(([kind]) => {
+    const amount = Math.max(0, num(v[kind]!) || 0);
+    return {
+      kind,
+      target,
+      value: percent ? (target * amount) / 100 : amount * energy[kind],
+    };
+  });
+  const total = macros.reduce((sum, item) => sum + item.value, 0);
+  const kg = num(weight);
+  const protein =
+    (macros.find(({ kind }) => kind === "protein")?.value ?? 0) /
+    energy.protein;
+  const proteinPerKg =
+    kg !== undefined && kg > 0 && Number.isFinite(kg)
+      ? protein / kg
+      : undefined;
+  const feedback = (
+    <>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
         </p>
-        {advanced && (
-          <>
-            <div role="group" aria-label="Macro units">
-              <Button
-                variant="ghost"
-                aria-pressed={!percent}
-                onClick={() => switchMode(false)}
-              >
-                Grams
-              </Button>
-              <Button
-                variant="ghost"
-                aria-pressed={percent}
-                onClick={() => switchMode(true)}
-              >
-                % of kcal
-              </Button>
+      )}
+      <div ref={actions} className={styles.actions}>
+        <Button
+          type="submit"
+          loading={saving}
+          aria-keyshortcuts="Control+S Meta+S"
+        >
+          Save targets
+        </Button>
+      </div>
+    </>
+  );
+
+  function range(key: string, label: string, ceiling: number, step: number) {
+    const amount = Math.max(0, num(v[key]!) || 0);
+    return (
+      <input
+        type="range"
+        aria-label={`${label} slider`}
+        min={0}
+        max={Math.max(amount, ceiling)}
+        step={step}
+        value={amount}
+        onChange={(event) => setV({ ...v, [key]: event.currentTarget.value })}
+      />
+    );
+  }
+
+  if (advanced)
+    return (
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <FeaturePanel
+          label="Daily targets"
+          title="Design your day"
+          compactMedia
+          media={
+            <Ring
+              kcal={Math.round(total)}
+              target={target}
+              orbit={macros}
+              orbitLabel="Macro energy"
+            />
+          }
+          footer={
+            <>
+              <span>
+                {target > 0
+                  ? `${Math.round(total)} kcal from your macros · ${target} kcal goal`
+                  : "Enter the calories you want to target each day."}
+              </span>
+              {feedback}
+            </>
+          }
+        >
+          <div className={styles.units} role="group" aria-label="Macro units">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-pressed={!percent}
+              onClick={() => switchMode(false)}
+            >
+              Grams
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-pressed={percent}
+              onClick={() => switchMode(true)}
+            >
+              % of kcal
+            </Button>
+          </div>
+          <div className={styles.controls}>
+            <div>
+              {field("kcal", "Calories", "kcal", "e.g. 2000")}
+              {range("kcal", "Calories", 5000, 10)}
             </div>
-            <div role="group" aria-label="Target presets">
+            {MACROS.map(([key, label]) => (
+              <div key={key} className={styles[key]}>
+                {field(key, label, percent ? "%" : "g", "optional")}
+                {range(
+                  key,
+                  label,
+                  percent ? 100 : key === "fat" ? 200 : 500,
+                  1,
+                )}
+              </div>
+            ))}
+          </div>
+        </FeaturePanel>
+        <div className={styles.presetLayout}>
+          <Card title="Presets">
+            <div
+              className={styles.presets}
+              role="group"
+              aria-label="Target presets"
+            >
               {PRESETS.map((preset) => (
-                <Button
+                <button
+                  type="button"
+                  className={styles.preset}
                   key={preset.label}
-                  variant="ghost"
                   aria-pressed={preview === preset}
                   onClick={() => setPreview(preset)}
                 >
-                  {preset.label}
-                </Button>
+                  <span>{preset.label}</span>
+                  <b>{preset.kcal} kcal</b>
+                  <small>
+                    C {preset.carbs} · P {preset.protein} · F {preset.fat} g
+                  </small>
+                </button>
               ))}
             </div>
             {preview !== undefined && (
@@ -201,28 +305,41 @@ export function TargetsForm({
                 </Button>
               </div>
             )}
-          </>
-        )}
+          </Card>
+          <Card title="Protein per kg">
+            <p className={styles.calculatorHint}>
+              Compare your protein target with your body weight.
+            </p>
+            <Field
+              label="Body weight"
+              unit="kg"
+              inputMode="decimal"
+              value={weight}
+              onChange={(event) => setWeight(event.target.value)}
+            />
+            {proteinPerKg !== undefined && (
+              <output className={styles.calculator}>
+                {proteinPerKg.toFixed(2)} g/kg
+              </output>
+            )}
+          </Card>
+        </div>
+      </form>
+    );
+
+  return (
+    <Card title="Daily targets">
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <p className={styles.hint}>
+          Used by the Today ring and the week chart.
+        </p>
         {field("kcal", "Calories", "kcal", "e.g. 2000")}
         <div className={styles.two}>
-          {field("carbs", "Carbs", percent ? "%" : "g", "optional")}
-          {field("protein", "Protein", percent ? "%" : "g", "optional")}
+          {field("carbs", "Carbs", "g", "optional")}
+          {field("protein", "Protein", "g", "optional")}
         </div>
-        {field("fat", "Fat", percent ? "%" : "g", "optional")}
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
-        <div ref={actions} className={styles.actions}>
-          <Button
-            type="submit"
-            loading={saving}
-            aria-keyshortcuts="Control+S Meta+S"
-          >
-            Save targets
-          </Button>
-        </div>
+        {field("fat", "Fat", "g", "optional")}
+        {feedback}
       </form>
     </Card>
   );

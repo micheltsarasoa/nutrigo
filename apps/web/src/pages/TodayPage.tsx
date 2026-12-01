@@ -10,6 +10,8 @@ import {
   weekDays,
 } from "@nutrigo/shared";
 import { useEffect, useState } from "react";
+import { Card } from "../design-system/atoms/Card/index.ts";
+import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { MealItem } from "../design-system/molecules/MealItem/index.ts";
 import { ServingsPrompt } from "../design-system/molecules/ServingsPrompt/index.ts";
@@ -116,9 +118,15 @@ export function TodayPage() {
       setSaving(false);
     }
   }
+  function openPicker() {
+    setQuery("");
+    setProblem(null);
+    setAdding(true);
+  }
   const change = (method: "POST" | "DELETE", id: number, body?: unknown) =>
     update(method, `/${id}/eaten`, body);
   function go(day: string) {
+    if (day === date) return;
     setData(null);
     setPickedDate(day);
   }
@@ -130,7 +138,7 @@ export function TodayPage() {
   if (!data) {
     return (
       <main>
-        <h1>Today</h1>
+        <PageHeader title="Today" />
         {error ? (
           <div role="alert" className={styles.alert}>
             <p>Couldn’t load today. Check the connection and try again.</p>
@@ -171,63 +179,75 @@ export function TodayPage() {
 
   return (
     <main>
-      <header className={styles.dateBar}>
-        <h1>Today</h1>
+      <PageHeader
+        title="Today"
+        subtitle={new Intl.DateTimeFormat("en-US", {
+          dateStyle: "full",
+          timeZone: "UTC",
+        }).format(new Date(`${date}T00:00:00Z`))}
+      >
         <WeekNav
           period="day"
-          label={new Intl.DateTimeFormat("en-US", {
-            dateStyle: "medium",
-            timeZone: "UTC",
-          }).format(new Date(`${date}T00:00:00Z`))}
+          label={weekday(date)}
           isCurrentWeek={date === today}
           onPrevious={() => go(shifted(-1))}
           onNext={() => go(shifted(1))}
           onToday={() => go(today)}
         />
-        <Button
-          icon="add"
-          aria-keyshortcuts="N"
-          onClick={() => {
-            setQuery("");
-            setProblem(null);
-            setAdding(true);
-          }}
+        <div
+          className={styles.weekStrip}
+          role="group"
+          aria-label="Days this week"
         >
-          Add food
-        </Button>
-      </header>
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          <h2>Nutrition</h2>
-          <CaloriesCard
-            kcal={Math.round(day.eaten.kcal)}
-            target={day.target ?? 0}
-            planned={Math.round(day.planned.kcal)}
-            macros={{
-              carbs: Math.round(carbs.eaten),
-              protein: Math.round(protein.eaten),
-              fat: Math.round(fat.eaten),
-            }}
-            targets={{
-              carbs: carbs.target ?? 0,
-              protein: protein.target ?? 0,
-              fat: fat.target ?? 0,
-            }}
-          />
-          {day.projected !== undefined && (
-            <p className={styles.projected}>
-              Projected {Math.round(day.projected)} kcal
-            </p>
-          )}
-          {week.target ? (
-            <section className={styles.trend}>
-              <h2>This week</h2>
-              <ColumnChart days={chart} target={week.target} />
-            </section>
-          ) : null}
+          {weekDays(isoWeek).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={date === value}
+              onClick={() => go(value)}
+            >
+              <span>{weekday(value)}</span>
+              <b>{Number(value.slice(-2))}</b>
+            </button>
+          ))}
         </div>
+        <Button variant="ghost" icon="search" onClick={openPicker}>
+          Search foods and recipes
+        </Button>
+      </PageHeader>
+      <CaloriesCard
+        overview
+        kcal={Math.round(day.eaten.kcal)}
+        target={day.target ?? 0}
+        planned={Math.round(day.planned.kcal)}
+        projected={
+          day.projected === undefined ? undefined : Math.round(day.projected)
+        }
+        macros={{
+          carbs: Math.round(carbs.eaten),
+          protein: Math.round(protein.eaten),
+          fat: Math.round(fat.eaten),
+        }}
+        targets={{
+          carbs: carbs.target ?? 0,
+          protein: protein.target ?? 0,
+          fat: fat.target ?? 0,
+        }}
+      />
+      <div className={styles.layout}>
         <section className={styles.meals} aria-labelledby="meals-title">
-          <h2 id="meals-title">Meals</h2>
+          <div className={styles.sectionHeader}>
+            <div>
+              <h2 id="meals-title">Food diary</h2>
+              <p>
+                {entries.length} {entries.length === 1 ? "entry" : "entries"} ·{" "}
+                {Math.round(day.eaten.kcal)} kcal eaten
+              </p>
+            </div>
+            <Button icon="add" aria-keyshortcuts="N" onClick={openPicker}>
+              Add food
+            </Button>
+          </div>
           {problem && (
             <p role="alert" className={styles.alert}>
               {problem}
@@ -248,39 +268,66 @@ export function TodayPage() {
               Nothing planned today. <a href={`/plan/${isoWeek}`}>Plan meals</a>
             </p>
           ) : (
-            <ul className={styles.list}>
-              {entries.map((e) => (
-                <li key={e.id}>
-                  <MealItem
-                    name={e.recipeName}
-                    mealType={e.slot}
-                    kcal={kcalOf(e)}
-                    servings={e.servings}
-                    grams={Boolean(e.ingredientId)}
-                    eatenServings={e.eatenServings ?? undefined}
-                    eaten={!!e.eatenAt}
-                    next={e.id === next}
-                    disabled={saving || date > today}
-                    photo={null}
-                    mosaic={[]}
-                    onToggle={(eaten) =>
-                      eaten
-                        ? e.ingredientId
-                          ? change("POST", e.id)
-                          : setAsking(e)
-                        : change("DELETE", e.id)
-                    }
-                    onActions={() => {
-                      if (saving) return;
-                      setProblem(null);
-                      setEditing(e);
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
+            MealType.options.flatMap((slot) => {
+              const group = slots[slot] ?? [];
+              if (!group.length) return [];
+              const title = slot.slice(0, 1).toUpperCase() + slot.slice(1);
+              return (
+                <div key={slot} className={styles.diaryGroup}>
+                  <Card title={title} headingLevel={3}>
+                    <span className={styles.groupTotal}>
+                      {group.reduce((sum, e) => sum + kcalOf(e), 0)} kcal
+                    </span>
+                    <ul className={styles.list}>
+                      {group.map((e) => (
+                        <li key={e.id}>
+                          <MealItem
+                            grouped
+                            name={e.recipeName}
+                            mealType={e.slot}
+                            kcal={kcalOf(e)}
+                            servings={e.servings}
+                            grams={Boolean(e.ingredientId)}
+                            eatenServings={e.eatenServings ?? undefined}
+                            eaten={!!e.eatenAt}
+                            next={e.id === next}
+                            disabled={saving || date > today}
+                            photo={null}
+                            mosaic={[]}
+                            onToggle={(eaten) =>
+                              eaten
+                                ? e.ingredientId
+                                  ? change("POST", e.id)
+                                  : setAsking(e)
+                                : change("DELETE", e.id)
+                            }
+                            onActions={() => {
+                              if (saving) return;
+                              setProblem(null);
+                              setEditing(e);
+                            }}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                </div>
+              );
+            })
           )}
         </section>
+        <aside className={styles.trend} aria-label="Week and quick add">
+          {week.target ? (
+            <Card title="This week">
+              <ColumnChart days={chart} target={week.target} />
+            </Card>
+          ) : null}
+          <Card title="Quick add">
+            <Button variant="ghost" icon="add" onClick={openPicker}>
+              Open food picker
+            </Button>
+          </Card>
+        </aside>
       </div>
       <RecipePicker
         open={adding}

@@ -7,9 +7,12 @@ import {
   type Source,
 } from "@nutrigo/shared";
 import { useEffect, useState, type ComponentProps } from "react";
+import { SearchField } from "../design-system/atoms/SearchField/index.ts";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { Select } from "../design-system/atoms/Select/index.ts";
 import { ChartTable } from "../design-system/organisms/ChartTable/index.ts";
+import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
+import { FeaturePanel } from "../design-system/organisms/FeaturePanel/index.ts";
 import { NutritionPlot } from "../design-system/organisms/NutritionPlot/index.ts";
 import { IngredientEditor } from "../design-system/organisms/IngredientEditor/index.ts";
 import { IngredientList } from "../design-system/organisms/IngredientList/index.ts";
@@ -130,72 +133,118 @@ function BrowseIngredients() {
 
   return (
     <main>
-      <div className={styles.head}>
-        <div className={styles.title}>
-          <h1>Ingredients</h1>
-          {ingredients && (
-            <p>
-              {ingredients.length}{" "}
-              {ingredients.length === 1 ? "ingredient" : "ingredients"} · values
-              per 100 g
-            </p>
-          )}
-        </div>
-        <div className={styles.actions}>
-          <Button
-            variant="ghost"
-            onClick={() => navigate("/ingredients/new#import")}
-          >
-            Import ingredient
-          </Button>
-          <Button
-            aria-keyshortcuts="N"
-            onClick={() => navigate("/ingredients/new")}
-          >
-            Add ingredient
-          </Button>
-          <Button
-            variant="ghost"
-            aria-pressed={Boolean(selected)}
-            onClick={() => {
-              setSelected(selected ? undefined : []);
-              setCompare(false);
-            }}
-          >
-            Select to compare
-          </Button>
-          {selected && (
-            <Button
-              variant="ghost"
-              disabled={selected.length < 2}
-              onClick={() => setCompare((value) => !value)}
-            >
-              {compare ? "Hide comparison" : "Compare selected"}
-            </Button>
-          )}
-        </div>
-      </div>
-      {editStatus && <p role="alert">{editStatus}</p>}
-      {all.length > 0 && (
-        <NutritionPlot
-          title="Macro triangle"
-          shape="triangle"
-          labels={["Carbs", "Protein", "Fat"]}
-          points={shown.flatMap((item) => {
-            const sum = 4 * (item.carbs + item.protein) + 9 * item.fat;
-            return sum > 0
-              ? [
-                  {
-                    id: item.id,
-                    title: item.name,
-                    href: item.href,
-                    x: (2 * item.protein + 9 * item.fat) / sum,
-                    y: (4 * item.protein) / sum,
-                  },
-                ]
-              : [];
-          })}
+      <PageHeader
+        title="Ingredients"
+        subtitle={
+          ingredients
+            ? `${ingredients.length} ${ingredients.length === 1 ? "ingredient" : "ingredients"} · values per 100 g`
+            : undefined
+        }
+      >
+        <SearchField
+          label="Search ingredients"
+          size="sm"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
         />
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/ingredients/new#import")}
+        >
+          Import ingredient
+        </Button>
+        <Button
+          aria-keyshortcuts="N"
+          onClick={() => navigate("/ingredients/new")}
+        >
+          Add ingredient
+        </Button>
+        <Button
+          variant="ghost"
+          aria-pressed={Boolean(selected)}
+          onClick={() => {
+            setSelected(selected ? undefined : []);
+            setCompare(false);
+          }}
+        >
+          Select to compare
+        </Button>
+        {selected && (
+          <Button
+            variant="ghost"
+            disabled={selected.length < 2}
+            onClick={() => setCompare((value) => !value)}
+          >
+            {compare ? "Hide comparison" : "Compare selected"}
+          </Button>
+        )}
+      </PageHeader>
+      {editStatus && <p role="alert">{editStatus}</p>}
+      {!error && (
+        <FeaturePanel
+          label="Your pantry"
+          title="Your ingredients"
+          media={
+            <NutritionPlot
+              embedded
+              title="Macro triangle · where each ingredient’s kcal come from"
+              shape="triangle"
+              labels={["Carbs", "Protein", "Fat"]}
+              points={shown.flatMap((item) => {
+                const sum = 4 * (item.carbs + item.protein) + 9 * item.fat;
+                return sum > 0
+                  ? [
+                      {
+                        id: item.id,
+                        title: item.name,
+                        href: item.href,
+                        tone:
+                          item.category === "protein"
+                            ? "orange"
+                            : item.category === "veggies"
+                              ? "yellow"
+                              : item.category === "grains"
+                                ? "green"
+                                : "grey",
+                        x: (2 * item.protein + 9 * item.fat) / sum,
+                        y: (4 * item.protein) / sum,
+                      },
+                    ]
+                  : [];
+              })}
+            />
+          }
+          metrics={[
+            { label: "Ingredients", value: all.length },
+            {
+              label: "Imported",
+              value: all.filter((item) => item.source !== null).length,
+            },
+            {
+              label: "Categories",
+              value: new Set(all.map((item) => item.category)).size,
+            },
+            {
+              label: "High protein",
+              value: all.filter((item) => item.protein100g >= 20).length,
+            },
+          ]}
+        >
+          {shown.length > 0 && (
+            <div className={styles.pantry}>
+              <b>Highest protein per 100 g</b>
+              {[...shown]
+                .sort((a, b) => b.protein - a.protein)
+                .slice(0, 3)
+                .map((item) => (
+                  <div key={item.id}>
+                    <span>{item.name}</span>
+                    <strong>{Math.round(item.protein)} g</strong>
+                  </div>
+                ))}
+            </div>
+          )}
+        </FeaturePanel>
       )}
       {compare && (
         <ChartTable
@@ -227,6 +276,7 @@ function BrowseIngredients() {
         </div>
       ) : (
         <IngredientList
+          searchInHeader
           ingredients={shown}
           counts={counts}
           loading={ingredients === null}

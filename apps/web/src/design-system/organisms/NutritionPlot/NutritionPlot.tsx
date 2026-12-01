@@ -5,15 +5,31 @@ type Props = {
   title: string;
   shape: "triangle" | "scatter";
   labels: string[];
-  points: { id: number; title: string; href: string; x: number; y: number }[];
+  points: {
+    id: number;
+    title: string;
+    href: string;
+    x: number;
+    y: number;
+    tone?: "green" | "yellow" | "orange" | "grey";
+  }[];
+  embedded?: boolean;
 };
 
-export function NutritionPlot({ title, shape, labels, points }: Props) {
-  return (
-    <Card title={title}>
+export function NutritionPlot({
+  title,
+  shape,
+  labels,
+  points,
+  embedded,
+}: Props) {
+  const plot = (
+    <>
       {points.length ? (
-        <figure className={styles.figure}>
-          <div className={styles.area}>
+        <figure
+          className={`${styles.figure} ${embedded ? styles.embedded : ""}`}
+        >
+          <div className={`${styles.area} ${styles[shape]}`}>
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
@@ -26,10 +42,10 @@ export function NutritionPlot({ title, shape, labels, points }: Props) {
                 <path d="M 0 0 V 100 H 100 M 0 25 H 100 M 0 50 H 100 M 0 75 H 100 M 25 0 V 100 M 50 0 V 100 M 75 0 V 100" />
               )}
             </svg>
-            {points.map(({ id, title, href, x, y }) => (
+            {points.map(({ id, title, href, x, y, tone = "green" }) => (
               <span
                 key={id}
-                className={styles.point}
+                className={`${styles.point} ${styles[tone]}`}
                 style={{ left: `${x * 100}%`, bottom: `${y * 100}%` }}
               >
                 <a href={href} title={title} aria-label={title} />
@@ -45,6 +61,14 @@ export function NutritionPlot({ title, shape, labels, points }: Props) {
       ) : (
         <p>No nutrition data to plot.</p>
       )}
-    </Card>
+    </>
+  );
+  return embedded ? (
+    <div>
+      <p className={styles.label}>{title}</p>
+      {plot}
+    </div>
+  ) : (
+    <Card title={title}>{plot}</Card>
   );
 }

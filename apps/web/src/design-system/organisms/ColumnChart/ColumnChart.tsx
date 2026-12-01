@@ -11,7 +11,7 @@ export type ChartDay = {
   status: "eaten" | "planned" | "none";
 };
 
-type Props = { days: ChartDay[]; target: number };
+type Props = { days: ChartDay[]; target: number; ribbon?: boolean };
 
 const W = 360;
 const H = 200;
@@ -26,7 +26,7 @@ const y = (v: number) => TOP + (H - TOP - B) * (1 - v / MAX);
 const overText = (d: ChartDay, target: number) =>
   d.kcal > target ? ` ▲ +${d.kcal - target} over` : "";
 
-export function ColumnChart({ days, target }: Props) {
+export function ColumnChart({ days, target, ribbon }: Props) {
   const n = useNumber();
   const [view, setView] = useState<"chart" | "table">("chart");
   const [tip, setTip] = useState<number | null>(null);
@@ -34,6 +34,58 @@ export function ColumnChart({ days, target }: Props) {
   const tipDay = tip === null ? undefined : days[tip];
   const empty = days.every((d) => d.status === "none");
 
+  if (ribbon) {
+    const max = Math.max(100, target, ...days.map(({ kcal }) => kcal)) * 1.15;
+    const height = 156;
+    const baseline = 123;
+    const ordinate = (kcal: number) => baseline - (kcal / max) * 96;
+    const points = days.map((d, index) => ({
+      ...d,
+      x: 26 + index * 51,
+      y: ordinate(d.kcal),
+    }));
+    const line = points.map(({ x, y }) => `${x},${y}`).join(" ");
+    return (
+      <div className={styles.ribbon}>
+        <p>Energy ribbon · planned kcal per day</p>
+        <svg
+          viewBox={`0 0 ${W} ${height}`}
+          role="img"
+          aria-label={points
+            .map(({ day, kcal }) => `${day}: ${n(kcal)} kcal`)
+            .join(", ")}
+        >
+          {target > 0 && (
+            <line
+              className={styles.goalLine}
+              x1="0"
+              x2={W}
+              y1={ordinate(target)}
+              y2={ordinate(target)}
+            />
+          )}
+          {points.length > 0 && (
+            <polygon
+              className={styles.ribbonFill}
+              points={`${points[0]!.x},${baseline} ${line} ${points.at(-1)!.x},${baseline}`}
+            />
+          )}
+          <polyline className={styles.ribbonLine} points={line} />
+          {points.map(({ day, kcal, x, y }) => (
+            <g key={day}>
+              <circle className={styles.ribbonDot} cx={x} cy={y} r="4" />
+              <text x={x} y={y - 10} textAnchor="middle">
+                {n(kcal)}
+              </text>
+              <text x={x} y={height - 8} textAnchor="middle">
+                {day}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    );
+  }
   return (
     <div className={styles.root}>
       <div className={styles.toggle} role="group" aria-label="View">

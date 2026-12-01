@@ -79,7 +79,7 @@ export function Workspace({ commands, ...shell }: Props) {
     }));
   return (
     <>
-      <AppShell {...shell} onCommands={show} />
+      <AppShell {...shell} proposal onCommands={show} />
       {open && (
         <SearchPicker
           title="Search and commands"

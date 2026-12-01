@@ -327,7 +327,9 @@ test("SPEC-005 AC-11: the phone list is grouped, has progress and a sticky Add i
   await request.post(`${LIST}/generate`, { data: { mode: "regenerate" } });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/groceries/${W}`);
-  await expect(page.getByText("0 of 2")).toBeVisible();
+  const progress = page.getByRole("progressbar", { name: "Shopping progress" });
+  await expect(progress).toHaveAttribute("aria-valuenow", "0");
+  await expect(progress).toHaveAttribute("aria-valuemax", "2");
   await expect(page.getByRole("heading", { name: /Grains/i })).toBeVisible();
   // The checkbox sits in a 44 px label (Checkbox atom); that label is the tap target.
   await expectTapTargets(

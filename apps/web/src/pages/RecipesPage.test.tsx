@@ -201,27 +201,26 @@ describe("RecipesPage", () => {
     stubFetch();
     const { unmount } = render(<RecipesPage />);
     await screen.findByRole("link", { name: /Porridge/ });
-    const grid = () =>
-      screen.getByRole<HTMLInputElement>("radio", { name: "Grid view" });
-    expect(grid().checked).toBe(false);
-
-    fireEvent.click(grid());
-    expect(grid().checked).toBe(true);
-    expect(localStorage.getItem("nutrigo.recipes.view")).toBe("grid");
+    const list = () =>
+      screen.getByRole<HTMLInputElement>("radio", { name: "List view" });
+    expect(list().checked).toBe(false);
+    fireEvent.click(list());
+    expect(list().checked).toBe(true);
+    expect(localStorage.getItem("nutrigo.recipes.view")).toBe("list");
 
     unmount();
     render(<RecipesPage />);
     await screen.findByRole("link", { name: /Porridge/ });
-    expect(grid().checked).toBe(true);
+    expect(list().checked).toBe(true);
   });
 
-  it("falls back to the list view on an unknown stored value", async () => {
+  it("falls back to the proposal grid on an unknown stored value", async () => {
     localStorage.setItem("nutrigo.recipes.view", "table");
     stubFetch();
     render(<RecipesPage />);
     await screen.findByRole("link", { name: /Porridge/ });
     expect(
-      screen.getByRole<HTMLInputElement>("radio", { name: "List view" })
+      screen.getByRole<HTMLInputElement>("radio", { name: "Grid view" })
         .checked,
     ).toBe(true);
   });

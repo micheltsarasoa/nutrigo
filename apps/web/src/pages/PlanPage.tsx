@@ -15,7 +15,12 @@ import {
 import { useEffect, useState } from "react";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { WeekNav } from "../design-system/molecules/WeekNav/index.ts";
-import { KpiCard } from "../design-system/molecules/KpiCard/index.ts";
+import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
+import { FeaturePanel } from "../design-system/organisms/FeaturePanel/index.ts";
+import {
+  ColumnChart,
+  type ChartDay,
+} from "../design-system/organisms/ColumnChart/index.ts";
 import { GroceryPreview } from "../design-system/organisms/GroceryPreview/index.ts";
 import { MealActionsMenu } from "../design-system/organisms/MealActionsMenu/index.ts";
 import { MealPlanGrid } from "../design-system/organisms/MealPlanGrid/index.ts";
@@ -55,7 +60,13 @@ const send = (method: string, url: string, body?: unknown) =>
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-export function PlanPage({ isoWeek }: { isoWeek?: string }) {
+export function PlanPage({
+  isoWeek,
+  target = 0,
+}: {
+  isoWeek?: string;
+  target?: number;
+}) {
   // Local date, so the highlighted day changes at the owner's midnight.
   const today = new Date().toLocaleDateString("en-CA");
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -89,6 +100,19 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
   const day = days.includes(selected) ? selected : (days[0] ?? today);
   const entries =
     plan?.days.flatMap((d) => Object.values(d.slots).flat()) ?? [];
+
+  const chart: ChartDay[] = days.map((date) => {
+    const slots = plan?.days.find((d) => d.date === date)?.slots;
+    const kcal = Math.round(plannedKcal(Object.values(slots ?? {}).flat()));
+    return {
+      day: label(date).split(" ")[0]!,
+      kcal,
+      status: kcal ? "planned" : "none",
+    };
+  });
+  const onTarget = chart.filter(
+    ({ kcal }) => target > 0 && Math.abs(kcal - target) <= target * 0.05,
+  ).length;
 
   useEffect(() => {
     if (!isoWeek) return;
@@ -165,8 +189,10 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
 
   return (
     <main>
-      <div className={styles.head}>
-        <h1>Meal plan</h1>
+      <PageHeader
+        title="Meal plan"
+        subtitle={isoWeek ? `Week ${Number(isoWeek.slice(-2))}` : undefined}
+      >
         {isoWeek && (
           <WeekNav
             label={weekLabel(isoWeek)}
@@ -196,30 +222,55 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
         >
           Add meal
         </Button>
-        <Button
-          variant="ghost"
-          loading={saving}
-          disabled={!isoWeek || !plan}
-          onClick={loadSuggestions}
-        >
-          Fill gaps
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={!entries.length}
-          onClick={() => showGroceries(true)}
-        >
-          Build grocery list
-        </Button>
-      </div>
-      {plan?.isoWeek === isoWeek && entries.length > 0 && (
-        <div className={styles.summary}>
-          <KpiCard label="Meals planned" value={String(entries.length)} />
-          <KpiCard
-            label="Planned kcal per day"
-            value={String(Math.round(plannedKcal(entries) / 7))}
-          />
-        </div>
+      </PageHeader>
+      {isoWeek && !error && (
+        <FeaturePanel
+          label={`Week ${Number(isoWeek.slice(-2))} · ${weekLabel(isoWeek)}`}
+          title={
+            entries.length && target
+              ? `${onTarget} of 7 days on target`
+              : "Planning the week"
+          }
+          media={<ColumnChart days={chart} target={target} ribbon />}
+          metrics={[
+            {
+              label: "Avg / day",
+              value: `${Math.round(plannedKcal(entries) / 7)} kcal`,
+            },
+            { label: "Meals planned", value: entries.length },
+            { label: "Daily goal", value: target ? `${target} kcal` : "—" },
+            {
+              label: "Days planned",
+              value: chart.filter(({ kcal }) => kcal > 0).length,
+            },
+          ]}
+          footer={
+            <>
+              <span>
+                {target > 0
+                  ? "Days within 5% of the daily goal count as on target."
+                  : "Set daily targets to compare your planned meals."}
+              </span>
+              <div className={styles.panelActions}>
+                <Button
+                  variant="ghost"
+                  loading={saving}
+                  disabled={!isoWeek || !plan}
+                  onClick={loadSuggestions}
+                >
+                  Fill gaps
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={!entries.length}
+                  onClick={() => showGroceries(true)}
+                >
+                  Build grocery list
+                </Button>
+              </div>
+            </>
+          }
+        />
       )}
       {groceries && (
         <GroceryPreview
@@ -323,6 +374,7 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
           {problem}
         </p>
       )}
+      <h2 className={styles.board}>Week board</h2>
       <MealPlanGrid
         plan={plan ?? { isoWeek: isoWeek ?? "", days: [] }}
         today={today}

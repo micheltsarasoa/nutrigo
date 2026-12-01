@@ -96,3 +96,7 @@
   background: var(--color-neutral-subtle);
   color: var(--color-neutral-ink);
 }
+
+:global([data-design="proposal"]) .button {
+  border-radius: var(--radius-pill);
+}

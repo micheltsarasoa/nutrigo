@@ -97,6 +97,8 @@ const APPROVED = [
   "organism/searchpicker",
   "organism/grocerypreview",
   "organism/nutritionplot",
+  "molecule/pageheader",
+  "organism/featurepanel",
 ];
 
 for (const slug of APPROVED) {

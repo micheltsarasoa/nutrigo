@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { IconName } from "../../atoms/Icon/index.ts";
+import { Icon } from "../../atoms/Icon/index.ts";
 import { IconButton } from "../../atoms/IconButton/index.ts";
 import { Logo } from "../../atoms/Logo/index.ts";
 import { NavLink } from "../../atoms/NavLink/index.ts";
@@ -23,6 +24,8 @@ type Props = {
   onCommands?: () => void;
   /** The settings dialog is open: the button gets aria-expanded="true". */
   settingsOpen?: boolean;
+  proposal?: boolean;
+  sidebarDetails?: ReactNode;
   /** The page. Each page renders its own <main>, so the shell never nests one. */
   children: ReactNode;
 };
@@ -38,6 +41,8 @@ export function AppShell({
   onSettings,
   onCommands,
   settingsOpen,
+  proposal,
+  sidebarDetails,
   children,
 }: Props) {
   const variant = layout === "tabs" ? "tab" : "sidebar";
@@ -68,42 +73,80 @@ export function AppShell({
       </ul>
     </nav>
   );
-  const commandsButton = onCommands && (
-    <IconButton
-      icon="search"
-      label="Search and commands"
-      aria-haspopup="dialog"
-      aria-keyshortcuts="Control+K Meta+K"
-      onClick={onCommands}
-    />
-  );
+  const commandsProps = {
+    "aria-haspopup": "dialog" as const,
+    "aria-keyshortcuts": "Control+K Meta+K",
+    onClick: onCommands,
+  };
+  const commandsButton =
+    onCommands &&
+    (proposal && layout === "sidebar" ? (
+      <div className={styles.commandsWrap}>
+        <button className={styles.commands} type="button" {...commandsProps}>
+          <Icon name="search" size="sm" />
+          Search and commands
+        </button>
+        <kbd aria-hidden="true">Ctrl K</kbd>
+      </div>
+    ) : (
+      <IconButton
+        icon="search"
+        label="Search and commands"
+        {...commandsProps}
+      />
+    ));
   const page = <div className={styles.page}>{children}</div>;
+  const skin = proposal ? styles.proposal : "";
 
   return layout === "sidebar" ? (
-    <div className={`${styles.shell} ${styles.sidebar}`}>
+    <div
+      className={`${styles.shell} ${styles.sidebar} ${skin}`}
+      data-design={proposal ? "proposal" : undefined}
+    >
       {/* The banner landmark, so the lockup isn't content outside every landmark. */}
       <header className={styles.side}>
         <div className={styles.brand}>
-          <Logo wordmark />
+          <Logo wordmark orbit={proposal} />
         </div>
         {nav}
-        {commandsButton}
-        {settingsButton && (
-          <div className={styles.settings}>{settingsButton}</div>
+        {proposal ? (
+          <div className={styles.sidebarDetails}>
+            {sidebarDetails}
+            {commandsButton}
+            {settingsButton}
+          </div>
+        ) : (
+          <>
+            {commandsButton}
+            {settingsButton && (
+              <div className={styles.settings}>{settingsButton}</div>
+            )}
+          </>
         )}
       </header>
       {page}
     </div>
   ) : (
-    <div className={`${styles.shell} ${styles.tabs}`}>
-      {(settingsButton || commandsButton) && (
-        <header className={styles.topbar}>
+    <div
+      className={`${styles.shell} ${styles.tabs} ${skin}`}
+      data-design={proposal ? "proposal" : undefined}
+    >
+      {proposal ? (
+        <header className={styles.compactBar}>
+          {nav}
           {commandsButton}
           {settingsButton}
         </header>
+      ) : (
+        (settingsButton || commandsButton) && (
+          <header className={styles.topbar}>
+            {commandsButton}
+            {settingsButton}
+          </header>
+        )
       )}
       {page}
-      <div className={styles.tabbar}>{nav}</div>
+      {!proposal && <div className={styles.tabbar}>{nav}</div>}
     </div>
   );
 }

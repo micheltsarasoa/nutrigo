@@ -1,6 +1,29 @@
 import { expect, test } from "@playwright/test";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./helpers.ts";
 
+test("the proposal's nutrition panel precedes the diary and weekly sidebar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const hero = page.getByRole("region", { name: "Calories & macros" });
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveCSS("border-top-left-radius", "32px");
+  await expect(hero).toHaveCSS("background-image", /radial-gradient/);
+  const diary = page.getByRole("region", { name: "Food diary" });
+  const trend = page.getByRole("complementary", { name: "Week and quick add" });
+  await expect(diary).toBeVisible();
+  await expect(trend).toBeVisible();
+  const [overviewBox, diaryBox, trendBox] = await Promise.all([
+    hero.boundingBox(),
+    diary.boundingBox(),
+    trend.boundingBox(),
+  ]);
+  expect(overviewBox!.y + overviewBox!.height).toBeLessThan(diaryBox!.y);
+  expect(trendBox!.x).toBeGreaterThan(diaryBox!.x + diaryBox!.width);
+  await expectNoHorizontalScroll(page);
+});
+
 test("SPEC-009 AC-1: the six desktop pages are reachable by keyboard at 1440 px", async ({
   page,
 }) => {

@@ -1,4 +1,8 @@
-import { lazy, Suspense } from "react";
+import { Targets } from "@nutrigo/shared";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Card } from "./design-system/atoms/Card/index.ts";
+import { Pill } from "./design-system/atoms/Pill/index.ts";
+import { Segmented } from "./design-system/atoms/Segmented/index.ts";
 import type { NavItem } from "./design-system/organisms/AppShell/index.ts";
 import { Workspace } from "./design-system/templates/Workspace/Workspace.tsx";
 import { SettingsDialog } from "./design-system/organisms/SettingsDialog/index.ts";
@@ -14,6 +18,8 @@ import { TargetsPage } from "./pages/TargetsPage.tsx";
 import { LocaleProvider } from "./locale.tsx";
 import { useSettings } from "./use-settings.ts";
 import { navigate } from "./router.ts";
+import { useTheme, type Theme } from "./theme.ts";
+import styles from "./app.module.css";
 
 // Dev and preview builds only (ADR-0006). In production this is a constant false,
 // so the bundler drops the playground chunk entirely.
@@ -25,11 +31,20 @@ const PlaygroundPage =
 // frontend.md §6. Plan and Groceries take an optional ISO week (2026-W40).
 const NAV: NavItem[] = [
   { href: "/", icon: "dashboard", label: "Today" },
-  { href: "/plan", icon: "calendar", label: "Plan" },
+  { href: "/plan", icon: "calendar", label: "Meal plan" },
   { href: "/recipes", icon: "menu", label: "Recipes" },
   { href: "/ingredients", icon: "carbs", label: "Ingredients" },
   { href: "/groceries", icon: "items", label: "Groceries" },
-  { href: "/targets", icon: "time", label: "Targets" },
+  { href: "/targets", icon: "settings", label: "Targets & settings" },
+];
+const THEMES: readonly {
+  value: Theme;
+  label: string;
+  icon: "system" | "sun" | "moon";
+}[] = [
+  { value: "auto", label: "Match system", icon: "system" },
+  { value: "light", label: "Light", icon: "sun" },
+  { value: "dark", label: "Dark", icon: "moon" },
 ];
 const ROUTES: [RegExp, string][] = [
   [/^\/$/, "Today"],
@@ -62,6 +77,18 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
 
 function ProductApp({ path, wide }: { path: string; wide: boolean }) {
   const { locale, shellProps, dialogProps } = useSettings();
+  const { theme, setTheme } = useTheme();
+  const [targets, setTargets] = useState<Targets | null>();
+  useEffect(() => {
+    const controller = new AbortController();
+    if (wide)
+      void fetch("/api/targets", { signal: controller.signal })
+        .then(async (res) => {
+          if (res.ok) setTargets(Targets.nullable().parse(await res.json()));
+        })
+        .catch(() => {});
+    return () => controller.abort();
+  }, [wide]);
   const isIngredients = INGREDIENTS_PATH.test(path);
   const recipeEdit = RECIPE_EDIT_PATH.exec(path);
   const recipe = RECIPE_PATH.exec(path);
@@ -73,12 +100,10 @@ function ProductApp({ path, wide }: { path: string; wide: boolean }) {
   return (
     <LocaleProvider value={locale ?? null}>
       <Workspace
-        items={wide ? NAV : NAV.filter(({ href }) => href !== "/ingredients")}
+        items={NAV}
         current={
           isIngredients
-            ? wide
-              ? path
-              : "/recipes"
+            ? path
             : recipeEdit || recipe
               ? "/recipes"
               : title
@@ -109,6 +134,45 @@ function ProductApp({ path, wide }: { path: string; wide: boolean }) {
           },
         ]}
         layout={wide ? "sidebar" : "tabs"}
+        sidebarDetails={
+          <>
+            {targets !== undefined && (
+              <div className={styles.targetSummary}>
+                <Card title="Saved daily targets">
+                  {targets ? (
+                    <>
+                      <p className={styles.targetValue}>
+                        {new Intl.NumberFormat(locale).format(targets.kcal)}{" "}
+                        <small>kcal</small>
+                      </p>
+                      <div className={styles.targetMacros}>
+                        {targets.carbs != null && (
+                          <Pill variant="yellow">{targets.carbs} g carbs</Pill>
+                        )}
+                        {targets.protein != null && (
+                          <Pill variant="orange">
+                            {targets.protein} g protein
+                          </Pill>
+                        )}
+                        {targets.fat != null && (
+                          <Pill variant="grey">{targets.fat} g fat</Pill>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <a href="/targets">Set daily targets</a>
+                  )}
+                </Card>
+              </div>
+            )}
+            <Segmented
+              label="Theme"
+              options={THEMES}
+              value={theme}
+              onChange={setTheme}
+            />
+          </>
+        }
         {...shellProps}
       >
         {isIngredients ? (
@@ -120,7 +184,7 @@ function ProductApp({ path, wide }: { path: string; wide: boolean }) {
         ) : path === "/recipes" ? (
           <RecipesPage />
         ) : plan ? (
-          <PlanPage key={plan[1]} isoWeek={plan[1]} />
+          <PlanPage key={plan[1]} isoWeek={plan[1]} target={targets?.kcal} />
         ) : insights ? (
           <GroceryInsightsPage isoWeek={insights[1]!} />
         ) : groceries ? (
@@ -132,7 +196,7 @@ function ProductApp({ path, wide }: { path: string; wide: boolean }) {
         ) : path === "/" ? (
           <TodayPage />
         ) : path === "/targets" ? (
-          <TargetsPage />
+          <TargetsPage onTargetsChange={setTargets} />
         ) : title ? (
           <Placeholder title={title} />
         ) : (

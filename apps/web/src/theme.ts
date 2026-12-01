@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const key = "nutrigo.theme";
 export type Theme = "auto" | "light" | "dark";
@@ -17,8 +17,24 @@ export function initializeTheme() {
   document.documentElement.dataset.theme = storedTheme();
 }
 
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function appliedTheme(): Theme {
+  const value = document.documentElement.dataset.theme;
+  return value === "light" || value === "dark" || value === "auto"
+    ? value
+    : storedTheme();
+}
+
 export function useTheme() {
-  const [theme, setTheme] = useState(storedTheme);
+  const theme = useSyncExternalStore(subscribe, appliedTheme);
   return {
     theme,
     setTheme: (value: Theme) => {
@@ -28,7 +44,7 @@ export function useTheme() {
       } catch {
         /* Applies for this visit. */
       }
-      setTheme(value);
+      for (const listener of listeners) listener();
     },
   };
 }

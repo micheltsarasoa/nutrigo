@@ -41,3 +41,26 @@
 
   gap: var(--space-3);
 }
+
+.orbit {
+  --logo-size: var(--proposal-size-mark);
+}
+
+.orbit .wordmark {
+  font-family: var(--proposal-font-display);
+}
+
+.tile {
+  fill: var(--proposal-color-tile);
+}
+
+.track {
+  fill: none;
+  stroke: var(--color-green-base);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.dot {
+  fill: var(--color-neutral-surface);
+}

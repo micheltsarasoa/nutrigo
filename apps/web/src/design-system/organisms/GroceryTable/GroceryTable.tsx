@@ -95,11 +95,13 @@ export function GroceryTable({
 
   return (
     <section className={styles.table} aria-label={`Grocery list, ${weekLabel}`}>
-      <div className={styles.kpis}>
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} />
-        ))}
-      </div>
+      {kpis.length > 0 && (
+        <div className={styles.kpis}>
+          {kpis.map((k) => (
+            <KpiCard key={k.label} {...k} />
+          ))}
+        </div>
+      )}
 
       {allBought && (
         <div className={styles.empty}>

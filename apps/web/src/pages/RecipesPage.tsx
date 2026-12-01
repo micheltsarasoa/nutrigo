@@ -2,7 +2,10 @@
 // recipes. The page fetches; RecipeList stays props-only.
 import { type MealType, type RecipeSort, RecipeSummary } from "@nutrigo/shared";
 import { useEffect, useState } from "react";
+import { SearchField } from "../design-system/atoms/SearchField/index.ts";
 import { Button } from "../design-system/atoms/Button/index.ts";
+import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
+import { FeaturePanel } from "../design-system/organisms/FeaturePanel/index.ts";
 import { RecipeList } from "../design-system/organisms/RecipeList/index.ts";
 import { NutritionPlot } from "../design-system/organisms/NutritionPlot/index.ts";
 import { navigate } from "../router.ts";
@@ -17,9 +20,9 @@ type View = "list" | "grid";
 // AC-7: remembered on this device. Storage can be missing or blocked.
 function storedView(): View {
   try {
-    return localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid";
   } catch {
-    return "list";
+    return "grid";
   }
 }
 
@@ -45,8 +48,24 @@ export function RecipesPage() {
   const shown = (recipes ?? []).filter(
     (row) => !favouritesOnly || row.favourite,
   );
-  const maxKcal = Math.max(1, ...shown.map((r) => r.kcalPerServing));
-  const maxProtein = Math.max(1, ...shown.map((r) => r.proteinPerServing ?? 0));
+  const maxKcal = Math.max(700, ...shown.map((r) => r.kcalPerServing));
+  const maxProtein = Math.max(
+    40,
+    ...shown.map((r) => r.proteinPerServing ?? 0),
+  );
+
+  const highProtein = shown.filter(
+    (recipe) => (recipe.proteinPerServing ?? 0) >= 20,
+  );
+  const balanced = highProtein.filter(
+    (recipe) => recipe.kcalPerServing >= 300 && recipe.kcalPerServing <= 700,
+  );
+  const average = shown.length
+    ? Math.round(
+        shown.reduce((sum, recipe) => sum + recipe.kcalPerServing, 0) /
+          shown.length,
+      )
+    : 0;
 
   async function favourite(ids: number[], value: boolean) {
     setFavouriteError(false);
@@ -99,61 +118,113 @@ export function RecipesPage() {
 
   return (
     <main>
-      <div className={styles.head}>
-        <h1>Recipes</h1>
+      <PageHeader
+        title="Recipes"
+        subtitle={
+          recipes
+            ? `${recipes.length} ${recipes.length === 1 ? "recipe" : "recipes"}`
+            : undefined
+        }
+      >
+        <SearchField
+          label="Search recipes"
+          size="sm"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
         <a href="/ingredients" className={styles.link}>
           Ingredients
         </a>
-      </div>
-      {recipes && recipes.length > 0 && (
-        <>
-          <div className={styles.controls}>
-            <Button
-              variant="ghost"
-              aria-pressed={favouritesOnly}
-              onClick={() => setFavouritesOnly((value) => !value)}
-            >
-              Favourites
-            </Button>
-            <Button
-              variant="ghost"
-              aria-pressed={Boolean(selected)}
-              onClick={() => setSelected(selected ? undefined : [])}
-            >
-              Select recipes
-            </Button>
-            {selected && (
-              <Button
-                variant="ghost"
-                disabled={!selected.length}
-                onClick={() => void favourite(selected, true)}
-              >
-                Favourite selected
-              </Button>
-            )}
-          </div>
-          <NutritionPlot
-            title="Macro map"
-            shape="scatter"
-            labels={[
-              `Calories up to ${Math.round(maxKcal)} kcal`,
-              `Protein up to ${Math.round(maxProtein)} g`,
-            ]}
-            points={shown.flatMap((recipe) =>
-              recipe.proteinPerServing === undefined
-                ? []
-                : [
-                    {
-                      id: recipe.id,
-                      title: `${recipe.name} · ${Math.round(recipe.kcalPerServing)} kcal · ${Math.round(recipe.proteinPerServing)} g protein`,
-                      href: `/recipes/${recipe.id}`,
-                      x: recipe.kcalPerServing / maxKcal,
-                      y: recipe.proteinPerServing / maxProtein,
-                    },
-                  ],
-            )}
-          />
-        </>
+        <Button
+          variant="ghost"
+          aria-pressed={favouritesOnly}
+          onClick={() => setFavouritesOnly((value) => !value)}
+        >
+          Favourites
+        </Button>
+        <Button
+          variant="ghost"
+          aria-pressed={Boolean(selected)}
+          onClick={() => setSelected(selected ? undefined : [])}
+        >
+          Select recipes
+        </Button>
+        {selected && (
+          <Button
+            variant="ghost"
+            disabled={!selected.length}
+            onClick={() => void favourite(selected, true)}
+          >
+            Favourite selected
+          </Button>
+        )}
+        <Button icon="add" onClick={() => navigate("/recipes/new")}>
+          New recipe
+        </Button>
+      </PageHeader>
+      {!error && (
+        <FeaturePanel
+          label="Your recipe library"
+          title={
+            shown.length
+              ? `${balanced.length} of ${shown.length} recipes hit the sweet spot`
+              : "Build your recipe library"
+          }
+          media={
+            <NutritionPlot
+              embedded
+              title="Macro map · kcal vs protein per serving"
+              shape="scatter"
+              labels={[
+                `Calories up to ${Math.round(maxKcal)} kcal`,
+                `Protein up to ${Math.round(maxProtein)} g`,
+              ]}
+              points={shown.flatMap((recipe) =>
+                recipe.proteinPerServing === undefined
+                  ? []
+                  : [
+                      {
+                        id: recipe.id,
+                        title: `${recipe.name} · ${Math.round(recipe.kcalPerServing)} kcal · ${Math.round(recipe.proteinPerServing)} g protein`,
+                        href: `/recipes/${recipe.id}`,
+                        x: recipe.kcalPerServing / maxKcal,
+                        y: recipe.proteinPerServing / maxProtein,
+                        tone:
+                          recipe.mealType === "breakfast"
+                            ? "green"
+                            : recipe.mealType === "lunch"
+                              ? "yellow"
+                              : recipe.mealType === "dinner"
+                                ? "orange"
+                                : "grey",
+                      },
+                    ],
+              )}
+            />
+          }
+          metrics={[
+            { label: "Recipes", value: shown.length },
+            { label: "Avg / serving", value: `${average} kcal` },
+            { label: "High protein", value: highProtein.length },
+            {
+              label: "Favourites",
+              value: shown.filter((recipe) => recipe.favourite).length,
+            },
+          ]}
+        >
+          {shown.length > 0 && (
+            <div className={styles.picks}>
+              {(balanced.length ? balanced : shown)
+                .slice(0, 3)
+                .map((recipe) => (
+                  <div key={recipe.id}>
+                    <span>{recipe.name}</span>
+                    <small>{Math.round(recipe.kcalPerServing)} kcal</small>
+                  </div>
+                ))}
+            </div>
+          )}
+        </FeaturePanel>
       )}
       {favouriteError && <p role="alert">Couldn’t update your favourites.</p>}
       {error ? (
@@ -165,6 +236,7 @@ export function RecipesPage() {
         </div>
       ) : (
         <RecipeList
+          searchInHeader
           recipes={shown.map((r) => ({
             id: r.id,
             href: `/recipes/${r.id}`,

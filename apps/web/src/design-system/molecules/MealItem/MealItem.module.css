@@ -58,3 +58,20 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+.grouped {
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-block-start: thin solid var(--color-neutral-line);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+}
+
+.grouped .thumb {
+  width: var(--size-touch-target);
+}
+
+.grouped .thumb > div,
+.grouped .thumb > img {
+  height: var(--size-touch-target);
+}

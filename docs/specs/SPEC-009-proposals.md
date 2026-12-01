@@ -10,3 +10,7 @@ The six proposals are the visual reference for the local v1.0. This spec extends
 - **AC-6** Preview a target preset, edit macros in grams or percent, use saved energy targets for the week comparison, and restore an earlier version as a new save. Show the real database and backup status in diagnostics. The theme is stored per device and nutrition-source availability in SQLite.
 
 Desktop layouts are validated at 1280 and 1440 px. The shopping workflow is also validated at 390 px. Local quality checks run under ADR-0015. Railway and AI-assisted features have their own later milestones.
+
+## Visual reference
+
+Use the attached `NutriGo _ Proposals.zip` as the layout reference for the six product routes. Its HTML files supply the olive canvas, Bricolage Grotesque display face, orbit mark and dish illustrations. The shared `Workspace`, `PageHeader` and `FeaturePanel` carry those choices into React. The hero content uses the app's saved data. The desktop sidebar shows the saved targets and the phone navigation follows the compact top strip in the archive.
