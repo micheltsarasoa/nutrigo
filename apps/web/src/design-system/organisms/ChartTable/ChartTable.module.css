@@ -2,6 +2,11 @@
   overflow-x: auto;
 }
 
+.scroll:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
 .table {
   border-collapse: collapse;
   width: 100%;
