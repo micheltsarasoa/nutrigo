@@ -252,6 +252,24 @@ describe("POST /items", () => {
         .status,
     ).toBe(400);
   });
+
+  it("replays an offline addition without duplicating it", async () => {
+    const { send, generate, list } = setup();
+    await generate();
+    const input = {
+      label: "Paper towels",
+      category: "others",
+      clientId: "cfa0a6ce-1090-4ee1-8d16-64da86794cea",
+    };
+    const first = await send("POST", `${W}/items`, input);
+    const replay = await send("POST", `${W}/items`, input);
+    expect(first.status).toBe(201);
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).toEqual(await first.json());
+    expect(
+      (await list()).items.filter((item) => item.label === input.label),
+    ).toHaveLength(1);
+  });
 });
 
 describe("PATCH /items (batch, last-write-wins)", () => {

@@ -39,7 +39,7 @@ export function createApp({
   app.route("/api/nutrition", nutritionRoutes(db, now));
   app.route("/api/plans", planRoutes(db, now));
   app.route("/api/recipes", recipeRoutes(db));
-  app.route("/api/settings", settingsRoutes(db));
+  app.route("/api/settings", settingsRoutes(db, version));
   app.route("/api/shopping-lists", shoppingListRoutes(db, now));
   app.route("/api/spending", spendingRoutes(db));
   app.route("/api/targets", targetsRoutes(db));

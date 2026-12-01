@@ -112,7 +112,11 @@ const generate = async (page: import("@playwright/test").Page) => {
   const first = page.getByRole("button", { name: "Generate list" });
   const again = page.getByRole("button", { name: "Regenerate" });
   await expect(first.or(again)).toBeVisible();
-  await ((await first.isVisible()) ? first : again).click();
+  if (await first.isVisible()) await first.click();
+  else {
+    await again.click();
+    await page.getByRole("button", { name: "Update the list" }).click();
+  }
   await expect(page.getByLabel("Mark Oats as bought")).toBeVisible();
 };
 
@@ -144,6 +148,7 @@ test("SPEC-005 AC-5: regenerate keeps ticks and manual items", async ({
   await expect(page.getByText("Tape")).toBeVisible();
   await recipe(request, "Muesli", [[oats.id, 20]], "2026-10-01");
   await page.getByRole("button", { name: "Regenerate" }).click();
+  await page.getByRole("button", { name: "Update the list" }).click();
   await expect(page.getByText("200 g")).toBeVisible();
   await expect(page.getByLabel("Mark Oats as not bought")).toBeVisible();
   await expect(page.getByText("Tape")).toBeVisible();
@@ -194,6 +199,56 @@ test("SPEC-005 AC-6, AC-7: offline changes show at once and sync when back onlin
     (i: { purchasedAt: string | null }) => i.purchasedAt,
   );
   expect(bought).toHaveLength(2);
+});
+
+test("the 390 px list restores unsent changes after the page is closed offline", async ({
+  context,
+  page,
+  request,
+}) => {
+  await seed(request);
+  const generated = await request.post(`${LIST}/generate`, {
+    data: { mode: "regenerate" },
+  });
+  expect(generated.ok()).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/groceries/${W}`);
+  await expect(page.getByRole("button", { name: "Add item" })).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.evaluate(async (url) => {
+    await (await fetch(url)).json();
+  }, LIST);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Add item" }).click();
+  await page
+    .getByRole("textbox", { name: "Name" })
+    .fill("Offline paper towels");
+  await page.getByRole("button", { name: "Save item" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "Mark Offline paper towels as bought" }),
+  ).toBeVisible();
+  await expect(page.getByText(/1 change pending/)).toBeVisible();
+  await page.close();
+  const reopened = await context.newPage();
+  await reopened.setViewportSize({ width: 390, height: 844 });
+  await reopened.goto(`/groceries/${W}`);
+  await expect(
+    reopened.getByRole("checkbox", {
+      name: "Mark Offline paper towels as bought",
+    }),
+  ).toBeVisible();
+  await context.setOffline(false);
+  await expect
+    .poll(async () => {
+      const body = await (await request.get(LIST)).json();
+      return body.items.filter(
+        (item: { label: string }) => item.label === "Offline paper towels",
+      ).length;
+    })
+    .toBe(1);
 });
 
 test("SPEC-005 AC-8: the latest edit wins after an offline conflict", async ({

@@ -292,9 +292,7 @@ describe("0005 ingredient columns", () => {
     cpSync(new URL("./migrations", import.meta.url), old, { recursive: true });
     const journal = join(old, "meta/_journal.json");
     const j = JSON.parse(readFileSync(journal, "utf8"));
-    j.entries = j.entries.filter(
-      (e: { tag: string }) => !e.tag.startsWith("0005"),
-    );
+    j.entries = j.entries.slice(0, 5);
     writeFileSync(journal, JSON.stringify(j));
     const path = join(dir, "old.db");
     const sqlite = new Database(path);

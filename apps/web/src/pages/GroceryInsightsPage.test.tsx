@@ -40,7 +40,10 @@ describe("GroceryInsightsPage", () => {
         name: /Weekly grocery spend, highest in W39 at €71\.00/,
       }),
     ).toBeTruthy();
-    expect(requested).toEqual(["/api/spending?weeks=8"]);
+    expect(requested).toEqual([
+      "/api/spending?weeks=8",
+      "/api/spending/details/2026-W40",
+    ]);
     const kinds = screen
       .getAllByTestId("column")
       .map((c) => c.getAttribute("data-kind"));

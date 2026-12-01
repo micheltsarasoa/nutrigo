@@ -69,7 +69,7 @@ type Draft = Record<Nutrient, string> & {
 const text = (n: number | null | undefined) => (n == null ? "" : String(n));
 const numOrNull = (s: string) => (s === "" ? null : Number(s));
 
-function toDraft(i: IngredientInput | undefined): Draft {
+function toDraft(i: Partial<IngredientInput> | undefined): Draft {
   return {
     name: i?.name ?? "",
     category: i?.category ?? "",
@@ -101,6 +101,7 @@ function toInput(d: Draft) {
 type Props = {
   /** The saved ingredient to edit; leave it out for a new one. */
   ingredient?: IngredientInput & { source: Source };
+  draftIngredient?: Partial<IngredientInput> & { source: Source };
   saving?: boolean;
   /** A save or delete that failed on the server; the input stays as it is. */
   error?: string | null;
@@ -117,6 +118,7 @@ type Props = {
 // titles, which would turn every card into a landmark.
 export function IngredientEditor({
   ingredient,
+  draftIngredient,
   saving = false,
   error,
   usedBy,
@@ -124,7 +126,7 @@ export function IngredientEditor({
   onCancel,
   onDelete,
 }: Props) {
-  const [initial] = useState(() => toDraft(ingredient));
+  const [initial] = useState(() => toDraft(ingredient ?? draftIngredient));
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<"discard" | "delete">("discard");
@@ -174,7 +176,9 @@ export function IngredientEditor({
         <h1 className={styles.title}>
           {ingredient ? "Edit ingredient" : "New ingredient"}
         </h1>
-        <Pill variant="grey">{SOURCES[ingredient?.source ?? "manual"]}</Pill>
+        <Pill variant="grey">
+          {SOURCES[(ingredient ?? draftIngredient)?.source ?? "manual"]}
+        </Pill>
       </div>
 
       <Card>

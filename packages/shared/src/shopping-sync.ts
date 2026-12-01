@@ -1,5 +1,6 @@
 import type { Unit } from "./recipes.ts";
 import type { BuiltItem } from "./shopping.ts";
+import type { ItemPatchBatch } from "./shopping-schema.ts";
 
 // SPEC-005 §7. Items are matched on (ingredientId, unit); manual items have no ingredientId.
 export type ListItem = Omit<BuiltItem, "ingredientId" | "quantity" | "unit"> & {
@@ -12,6 +13,7 @@ export type ListItem = Omit<BuiltItem, "ingredientId" | "quantity" | "unit"> & {
   purchasedAt: string | null;
   updatedAt: string;
   noLongerInPlan?: boolean;
+  atHome?: boolean;
 };
 export type FreshItem = Pick<
   ListItem,
@@ -37,7 +39,9 @@ export function regenerate(old: ListItem[], fresh: FreshItem[]): ListItem[] {
           noLongerInPlan: false,
         },
       ];
-    return o.purchasedAt ? [{ ...o, noLongerInPlan: true }] : [];
+    return o.purchasedAt || o.actualCostCents !== null
+      ? [{ ...o, noLongerInPlan: true }]
+      : [];
   });
   const added = fresh
     .filter((f) => !old.some((o) => same(o, f)))
@@ -55,3 +59,29 @@ export const resolveConflict = (stored: ListItem, incoming: ListItem) =>
   Date.parse(incoming.updatedAt) > Date.parse(stored.updatedAt)
     ? incoming
     : stored;
+
+export function patchShoppingItem<Item extends ListItem>(
+  stored: Item,
+  patch: ItemPatchBatch[number]["patch"],
+  updatedAt: string,
+): Item {
+  const atHome = patch.atHome ?? (patch.purchased ? false : stored.atHome);
+  return {
+    ...stored,
+    atHome,
+    quantity: patch.quantity ?? stored.quantity,
+    actualCostCents: atHome
+      ? null
+      : patch.actualCostCents === undefined
+        ? stored.actualCostCents
+        : patch.actualCostCents,
+    purchasedAt: atHome
+      ? null
+      : patch.purchased === undefined
+        ? stored.purchasedAt
+        : patch.purchased
+          ? updatedAt
+          : null,
+    updatedAt,
+  };
+}

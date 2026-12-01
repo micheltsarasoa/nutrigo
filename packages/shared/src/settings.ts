@@ -7,3 +7,8 @@ export const SettingsInput = z.object({ locale: Locale });
 export type SettingsInput = z.infer<typeof SettingsInput>;
 export const Settings = SettingsInput;
 export type Settings = z.infer<typeof Settings>;
+export const NutritionSources = z.object({
+  ciqual: z.boolean(),
+  off: z.boolean(),
+});
+export type NutritionSources = z.infer<typeof NutritionSources>;

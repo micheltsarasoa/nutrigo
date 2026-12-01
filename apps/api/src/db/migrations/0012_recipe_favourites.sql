@@ -1,0 +1,1 @@
+ALTER TABLE `recipe` ADD `favourite` integer DEFAULT false NOT NULL;

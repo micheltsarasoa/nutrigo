@@ -57,6 +57,13 @@ export function nutritionPerServing(recipe: {
   return n;
 }
 
+export function nutritionPerGram(ingredient: Per100) {
+  return nutritionPerServing({
+    servings: 1,
+    ingredients: [{ ingredient, quantity: 1, unit: "g" }],
+  });
+}
+
 export function scaleQuantities<L extends Line>(
   recipe: { servings: number; ingredients: L[] },
   servings: number,
@@ -78,13 +85,38 @@ export function totalTime(recipe: {
 
 /** 0–10 (PRD Q8). The bonuses and penalties can't leave that range, so there's no clamp. */
 export function healthScore(n: Nutrition, categories: string[]) {
-  let score = 5;
-  if (n.protein >= 20) score += 2;
-  if (n.fibre >= 5) score += 1;
-  if (n.kcal >= 300 && n.kcal <= 700) score += 1;
-  if (new Set(categories).size >= 3) score += 1;
-  if (n.sugars > 15) score -= 1;
-  if (n.sodiumMg > 800) score -= 1;
-  if (n.kcal > 0 && (n.fat * 9) / n.kcal > 0.4) score -= 1;
-  return score;
+  return healthFactors(n, categories).reduce(
+    (score, item) => score + item.points,
+    5,
+  );
+}
+
+export function healthFactors(n: Nutrition, categories: string[]) {
+  return [
+    { label: "At least 20 g of protein", points: 2, applies: n.protein >= 20 },
+    { label: "At least 5 g of fibre", points: 1, applies: n.fibre >= 5 },
+    {
+      label: "Between 300 and 700 kcal",
+      points: 1,
+      applies: n.kcal >= 300 && n.kcal <= 700,
+    },
+    {
+      label: "At least three ingredient categories",
+      points: 1,
+      applies: new Set(categories).size >= 3,
+    },
+    { label: "More than 15 g of sugars", points: -1, applies: n.sugars > 15 },
+    {
+      label: "More than 800 mg of sodium",
+      points: -1,
+      applies: n.sodiumMg > 800,
+    },
+    {
+      label: "More than 40% of energy from fat",
+      points: -1,
+      applies: n.kcal > 0 && (n.fat * 9) / n.kcal > 0.4,
+    },
+  ]
+    .filter(({ applies }) => applies)
+    .map(({ label, points }) => ({ label, points }));
 }

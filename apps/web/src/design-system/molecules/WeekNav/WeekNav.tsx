@@ -29,16 +29,31 @@ export function WeekNav({
       aria-label="Week"
       aria-busy={loading || undefined}
     >
-      <IconButton icon="prev" label="Previous week" onClick={onPrevious} />
+      <IconButton
+        icon="prev"
+        label="Previous week"
+        aria-keyshortcuts="["
+        onClick={onPrevious}
+      />
       <span
         className={`${styles.label} ${loading ? styles.loading : ""}`}
         aria-current={isCurrentWeek ? "date" : undefined}
       >
         {label}
       </span>
-      <IconButton icon="next" label="Next week" onClick={onNext} />
+      <IconButton
+        icon="next"
+        label="Next week"
+        aria-keyshortcuts="]"
+        onClick={onNext}
+      />
       {!isCurrentWeek && (
-        <Button variant="ghost" size="sm" onClick={onToday}>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-keyshortcuts="T"
+          onClick={onToday}
+        >
           This week
         </Button>
       )}

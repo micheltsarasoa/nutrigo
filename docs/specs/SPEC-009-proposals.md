@@ -1,0 +1,12 @@
+# SPEC-009 — NutriGo Proposals
+
+The six proposals are the visual reference for the local v1.0. This spec extends the existing recipes, meal planning, diary, grocery and settings specs.
+
+- **AC-1** Switch between the six desktop pages or open the keyboard command palette. Common UI follows the existing design tokens and atomic design. The workspace template composes its shell and picker.
+- **AC-2** Search CIQUAL by name and Open Food Facts by name or barcode. Review the source and per-100 g values, supply any missing required values, then save explicitly. Manual entry remains available. CIQUAL data comes from [Anses, Table Ciqual 2025, Licence Ouverte Etalab 2.0](https://doi.org/10.57745/RDMHWY). Product data is attributed to [Open Food Facts](https://world.openfoodfacts.org/).
+- **AC-3** Browse recipe nutrition and favourites, preview a portion before adding it, edit ingredient values, compare ingredients, and preview the active recipes affected by a replacement. Replacing an ingredient is atomic. Recipe deletion keeps consumed entries under ADR-0017.
+- **AC-4** Record an ingredient by weight or a recipe by servings. A diary entry for today or a past day is consumed on creation. A future entry is planned. Generate a grocery preview for the whole week or the remaining uneaten meals. Local suggestions fill free slots only after confirmation.
+- **AC-5** Preview the grocery changes, keep purchased items and prices, mark items available at home, and use the store view at 390 px. Queued adds and edits survive closing the tab offline. A repeated add with the same client identifier returns the existing item. Spending reports distinguish actual prices from estimates.
+- **AC-6** Preview a target preset, edit macros in grams or percent, use saved energy targets for the week comparison, and restore an earlier version as a new save. Show the real database and backup status in diagnostics. The theme is stored per device and nutrition-source availability in SQLite.
+
+Desktop layouts are validated at 1280 and 1440 px. The shopping workflow is also validated at 390 px. Local quality checks run under ADR-0015. Railway and AI-assisted features have their own later milestones.

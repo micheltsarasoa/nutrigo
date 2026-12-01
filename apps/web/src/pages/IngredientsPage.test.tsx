@@ -102,6 +102,13 @@ const rowNames = () =>
   within(screen.getByRole("table"))
     .getAllByRole("link")
     .map((a) => a.textContent);
+const findIngredient = async (name: string) =>
+  within(
+    await screen.findByRole("table", {
+      name: "Ingredients, nutrition per 100 g",
+    }),
+  ).findByRole("link", { name });
+
 const cells = (link: HTMLElement) =>
   within(link.closest("tr")!)
     .getAllByRole("cell")
@@ -183,13 +190,13 @@ describe("IngredientsPage /ingredients (list)", () => {
     );
     render(<IngredientsPage path="/ingredients" />);
 
-    const eggLink = await screen.findByRole("link", { name: "Egg" });
+    const eggLink = await findIngredient("Egg");
     expect(eggLink.getAttribute("href")).toBe("/ingredients/7");
     // Oats came first from the API, but the list is by name.
     expect(rowNames()).toEqual(["Egg", "Oats"]);
     // 143.4 kcal rounds to 143; macros keep one decimal.
     expect(cells(eggLink)).toEqual(["Protein", "143", "0.7", "12.6", "9.5"]);
-    const oatsLink = screen.getByRole("link", { name: "Oats" });
+    const oatsLink = await findIngredient("Oats");
     expect(oatsLink.getAttribute("href")).toBe("/ingredients/42");
     expect(cells(oatsLink)).toEqual(["Grains", "389", "66.0", "17.0", "7.0"]);
     expect(screen.getByText("2 ingredients · values per 100 g")).toBeTruthy();
@@ -203,7 +210,7 @@ describe("IngredientsPage /ingredients (list)", () => {
       ),
     );
     render(<IngredientsPage path="/ingredients" />);
-    await screen.findByRole("link", { name: "Oats" });
+    await findIngredient("Oats");
     expect(screen.getByText("Open Food Facts")).toBeTruthy();
     expect(screen.queryByText("Manual")).toBeNull();
   });
@@ -218,7 +225,7 @@ describe("IngredientsPage /ingredients (list)", () => {
       ),
     );
     render(<IngredientsPage path="/ingredients" />);
-    await screen.findByRole("link", { name: "Oats" });
+    await findIngredient("Oats");
 
     type(screen.getByRole("searchbox", { name: "Search ingredients" }), "OAT");
     expect(rowNames()).toEqual(["Oat bran", "Oats"]);
@@ -241,7 +248,7 @@ describe("IngredientsPage /ingredients (list)", () => {
       ),
     );
     render(<IngredientsPage path="/ingredients" />);
-    await screen.findByRole("link", { name: "Oats" });
+    await findIngredient("Oats");
     expect(screen.getByRole("radio", { name: "All 3" })).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Dairy 0" })).toBeTruthy();
 
@@ -267,7 +274,7 @@ describe("IngredientsPage /ingredients (list)", () => {
       ),
     );
     render(<IngredientsPage path="/ingredients" />);
-    await screen.findByRole("link", { name: "Oats" });
+    await findIngredient("Oats");
     expect(rowNames()).toEqual(["Egg", "Oat bran", "Oats"]);
 
     type(select("Sort by"), "kcal");
@@ -298,7 +305,7 @@ describe("IngredientsPage /ingredients (list)", () => {
       ),
     );
     render(<IngredientsPage path="/ingredients" />);
-    await screen.findByRole("link", { name: "Oats" });
+    await findIngredient("Oats");
     expect(screen.getByText("Ciqual")).toBeTruthy();
     expect(screen.getByText("AI estimate")).toBeTruthy();
   });
@@ -322,7 +329,7 @@ describe("IngredientsPage /ingredients (list)", () => {
       ),
     );
     const { container } = render(<IngredientsPage path="/ingredients" />);
-    await screen.findByRole("link", { name: "Oats" });
+    await findIngredient("Oats");
     expect(await axeViolations(container)).toEqual([]);
   });
 });

@@ -24,7 +24,9 @@ export function CheckRow({ item, locale = "fr-FR", onToggle, onOpen }: Props) {
         : `~${formatEUR(item.estCents, locale)}`;
   const amount =
     item.quantity === null ? "–" : `${item.quantity} ${item.unit ?? ""}`.trim();
-  const flag = item.noLongerInPlan ? (
+  const flag = item.atHome ? (
+    <Pill variant="grey">At home</Pill>
+  ) : item.noLongerInPlan ? (
     <Pill variant="orange">No longer in plan</Pill>
   ) : item.pendingSync ? (
     <Pill variant="yellow">Waiting to sync</Pill>

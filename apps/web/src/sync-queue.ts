@@ -1,4 +1,9 @@
-import type { ItemPatchBatch, ShoppingItemInput } from "@nutrigo/shared";
+import {
+  patchShoppingItem,
+  type ItemPatchBatch,
+  type ShoppingItem,
+  type ShoppingItemInput,
+} from "@nutrigo/shared";
 
 // SPEC-005 "Offline sync" (AC-6 to AC-8). Changes are written to the queue first and sent when the
 // network allows; the server resolves each item last-write-wins on updatedAt.
@@ -84,18 +89,58 @@ export function memoryStore(): QueueStore {
 
 const url = (isoWeek: string) => `/api/shopping-lists/${isoWeek}/items`;
 
+export function withPendingItems(items: ShoppingItem[], ops: QueueOp[]) {
+  const rows = new Map(items.map((item) => [item.id, item]));
+  const serverIds = new Map(
+    items.flatMap((item) => (item.clientId ? [[item.clientId, item.id]] : [])),
+  );
+  const ids = new Map<number, number>();
+  for (const op of ops) {
+    if (op.kind === "add") {
+      const existing = op.input.clientId && serverIds.get(op.input.clientId);
+      if (existing) ids.set(op.tempId, existing);
+      else
+        rows.set(op.tempId, {
+          ...op.input,
+          id: op.tempId,
+          ingredientId: null,
+          quantity: op.input.quantity ?? null,
+          unit: op.input.unit ?? null,
+          estCostCents: null,
+          actualCostCents: null,
+          purchasedAt: null,
+          updatedAt: op.updatedAt,
+        });
+    } else {
+      const id = ids.get(op.id) ?? op.id;
+      const previous = rows.get(id);
+      if (!previous) continue;
+      const { patch, updatedAt } = op;
+      rows.set(id, patchShoppingItem(previous, patch, updatedAt));
+    }
+  }
+  return [...rows.values()];
+}
+
 export function createSyncQueue(store: QueueStore, send: Send) {
   async function flushWeek(isoWeek: string, ops: StoredOp[]) {
     let added = 0;
     for (const op of ops) {
       if (op.kind !== "add") continue;
-      const res = await send("POST", url(isoWeek), op.input);
+      // Older pending adds did not carry an id; persist one before contacting the API.
+      const input = {
+        ...op.input,
+        clientId: op.input.clientId ?? crypto.randomUUID(),
+        clientUpdatedAt: op.updatedAt,
+      };
+      if (!op.input.clientId) await store.put({ ...op, input });
+      const res = await send("POST", url(isoWeek), input);
       if (res.status === 404) return { dropped: true, added };
       if (!res.ok) throw new Error(String(res.status));
       const { id } = (await res.json()) as { id: number };
       // Later changes to this item now point at the real id; the add is done.
       for (const o of await store.all())
-        if (o.kind === "patch" && o.id === op.tempId)
+        if (o.kind === "patch" && o.isoWeek === isoWeek && o.id === op.tempId)
           await store.put({ ...o, id });
       await store.remove([op.seq]);
       added++;
@@ -116,25 +161,31 @@ export function createSyncQueue(store: QueueStore, send: Send) {
     return { dropped: false, added };
   }
 
+  async function flush(): Promise<{ ok: true; added: number } | { ok: false }> {
+    try {
+      let added = 0;
+      const weeks = [...new Set((await store.all()).map((o) => o.isoWeek))];
+      for (const week of weeks) {
+        const ops = (await store.all()).filter((o) => o.isoWeek === week);
+        const done = await flushWeek(week, ops);
+        if (done.dropped) await store.remove(ops.map((o) => o.seq));
+        added += done.added;
+      }
+      return { ok: true, added };
+    } catch {
+      return { ok: false };
+    }
+  }
+  let running: ReturnType<typeof flush> | undefined;
   return {
     enqueue: (op: QueueOp) => store.add(op),
     pending: async () => (await store.all()).length,
-    /** Sends every waiting change; on any failure all unsent changes stay queued. */
-    async flush(): Promise<{ ok: true; added: number } | { ok: false }> {
-      try {
-        let added = 0;
-        const weeks = [...new Set((await store.all()).map((o) => o.isoWeek))];
-        for (const week of weeks) {
-          const ops = (await store.all()).filter((o) => o.isoWeek === week);
-          const done = await flushWeek(week, ops);
-          if (done.dropped) await store.remove(ops.map((o) => o.seq));
-          added += done.added;
-        }
-        return { ok: true, added };
-      } catch {
-        return { ok: false };
-      }
-    },
+    forWeek: async (isoWeek: string) =>
+      (await store.all()).filter((op) => op.isoWeek === isoWeek),
+    flush: () =>
+      (running ??= flush().finally(() => {
+        running = undefined;
+      })),
   };
 }
 

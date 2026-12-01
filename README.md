@@ -1,8 +1,18 @@
 # NutriGo
 
-A personal, mobile-first PWA to plan weekly meals, manage recipes, track nutrition and build shopping lists.
+A personal PWA to plan weekly meals, manage recipes, track nutrition and shop offline.
 
-> Status: **Sprint 0: foundations**. No application code yet. See the [roadmap](docs/roadmap.md).
+> Status: **v1.0 release candidate**. The six proposed screens share one workspace. Courses are usable on a phone. See the [roadmap](docs/roadmap.md).
+
+## Run locally
+
+```bash
+npm ci
+npm run dev
+```
+
+For a production-like build, use `docker compose up --build` and open `http://localhost:3000`.
+The [phone access guide](docs/guides/phone-access.md) covers Tailscale and PWA installation.
 
 ## Documentation
 

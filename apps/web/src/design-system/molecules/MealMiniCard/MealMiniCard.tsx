@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, DragEventHandler } from "react";
 import { Pill } from "../../atoms/Pill/index.ts";
 import { PhotoOrPlaceholder } from "../PhotoOrPlaceholder/index.ts";
 import { useNumber } from "../../../locale.tsx";
@@ -11,6 +11,8 @@ type Props = Pick<
   name: string;
   kcalPerServing: number;
   servings: number;
+  grams?: boolean;
+  onDragStart?: DragEventHandler<HTMLButtonElement>;
   /** Opens the meal's actions (move, servings, remove). */
   onOpen: () => void;
 };
@@ -20,6 +22,8 @@ export function MealMiniCard({
   name,
   kcalPerServing,
   servings,
+  grams,
+  onDragStart,
   photo,
   mosaic,
   mealType,
@@ -27,7 +31,13 @@ export function MealMiniCard({
 }: Props) {
   const n = useNumber();
   return (
-    <button type="button" className={styles.card} onClick={onOpen}>
+    <button
+      type="button"
+      className={styles.card}
+      onClick={onOpen}
+      draggable={onDragStart ? true : undefined}
+      onDragStart={onDragStart}
+    >
       <PhotoOrPlaceholder
         photo={photo}
         mosaic={mosaic}
@@ -39,7 +49,11 @@ export function MealMiniCard({
       </span>
       <span className={styles.kcal}>
         {n(Math.round(kcalPerServing * servings))} kcal
-        {servings !== 1 && <Pill variant="outline">{servings} servings</Pill>}
+        {(grams || servings !== 1) && (
+          <Pill variant="outline">
+            {servings} {grams ? "g" : "servings"}
+          </Pill>
+        )}
       </span>
     </button>
   );

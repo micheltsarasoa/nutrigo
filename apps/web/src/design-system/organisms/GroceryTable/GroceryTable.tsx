@@ -145,7 +145,12 @@ export function GroceryTable({
           onChange={(e) => setSort(e.target.value)}
         />
         {onRegenerate && (
-          <Button variant="ghost" size="sm" onClick={onRegenerate}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-keyshortcuts="R"
+            onClick={onRegenerate}
+          >
             Regenerate
           </Button>
         )}

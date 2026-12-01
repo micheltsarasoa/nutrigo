@@ -30,6 +30,12 @@ type Props = {
   onSelectDay: (date: string) => void;
   onAdd: (date: string, slot: MealType) => void;
   onOpenEntry: (entry: MealEntry) => void;
+  onDropEntry?: (
+    entry: MealEntry,
+    date: string,
+    slot: MealType,
+    copy: boolean,
+  ) => void;
   onRetry: () => void;
 };
 
@@ -51,6 +57,7 @@ export function MealPlanGrid({
   onSelectDay,
   onAdd,
   onOpenEntry,
+  onDropEntry,
   onRetry,
 }: Props) {
   const n = useNumber();
@@ -98,7 +105,45 @@ export function MealPlanGrid({
             {plan.days.map((day) => {
               const entries = day.slots[slot];
               return (
-                <div key={day.date} className={styles.cell}>
+                <div
+                  key={day.date}
+                  className={styles.cell}
+                  onDragOver={
+                    onDropEntry
+                      ? (event) => {
+                          if (
+                            event.dataTransfer.types.includes(
+                              "application/x-nutrigo-meal",
+                            )
+                          )
+                            event.preventDefault();
+                        }
+                      : undefined
+                  }
+                  onDrop={
+                    onDropEntry
+                      ? (event) => {
+                          const id = Number(
+                            event.dataTransfer.getData(
+                              "application/x-nutrigo-meal",
+                            ),
+                          );
+                          const entry = plan.days
+                            .flatMap((d) => Object.values(d.slots).flat())
+                            .find((e) => e.id === id);
+                          if (
+                            !entry ||
+                            (!event.altKey &&
+                              entry.date === day.date &&
+                              entry.slot === slot)
+                          )
+                            return;
+                          event.preventDefault();
+                          onDropEntry(entry, day.date, slot, event.altKey);
+                        }
+                      : undefined
+                  }
+                >
                   {entries.length === 0 ? (
                     <MealAddSlot
                       label={`Add ${slot} on ${dow(day.date)}`}
@@ -111,10 +156,22 @@ export function MealPlanGrid({
                         name={e.recipeName}
                         kcalPerServing={e.kcalPerServing}
                         servings={e.servings}
+                        grams={Boolean(e.ingredientId)}
                         photo={null}
                         mosaic={[]}
                         mealType={slot}
                         onOpen={() => onOpenEntry(e)}
+                        onDragStart={
+                          onDropEntry
+                            ? (event) => {
+                                event.dataTransfer.effectAllowed = "copyMove";
+                                event.dataTransfer.setData(
+                                  "application/x-nutrigo-meal",
+                                  String(e.id),
+                                );
+                              }
+                            : undefined
+                        }
                       />
                     ))
                   )}

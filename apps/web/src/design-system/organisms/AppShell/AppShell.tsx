@@ -20,6 +20,7 @@ type Props = {
   label?: string;
   /** Shows the settings IconButton; called when it is pressed. Without it, no button. */
   onSettings?: () => void;
+  onCommands?: () => void;
   /** The settings dialog is open: the button gets aria-expanded="true". */
   settingsOpen?: boolean;
   /** The page. Each page renders its own <main>, so the shell never nests one. */
@@ -35,6 +36,7 @@ export function AppShell({
   layout,
   label = "Main",
   onSettings,
+  onCommands,
   settingsOpen,
   children,
 }: Props) {
@@ -66,6 +68,15 @@ export function AppShell({
       </ul>
     </nav>
   );
+  const commandsButton = onCommands && (
+    <IconButton
+      icon="search"
+      label="Search and commands"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Control+K Meta+K"
+      onClick={onCommands}
+    />
+  );
   const page = <div className={styles.page}>{children}</div>;
 
   return layout === "sidebar" ? (
@@ -76,6 +87,7 @@ export function AppShell({
           <Logo wordmark />
         </div>
         {nav}
+        {commandsButton}
         {settingsButton && (
           <div className={styles.settings}>{settingsButton}</div>
         )}
@@ -84,8 +96,11 @@ export function AppShell({
     </div>
   ) : (
     <div className={`${styles.shell} ${styles.tabs}`}>
-      {settingsButton && (
-        <header className={styles.topbar}>{settingsButton}</header>
+      {(settingsButton || commandsButton) && (
+        <header className={styles.topbar}>
+          {commandsButton}
+          {settingsButton}
+        </header>
       )}
       {page}
       <div className={styles.tabbar}>{nav}</div>

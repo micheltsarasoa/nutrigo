@@ -165,7 +165,7 @@ export function GroceryList({
 
       {onAdd && (
         <div className={styles.add}>
-          <Button icon="add" block onClick={onAdd}>
+          <Button icon="add" block aria-keyshortcuts="A" onClick={onAdd}>
             Add item
           </Button>
         </div>

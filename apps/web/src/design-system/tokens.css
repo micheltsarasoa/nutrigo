@@ -20,6 +20,15 @@
   --color-orange-link-hover: #D9812F;
   --color-orange-soft: #FFC79A;
   --color-red-base: #DC2626;
+  --color-dark-canvas: #0D100A;
+  --color-dark-surface: #151910;
+  --color-dark-raised: #191E13;
+  --color-dark-line: #252B1D;
+  --color-dark-outline: #343C29;
+  --color-dark-ink: #ECF0E2;
+  --color-dark-muted: #A6AE96;
+  --color-dark-faint: #727A66;
+  --color-dark-focus: #CDEB86;
   --color-neutral-ink: #1F2937;
   --color-neutral-muted: #6B7280;
   --color-neutral-faint: #9CA3AF;

@@ -1,0 +1,48 @@
+.figure {
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.area {
+  position: relative;
+  height: var(--size-ring);
+}
+
+.guides {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-neutral-outline);
+}
+
+.point {
+  position: absolute;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  transform: translate(-50%, 50%);
+  border-radius: var(--radius-pill);
+}
+
+.point::after {
+  position: absolute;
+  inset: var(--space-4);
+  content: "";
+  background: var(--color-green-base);
+  border-radius: inherit;
+}
+
+.point:hover,
+.point:focus-visible {
+  z-index: 1;
+  outline: thin solid var(--color-neutral-ink);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--color-neutral-muted);
+}

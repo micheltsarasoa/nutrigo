@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — v1.0 release candidate
+
+- Adopt six NutriGo Proposals screens and the shared keyboard command palette.
+- Add the phone grocery list, recoverable offline edits, regeneration previews, store mode and spending details.
+- Add direct foods to the diary and planner, local meal suggestions and scoped grocery generation.
+- Add CIQUAL and Open Food Facts import with a review step, ingredient comparison and replacement, and recipe favourites.
+- Add target version history, per-device themes and diagnostics. Keep consumed meals when archiving a recipe.
+
 ## [0.4.0](https://github.com/micheltsarasoa/nutrigo/compare/v0.3.0...v0.4.0) (2026-10-16)
 
 Today screen (SPEC-004): tick meals as eaten, see kcal and macros against daily targets, and a week trend. The CIQUAL/OpenFoodFacts import moved to Sprint 6.

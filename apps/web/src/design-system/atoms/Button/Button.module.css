@@ -70,7 +70,7 @@
 
 .primary-green {
   background: var(--color-green-base);
-  color: var(--color-neutral-ink);
+  color: var(--color-on-primary-green, var(--color-neutral-ink));
 }
 
 .primary-orange {

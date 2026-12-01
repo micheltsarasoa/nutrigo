@@ -1,10 +1,10 @@
 // SPEC-005 US-1 to US-5: the week's shopping list. The page fetches and mutates; the table, the
-// phone list and the KPI cards stay props-only. Ticks and edits show at once and are sent in the
-// background; the offline queue (#261) will take over the sending.
+// phone list and the KPI cards stay props-only. Changes are persisted locally before syncing.
 import {
   Category,
   type ShoppingItem,
   type ShoppingList,
+  type ItemPatchBatch,
   formatEUR,
   isoWeekOf,
   weekDays,
@@ -18,6 +18,8 @@ import { Select } from "../design-system/atoms/Select/index.ts";
 import { OfflineBanner } from "../design-system/molecules/OfflineBanner/index.ts";
 import { KpiCard } from "../design-system/molecules/KpiCard/index.ts";
 import { WeekNav } from "../design-system/molecules/WeekNav/index.ts";
+import { Checkbox } from "../design-system/atoms/Checkbox/index.ts";
+import { GroceryPreview } from "../design-system/organisms/GroceryPreview/index.ts";
 import { GroceryList } from "../design-system/organisms/GroceryList/index.ts";
 import {
   GroceryTable,
@@ -30,8 +32,10 @@ import {
   createSyncQueue,
   idbStore,
   memoryStore,
+  withPendingItems,
 } from "../sync-queue.ts";
 import styles from "./GroceriesPage.module.css";
+import { useGroceryPreview } from "./use-grocery-preview.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 const SAVE_ERROR =
@@ -71,12 +75,13 @@ const toRow = (i: ShoppingItem): GroceryTableItem => ({
   unit: i.unit,
   // The list API carries no calories yet.
   kcal: null,
-  estCents: i.estCostCents,
+  estCents: i.atHome ? null : i.estCostCents,
   actualCents: i.actualCostCents,
   purchased: i.purchasedAt !== null,
   manual: i.ingredientId === null,
   noLongerInPlan: i.noLongerInPlan === true,
   pendingSync: false,
+  atHome: i.atHome,
 });
 
 const sign = (n: number) => (n > 0 ? "+" : "−");
@@ -97,6 +102,16 @@ export function GroceriesPage({
   queue?: SyncQueue;
 }) {
   const locale = useLocale();
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const groceryPreview = useGroceryPreview(isoWeek, previewOpen);
+  const [storeMode, setStoreMode] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [copyText, setCopyText] = useState<string>();
+  const lastChangeAt = useRef(0);
+  const timestamp = () => {
+    lastChangeAt.current = Math.max(Date.now(), lastChangeAt.current + 1);
+    return new Date(lastChangeAt.current).toISOString();
+  };
   const today = new Date().toLocaleDateString("en-CA");
   const [view, setView] = useState<View>({ status: "loading" });
   const [previous, setPrevious] = useState<ShoppingList | null>(null);
@@ -132,12 +147,19 @@ export function GroceriesPage({
       try {
         const [current, last] = await Promise.all([
           fetch(url(isoWeek), { signal }),
-          fetch(url(shift(isoWeek, -1)), { signal }),
+          fetch(url(shift(isoWeek, -1)), { signal }).catch(() => null),
         ]);
-        setPrevious(last.ok ? ((await last.json()) as ShoppingList) : null);
+        if (signal.aborted) return;
+        setPrevious(last?.ok ? ((await last.json()) as ShoppingList) : null);
         if (current.ok) {
           const list = (await current.json()) as ShoppingList;
-          setView({ status: "ready", items: list.items, hasMeals: true });
+          const waiting = await queue.forWeek(isoWeek);
+          if (!signal.aborted)
+            setView({
+              status: "ready",
+              items: withPendingItems(list.items, waiting),
+              hasMeals: true,
+            });
           return;
         }
         if (current.status !== 404) throw new Error();
@@ -163,7 +185,10 @@ export function GroceriesPage({
     const waiting = await queue.pending();
     setPending(waiting);
     if (waiting === 0) return setNet(navigator.onLine ? "idle" : "offline");
-    if (!navigator.onLine) return setNet("offline");
+    if (!navigator.onLine) {
+      stale.current = true;
+      return setNet("offline");
+    }
     setNet("syncing");
     const done = await queue.flush();
     setPending(await queue.pending());
@@ -175,7 +200,13 @@ export function GroceriesPage({
     if (isoWeek && (stale.current || done.added > 0)) {
       stale.current = false;
       const res = await fetch(url(isoWeek)).catch(() => null);
-      if (res?.ok) setItems(((await res.json()) as ShoppingList).items);
+      if (res?.ok)
+        setItems(
+          withPendingItems(
+            ((await res.json()) as ShoppingList).items,
+            await queue.forWeek(isoWeek),
+          ),
+        );
     }
   }
   const syncNow = useRef(sync);
@@ -210,6 +241,7 @@ export function GroceriesPage({
       if (!res.ok) throw new Error();
       setItems(((await res.json()) as ShoppingList).items);
       setView((v) => (v.status === "ready" ? { ...v, hasMeals: true } : v));
+      setPreviewOpen(false);
     } catch {
       setProblem(SAVE_ERROR);
     } finally {
@@ -218,46 +250,32 @@ export function GroceriesPage({
   }
 
   // Shows the change now, then sends it; on failure the server's list comes back.
-  async function change(
-    id: string,
-    patch: {
-      purchased?: boolean;
-      actualCostCents?: number | null;
-      quantity?: number;
-    },
+  async function changeItems(
+    ids: string[],
+    patch: ItemPatchBatch[number]["patch"],
   ) {
-    const at = new Date().toISOString();
-    setItems(
-      (items ?? []).map((i) =>
-        String(i.id) !== id
-          ? i
-          : {
-              ...i,
-              quantity: patch.quantity ?? i.quantity,
-              actualCostCents:
-                patch.actualCostCents === undefined
-                  ? i.actualCostCents
-                  : patch.actualCostCents,
-              purchasedAt:
-                patch.purchased === undefined
-                  ? i.purchasedAt
-                  : patch.purchased
-                    ? at
-                    : null,
-              updatedAt: at,
-            },
-      ),
-    );
-    setProblem(null);
-    await queue.enqueue({
-      kind: "patch",
+    const ops = ids.map((id) => ({
+      kind: "patch" as const,
       isoWeek: isoWeek!,
       id: Number(id),
       patch,
-      updatedAt: at,
-    });
-    await sync();
+      updatedAt: timestamp(),
+    }));
+    try {
+      for (const op of ops) await queue.enqueue(op);
+      setProblem(null);
+      setView((v) =>
+        v.status === "ready" && v.items
+          ? { ...v, items: withPendingItems(v.items, ops) }
+          : v,
+      );
+      await sync();
+    } catch {
+      setProblem(SAVE_ERROR);
+    }
   }
+  const change = (id: string, patch: ItemPatchBatch[number]["patch"]) =>
+    changeItems([id], patch);
 
   async function addItem() {
     const quantity = Number(draft.quantity);
@@ -266,31 +284,29 @@ export function GroceriesPage({
       category: draft.category as Category,
       quantity: draft.quantity && quantity > 0 ? quantity : null,
       unit: (draft.unit || null) as ShoppingItem["unit"],
+      clientId: crypto.randomUUID(),
     };
-    const at = new Date().toISOString();
-    const tempId = -Date.now();
-    setItems([
-      ...(items ?? []),
-      {
-        ...input,
-        id: tempId,
-        ingredientId: null,
-        estCostCents: null,
-        actualCostCents: null,
-        purchasedAt: null,
-        updatedAt: at,
-      },
-    ]);
-    setAdding(false);
-    setDraft({ label: "", category: "others", quantity: "", unit: "" });
-    await queue.enqueue({
-      kind: "add",
+    const op = {
+      kind: "add" as const,
       isoWeek: isoWeek!,
-      tempId,
+      tempId: -(crypto.getRandomValues(new Uint32Array(1))[0]! + 1),
       input,
-      updatedAt: at,
-    });
-    await sync();
+      updatedAt: timestamp(),
+    };
+    try {
+      await queue.enqueue(op);
+      setProblem(null);
+      setView((v) =>
+        v.status === "ready" && v.items
+          ? { ...v, items: withPendingItems(v.items, [op]) }
+          : v,
+      );
+      setAdding(false);
+      setDraft({ label: "", category: "others", quantity: "", unit: "" });
+      await sync();
+    } catch {
+      setProblem(SAVE_ERROR);
+    }
   }
 
   const state =
@@ -300,10 +316,12 @@ export function GroceriesPage({
         ? "noList"
         : "noPlan";
   const estimated = (items ?? []).reduce(
-    (n, i) => n + (i.estCostCents ?? 0),
+    (n, i) => n + (i.atHome ? 0 : (i.estCostCents ?? 0)),
     0,
   );
-  const excluded = (items ?? []).filter((i) => i.estCostCents === null).length;
+  const excluded = (items ?? []).filter(
+    (i) => !i.atHome && i.estCostCents === null,
+  ).length;
   const delta = (
     now: number,
     before: number | undefined,
@@ -334,6 +352,20 @@ export function GroceriesPage({
   ];
   const week = isoWeek ?? isoWeekOf(today);
   const openedRow = rows.find((r) => r.id === opened);
+  const showTable = wide && !storeMode;
+  const storeRows = storeMode ? rows.filter((row) => !row.atHome) : rows;
+  const picked = rows.filter((row) => selected.includes(row.id));
+  async function copyList() {
+    const text = rows
+      .filter((row) => !row.purchased && !row.atHome)
+      .map(
+        (row) =>
+          `- ${row.name}${row.quantity === null ? "" : ` · ${row.quantity} ${row.unit ?? ""}`}`,
+      )
+      .join("\n");
+    setCopyText(text);
+    await navigator.clipboard?.writeText(text).catch(() => {});
+  }
 
   return (
     <main>
@@ -349,12 +381,120 @@ export function GroceriesPage({
             onToday={() => navigate(`/groceries/${isoWeekOf(today)}`)}
           />
         )}
-        {wide && state === "ready" && (
-          <Button icon="add" onClick={() => setAdding(true)}>
+        {showTable && state === "ready" && (
+          <Button
+            icon="add"
+            aria-keyshortcuts="A"
+            onClick={() => setAdding(true)}
+          >
             Add item
           </Button>
         )}
+        {state === "ready" && (
+          <>
+            <Button
+              variant="ghost"
+              aria-pressed={storeMode}
+              aria-keyshortcuts="S"
+              onClick={() => setStoreMode((value) => !value)}
+            >
+              {storeMode ? "Exit store mode" : "Store mode"}
+            </Button>
+            <Button variant="ghost" onClick={() => void copyList()}>
+              Copy list
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => navigate(`/groceries/${week}/insights`)}
+            >
+              Spending insights
+            </Button>
+          </>
+        )}
       </div>
+      {previewOpen && (
+        <GroceryPreview
+          {...groceryPreview}
+          saving={saving}
+          onCancel={() => setPreviewOpen(false)}
+          onApply={() => void generate("regenerate")}
+        />
+      )}
+      {copyText !== undefined && (
+        <div className={styles.form}>
+          <Field
+            label="List as text"
+            multiline
+            value={copyText}
+            readOnly
+            rows={5}
+          />
+          <Button variant="ghost" onClick={() => setCopyText(undefined)}>
+            Done
+          </Button>
+        </div>
+      )}
+      {state === "ready" && !storeMode && (
+        <details>
+          <summary>Select items</summary>
+          <div className={styles.form}>
+            <Button
+              variant="ghost"
+              disabled={!picked.length}
+              onClick={() =>
+                void changeItems(
+                  picked.map((row) => row.id),
+                  { purchased: true },
+                )
+              }
+            >
+              Mark purchased
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={!picked.length}
+              onClick={() =>
+                void changeItems(
+                  picked.map((row) => row.id),
+                  { purchased: false, atHome: false },
+                )
+              }
+            >
+              Mark pending
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={!picked.some((row) => !row.manual)}
+              onClick={() =>
+                void changeItems(
+                  picked.filter((row) => !row.manual).map((row) => row.id),
+                  { atHome: true },
+                )
+              }
+            >
+              At home
+            </Button>
+            <Button variant="ghost" onClick={() => setSelected([])}>
+              Clear
+            </Button>
+            {rows.map((row) => (
+              <Checkbox
+                key={row.id}
+                label={`Select ${row.name}`}
+                checked={selected.includes(row.id)}
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  setSelected((ids) =>
+                    checked
+                      ? [...ids, row.id]
+                      : ids.filter((id) => id !== row.id),
+                  );
+                }}
+              />
+            ))}
+          </div>
+        </details>
+      )}
       {net !== "idle" && (net !== "syncing" || pending > 0) && (
         <OfflineBanner
           state={net}
@@ -418,7 +558,7 @@ export function GroceriesPage({
         </form>
       )}
       {view.status === "ready" &&
-        (wide ? (
+        (showTable ? (
           <GroceryTable
             state={state}
             weekLabel={`week ${Number(week.slice(-2))}`}
@@ -430,7 +570,7 @@ export function GroceriesPage({
             onActual={(id, cents) =>
               void change(id, { actualCostCents: cents })
             }
-            onRegenerate={() => void generate("regenerate")}
+            onRegenerate={() => setPreviewOpen(true)}
             onGenerate={() => void generate("create")}
             onGoToPlan={() => navigate(`/plan/${week}`)}
             onInsights={() => navigate(`/groceries/${week}/insights`)}
@@ -439,7 +579,7 @@ export function GroceriesPage({
           <GroceryList
             state={state}
             weekLabel={`week ${Number(week.slice(-2))}`}
-            items={rows}
+            items={storeRows}
             locale={locale}
             onToggle={(id, purchased) => void change(id, { purchased })}
             onOpen={setOpened}
@@ -449,7 +589,7 @@ export function GroceriesPage({
             onInsights={() => navigate(`/groceries/${week}/insights`)}
           />
         ))}
-      {!wide && openedRow && (
+      {!showTable && openedRow && (
         <div
           role="group"
           aria-label={`Details of ${openedRow.name}`}
@@ -463,6 +603,17 @@ export function GroceriesPage({
               void change(openedRow.id, { actualCostCents: cents })
             }
           />
+          {!openedRow.manual && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                void change(openedRow.id, { atHome: !openedRow.atHome });
+                setOpened(null);
+              }}
+            >
+              {openedRow.atHome ? "Put back on list" : "Already at home"}
+            </Button>
+          )}
           <Button variant="ghost" onClick={() => setOpened(null)}>
             Done
           </Button>

@@ -4,8 +4,8 @@ import { freshDb } from "../test-db.ts";
 
 const setup = () => {
   const app = createApp({ db: freshDb(), version: "test" });
-  return (method: string, body?: unknown) =>
-    app.request("/api/targets", {
+  return (method: string, body?: unknown, path = "") =>
+    app.request(`/api/targets${path}`, {
       method,
       headers: { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -50,6 +50,32 @@ describe("/api/targets", () => {
       protein: null,
       fat: null,
     });
+  });
+
+  it("restores a historical target as a new version", async () => {
+    const send = setup();
+    await send("PUT", { kcal: 2150, protein: 105 });
+    await send("PUT", { kcal: 2300, protein: 115 });
+    const before = (await (
+      await send("GET", undefined, "/history")
+    ).json()) as { id: number; kcal: number }[];
+    expect(before.map((v) => v.kcal)).toEqual([2300, 2150]);
+    const restored = await send(
+      "POST",
+      undefined,
+      `/history/${before[1]!.id}/restore`,
+    );
+    expect(restored.status).toBe(200);
+    expect(await (await send("GET")).json()).toMatchObject({
+      kcal: 2150,
+      protein: 105,
+    });
+    const after = (await (await send("GET", undefined, "/history")).json()) as {
+      id: number;
+      kcal: number;
+    }[];
+    expect(after.map((v) => v.kcal)).toEqual([2150, 2300, 2150]);
+    expect(after[0]!.id).not.toBe(before[1]!.id);
   });
 
   it.each([

@@ -1,8 +1,6 @@
 import { lazy, Suspense } from "react";
-import {
-  AppShell,
-  type NavItem,
-} from "./design-system/organisms/AppShell/index.ts";
+import type { NavItem } from "./design-system/organisms/AppShell/index.ts";
+import { Workspace } from "./design-system/templates/Workspace/Workspace.tsx";
 import { SettingsDialog } from "./design-system/organisms/SettingsDialog/index.ts";
 import { GroceriesPage } from "./pages/GroceriesPage.tsx";
 import { GroceryInsightsPage } from "./pages/GroceryInsightsPage.tsx";
@@ -15,6 +13,7 @@ import { TodayPage } from "./pages/TodayPage.tsx";
 import { TargetsPage } from "./pages/TargetsPage.tsx";
 import { LocaleProvider } from "./locale.tsx";
 import { useSettings } from "./use-settings.ts";
+import { navigate } from "./router.ts";
 
 // Dev and preview builds only (ADR-0006). In production this is a constant false,
 // so the bundler drops the playground chunk entirely.
@@ -26,8 +25,9 @@ const PlaygroundPage =
 // frontend.md §6. Plan and Groceries take an optional ISO week (2026-W40).
 const NAV: NavItem[] = [
   { href: "/", icon: "dashboard", label: "Today" },
-  { href: "/recipes", icon: "menu", label: "Recipes" },
   { href: "/plan", icon: "calendar", label: "Plan" },
+  { href: "/recipes", icon: "menu", label: "Recipes" },
+  { href: "/ingredients", icon: "carbs", label: "Ingredients" },
   { href: "/groceries", icon: "items", label: "Groceries" },
   { href: "/targets", icon: "time", label: "Targets" },
 ];
@@ -48,8 +48,6 @@ const GROCERIES_PATH = /^\/groceries(?:\/(\d{4}-W\d{2}))?$/;
 
 /** `wide`: the viewport is at least --breakpoint-desktop (1200 px). */
 export function App({ path, wide }: { path: string; wide: boolean }) {
-  // Before the /playground return, so the hook always runs.
-  const { locale, shellProps, dialogProps } = useSettings();
   if (path.startsWith("/playground")) {
     return PlaygroundPage ? (
       <Suspense>
@@ -59,6 +57,11 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
       <NotFound />
     );
   }
+  return <ProductApp path={path} wide={wide} />;
+}
+
+function ProductApp({ path, wide }: { path: string; wide: boolean }) {
+  const { locale, shellProps, dialogProps } = useSettings();
   const isIngredients = INGREDIENTS_PATH.test(path);
   const recipeEdit = RECIPE_EDIT_PATH.exec(path);
   const recipe = RECIPE_PATH.exec(path);
@@ -69,11 +72,42 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
   // On a not-found page no tab is current, even under /recipes/…
   return (
     <LocaleProvider value={locale ?? null}>
-      <AppShell
-        items={NAV}
+      <Workspace
+        items={wide ? NAV : NAV.filter(({ href }) => href !== "/ingredients")}
         current={
-          isIngredients || recipeEdit || recipe ? "/recipes" : title ? path : ""
+          isIngredients
+            ? wide
+              ? path
+              : "/recipes"
+            : recipeEdit || recipe
+              ? "/recipes"
+              : title
+                ? path
+                : ""
         }
+        commands={[
+          ...NAV.map(({ href, label }) => ({
+            id: href,
+            label,
+            detail: "Open page",
+            run: () => navigate(href),
+          })),
+          {
+            id: "new-recipe",
+            label: "New recipe",
+            run: () => navigate("/recipes/new"),
+          },
+          {
+            id: "new-ingredient",
+            label: "New ingredient",
+            run: () => navigate("/ingredients/new"),
+          },
+          {
+            id: "import",
+            label: "Import an ingredient",
+            run: () => navigate("/ingredients/new#import"),
+          },
+        ]}
         layout={wide ? "sidebar" : "tabs"}
         {...shellProps}
       >
@@ -86,11 +120,15 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
         ) : path === "/recipes" ? (
           <RecipesPage />
         ) : plan ? (
-          <PlanPage isoWeek={plan[1]} />
+          <PlanPage key={plan[1]} isoWeek={plan[1]} />
         ) : insights ? (
           <GroceryInsightsPage isoWeek={insights[1]!} />
         ) : groceries ? (
-          <GroceriesPage isoWeek={groceries[1]} wide={wide} />
+          <GroceriesPage
+            key={groceries[1]}
+            isoWeek={groceries[1]}
+            wide={wide}
+          />
         ) : path === "/" ? (
           <TodayPage />
         ) : path === "/targets" ? (
@@ -100,7 +138,7 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
         ) : (
           <NotFound />
         )}
-      </AppShell>
+      </Workspace>
       <SettingsDialog {...dialogProps} />
     </LocaleProvider>
   );

@@ -14,6 +14,7 @@ type Props = Pick<
   kcal: number;
   /** Planned servings. */
   servings: number;
+  grams?: boolean;
   /** Servings actually eaten, when they differ from the plan. */
   eatenServings?: number;
   eaten: boolean;
@@ -32,6 +33,7 @@ export function MealItem({
   mealType,
   kcal,
   servings,
+  grams,
   eatenServings,
   eaten,
   next = false,
@@ -80,10 +82,19 @@ export function MealItem({
           {name}
         </div>
         <div className={styles.meta}>
-          {differs ? `Planned ${servings}` : plural(servings)}
+          {grams
+            ? `${servings} g`
+            : differs
+              ? `Planned ${servings}`
+              : plural(servings)}
         </div>
       </div>
-      {differs && <Pill variant="yellow">{eatenServings} eaten</Pill>}
+      {differs && (
+        <Pill variant="yellow">
+          {eatenServings}
+          {grams ? " g" : ""} eaten
+        </Pill>
+      )}
       <div className={styles.kcal}>{n(kcal)} kcal</div>
     </div>
   );

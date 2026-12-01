@@ -1,5 +1,13 @@
 # Roadmap
 
+## Current release
+
+The local v1.0 integrates the six screens of the NutriGo Proposals, including the smartphone grocery list and offline recovery. It also brings CIQUAL and Open Food Facts forward from S6. The planning suggestions run locally with saved targets. AI-assisted proposals and Railway remain separate release milestones.
+
+See [SPEC-009](specs/SPEC-009-proposals.md) for the adoption criteria. Before tagging, run the local gates, complete a restore drill on a disposable database, and use the app for a week on the owner's laptop and phone.
+
+## Original sprint sequence
+
 There is one sprint every two weeks, and each sprint ships one minor version. S0 and S1 finished early (24 and 29 Sep 2026), so S2 runs 26 days, Wed 30 Sep to Sun 25 Oct (the meal plan started late, on 15 Oct), and every later sprint starts on a Monday.
 
 ```mermaid

@@ -166,3 +166,12 @@
 .empty button {
   margin-top: var(--space-2);
 }
+.editable {
+  min-height: var(--size-touch-target);
+  padding: 0 var(--space-1);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+}

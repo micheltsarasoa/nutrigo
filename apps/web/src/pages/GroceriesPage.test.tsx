@@ -176,9 +176,21 @@ describe("GroceriesPage", () => {
 
   it("regenerates the list", async () => {
     withList();
+    routes[`GET ${W}/preview`] = () =>
+      json({
+        mode: "regenerate",
+        scope: "week",
+        added: 0,
+        removed: 0,
+        estimatedCents: 120,
+        items: [],
+      });
     routes[`POST ${W}/generate`] = () => json(list(ITEMS));
     page();
     fireEvent.click(await screen.findByRole("button", { name: "Regenerate" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Update the list" }),
+    );
     await waitFor(() =>
       expect(calls.find((c) => c.url === `${W}/generate`)?.body).toEqual({
         mode: "regenerate",
@@ -188,16 +200,16 @@ describe("GroceriesPage", () => {
 
   it("adds a manual item", async () => {
     withList();
-    routes[`POST ${W}/items`] = () =>
-      json(
-        item({
-          id: 9,
-          label: "Bin bags",
-          ingredientId: null,
-          estCostCents: null,
-        }),
-        201,
-      );
+    routes[`POST ${W}/items`] = () => {
+      const added = item({
+        id: 9,
+        label: "Bin bags",
+        ingredientId: null,
+        estCostCents: null,
+      });
+      withList([...ITEMS, added]);
+      return json(added, 201);
+    };
     page();
     fireEvent.click(await screen.findByRole("button", { name: "Add item" }));
     fireEvent.change(screen.getByLabelText("Name"), {

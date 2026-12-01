@@ -49,3 +49,11 @@
 .alert p {
   margin: 0;
 }
+.dateBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}

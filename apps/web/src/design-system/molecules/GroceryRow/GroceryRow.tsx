@@ -21,6 +21,7 @@ export type GroceryItem = {
   noLongerInPlan: boolean;
   /** Ticked offline, not yet sent. */
   pendingSync: boolean;
+  atHome?: boolean;
 };
 
 type Props = {
@@ -44,7 +45,9 @@ export function GroceryRow({
 }: Props) {
   const { name, quantity, unit, purchased } = item;
   const step = unit === "g" || unit === "ml" ? 10 : 1;
-  const status = item.noLongerInPlan ? (
+  const status = item.atHome ? (
+    <Pill variant="grey">At home</Pill>
+  ) : item.noLongerInPlan ? (
     <Pill variant="orange">No longer in plan</Pill>
   ) : item.pendingSync ? (
     <Pill variant="yellow">Waiting to sync</Pill>
@@ -97,7 +100,9 @@ export function GroceryRow({
       </span>
       <span className={styles.num}>{item.kcal ?? dash}</span>
       <span className={styles.num}>
-        {item.estCents === null ? dash : `~${formatEUR(item.estCents, locale)}`}
+        {item.estCents === null || item.atHome
+          ? dash
+          : `~${formatEUR(item.estCents, locale)}`}
       </span>
       <span className={styles.status}>
         {purchased && (
