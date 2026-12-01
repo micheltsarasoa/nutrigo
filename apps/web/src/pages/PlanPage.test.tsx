@@ -279,6 +279,8 @@ describe("PlanPage", () => {
       await screen.findByRole("button", { name: /Chicken curry/ }),
     );
     fireEvent.click(button("Remove"));
+    expect(mutations(calls)).toEqual([]);
+    fireEvent.click(button("Remove"));
     await waitFor(() =>
       expect(
         calls.filter(
@@ -287,8 +289,6 @@ describe("PlanPage", () => {
         ),
       ).toHaveLength(2),
     );
-    expect(mutations(calls)).toEqual([]);
-    fireEvent.click(button("Remove"));
     expect(
       await screen.findByRole("button", { name: "Add lunch on Tue" }),
     ).toBeTruthy();

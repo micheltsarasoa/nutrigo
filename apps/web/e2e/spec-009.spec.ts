@@ -6,6 +6,9 @@ test("SPEC-009 AC-1: the six desktop pages are reachable by keyboard at 1440 px"
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Search and commands" }),
+  ).toBeVisible();
   await page.keyboard.press("Control+k");
   const command = page.getByRole("dialog", { name: "Search and commands" });
   await expect(command).toBeVisible();
@@ -46,13 +49,16 @@ test("SPEC-009 AC-2 and AC-4: review a CIQUAL food before saving and log its qua
       .click();
     await expect(page.getByText(/Review values from Ciqual/)).toBeVisible();
     await page.getByRole("textbox", { name: "Name" }).fill(unique);
-    const saved = page.waitForResponse(
-      (response) =>
-        response.url().endsWith("/api/ingredients/import") &&
-        response.status() === 201,
-    );
-    await page.getByRole("button", { name: /Save ingredient/i }).click();
-    const ingredient = await (await saved).json();
+    const [saved] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url().endsWith("/api/ingredients/import") &&
+          response.request().method() === "POST",
+      ),
+      page.getByRole("button", { name: "Save", exact: true }).click(),
+    ]);
+    expect(saved.status(), await saved.text()).toBe(201);
+    const ingredient = await saved.json();
     ingredientId = ingredient.id;
     expect(ingredient.source).toBe("ciqual");
     await page.goto("/");

@@ -2,7 +2,7 @@
 
 A personal PWA to plan weekly meals, manage recipes, track nutrition and shop offline.
 
-> Status: **v1.0 release candidate**. The six proposed screens share one workspace. Courses are usable on a phone. See the [roadmap](docs/roadmap.md).
+> Status: **v1.0 release candidate**. The six proposed screens share one workspace. The grocery list is usable on a phone. See the [roadmap](docs/roadmap.md).
 
 ## Run locally
 

@@ -145,7 +145,9 @@ test("SPEC-003 AC-5: moving a meal to Thu dinner empties the old slot", async ({
   await page.goto("/plan/2026-W40");
   await card(page, "Chicken curry").click();
   await page.getByRole("button", { name: "Move", exact: true }).click();
-  await page.getByLabel("Day").selectOption({ label: "Thu 1" });
+  await page
+    .getByLabel("Day", { exact: true })
+    .selectOption({ label: "Thu 1" });
   await page.getByLabel("Slot").selectOption("dinner");
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await expect(

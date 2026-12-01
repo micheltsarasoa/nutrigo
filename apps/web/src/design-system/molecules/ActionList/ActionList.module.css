@@ -15,5 +15,5 @@
 
 .detail {
   color: var(--color-neutral-muted);
-  font-weight: normal;
+  font-weight: var(--font-weight-regular);
 }
