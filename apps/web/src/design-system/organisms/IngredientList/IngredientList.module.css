@@ -166,6 +166,14 @@
 .empty button {
   margin-top: var(--space-2);
 }
+
+.row th > label,
+.editable,
+.editForm {
+  position: relative;
+  z-index: 1;
+}
+
 .editable {
   min-height: var(--size-touch-target);
   padding: 0 var(--space-1);
@@ -174,4 +182,18 @@
   cursor: pointer;
   background: none;
   border: none;
+}
+
+.readOnly {
+  display: none;
+}
+
+@media (width < 1200px) {
+  .editable {
+    display: none;
+  }
+
+  .readOnly {
+    display: inline;
+  }
 }

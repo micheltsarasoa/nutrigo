@@ -28,14 +28,31 @@
   position: absolute;
   inset: var(--space-4);
   content: "";
+  pointer-events: none;
   background: var(--color-green-base);
   border-radius: inherit;
 }
 
+.point a {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
 .point:hover,
-.point:focus-visible {
+.point:focus-within {
   z-index: 1;
   outline: thin solid var(--color-neutral-ink);
+}
+
+@media (width < 1200px) {
+  .point {
+    pointer-events: none;
+  }
+
+  .point a {
+    display: none;
+  }
 }
 
 .legend {

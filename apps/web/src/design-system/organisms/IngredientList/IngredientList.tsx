@@ -182,6 +182,7 @@ export function IngredientList({
                       editing?.id === i.id &&
                       editing.key === c.key ? (
                         <form
+                          className={styles.editForm}
                           onSubmit={(event) => {
                             event.preventDefault();
                             const n = Number(editing.value.replace(",", "."));
@@ -215,20 +216,25 @@ export function IngredientList({
                           </Button>
                         </form>
                       ) : onEdit ? (
-                        <button
-                          className={styles.editable}
-                          type="button"
-                          aria-label={`Edit ${c.text} for ${i.name} · ${c.show(i[c.key])}`}
-                          onClick={() =>
-                            setEditing({
-                              id: i.id,
-                              key: c.key,
-                              value: String(i[c.key]),
-                            })
-                          }
-                        >
-                          {c.show(i[c.key])}
-                        </button>
+                        <>
+                          <span className={styles.readOnly}>
+                            {c.show(i[c.key])}
+                          </span>
+                          <button
+                            className={styles.editable}
+                            type="button"
+                            aria-label={`Edit ${c.text} for ${i.name} · ${c.show(i[c.key])}`}
+                            onClick={() =>
+                              setEditing({
+                                id: i.id,
+                                key: c.key,
+                                value: String(i[c.key]),
+                              })
+                            }
+                          >
+                            {c.show(i[c.key])}
+                          </button>
+                        </>
                       ) : (
                         c.show(i[c.key])
                       )}

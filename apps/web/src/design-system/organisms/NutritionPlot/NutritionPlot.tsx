@@ -27,14 +27,13 @@ export function NutritionPlot({ title, shape, labels, points }: Props) {
               )}
             </svg>
             {points.map(({ id, title, href, x, y }) => (
-              <a
+              <span
                 key={id}
-                href={href}
                 className={styles.point}
-                title={title}
-                aria-label={title}
                 style={{ left: `${x * 100}%`, bottom: `${y * 100}%` }}
-              />
+              >
+                <a href={href} title={title} aria-label={title} />
+              </span>
             ))}
           </div>
           <figcaption className={styles.legend}>

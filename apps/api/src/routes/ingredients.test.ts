@@ -199,3 +199,43 @@ describe("GET, PATCH and DELETE /api/ingredients/:id", () => {
     expect((await send(method, "/api/ingredients/abc", body)).status).toBe(404);
   });
 });
+
+it("previews and merges a replacement with an existing recipe line", async () => {
+  const { send, create } = setup();
+  const from = await create();
+  const to = await create({
+    ...oats,
+    name: "Rice",
+    kcal100g: oats.kcal100g / 2,
+  });
+  const dish = await json<{ id: number }>(
+    await send("POST", "/api/recipes", {
+      name: "Porridge",
+      mealType: "breakfast",
+      servings: 1,
+      tools: [],
+      steps: [],
+      ingredients: [
+        { ingredientId: from.id, quantity: 50, unit: "g" },
+        { ingredientId: to.id, quantity: 25, unit: "g" },
+      ],
+    }),
+  );
+  const group = `/api/ingredients/${from.id}`;
+  expect(await (await send("GET", `${group}/usage`)).json()).toEqual([
+    { id: dish.id, name: "Porridge" },
+  ]);
+  expect(
+    (await send("POST", `${group}/replace`, { ingredientId: from.id })).status,
+  ).toBe(400);
+  const response = await send("POST", `${group}/replace`, {
+    ingredientId: to.id,
+    match: "energy",
+  });
+  expect(await response.json()).toEqual({ replacedCount: 1 });
+  expect(
+    await (await send("GET", `/api/recipes/${dish.id}`)).json(),
+  ).toMatchObject({
+    ingredients: [{ ingredientId: to.id, quantity: 125, unit: "g" }],
+  });
+});

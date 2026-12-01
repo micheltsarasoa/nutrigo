@@ -74,20 +74,18 @@ describe("nutrition catalogue", () => {
   });
 
   it("honours disabled sources and searches Open Food Facts by text when active", async () => {
-    const upstream = vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({
-          hits: [
-            {
-              code: "3017620422003",
-              product_name: "Example spread",
-              nutriments: { sodium_100g: 0.1 },
-            },
-            { code: "invalid" },
-          ],
-        }),
-      );
+    const upstream = vi.fn().mockResolvedValue(
+      Response.json({
+        hits: [
+          {
+            code: "3017620422003",
+            product_name: "Example spread",
+            nutriments: { sodium_100g: 0.1 },
+          },
+          { code: "invalid" },
+        ],
+      }),
+    );
     vi.stubGlobal("fetch", upstream);
     const app = createApp({ db: freshDb(), version: "test" });
     const set = (off: boolean) =>

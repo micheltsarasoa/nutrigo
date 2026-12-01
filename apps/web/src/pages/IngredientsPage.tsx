@@ -105,8 +105,7 @@ function BrowseIngredients() {
     void load();
   }, []);
 
-  // ponytail: filters and sorts in the browser, fine for a hand-entered library. The S6 imports
-  // (thousands of Ciqual rows) will need ?q= and ?category= on the API.
+  // ponytail: filter the saved library in the browser. The import catalog is searched on the API.
   const all = ingredients ?? [];
   const counts: ListProps["counts"] = {
     all: all.length,
@@ -142,7 +141,7 @@ function BrowseIngredients() {
             </p>
           )}
         </div>
-        <div className={styles.title}>
+        <div className={styles.actions}>
           <Button
             variant="ghost"
             onClick={() => navigate("/ingredients/new#import")}

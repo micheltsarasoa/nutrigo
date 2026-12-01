@@ -89,3 +89,57 @@ test("SPEC-009 AC-2 and AC-4: review a CIQUAL food before saving and log its qua
     if (ingredientId) await request.delete(`/api/ingredients/${ingredientId}`);
   }
 });
+
+test("SPEC-009 AC-3: edit a nutrient and compare ingredients from the desktop table", async ({
+  page,
+  request,
+}) => {
+  const names = ["Comparison oats", "Comparison barley"];
+  const ids: number[] = [];
+  try {
+    for (const name of names) {
+      const response = await request.post("/api/ingredients", {
+        data: {
+          name,
+          category: "grains",
+          kcal100g: 389,
+          carbs100g: 66,
+          protein100g: 17,
+          fat100g: 7,
+          defaultUnit: "g",
+        },
+      });
+      expect(response.status(), await response.text()).toBe(201);
+      ids.push((await response.json()).id);
+    }
+
+    await page.goto("/ingredients");
+    await page
+      .getByRole("button", { name: /Edit kcal for Comparison oats/ })
+      .click();
+    await page
+      .getByRole("textbox", { name: "kcal for Comparison oats" })
+      .fill("380");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: /Edit kcal for Comparison oats · 380/ }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Select to compare" }).click();
+    for (const name of names) {
+      await page.getByRole("checkbox", { name: `Compare ${name}` }).check();
+    }
+    await page.getByRole("button", { name: "Compare selected" }).click();
+    const table = page.getByRole("table", {
+      name: "Ingredient comparison per 100 g",
+    });
+    await expect(
+      table.getByRole("row", { name: /Comparison oats/ }),
+    ).toContainText("380");
+    await expect(
+      table.getByRole("row", { name: /Comparison barley/ }),
+    ).toContainText("389");
+  } finally {
+    for (const id of ids) await request.delete(`/api/ingredients/${id}`);
+  }
+});
