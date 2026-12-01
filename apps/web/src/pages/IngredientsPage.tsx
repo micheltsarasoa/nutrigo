@@ -545,9 +545,11 @@ function EditIngredient({ id }: { id: string }) {
         onCancel={() => navigate("/ingredients")}
         onDelete={onDelete}
       />
-      <Button variant="ghost" onClick={previewReplacement}>
-        Replace in recipes
-      </Button>
+      <div className={styles.replacement}>
+        <Button variant="ghost" onClick={previewReplacement}>
+          Replace in recipes
+        </Button>
+      </div>
       {replacement && (
         <section aria-label="Ingredient replacement preview">
           <h2>Recipes that will change</h2>

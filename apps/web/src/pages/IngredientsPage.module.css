@@ -35,6 +35,10 @@
   color: var(--color-neutral-muted);
 }
 
+.replacement {
+  margin-block: var(--space-4);
+}
+
 .alert {
   display: grid;
   gap: var(--space-3);
