@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Legend } from "../../molecules/Legend/index.ts";
+import { ChartTable } from "../ChartTable/index.ts";
 import styles from "./StackedBar.module.css";
 
 export type StackedWeek = {
@@ -70,32 +71,19 @@ export function StackedBar({ categories, weeks, locale = "fr-FR" }: Props) {
         ))}
       </div>
       {view === "table" ? (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Week</th>
-              {categories.map((c) => (
-                <th key={c.label} className={styles.n}>
-                  {c.label}
-                </th>
-              ))}
-              <th className={styles.n}>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {weeks.map((w, i) => (
-              <tr key={w.label}>
-                <td>{w.label}</td>
-                {categories.map((c, j) => (
-                  <td key={c.label} className={styles.n}>
-                    {euros(w.cents[j] ?? 0)}
-                  </td>
-                ))}
-                <td className={styles.n}>{euros(totals[i] ?? 0)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ChartTable
+          caption={label}
+          columns={[
+            { label: "Week" },
+            ...categories.map(({ label }) => ({ label, numeric: true })),
+            { label: "Total", numeric: true },
+          ]}
+          rows={weeks.map((week, i) => [
+            week.label,
+            ...categories.map((_, j) => euros(week.cents[j] ?? 0)),
+            euros(totals[i] ?? 0),
+          ])}
+        />
       ) : (
         <>
           <svg

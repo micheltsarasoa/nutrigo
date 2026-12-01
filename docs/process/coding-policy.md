@@ -6,7 +6,7 @@ This is how code gets written in NutriGo. It applies to people and agents alike.
 
 1. **Minimal code (Ponytail, ADR-0003).** Before writing anything, climb the ladder: does it need to exist → does it already exist here → stdlib → platform feature → installed dependency → new code.
 2. **Test first.** A behaviour doesn't exist until a test describes it.
-3. **Bottom-up UI.** Atoms → molecules → organisms → pages. No level is built before the pieces below it are approved.
+3. **Bottom-up UI.** Atoms → molecules → organisms → templates → pages. Reuse the validated components before adding new pieces.
 4. **Validate before integrating.** The owner approves every component in `/playground` before it's used anywhere.
 5. **Refactor continuously, in separate commits.** Every PR leaves the code at least as clean as it found it, but refactors never share a commit with behaviour changes.
 

@@ -1,6 +1,6 @@
 # Frontend architecture
 
-React + TypeScript + Vite, as a PWA. Until v1.0.0, only the desktop layouts (≥ 1200 px) are designed. Below that, the app works but isn't designed (ADR-0013).
+React, TypeScript and Vite serve a PWA. The v1.0 proposals cover the six desktop layouts and the phone grocery workflow (SPEC-009).
 
 ## 1. Folder structure
 
@@ -10,7 +10,8 @@ apps/web/src/
 │   ├── tokens.css          CSS custom properties generated from the Claude Design export
 │   ├── atoms/              Button, Input, Icon, Tag, NumberField, …
 │   ├── molecules/          MacroBadge, IngredientRow, SearchField, …
-│   └── organisms/          RecipeCard, DayColumn, MacroChart, ShoppingListGroup, …
+│   ├── organisms/          SearchPicker, NutritionPlot, GroceryPreview, …
+│   └── templates/          Workspace, shared by the product routes
 ├── pages/                  Route-level screens (MealPlanPage, RecipesPage, …)
 ├── playground/             /playground route: one demo per component (dev + preview builds only)
 ├── api/                    Typed fetch wrappers built on the shared Zod schemas
@@ -32,16 +33,15 @@ atoms/Button/
 
 ## 2. Atomic levels
 
-Each level may only import from the levels below it. ESLint enforces this with `import/no-restricted-paths`.
+Build from the bottom up and reuse the existing blocks at each level. ESLint's `no-restricted-imports` rule keeps atoms, molecules, organisms and templates independent of higher levels.
 
 ```mermaid
 flowchart BT
     tokens[tokens.css] --> atoms
     atoms --> molecules
     molecules --> organisms
-    organisms --> pages
-    atoms --> pages
-    molecules --> pages
+    organisms --> templates
+    templates --> pages
 ```
 
 | Level | Definition | Example (NutriGo) | May use state/data? |
@@ -49,9 +49,10 @@ flowchart BT
 | Atom | One HTML element with styling, no domain meaning | `Button`, `Input`, `Chip` | Local UI state only |
 | Molecule | A few atoms with one small purpose | `MacroBadge` (label, value, bar), `IngredientRow` | Props only |
 | Organism | A self-contained section of a screen, and may know domain types | `RecipeCard`, `DayColumn`, `MacroChart` | Props only; no fetching |
-| Page | A route that fetches data and composes organisms | `MealPlanPage` | Yes: data fetching and mutations |
+| Template | Layout and shared interactions for multiple routes | `Workspace` composes `AppShell` and `SearchPicker` | Local UI state and props |
+| Page | A route that fetches data and composes the design system | `PlanPage` | Data fetching and mutations |
 
-Only **pages** talk to the API. Every other level is pure and driven by props, so each one can be shown in the playground with fake data.
+Pages and app-level hooks load data. Design-system blocks take data and actions through props. The playground exercises atoms, molecules and organisms with fixtures.
 
 ## 3. Component lifecycle
 
@@ -92,7 +93,7 @@ stateDiagram-v2
 | Width | Navigation | Source |
 |---|---|---|
 | < 1200 px | Bottom tab bar, 5 items: **Today** (`/`) · **Recipes** (`/recipes`) · **Plan** (`/plan/:week`) · **Groceries** (`/groceries/:week`) · **Targets** (`/targets`) | Dashboard Mobile (items adapted to scope; approved, PRD Q7) |
-| ≥ 1200 px | 252 px sidebar with the same 5 destinations; ≥ 1440 px adds a 340 px aside where the design has one | Dashboard, Meal Plan |
+| ≥ 1200 px | Sidebar with the five mobile destinations plus **Ingredients** (`/ingredients`) | SPEC-009 |
 
 ## 7. Styling
 

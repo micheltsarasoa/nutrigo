@@ -1,3 +1,7 @@
+.scroll {
+  overflow-x: auto;
+}
+
 .table {
   border-collapse: collapse;
   width: 100%;
