@@ -78,7 +78,8 @@ test("SPEC-003 AC-1: /plan goes to the current week and highlights today", async
 }) => {
   await page.goto("/plan");
   await expect(page).toHaveURL(/\/plan\/2026-W40$/);
-  await expect(page.getByText("Sep 28 – Oct 4, 2026")).toBeVisible();
+  const navigation = page.getByRole("group", { name: "Week", exact: true });
+  await expect(navigation.getByText("Sep 28 – Oct 4, 2026")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Wed\s?30/ })).toHaveAttribute(
     "aria-current",
     "date",
@@ -92,7 +93,8 @@ test("SPEC-003 AC-2: next week changes the URL and the label", async ({
   await page.goto("/plan/2026-W40");
   await page.getByRole("button", { name: "Next week" }).click();
   await expect(page).toHaveURL(/\/plan\/2026-W41$/);
-  await expect(page.getByText("Oct 5 – 11, 2026")).toBeVisible();
+  const navigation = page.getByRole("group", { name: "Week", exact: true });
+  await expect(navigation.getByText("Oct 5 – 11, 2026")).toBeVisible();
 });
 
 test("SPEC-003 AC-3: adding a recipe to Tue lunch shows its card with 1 serving", async ({

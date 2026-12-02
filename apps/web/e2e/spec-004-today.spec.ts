@@ -84,7 +84,12 @@ test("SPEC-004 AC-1: the ring shows 0 eaten of 2990 and 2150 planned", async ({
   await seed(request);
   await page.goto("/");
   await expect(ring(page, `0 kcal of ${fr(2990)}`)).toBeVisible();
-  await expect(page.getByText(`${fr(2150)} kcal planned`)).toBeVisible();
+  const overview = page.getByRole("region", { name: "Calories & macros" });
+  await expect(
+    overview
+      .locator("dt", { hasText: /^Planned$/ })
+      .locator("xpath=following-sibling::dd"),
+  ).toHaveText(`${fr(2150)} kcal`);
   await expectNoAxeViolations(page);
 });
 
