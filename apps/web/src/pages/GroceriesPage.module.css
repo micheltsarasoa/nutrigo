@@ -156,3 +156,17 @@
 .metricDetail {
   display: block;
 }
+
+.shoppingActions {
+  min-width: 0;
+}
+.shoppingActions summary {
+  min-height: var(--size-touch-target);
+  cursor: pointer;
+  align-content: center;
+}
+.shoppingActions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

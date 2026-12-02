@@ -34,9 +34,10 @@ type Day = {
   eaten: Macros;
   macros: { carbs: Goal; protein: Goal; fat: Goal };
   projected?: number;
+  remaining?: Macros;
 };
 type Week = {
-  days: { date: string; planned: Macros; eaten: Macros }[];
+  days: { date: string; planned: Macros; eaten: Macros; remaining?: Macros }[];
   target: number | null;
 };
 
@@ -169,11 +170,18 @@ export function TodayPage() {
   const chart: ChartDay[] = week.days.map((d) => {
     // Browser clock, like everything else on this page (the API judges by its own).
     const past = d.date < today;
-    const kcal = Math.round(past ? d.eaten.kcal : d.planned.kcal);
+    const eatenKcal = Math.round(d.eaten.kcal);
+    const remaining = past
+      ? 0
+      : Math.round(
+          d.remaining?.kcal ?? Math.max(0, d.planned.kcal - d.eaten.kcal),
+        );
+    const kcal = eatenKcal + remaining;
     return {
       day: weekday(d.date),
       kcal,
-      status: kcal === 0 ? "none" : past ? "eaten" : "planned",
+      eatenKcal,
+      status: kcal === 0 ? "none" : remaining ? "planned" : "eaten",
     };
   });
 
@@ -220,6 +228,7 @@ export function TodayPage() {
         kcal={Math.round(day.eaten.kcal)}
         target={day.target ?? 0}
         planned={Math.round(day.planned.kcal)}
+        remaining={day.remaining}
         projected={
           day.projected === undefined ? undefined : Math.round(day.projected)
         }

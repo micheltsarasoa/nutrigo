@@ -1,3 +1,5 @@
+import { formatEUR } from "@nutrigo/shared";
+import { useLocale } from "../../../locale.tsx";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { Button } from "../../atoms/Button/index.ts";
@@ -26,6 +28,8 @@ export type IngredientListItem = {
   carbs: number;
   protein: number;
   fat: number;
+  costPer100g?: number | null;
+  recipeUses?: number;
   // Shown as a chip beside the name; null for a manual entry, which is the norm.
   source: string | null;
 };
@@ -96,6 +100,13 @@ export function IngredientList({
   onSelect,
   onEdit,
 }: Props) {
+  const locale = useLocale();
+  const showCosts = ingredients.some(
+    ({ costPer100g, recipeUses }) =>
+      costPer100g != null || recipeUses !== undefined,
+  );
+  const money = (cents: number | null | undefined) =>
+    cents == null ? "—" : formatEUR(Math.round(cents), locale);
   const [editing, setEditing] = useState<{
     id: number;
     key: (typeof COLUMNS)[number]["key"];
@@ -136,7 +147,7 @@ export function IngredientList({
       <Card>
         <div className={styles.scroll}>
           <table
-            className={styles.table}
+            className={`${styles.table} ${showCosts ? styles.withCosts : ""}`}
             aria-label="Ingredients, nutrition per 100 g"
           >
             <thead>
@@ -149,6 +160,19 @@ export function IngredientList({
                     {c.text}
                   </th>
                 ))}
+                {showCosts && (
+                  <>
+                    <th scope="col" className={styles.num}>
+                      Price / 100 g
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Cost / 10 g protein
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Used in recipes
+                    </th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -238,6 +262,19 @@ export function IngredientList({
                       )}
                     </td>
                   ))}
+                  {showCosts && (
+                    <>
+                      <td className={styles.num}>{money(i.costPer100g)}</td>
+                      <td className={styles.num}>
+                        {money(
+                          i.costPer100g != null && i.protein > 0
+                            ? (i.costPer100g * 10) / i.protein
+                            : null,
+                        )}
+                      </td>
+                      <td className={styles.num}>{i.recipeUses ?? "—"}</td>
+                    </>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -223,6 +223,16 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       const old = existing ? rowsOf(existing.id).map(asItem) : [];
       const updated = regenerate(old, fresh ?? []);
       const remainingIds = new Set(updated.map((i) => i.id));
+      const oldById = new Map(old.map((item) => [item.id, item]));
+      const changed = updated.filter((item) => {
+        if (item.id === undefined) return false;
+        const before = oldById.get(item.id);
+        return (
+          before &&
+          (before.quantity !== item.quantity ||
+            before.estCostCents !== item.estCostCents)
+        );
+      }).length;
       return c.json({
         mode: existing ? "regenerate" : "create",
         scope: scope.data,
@@ -233,6 +243,7 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
           estCostCents,
         })),
         added: updated.filter((i) => i.id === undefined).length,
+        changed,
         removed: old.filter((i) => !remainingIds.has(i.id)).length,
         estimatedCents: updated.reduce(
           (sum, i) => sum + (i.atHome ? 0 : (i.estCostCents ?? 0)),

@@ -11,6 +11,7 @@ export type ListPreview = {
   scope: GroceryScope;
   added: number;
   removed: number;
+  changed?: number;
   estimatedCents: number;
   items: {
     label: string;
@@ -63,6 +64,7 @@ export function GroceryPreview({
           </p>
           <p>
             {preview.added} added · {preview.removed} removed
+            {!!preview.changed && ` · ${preview.changed} updated`}
           </p>
           <Field
             label="List preview"

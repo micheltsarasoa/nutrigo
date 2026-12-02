@@ -27,3 +27,15 @@
   font: var(--font-weight-bold) var(--font-size-figure-sm)/1.1
     var(--proposal-font-display);
 }
+
+.boardWithDrawer {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+@media (width >= 1000px) {
+  .boardWithDrawer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--proposal-size-trend));
+  }
+}

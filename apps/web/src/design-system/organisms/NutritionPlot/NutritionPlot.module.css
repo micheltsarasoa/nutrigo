@@ -111,3 +111,72 @@
     height: var(--size-ring);
   }
 }
+
+.triangle {
+  margin-block: var(--space-5);
+  margin-inline: var(--space-5);
+}
+.vertex,
+.ticks {
+  font-size: var(--font-size-micro);
+  color: var(--color-neutral-muted);
+}
+.vertex {
+  position: absolute;
+  white-space: nowrap;
+}
+.vertex[data-vertex="0"] {
+  inset: calc(100% + var(--space-2)) auto auto 0;
+}
+.vertex[data-vertex="1"] {
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vertex[data-vertex="2"] {
+  inset: calc(100% + var(--space-2)) 0 auto auto;
+}
+.axes {
+  margin: var(--space-3) var(--space-3) var(--space-8) var(--space-6);
+}
+.zone {
+  fill: color-mix(in srgb, var(--color-green-base) 28%, transparent);
+  stroke: var(--color-green-on-light);
+}
+.xTick,
+.yTick {
+  position: absolute;
+  white-space: nowrap;
+}
+.xTick {
+  top: calc(100% + var(--space-2));
+  transform: translateX(-50%);
+}
+.yTick {
+  right: calc(100% + var(--space-2));
+  transform: translateY(50%);
+}
+.zoneLabel {
+  font-weight: var(--font-weight-semibold);
+}
+.meal {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.meal::before {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--macro-kcal);
+}
+.meal[data-tone="yellow"]::before {
+  background: var(--macro-carbs);
+}
+.meal[data-tone="orange"]::before {
+  background: var(--macro-protein);
+}
+.meal[data-tone="grey"]::before {
+  background: var(--proposal-color-fat);
+}

@@ -146,9 +146,17 @@ test("SPEC-005 AC-5: regenerate keeps ticks and manual items", async ({
   await page.getByLabel("Name").fill("Tape");
   await page.getByRole("button", { name: "Save item" }).click();
   await expect(page.getByText("Tape")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Review changes" }),
+  ).toHaveCount(0);
   await recipe(request, "Muesli", [[oats.id, 20]], "2026-10-01");
-  await page.getByRole("button", { name: "Regenerate" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Review changes" }).click();
+  await expect(page.getByText(/1 updated/)).toBeVisible();
   await page.getByRole("button", { name: "Update the list" }).click();
+  await expect(page.getByRole("textbox", { name: "List preview" })).toHaveCount(
+    0,
+  );
   await expect(page.getByText("200 g")).toBeVisible();
   await expect(page.getByLabel("Mark Oats as not bought")).toBeVisible();
   await expect(page.getByText("Tape")).toBeVisible();
@@ -342,6 +350,12 @@ test("SPEC-005 AC-11: the phone list is grouped, has progress and a sticky Add i
   await expect(add).toBeInViewport();
   await expectNoAxeViolations(page);
   await expect(page).toHaveScreenshot("groceries-390.png", { fullPage: true });
+
+  await page.getByRole("button", { name: "Store mode" }).click();
+  await page.getByRole("searchbox", { name: "Search groceries" }).fill("rIc");
+  await expect(page.getByLabel("Mark Rice as bought")).toBeVisible();
+  await expect(page.getByLabel("Mark Oats as bought")).toHaveCount(0);
+  await expect(add).toBeInViewport();
 });
 
 test("PRD C-1: the saved locale writes the grocery amounts", async ({

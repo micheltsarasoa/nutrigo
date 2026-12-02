@@ -20,7 +20,14 @@ export default {
       <NutritionPlot
         title="Recipes"
         shape="scatter"
-        labels={["Calories", "Protein"]}
+        labels={["Calories (kcal)", "Protein (g)"]}
+        axes={{ xMax: 1000, yMax: 80, zone: RECIPE_SWEET_SPOT }}
+        meals={[
+          { label: "Breakfast", tone: "yellow" },
+          { label: "Lunch", tone: "green" },
+          { label: "Dinner", tone: "orange" },
+          { label: "Snack", tone: "grey" },
+        ]}
         points={points}
       />
     ),
@@ -34,3 +41,4 @@ export default {
     ),
   },
 } satisfies Demo;
+import { RECIPE_SWEET_SPOT } from "@nutrigo/shared";

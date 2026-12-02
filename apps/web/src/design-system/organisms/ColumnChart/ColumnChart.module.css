@@ -187,3 +187,16 @@
   stroke: var(--color-green-on-light);
   stroke-width: 1.5;
 }
+
+.ribbonDot.overGoal {
+  fill: var(--color-orange-light);
+  stroke: var(--color-orange-on-light);
+}
+
+.goalBand {
+  fill: color-mix(in srgb, var(--color-green-base) 38%, transparent);
+}
+.emptySlot {
+  fill: none;
+  stroke: var(--color-neutral-outline);
+}

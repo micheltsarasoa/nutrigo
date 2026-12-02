@@ -14,6 +14,7 @@ type Props = {
   /** "week 40", used in the titles. */
   weekLabel: string;
   items?: GroceryTableItem[];
+  query?: string;
   /** Left out when online and in sync. */
   sync?: { state: "offline" | "syncing" | "error"; pending: number };
   locale?: "fr-FR" | "en-IE";
@@ -67,6 +68,7 @@ export function GroceryList({
   state,
   weekLabel,
   items = [],
+  query = "",
   sync,
   locale = "fr-FR",
   onToggle = noop,
@@ -102,7 +104,11 @@ export function GroceryList({
   const allBought = items.length > 0 && bought === items.length;
   const sum = (pick: (i: GroceryTableItem) => number | null) =>
     items.reduce((t, i) => t + (pick(i) ?? 0), 0);
-  const categories = [...new Set(items.map((i) => i.category))];
+  const term = query.trim().toLocaleLowerCase(locale);
+  const shown = items.filter((item) =>
+    item.name.toLocaleLowerCase(locale).includes(term),
+  );
+  const categories = [...new Set(shown.map((i) => i.category))];
 
   return (
     <div className={styles.list}>
@@ -139,7 +145,7 @@ export function GroceryList({
             <ProgressBar
               label="Items bought"
               value={bought}
-              max={items.length}
+              max={Math.max(1, items.length)}
             />
             <span className={styles.hint}>
               Estimated ~
@@ -152,11 +158,12 @@ export function GroceryList({
         )}
       </Card>
 
+      {term && !shown.length && <p role="status">No items match.</p>}
       {categories.map((c) => (
         <Category
           key={c}
           name={c}
-          rows={items.filter((i) => i.category === c)}
+          rows={shown.filter((i) => i.category === c)}
           locale={locale}
           onToggle={onToggle}
           onOpen={onOpen}

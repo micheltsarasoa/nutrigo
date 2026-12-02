@@ -150,3 +150,7 @@
     font-size: var(--proposal-font-statement);
   }
 }
+
+.hatch {
+  fill: var(--color-green-on-light);
+}

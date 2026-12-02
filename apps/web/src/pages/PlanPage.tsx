@@ -79,6 +79,9 @@ export function PlanPage({
   } | null>(null);
   const [query, setQuery] = useState("");
   const recipes = useFoodChoices(adding !== null, query);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerQuery, setDrawerQuery] = useState("");
+  const drawerRecipes = useFoodChoices(drawerOpen, drawerQuery, false);
   const [entry, setEntry] = useState<MealEntry | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -108,8 +111,15 @@ export function PlanPage({
       day: label(date).split(" ")[0]!,
       kcal,
       status: kcal ? "planned" : "none",
+      slots: Object.keys(SLOT_LABEL).map((slot) =>
+        Boolean(slots?.[slot as MealType]?.length),
+      ),
     };
   });
+  const emptySlots = chart.reduce(
+    (sum, item) => sum + (item.slots?.filter((filled) => !filled).length ?? 0),
+    0,
+  );
   const onTarget = chart.filter(
     ({ kcal }) => target > 0 && Math.abs(kcal - target) <= target * 0.05,
   ).length;
@@ -149,6 +159,14 @@ export function PlanPage({
   }
 
   const entriesUrl = `/api/plans/${isoWeek}/entries`;
+  function addRecipe(id: number, date: string, slot: MealType, servings = 1) {
+    if (!isoWeek || saving) return;
+    void run(
+      send("POST", entriesUrl, { date, slot, recipeId: id, servings }),
+      SAVE_ERROR,
+      () => undefined,
+    );
+  }
   const copy = (mode: "replace" | "merge") =>
     run(
       send("POST", `/api/plans/${isoWeek}/copy-from/${shift(isoWeek!, -1)}`, {
@@ -212,6 +230,14 @@ export function PlanPage({
           Copy previous week
         </Button>
         <Button
+          variant="ghost"
+          icon="menu"
+          aria-pressed={drawerOpen}
+          onClick={() => setDrawerOpen((open) => !open)}
+        >
+          Recipe drawer
+        </Button>
+        <Button
           icon="add"
           aria-keyshortcuts="N"
           onClick={() => {
@@ -240,8 +266,8 @@ export function PlanPage({
             { label: "Meals planned", value: entries.length },
             { label: "Daily goal", value: target ? `${target} kcal` : "—" },
             {
-              label: "Days planned",
-              value: chart.filter(({ kcal }) => kcal > 0).length,
+              label: "Free slots",
+              value: plan?.isoWeek === isoWeek ? emptySlots : "—",
             },
           ]}
           footer={
@@ -375,28 +401,56 @@ export function PlanPage({
         </p>
       )}
       <h2 className={styles.board}>Week board</h2>
-      <MealPlanGrid
-        plan={plan ?? { isoWeek: isoWeek ?? "", days: [] }}
-        today={today}
-        selectedDate={day}
-        loading={(plan === null || plan.isoWeek !== isoWeek) && !error}
-        error={error}
-        onSelectDay={setSelected}
-        onAdd={(date, slot) => {
-          setQuery("");
-          setProblem(null);
-          setAdding({ date, slot });
-        }}
-        onOpenEntry={(e) => {
-          setProblem(null);
-          setEntry(e);
-          setMenuOpen(true);
-        }}
-        onRetry={() => setAttempt((n) => n + 1)}
-        onDropEntry={(entry, date, slot, copy) => {
-          if (!saving) void saveEntry(entry, date, slot, copy);
-        }}
-      />
+      <div className={drawerOpen ? styles.boardWithDrawer : undefined}>
+        <MealPlanGrid
+          plan={plan ?? { isoWeek: isoWeek ?? "", days: [] }}
+          today={today}
+          target={target}
+          onDropRecipe={
+            drawerOpen
+              ? (id, date, slot) => {
+                  if (drawerRecipes?.some((recipe) => recipe.id === id))
+                    addRecipe(id, date, slot);
+                }
+              : undefined
+          }
+          selectedDate={day}
+          loading={(plan === null || plan.isoWeek !== isoWeek) && !error}
+          error={error}
+          onSelectDay={setSelected}
+          onAdd={(date, slot) => {
+            setQuery("");
+            setProblem(null);
+            setAdding({ date, slot });
+          }}
+          onOpenEntry={(e) => {
+            setProblem(null);
+            setEntry(e);
+            setMenuOpen(true);
+          }}
+          onRetry={() => setAttempt((n) => n + 1)}
+          onDropEntry={(entry, date, slot, copy) => {
+            if (!saving) void saveEntry(entry, date, slot, copy);
+          }}
+        />
+        {drawerOpen && (
+          <RecipePicker
+            drawer
+            open
+            heading="Recipe drawer"
+            recipes={drawerRecipes ?? []}
+            loading={drawerRecipes === null}
+            query={drawerQuery}
+            onQueryChange={setDrawerQuery}
+            chooseSlot
+            saving={saving}
+            onPick={(recipe, servings, slot) =>
+              addRecipe(recipe.id, day, slot ?? recipe.mealType, servings)
+            }
+            onClose={() => setDrawerOpen(false)}
+          />
+        )}
+      </div>
       <RecipePicker
         open={adding !== null}
         includeFoods

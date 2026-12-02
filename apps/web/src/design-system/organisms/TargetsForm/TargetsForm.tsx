@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Targets } from "@nutrigo/shared";
+import { ProgressBar } from "../../atoms/ProgressBar/index.ts";
 import { Button } from "../../atoms/Button/index.ts";
 import { Card } from "../../atoms/Card/index.ts";
 import { Field } from "../../atoms/Field/index.ts";
@@ -34,20 +35,24 @@ const PRESETS = [
 
 const num = (s: string) =>
   s.trim() === "" ? undefined : Number(s.replace(",", "."));
+const nonnegative = (s: string) => {
+  const value = num(s);
+  return value !== undefined && Number.isFinite(value) ? Math.max(0, value) : 0;
+};
 
 function check(v: Record<string, string>) {
   const errors: Record<string, string> = {};
   const k = num(v.kcal!);
   if (k === undefined)
     errors.kcal = "Enter your daily calories, for example 2000.";
-  else if (Number.isNaN(k))
+  else if (!Number.isFinite(k))
     errors.kcal = "Calories must be a number, for example 2000.";
   else if (k <= 0)
     errors.kcal = "Calories must be more than 0, for example 2000.";
   for (const [key, label, eg] of MACROS) {
     const n = num(v[key]!);
     if (n === undefined) continue;
-    if (Number.isNaN(n))
+    if (!Number.isFinite(n))
       errors[key] = `${label} must be a number, for example ${eg}.`;
     else if (n < 0)
       errors[key] =
@@ -82,7 +87,7 @@ export function TargetsForm({
 
   function switchMode(next: boolean) {
     if (next === percent) return;
-    const kcal = num(v.kcal!) ?? 0;
+    const kcal = nonnegative(v.kcal!);
     const converted = { ...v };
     for (const [key] of MACROS) {
       const current = num(v[key]!);
@@ -106,23 +111,23 @@ export function TargetsForm({
     else b?.removeAttribute("aria-disabled");
   }, [empty, preview, saving]);
 
+  function grams(key: keyof typeof energy, kcal: number) {
+    const amount = num(v[key]!);
+    if (amount === undefined || !percent) return amount;
+    return Math.round(((amount * kcal) / (100 * energy[key])) * 100) / 100;
+  }
+
   function submit(e: FormEvent) {
     e.preventDefault();
     if (saving || preview !== undefined) return;
     setTried(true);
     if (Object.keys(errors).length) return;
     const kcal = num(v.kcal!)!;
-    const grams = (key: keyof typeof energy) => {
-      const amount = num(v[key]!);
-      return amount === undefined || !percent
-        ? amount
-        : Math.round(((amount * kcal) / (100 * energy[key])) * 100) / 100;
-    };
     onSave({
       kcal,
-      carbs: grams("carbs"),
-      protein: grams("protein"),
-      fat: grams("fat"),
+      carbs: grams("carbs", kcal),
+      protein: grams("protein", kcal),
+      fat: grams("fat", kcal),
     });
   }
 
@@ -143,9 +148,9 @@ export function TargetsForm({
     />
   );
 
-  const target = Math.max(0, num(v.kcal!) || 0);
+  const target = nonnegative(v.kcal!);
   const macros = MACROS.map(([kind]) => {
-    const amount = Math.max(0, num(v[kind]!) || 0);
+    const amount = nonnegative(v[kind]!);
     return {
       kind,
       target,
@@ -153,6 +158,18 @@ export function TargetsForm({
     };
   });
   const total = macros.reduce((sum, item) => sum + item.value, 0);
+  const saved =
+    preview === undefined &&
+    Boolean(initial?.kcal) &&
+    target === Number(initial?.kcal) &&
+    MACROS.every(([key]) => {
+      const original = initial?.[key];
+      const draft = grams(key, target);
+      return original == null || original === ""
+        ? draft === undefined
+        : draft !== undefined && Math.abs(Number(original) - draft) < 0.02;
+    });
+  const delta = Math.round(total - target);
   const kg = num(weight);
   const protein =
     (macros.find(({ kind }) => kind === "protein")?.value ?? 0) /
@@ -181,7 +198,7 @@ export function TargetsForm({
   );
 
   function range(key: string, label: string, ceiling: number, step: number) {
-    const amount = Math.max(0, num(v[key]!) || 0);
+    const amount = nonnegative(v[key]!);
     return (
       <input
         type="range"
@@ -217,10 +234,25 @@ export function TargetsForm({
                   ? `${Math.round(total)} kcal from your macros · ${target} kcal goal`
                   : "Enter the calories you want to target each day."}
               </span>
+              {target > 0 && (
+                <span className={styles.energyDifference}>
+                  {delta === 0
+                    ? "Macro energy matches the target"
+                    : `${Math.abs(delta)} kcal ${delta > 0 ? "above" : "below"} the target`}
+                  <ProgressBar
+                    label="Macro energy against the target"
+                    value={Math.round(total)}
+                    max={target}
+                  />
+                </span>
+              )}
               {feedback}
             </>
           }
         >
+          <span className={styles.saveState}>
+            {saved ? "Saved targets" : "Unsaved draft"}
+          </span>
           <div className={styles.units} role="group" aria-label="Macro units">
             <Button
               size="sm"
@@ -244,7 +276,7 @@ export function TargetsForm({
               {field("kcal", "Calories", "kcal", "e.g. 2000")}
               {range("kcal", "Calories", 5000, 10)}
             </div>
-            {MACROS.map(([key, label]) => (
+            {MACROS.map(([key, label], index) => (
               <div key={key} className={styles[key]}>
                 {field(key, label, percent ? "%" : "g", "optional")}
                 {range(
@@ -253,6 +285,13 @@ export function TargetsForm({
                   percent ? 100 : key === "fat" ? 200 : 500,
                   1,
                 )}
+                <span className={styles.macroEnergy}>
+                  {Math.round(macros[index]!.value)} kcal ·{" "}
+                  {total > 0
+                    ? Math.round((macros[index]!.value / total) * 100)
+                    : 0}
+                  % of macro energy
+                </span>
               </div>
             ))}
           </div>

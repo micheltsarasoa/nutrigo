@@ -1,6 +1,12 @@
 // SPEC-002 US-3 (AC-4, AC-5, AC-7, AC-10): browse, search, filter and sort
 // recipes. The page fetches; RecipeList stays props-only.
-import { type MealType, type RecipeSort, RecipeSummary } from "@nutrigo/shared";
+import {
+  type MealType,
+  type RecipeSort,
+  RecipeSummary,
+  inRecipeSweetSpot,
+  RECIPE_SWEET_SPOT,
+} from "@nutrigo/shared";
 import { useEffect, useState } from "react";
 import { SearchField } from "../design-system/atoms/SearchField/index.ts";
 import { Button } from "../design-system/atoms/Button/index.ts";
@@ -48,17 +54,20 @@ export function RecipesPage() {
   const shown = (recipes ?? []).filter(
     (row) => !favouritesOnly || row.favourite,
   );
-  const maxKcal = Math.max(700, ...shown.map((r) => r.kcalPerServing));
+  const maxKcal = Math.max(
+    RECIPE_SWEET_SPOT.maxKcal,
+    ...shown.map((r) => r.kcalPerServing),
+  );
   const maxProtein = Math.max(
     40,
     ...shown.map((r) => r.proteinPerServing ?? 0),
   );
 
   const highProtein = shown.filter(
-    (recipe) => (recipe.proteinPerServing ?? 0) >= 20,
+    (recipe) => (recipe.proteinPerServing ?? 0) >= RECIPE_SWEET_SPOT.minProtein,
   );
-  const balanced = highProtein.filter(
-    (recipe) => recipe.kcalPerServing >= 300 && recipe.kcalPerServing <= 700,
+  const balanced = shown.filter((recipe) =>
+    inRecipeSweetSpot(recipe.kcalPerServing, recipe.proteinPerServing ?? 0),
   );
   const average = shown.length
     ? Math.round(
@@ -176,8 +185,19 @@ export function RecipesPage() {
               title="Macro map · kcal vs protein per serving"
               shape="scatter"
               labels={[
-                `Calories up to ${Math.round(maxKcal)} kcal`,
-                `Protein up to ${Math.round(maxProtein)} g`,
+                "Calories per serving (kcal)",
+                "Protein per serving (g)",
+              ]}
+              axes={{
+                xMax: maxKcal,
+                yMax: maxProtein,
+                zone: RECIPE_SWEET_SPOT,
+              }}
+              meals={[
+                { label: "Breakfast", tone: "green" },
+                { label: "Lunch", tone: "yellow" },
+                { label: "Snack", tone: "grey" },
+                { label: "Dinner", tone: "orange" },
               ]}
               points={shown.flatMap((recipe) =>
                 recipe.proteinPerServing === undefined

@@ -6,7 +6,7 @@ import {
   toGrams,
   type NutritionSource,
 } from "@nutrigo/shared";
-import { and, asc, eq, isNull, like, sql } from "drizzle-orm";
+import { and, asc, count, eq, isNull, like, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.ts";
@@ -118,7 +118,19 @@ export function ingredientRoutes(db: Db) {
         .where(q ? like(ingredient.name, `%${q}%`) : undefined)
         .orderBy(sql`${ingredient.name} collate nocase`)
         .all();
-      return c.json(rows);
+      const activeUses = db
+        .select({ ingredientId: recipeIngredient.ingredientId, uses: count() })
+        .from(recipeIngredient)
+        .innerJoin(recipe, eq(recipe.id, recipeIngredient.recipeId))
+        .where(isNull(recipe.archivedAt))
+        .groupBy(recipeIngredient.ingredientId)
+        .all();
+      const usesById = new Map(
+        activeUses.map(({ ingredientId, uses }) => [ingredientId, uses]),
+      );
+      return c.json(
+        rows.map((row) => ({ ...row, recipeUses: usesById.get(row.id) ?? 0 })),
+      );
     })
     .post("/", async (c) => {
       const body = await parseBody(c, IngredientInput);

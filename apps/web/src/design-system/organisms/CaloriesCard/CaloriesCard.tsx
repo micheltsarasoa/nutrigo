@@ -15,6 +15,7 @@ type Props = {
   /** Planned kcal for the day, shown under the heading. */
   planned?: number;
   projected?: number;
+  remaining?: Macros & { kcal: number };
   overview?: boolean;
 };
 
@@ -26,6 +27,7 @@ export function CaloriesCard({
   targets,
   planned,
   projected,
+  remaining,
   overview,
 }: Props) {
   const n = useNumber();
@@ -35,8 +37,11 @@ export function CaloriesCard({
       kind,
       value: macros[kind],
       target: targets?.[kind] ?? 0,
+      planned: remaining ? Math.round(remaining[kind]) : undefined,
     }));
-    const estimate = projected ?? planned ?? kcal;
+    const estimate =
+      projected ??
+      (remaining ? kcal + Math.round(remaining.kcal) : (planned ?? kcal));
     return (
       <FeaturePanel
         label="Calories & macros"
@@ -46,7 +51,16 @@ export function CaloriesCard({
             : "Your nutrition today"
         }
         compactMedia
-        media={target > 0 && <Ring kcal={kcal} target={target} orbit={orbit} />}
+        media={
+          target > 0 && (
+            <Ring
+              kcal={kcal}
+              target={target}
+              orbit={orbit}
+              planned={Math.max(0, estimate - kcal)}
+            />
+          )
+        }
         metrics={[
           { label: "Eaten", value: `${n(kcal)} kcal` },
           {
@@ -72,13 +86,14 @@ export function CaloriesCard({
         }
       >
         <div className={styles.overviewMacros}>
-          {orbit.map(({ kind, value, target }) => (
+          {orbit.map(({ kind, value, target, planned }) => (
             <MacroBar
               key={kind}
               macro={kind}
               label={`${kind[0]!.toUpperCase()}${kind.slice(1)}`}
               value={value}
               target={target}
+              planned={planned}
             />
           ))}
         </div>

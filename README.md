@@ -14,6 +14,18 @@ npm run dev
 For a production-like build, use `docker compose up --build` and open `http://localhost:3000`.
 The [phone access guide](docs/guides/phone-access.md) covers Tailscale and PWA installation.
 
+## Portable SQLite data
+
+NutriGo stores ingredients, recipes, meals, shopping lists and targets in
+`data/nutrigo.db` by default. Set `DATABASE_PATH` to an absolute path to use a
+different file. The API applies migrations when it starts.
+
+Run `npm run db:backup` to produce a standalone SQLite copy in the `backups/`
+folder next to the active database. To restore it, copy the backup to a local
+path and start NutriGo with `DATABASE_PATH` set to that path. Git and Docker
+ignore local SQLite databases and their sidecar files. Get the database
+owner's approval before publishing or sharing a copy.
+
 ## Documentation
 
 | Doc | What's in it |

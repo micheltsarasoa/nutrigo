@@ -4,6 +4,8 @@ import {
   Ingredient,
   IngredientCandidate,
   IngredientInput,
+  macroTrianglePoint,
+  toGrams,
   type Source,
 } from "@nutrigo/shared";
 import { useEffect, useState, type ComponentProps } from "react";
@@ -41,6 +43,17 @@ const SOURCE_LABEL: Record<Exclude<Source, "manual">, string> = {
 
 type ListProps = ComponentProps<typeof IngredientList>;
 
+function costPer100g(i: Ingredient) {
+  if (
+    i.priceCents == null ||
+    !i.pricePackQty ||
+    !i.pricePackUnit ||
+    (i.pricePackUnit !== "g" && !i.gramsPerUnit)
+  )
+    return null;
+  return (i.priceCents * 100) / toGrams(i.pricePackQty, i.pricePackUnit, i);
+}
+
 const toItem = (i: Ingredient): ListProps["ingredients"][number] => ({
   id: i.id,
   href: `/ingredients/${i.id}`,
@@ -50,6 +63,8 @@ const toItem = (i: Ingredient): ListProps["ingredients"][number] => ({
   carbs: i.carbs100g,
   protein: i.protein100g,
   fat: i.fat100g,
+  costPer100g: costPer100g(i),
+  recipeUses: i.recipeUses,
   source: i.source === "manual" ? null : SOURCE_LABEL[i.source],
 });
 
@@ -85,7 +100,9 @@ function BrowseIngredients() {
       const row = Ingredient.parse(await res.json());
       setIngredients(
         (previous) =>
-          previous?.map((item) => (item.id === row.id ? row : item)) ?? null,
+          previous?.map((item) =>
+            item.id === row.id ? { ...item, ...row } : item,
+          ) ?? null,
       );
       setEditStatus("");
     } catch {
@@ -191,8 +208,8 @@ function BrowseIngredients() {
               shape="triangle"
               labels={["Carbs", "Protein", "Fat"]}
               points={shown.flatMap((item) => {
-                const sum = 4 * (item.carbs + item.protein) + 9 * item.fat;
-                return sum > 0
+                const point = macroTrianglePoint(item);
+                return point
                   ? [
                       {
                         id: item.id,
@@ -206,8 +223,7 @@ function BrowseIngredients() {
                               : item.category === "grains"
                                 ? "green"
                                 : "grey",
-                        x: (2 * item.protein + 9 * item.fat) / sum,
-                        y: (4 * item.protein) / sum,
+                        ...point,
                       },
                     ]
                   : [];

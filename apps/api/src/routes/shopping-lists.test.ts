@@ -182,6 +182,16 @@ describe("POST /generate", () => {
     await send("POST", `${W}/items`, { label: "Candles", category: "others" });
     // The plan changes: recipe 1 (with the salt) leaves, oats drop to 120 g.
     db.$client.prepare("delete from meal_entry where recipe_id = 1").run();
+    const preview = await send("GET", `${W}/preview`);
+    expect(preview.status).toBe(200);
+    expect(await preview.json()).toMatchObject({
+      added: 0,
+      changed: 1,
+      removed: 0,
+    });
+    expect((await list()).items.find((i) => i.id === oats.id)?.quantity).toBe(
+      oats.quantity,
+    );
     const res = await generate("regenerate");
     expect(res.status).toBe(200);
     const after = await json<List>(res);

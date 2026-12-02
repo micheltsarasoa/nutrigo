@@ -9,8 +9,19 @@ test-results/
 !.env.example
 # Not a secret: turns the /playground route on in preview builds (ADR-0006)
 !.env.playground
-data/*.db
-data/*.db-*
+# Local databases and SQLite sidecars stay outside Git.
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
 data/backups/
 # Per-project SQLite DBs for the e2e API servers (apps/web/playwright.config.ts)
 apps/web/.e2e-data/

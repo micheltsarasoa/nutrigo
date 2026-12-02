@@ -8,6 +8,8 @@ import styles from "./ColumnChart.module.css";
 export type ChartDay = {
   day: string;
   kcal: number;
+  eatenKcal?: number;
+  slots?: readonly boolean[];
   status: "eaten" | "planned" | "none";
 };
 
@@ -21,7 +23,11 @@ const TOP = 14;
 const MAX = 2600;
 const PW = (W - L - 8) / 7;
 const BW = PW * 0.58;
-const y = (v: number) => TOP + (H - TOP - B) * (1 - v / MAX);
+const eatenOf = (day: ChartDay) =>
+  day.eatenKcal ?? (day.status === "eaten" ? day.kcal : 0);
+const mixed = (day: ChartDay) => eatenOf(day) > 0 && eatenOf(day) < day.kcal;
+const parts = (day: ChartDay, n: (value: number) => string) =>
+  `${n(eatenOf(day))} kcal eaten + ${n(day.kcal - eatenOf(day))} kcal planned`;
 
 const overText = (d: ChartDay, target: number) =>
   d.kcal > target ? ` ▲ +${d.kcal - target} over` : "";
@@ -33,6 +39,8 @@ export function ColumnChart({ days, target, ribbon }: Props) {
   const id = useId();
   const tipDay = tip === null ? undefined : days[tip];
   const empty = days.every((d) => d.status === "none");
+  const maxKcal = Math.max(MAX, target, ...days.map(({ kcal }) => kcal));
+  const y = (value: number) => TOP + (H - TOP - B) * (1 - value / maxKcal);
 
   if (ribbon) {
     const max = Math.max(100, target, ...days.map(({ kcal }) => kcal)) * 1.15;
@@ -52,9 +60,21 @@ export function ColumnChart({ days, target, ribbon }: Props) {
           viewBox={`0 0 ${W} ${height}`}
           role="img"
           aria-label={points
-            .map(({ day, kcal }) => `${day}: ${n(kcal)} kcal`)
+            .map(
+              ({ day, kcal, slots }) =>
+                `${day}: ${n(kcal)} kcal${slots ? `, ${slots.filter((filled) => !filled).length} free slots` : ""}`,
+            )
             .join(", ")}
         >
+          {target > 0 && (
+            <rect
+              className={styles.goalBand}
+              x="0"
+              y={ordinate(target * 1.05)}
+              width={W}
+              height={ordinate(target * 0.95) - ordinate(target * 1.05)}
+            />
+          )}
           {target > 0 && (
             <line
               className={styles.goalLine}
@@ -71,9 +91,25 @@ export function ColumnChart({ days, target, ribbon }: Props) {
             />
           )}
           <polyline className={styles.ribbonLine} points={line} />
-          {points.map(({ day, kcal, x, y }) => (
+          {points.map(({ day, kcal, x, y, slots }) => (
             <g key={day}>
-              <circle className={styles.ribbonDot} cx={x} cy={y} r="4" />
+              <circle
+                className={`${styles.ribbonDot} ${target > 0 && kcal > target * 1.05 ? styles.overGoal : ""}`}
+                cx={x}
+                cy={y}
+                r="4"
+              />
+              {slots?.map((filled, index) => (
+                <rect
+                  key={index}
+                  x={x - 16 + index * 8}
+                  y={baseline + 8}
+                  width="6"
+                  height="5"
+                  rx="1"
+                  className={filled ? styles.green : styles.emptySlot}
+                />
+              ))}
               <text x={x} y={y - 10} textAnchor="middle">
                 {n(kcal)}
               </text>
@@ -113,8 +149,11 @@ export function ColumnChart({ days, target, ribbon }: Props) {
             String(d.kcal),
             d.status === "none"
               ? "None"
-              : (d.status === "eaten" ? "Eaten" : "Planned") +
-                overText(d, target),
+              : (mixed(d)
+                  ? parts(d, n)
+                  : d.status === "eaten"
+                    ? "Eaten"
+                    : "Planned") + overText(d, target),
           ])}
         />
       ) : (
@@ -162,6 +201,7 @@ export function ColumnChart({ days, target, ribbon }: Props) {
                   ? "none"
                   : `${d.status}${over ? "-over" : ""}`;
               const tone = over ? "orange" : "green";
+              const eaten = eatenOf(d);
               return (
                 <g
                   key={d.day}
@@ -191,23 +231,29 @@ export function ColumnChart({ days, target, ribbon }: Props) {
                       strokeLinecap="round"
                     />
                   ) : (
-                    <rect
-                      x={x}
-                      y={y(d.kcal)}
-                      width={BW}
-                      height={y(0) - y(d.kcal)}
-                      rx="4"
-                      className={
-                        d.status === "planned"
-                          ? styles[`${tone}Stroke`]
-                          : styles[tone]
-                      }
-                      fill={
-                        d.status === "planned"
-                          ? `url(#${id}-${tone})`
-                          : undefined
-                      }
-                    />
+                    <>
+                      {eaten > 0 && (
+                        <rect
+                          x={x}
+                          y={y(eaten)}
+                          width={BW}
+                          height={y(0) - y(eaten)}
+                          rx="4"
+                          className={styles[tone]}
+                        />
+                      )}
+                      {d.kcal > eaten && (
+                        <rect
+                          x={x}
+                          y={y(d.kcal)}
+                          width={BW}
+                          height={y(eaten) - y(d.kcal)}
+                          rx="4"
+                          className={styles[`${tone}Stroke`]}
+                          fill={`url(#${id}-${tone})`}
+                        />
+                      )}
+                    </>
                   )}
                   <text x={x + BW / 2} y={H - 6} textAnchor="middle">
                     {d.day}
@@ -246,7 +292,7 @@ export function ColumnChart({ days, target, ribbon }: Props) {
           {tipDay && (
             <p className={styles.tipRow}>
               <span role="tooltip" className={styles.tip}>
-                {`${tipDay.day} · ${tipDay.kcal} kcal${tipDay.kcal > target ? ` · ▲ +${tipDay.kcal - target} over` : ""}`}
+                {`${tipDay.day} · ${tipDay.kcal} kcal${mixed(tipDay) ? ` · ${parts(tipDay, n)}` : ""}${tipDay.kcal > target ? ` · ▲ +${tipDay.kcal - target} over` : ""}`}
               </span>
             </p>
           )}

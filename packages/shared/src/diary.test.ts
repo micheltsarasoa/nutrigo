@@ -46,6 +46,7 @@ describe("dayNutrition", () => {
     );
     expect(d.eaten.kcal).toBe(675);
     expect(d.planned.kcal).toBe(450);
+    expect(d.remaining.kcal).toBe(0);
   });
 
   it("all ticked: eaten equals planned", () => {
@@ -157,9 +158,26 @@ describe("weekNutrition", () => {
     expect(w.days[6]!.planned.kcal).toBe(0);
   });
 
-  it("total = eaten for past days, planned for the rest", () => {
+  it("totals eaten calories and remaining meals for the current and upcoming days", () => {
     // Mon 300 + Tue 900 + Wed planned 300 + Fri planned 450
     expect(w.total).toEqual({ kcal: 1950, carbs: 230, protein: 110, fat: 55 });
+  });
+
+  it("uses the consumed portion for checked meals and keeps the remaining macros separate", () => {
+    const mixed = weekNutrition(
+      [e(1, 1, { eatenAt: "x", eatenServings: 2 }), e(2, 2, { slot: "lunch" })],
+      recipes,
+      "2026-W42",
+      "2026-10-14",
+    );
+    expect(mixed.days[2]!.eaten.kcal).toBe(600);
+    expect(mixed.days[2]!.remaining).toEqual(recipes[2]);
+    expect(mixed.total).toEqual({
+      kcal: 1050,
+      carbs: 130,
+      protein: 50,
+      fat: 25,
+    });
   });
 });
 

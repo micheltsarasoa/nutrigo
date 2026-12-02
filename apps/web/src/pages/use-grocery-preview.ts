@@ -6,6 +6,7 @@ export function useGroceryPreview(
   isoWeek: string | undefined,
   shown: boolean,
   scope?: GroceryScope,
+  revision?: number,
 ) {
   const [preview, setPreview] = useState<ListPreview>();
   const [error, setError] = useState<string>();
@@ -28,6 +29,6 @@ export function useGroceryPreview(
           setError("Couldn’t preview these groceries.");
       });
     return () => controller.abort();
-  }, [isoWeek, shown, scope]);
+  }, [isoWeek, shown, scope, revision]);
   return { preview, error };
 }

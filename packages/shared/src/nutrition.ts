@@ -120,3 +120,24 @@ export function healthFactors(n: Nutrition, categories: string[]) {
     .filter(({ applies }) => applies)
     .map(({ label, points }) => ({ label, points }));
 }
+
+/** The vertices are carbs (left), protein (top), and fat (right). */
+export function macroTrianglePoint({
+  carbs,
+  protein,
+  fat,
+}: Pick<Nutrition, "carbs" | "protein" | "fat">) {
+  const total = 4 * (carbs + protein) + 9 * fat;
+  if (total <= 0) return null;
+  return { x: (2 * protein + 9 * fat) / total, y: (4 * protein) / total };
+}
+
+export const RECIPE_SWEET_SPOT = {
+  minKcal: 300,
+  maxKcal: 700,
+  minProtein: 20,
+} as const;
+export function inRecipeSweetSpot(kcal: number, protein: number) {
+  const { minKcal, maxKcal, minProtein } = RECIPE_SWEET_SPOT;
+  return kcal >= minKcal && kcal <= maxKcal && protein >= minProtein;
+}

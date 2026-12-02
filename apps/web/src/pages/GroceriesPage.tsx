@@ -15,6 +15,7 @@ import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
 import { FeaturePanel } from "../design-system/organisms/FeaturePanel/index.ts";
 import { ProgressBar } from "../design-system/atoms/ProgressBar/index.ts";
 import { Logo } from "../design-system/atoms/Logo/index.ts";
+import { SearchField } from "../design-system/atoms/SearchField/index.ts";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { Field } from "../design-system/atoms/Field/index.ts";
 import { MoneyField } from "../design-system/atoms/MoneyField/index.ts";
@@ -106,7 +107,8 @@ export function GroceriesPage({
 }) {
   const locale = useLocale();
   const [previewOpen, setPreviewOpen] = useState(false);
-  const groceryPreview = useGroceryPreview(isoWeek, previewOpen);
+  const [previewRevision, setPreviewRevision] = useState(0);
+  const [shoppingQuery, setShoppingQuery] = useState("");
   const [storeMode, setStoreMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [copyText, setCopyText] = useState<string>();
@@ -232,9 +234,24 @@ export function GroceriesPage({
   }, []);
 
   const items = view.status === "ready" ? view.items : null;
+  const groceryPreview = useGroceryPreview(
+    isoWeek,
+    previewOpen || (items !== null && net === "idle"),
+    undefined,
+    previewRevision,
+  );
+  const listPreview = groceryPreview.preview;
+  const needsReview =
+    listPreview &&
+    listPreview.mode === "regenerate" &&
+    listPreview.added + listPreview.removed + (listPreview.changed ?? 0) > 0;
   const rows = (items ?? []).map(toRow);
   const setItems = (next: ShoppingItem[]) =>
     setView((v) => (v.status === "ready" ? { ...v, items: next } : v));
+  const openPreview = () => {
+    setPreviewRevision((revision) => revision + 1);
+    setPreviewOpen(true);
+  };
 
   async function generate(mode: "create" | "regenerate") {
     setSaving(true);
@@ -245,6 +262,7 @@ export function GroceriesPage({
       setItems(((await res.json()) as ShoppingList).items);
       setView((v) => (v.status === "ready" ? { ...v, hasMeals: true } : v));
       setPreviewOpen(false);
+      setPreviewRevision((revision) => revision + 1);
     } catch {
       setProblem(SAVE_ERROR);
     } finally {
@@ -360,6 +378,18 @@ export function GroceriesPage({
   const toBuy = rows.filter((row) => !row.atHome);
   const bought = toBuy.filter((row) => row.purchased);
   const paid = bought.reduce((sum, item) => sum + (item.actualCents ?? 0), 0);
+  const compared = bought.filter(
+    (row) =>
+      row.actualCents !== null && row.estCents !== null && row.estCents > 0,
+  );
+  const comparedPaid = compared.reduce(
+    (sum, item) => sum + (item.actualCents ?? 0),
+    0,
+  );
+  const comparedEstimate = compared.reduce(
+    (sum, item) => sum + (item.estCents ?? 0),
+    0,
+  );
   const remaining = toBuy
     .filter((row) => !row.purchased)
     .reduce((sum, item) => sum + (item.estCents ?? 0), 0);
@@ -416,18 +446,56 @@ export function GroceriesPage({
             >
               {storeMode ? "Exit store mode" : "Store mode"}
             </Button>
-            <Button variant="ghost" onClick={() => void copyList()}>
-              Copy list
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => navigate(`/groceries/${week}/insights`)}
-            >
-              Spending insights
-            </Button>
+            {!showTable && (
+              <SearchField
+                label="Search groceries"
+                size="sm"
+                value={shoppingQuery}
+                onChange={(event) => setShoppingQuery(event.target.value)}
+              />
+            )}
+            {showTable ? (
+              <>
+                <Button variant="ghost" onClick={() => void copyList()}>
+                  Copy list
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate(`/groceries/${week}/insights`)}
+                >
+                  Spending insights
+                </Button>
+              </>
+            ) : (
+              !storeMode && (
+                <details className={styles.shoppingActions}>
+                  <summary>List actions</summary>
+                  <div>
+                    <Button variant="ghost" onClick={() => void copyList()}>
+                      Copy list
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => navigate(`/groceries/${week}/insights`)}
+                    >
+                      Spending insights
+                    </Button>
+                    <Button variant="ghost" onClick={openPreview}>
+                      Regenerate
+                    </Button>
+                  </div>
+                </details>
+              )
+            )}
           </>
         )}
       </PageHeader>
+      {needsReview && net === "idle" && !previewOpen && !storeMode && (
+        <div className={styles.alert}>
+          <p>Planned groceries differ from this list.</p>
+          <Button onClick={openPreview}>Review changes</Button>
+        </div>
+      )}
       {previewOpen && (
         <GroceryPreview
           {...groceryPreview}
@@ -565,6 +633,15 @@ export function GroceriesPage({
               ),
             })),
             { label: "Paid so far", value: formatEUR(paid, locale) },
+            ...(!storeMode && comparedEstimate > 0
+              ? [
+                  {
+                    label: "Paid vs estimate",
+                    value: `${Math.round((comparedPaid / comparedEstimate) * 100)}%`,
+                    detail: `${plural(compared.length)} with both prices`,
+                  },
+                ]
+              : []),
             { label: "At home", value: rows.length - toBuy.length },
           ]}
         >
@@ -691,7 +768,7 @@ export function GroceriesPage({
             onActual={(id, cents) =>
               void change(id, { actualCostCents: cents })
             }
-            onRegenerate={() => setPreviewOpen(true)}
+            onRegenerate={openPreview}
             onGenerate={() => void generate("create")}
             onGoToPlan={() => navigate(`/plan/${week}`)}
             onInsights={() => navigate(`/groceries/${week}/insights`)}
@@ -701,6 +778,7 @@ export function GroceriesPage({
             state={state}
             weekLabel={`week ${Number(week.slice(-2))}`}
             items={storeRows}
+            query={shoppingQuery}
             locale={locale}
             onToggle={(id, purchased) => void change(id, { purchased })}
             onOpen={setOpened}

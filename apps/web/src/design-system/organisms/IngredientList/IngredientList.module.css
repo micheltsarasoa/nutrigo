@@ -192,3 +192,10 @@
     display: none;
   }
 }
+
+.table.withCosts {
+  min-width: calc(var(--size-sidebar) * 4);
+}
+.table.withCosts thead th:nth-last-child(-n + 3) {
+  width: var(--size-media-thumb);
+}

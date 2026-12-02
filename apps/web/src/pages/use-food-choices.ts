@@ -2,7 +2,11 @@ import { Ingredient, RecipeSummary, nutritionPerGram } from "@nutrigo/shared";
 import { useEffect, useState } from "react";
 import type { PickerRecipe } from "../design-system/organisms/RecipePicker/index.ts";
 
-export function useFoodChoices(open: boolean, query: string) {
+export function useFoodChoices(
+  open: boolean,
+  query: string,
+  includeIngredients = true,
+) {
   const [results, setResults] = useState<PickerRecipe[] | null>(null);
   useEffect(() => {
     if (!open) return;
@@ -19,9 +23,11 @@ export function useFoodChoices(open: boolean, query: string) {
       )
         .then((data) => RecipeSummary.array().parse(data))
         .catch(() => []),
-      get(`/api/ingredients?${params}`)
-        .then((data) => Ingredient.array().parse(data))
-        .catch(() => []),
+      includeIngredients
+        ? get(`/api/ingredients?${params}`)
+            .then((data) => Ingredient.array().parse(data))
+            .catch(() => [])
+        : Promise.resolve([]),
     ]).then(([recipes, foods]) => {
       if (controller.signal.aborted) return;
       setResults([
@@ -45,6 +51,6 @@ export function useFoodChoices(open: boolean, query: string) {
       ]);
     });
     return () => controller.abort();
-  }, [open, query]);
+  }, [open, query, includeIngredients]);
   return results;
 }

@@ -60,10 +60,17 @@ export function dayNutrition(
 ) {
   const planned = sum(entries, recipes, false, ingredients);
   const eaten = sum(entries, recipes, true, ingredients);
+  const remaining = sum(
+    entries.filter((entry) => !entry.eatenAt),
+    recipes,
+    false,
+    ingredients,
+  );
   return {
     target: targets?.kcal ?? null,
     planned,
     eaten,
+    remaining,
     left: targets ? targets.kcal - eaten.kcal : null,
     macros: {
       carbs: { eaten: eaten.carbs, target: targets?.carbs ?? null },
@@ -95,7 +102,7 @@ export function nextMealId(entries: Entry[], now: string) {
   return next?.id ?? null;
 }
 
-/** Past days (before `today`) count what was eaten, the others what is planned. */
+/** Past days count eaten food. Current and future days also count uneaten planned portions. */
 export function weekNutrition(
   entries: Entry[],
   recipes: Recipes,
@@ -108,9 +115,15 @@ export function weekNutrition(
     const day = entries.filter((e) => e.date === date);
     const planned = sum(day, recipes, false, ingredients);
     const eaten = sum(day, recipes, true, ingredients);
+    const remaining = sum(
+      day.filter((entry) => !entry.eatenAt),
+      recipes,
+      false,
+      ingredients,
+    );
     const isPast = date < today;
-    for (const k of KEYS) total[k] += isPast ? eaten[k] : planned[k];
-    return { date, planned, eaten, isPast };
+    for (const k of KEYS) total[k] += eaten[k] + (isPast ? 0 : remaining[k]);
+    return { date, planned, eaten, remaining, isPast };
   });
   return { days, total };
 }

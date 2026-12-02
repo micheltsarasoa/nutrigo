@@ -53,6 +53,7 @@
   min-width: 0;
   height: var(--size-touch-target);
   margin: 0;
+  font-size: var(--font-size-title);
   accent-color: var(--color-green-on-light);
   cursor: pointer;
 }
@@ -125,4 +126,23 @@
   margin-block-start: var(--space-3);
   font: var(--font-weight-bold) var(--font-size-figure-sm)/1
     var(--proposal-font-display);
+}
+
+.energyDifference,
+.macroEnergy,
+.saveState {
+  font-size: var(--font-size-caption);
+  color: var(--color-neutral-muted);
+}
+.energyDifference {
+  min-width: min(100%, var(--size-block-label));
+  display: grid;
+  gap: var(--space-1);
+}
+.macroEnergy {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+.saveState {
+  font-weight: var(--font-weight-semibold);
 }

@@ -63,15 +63,9 @@ export function nutritionRoutes(db: Db, now: () => Date = () => new Date()) {
         .toISOString()
         .slice(0, 16); // the server's local "YYYY-MM-DDTHH:MM"
       const daily = dayNutrition(entries, recipes, goal, foods);
-      const stillPlanned = dayNutrition(
-        entries.filter((entry) => !entry.eatenAt),
-        recipes,
-        goal,
-        foods,
-      );
       return c.json({
         ...daily,
-        projected: daily.eaten.kcal + stillPlanned.planned.kcal,
+        projected: daily.eaten.kcal + daily.remaining.kcal,
         nextMealId: nextMealId(entries, local),
       });
     })
