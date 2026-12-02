@@ -1,5 +1,9 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
-import { expectNoAxeViolations, expectTapTargets } from "./helpers.ts";
+import {
+  expectNoAxeViolations,
+  expectNoHorizontalScroll,
+  expectTapTargets,
+} from "./helpers.ts";
 
 // SPEC-005 AC-1 to AC-11 on the desktop project (its own API server and SQLite file). The pages
 // open 2026-W40 by URL, so the clock stays real: a faked past clock would make every edit older
@@ -106,6 +110,24 @@ async function seed(request: APIRequestContext) {
   return { oats, rice };
 }
 
+async function seedPreviousList(request: APIRequestContext, oatsId: number) {
+  const previous = isoWeekOfMonday(1);
+  await recipe(
+    request,
+    "Earlier porridge",
+    [[oatsId, 20]],
+    MONDAYS(1),
+    previous,
+  );
+  const generated = await request.post(
+    `/api/shopping-lists/${previous}/generate`,
+    {
+      data: { mode: "regenerate" },
+    },
+  );
+  expect(generated.ok()).toBe(true);
+}
+
 // A list from an earlier run may still exist (items are wiped, the list row stays).
 const generate = async (page: import("@playwright/test").Page) => {
   await page.goto(`/groceries/${W}`);
@@ -124,7 +146,9 @@ test("SPEC-005 AC-1, AC-3, AC-4: merged quantity, priced estimate, excluded item
   page,
   request,
 }) => {
-  await seed(request);
+  const { oats } = await seed(request);
+  await seedPreviousList(request, oats.id);
+  await page.clock.setFixedTime(new Date("2026-10-07T12:00:00Z"));
   await generate(page);
   await expect(
     page.getByRole("spinbutton", { name: "Quantity of Oats" }),
@@ -331,10 +355,14 @@ test("SPEC-005 AC-11: the phone list is grouped, has progress and a sticky Add i
   page,
   request,
 }) => {
-  await seed(request);
+  const { oats } = await seed(request);
+  await seedPreviousList(request, oats.id);
   await request.post(`${LIST}/generate`, { data: { mode: "regenerate" } });
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date("2026-10-07T12:00:00Z"));
   await page.goto(`/groceries/${W}`);
+  await expect(page.getByRole("button", { name: "This week" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
   const progress = page.getByRole("progressbar", { name: "Shopping progress" });
   await expect(progress).toHaveAttribute("aria-valuenow", "0");
   await expect(progress).toHaveAttribute("aria-valuemax", "2");
