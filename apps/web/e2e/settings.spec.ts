@@ -99,10 +99,7 @@ test("SPEC-008 AC-11: at 390 px Settings is a full-screen sheet, focus stays ins
     expect(
       await page.evaluate(() => {
         const el = document.activeElement;
-        return (
-          el === document.body ||
-          !!document.querySelector("dialog")?.contains(el)
-        );
+        return el === document.body || !!el?.closest("dialog[open]");
       }),
     ).toBe(true);
   }

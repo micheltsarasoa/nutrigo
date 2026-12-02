@@ -179,6 +179,14 @@ describe("PlanPage", () => {
       await screen.findByRole("button", { name: /Chicken curry/ }),
     );
     fireEvent.click(button("Add"));
+    await waitFor(() =>
+      expect(
+        calls.filter(
+          ({ url, method }) =>
+            method === "GET" && url === "/api/plans/2026-W40",
+        ),
+      ).toHaveLength(2),
+    );
     expect(
       await screen.findByRole("button", { name: /Chicken curry/ }),
     ).toBeTruthy();
@@ -245,6 +253,14 @@ describe("PlanPage", () => {
     fireEvent.click(button("Move"));
     await waitFor(() =>
       expect(
+        calls.filter(
+          ({ url, method }) =>
+            method === "GET" && url === "/api/plans/2026-W40",
+        ),
+      ).toHaveLength(2),
+    );
+    await waitFor(() =>
+      expect(
         screen.getByRole("button", { name: "Add lunch on Tue" }),
       ).toBeTruthy(),
     );
@@ -265,6 +281,14 @@ describe("PlanPage", () => {
     fireEvent.click(button("Remove"));
     expect(mutations(calls)).toEqual([]);
     fireEvent.click(button("Remove"));
+    await waitFor(() =>
+      expect(
+        calls.filter(
+          ({ url, method }) =>
+            method === "GET" && url === "/api/plans/2026-W40",
+        ),
+      ).toHaveLength(2),
+    );
     expect(
       await screen.findByRole("button", { name: "Add lunch on Tue" }),
     ).toBeTruthy();

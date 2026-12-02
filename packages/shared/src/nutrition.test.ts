@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   healthScore,
+  inRecipeSweetSpot,
+  macroTrianglePoint,
   nutritionPerServing,
   scaleQuantities,
   toGrams,
@@ -17,6 +19,37 @@ const per100 = (kcal100g: number, protein100g = 0) => ({
 const turkey = { ...per100(135, 30), fat100g: 1, gramsPerUnit: null };
 const egg = { ...per100(143, 13), gramsPerUnit: 50 };
 const milk = { ...per100(47, 3.4), gramsPerUnit: 1.03 };
+
+describe("chart coordinates", () => {
+  it("places each pure macro at its labelled vertex", () => {
+    expect(macroTrianglePoint({ carbs: 10, protein: 0, fat: 0 })).toEqual({
+      x: 0,
+      y: 0,
+    });
+    expect(macroTrianglePoint({ carbs: 0, protein: 10, fat: 0 })).toEqual({
+      x: 0.5,
+      y: 1,
+    });
+    expect(macroTrianglePoint({ carbs: 0, protein: 0, fat: 10 })).toEqual({
+      x: 1,
+      y: 0,
+    });
+    expect(macroTrianglePoint({ carbs: 0, protein: 0, fat: 0 })).toBeNull();
+  });
+
+  it.each([
+    [299, 20, false],
+    [300, 20, true],
+    [700, 20, true],
+    [701, 20, false],
+    [500, 19.9, false],
+  ])(
+    "classifies a recipe with %s kcal and %s g of protein",
+    (kcal, protein, expected) => {
+      expect(inRecipeSweetSpot(kcal, protein)).toBe(expected);
+    },
+  );
+});
 
 describe("toGrams", () => {
   it.each([

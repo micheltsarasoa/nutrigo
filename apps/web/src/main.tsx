@@ -1,10 +1,12 @@
 import { StrictMode, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app.tsx";
+import { initializeTheme } from "./theme.ts";
 import { interceptLinks, usePath } from "./router.ts";
 import "./design-system/tokens.css";
 import "./design-system/fonts.css";
 import "./design-system/global.css";
+import "./design-system/themes.css";
 
 // --breakpoint-desktop: the tab bar becomes the sidebar (frontend.md §6).
 const desktop = matchMedia("(min-width: 1200px)");
@@ -20,6 +22,7 @@ function Root() {
 }
 
 interceptLinks();
+initializeTheme();
 
 // index.html always has #root.
 createRoot(document.getElementById("root")!).render(

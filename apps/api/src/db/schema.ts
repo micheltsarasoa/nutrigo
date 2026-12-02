@@ -13,7 +13,22 @@ import {
   real,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+
+export const ciqualFood = sqliteTable("ciqual_food", {
+  externalId: text("external_id").primaryKey(),
+  name: text("name").notNull(),
+  searchName: text("search_name").notNull(),
+  category: text("category").$type<Category>().notNull(),
+  kcal100g: real("kcal_100g"),
+  carbs100g: real("carbs_100g"),
+  protein100g: real("protein_100g"),
+  fat100g: real("fat_100g"),
+  fibre100g: real("fibre_100g"),
+  sugars100g: real("sugars_100g"),
+  sodiumMg100g: real("sodium_mg_100g"),
+});
 
 // /api/health reads it to prove migrations ran (SPEC-001 §6).
 export const meta = sqliteTable("meta", {
@@ -21,7 +36,7 @@ export const meta = sqliteTable("meta", {
   value: text("value").notNull(),
 });
 
-// data-model.md. Tags wait for a tag filter (SPEC-002 §10); prices come in S4.
+// data-model.md. Tags wait for a tag filter (SPEC-002 §10). The price is per pack (SPEC-005 §6); its CHECKs are column-level in migration 0005.
 export const ingredient = sqliteTable("ingredient", {
   id: integer("id").primaryKey(),
   name: text("name").notNull().unique(),
@@ -37,6 +52,9 @@ export const ingredient = sqliteTable("ingredient", {
   sodiumMg100g: real("sodium_mg_100g"),
   defaultUnit: text("default_unit").$type<Unit>().notNull(),
   gramsPerUnit: real("grams_per_unit"),
+  priceCents: integer("price_cents"),
+  pricePackQty: real("price_pack_qty"),
+  pricePackUnit: text("price_pack_unit").$type<Unit>(),
   updatedAt: text("updated_at").notNull(),
 });
 
@@ -54,6 +72,10 @@ export const recipe = sqliteTable(
     rating: integer("rating"),
     notesMd: text("notes_md"),
     photoPath: text("photo_path"),
+    archivedAt: text("archived_at"),
+    favourite: integer("favourite", { mode: "boolean" })
+      .notNull()
+      .default(false),
     updatedAt: text("updated_at").notNull(),
   },
   (t) => [check("servings_positive", sql`${t.servings} > 0`)],
@@ -126,9 +148,12 @@ export const mealEntry = sqliteTable(
       .references(() => planWeek.isoWeek, { onDelete: "cascade" }),
     date: text("date").notNull(),
     slot: text("slot").$type<MealType>().notNull(),
-    recipeId: integer("recipe_id")
-      .notNull()
-      .references(() => recipe.id, { onDelete: "restrict" }),
+    recipeId: integer("recipe_id").references(() => recipe.id, {
+      onDelete: "restrict",
+    }),
+    ingredientId: integer("ingredient_id").references(() => ingredient.id, {
+      onDelete: "restrict",
+    }),
     servings: real("servings").notNull(),
     position: integer("position").notNull(),
     eatenServings: real("eaten_servings"),
@@ -136,6 +161,10 @@ export const mealEntry = sqliteTable(
   },
   (t) => [
     check("meal_servings_positive", sql`${t.servings} > 0`),
+    check(
+      "meal_one_food",
+      sql`(${t.recipeId} is null) != (${t.ingredientId} is null)`,
+    ),
     check(
       "meal_slot",
       sql`${t.slot} in ('breakfast', 'lunch', 'snack', 'dinner')`,
@@ -154,4 +183,63 @@ export const targets = sqliteTable(
     fatG: real("fat_g"),
   },
   (t) => [check("targets_single_row", sql`${t.id} = 1`)],
+);
+
+export const targetVersion = sqliteTable("target_version", {
+  id: integer("id").primaryKey(),
+  savedAt: text("saved_at").notNull(),
+  kcal: real("kcal").notNull(),
+  carbsG: real("carbs_g"),
+  proteinG: real("protein_g"),
+  fatG: real("fat_g"),
+});
+
+// SPEC-005 §6. Money is integer cents; est_cost_cents is frozen at generation.
+export const shoppingList = sqliteTable("shopping_list", {
+  id: integer("id").primaryKey(),
+  isoWeek: text("iso_week")
+    .notNull()
+    .unique()
+    .references(() => planWeek.isoWeek, { onDelete: "cascade" }),
+  generatedAt: text("generated_at").notNull(),
+  scope: text("scope").$type<"week" | "remaining">().notNull().default("week"),
+});
+
+// ingredient_id is NULL for manual items; quantity and unit are optional there.
+export const shoppingItem = sqliteTable(
+  "shopping_item",
+  {
+    id: integer("id").primaryKey(),
+    listId: integer("list_id")
+      .notNull()
+      .references(() => shoppingList.id, { onDelete: "cascade" }),
+    ingredientId: integer("ingredient_id").references(() => ingredient.id, {
+      onDelete: "restrict",
+    }),
+    label: text("label").notNull(),
+    category: text("category").$type<Category>().notNull(),
+    quantity: real("quantity"),
+    unit: text("unit").$type<Unit>(),
+    estCostCents: integer("est_cost_cents"),
+    actualCostCents: integer("actual_cost_cents"),
+    purchasedAt: text("purchased_at"),
+    clientId: text("client_id"),
+    atHome: integer("at_home", { mode: "boolean" }).notNull().default(false),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (t) => [
+    uniqueIndex("shopping_item_list_client").on(t.listId, t.clientId),
+    check(
+      "item_quantity_positive",
+      sql`${t.quantity} is null or ${t.quantity} > 0`,
+    ),
+    check(
+      "item_est_cost_valid",
+      sql`${t.estCostCents} is null or ${t.estCostCents} >= 0`,
+    ),
+    check(
+      "item_actual_cost_valid",
+      sql`${t.actualCostCents} is null or ${t.actualCostCents} >= 0`,
+    ),
+  ],
 );

@@ -1,4 +1,5 @@
 import { Button } from "../../atoms/Button/index.ts";
+import { Checkbox } from "../../atoms/Checkbox/index.ts";
 import { FilterTabs } from "../../atoms/FilterTabs/index.ts";
 import { SearchField } from "../../atoms/SearchField/index.ts";
 import { Segmented } from "../../atoms/Segmented/index.ts";
@@ -22,6 +23,7 @@ export type RecipeListItem = {
   rating: number | null;
   photo: string | null;
   mosaic: string[];
+  favourite?: boolean;
 };
 
 const MEALS = [
@@ -51,6 +53,7 @@ type Props = {
   recipes: RecipeListItem[];
   loading?: boolean;
   query: string;
+  searchInHeader?: boolean;
   mealType: "all" | MealType;
   sort: Sort;
   view: View;
@@ -59,6 +62,9 @@ type Props = {
   onSortChange: (sort: Sort) => void;
   onViewChange: (view: View) => void;
   onAdd: () => void;
+  selected?: readonly number[];
+  onSelect?: (id: number, checked: boolean) => void;
+  onFavourite?: (id: number, next: boolean) => void;
 };
 
 // .menu-toolbar and .menu-list from Healthy Menu (Featured, Popular and Recommended
@@ -67,6 +73,7 @@ export function RecipeList({
   recipes,
   loading = false,
   query,
+  searchInHeader,
   mealType,
   sort,
   view,
@@ -75,6 +82,9 @@ export function RecipeList({
   onSortChange,
   onViewChange,
   onAdd,
+  selected = [],
+  onSelect,
+  onFavourite,
 }: Props) {
   const filtered = query !== "" || mealType !== "all";
 
@@ -126,6 +136,24 @@ export function RecipeList({
               rating={r.rating}
               variant={view}
             />
+            {onSelect && (
+              <Checkbox
+                label={`Select ${r.title}`}
+                checked={selected.includes(r.id)}
+                onChange={(event) => onSelect(r.id, event.target.checked)}
+              />
+            )}
+            {onFavourite && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={Boolean(r.favourite)}
+                aria-label={`Favourite ${r.title}`}
+                onClick={() => onFavourite(r.id, !r.favourite)}
+              >
+                {r.favourite ? "★" : "☆"}
+              </Button>
+            )}
           </li>
         ))}
       </ul>
@@ -137,7 +165,7 @@ export function RecipeList({
     <div className={styles.recipes}>
       <div className={styles.head}>
         <h2 className={styles.title}>All recipes</h2>
-        <Button size="sm" icon="add" onClick={onAdd}>
+        <Button size="sm" icon="add" aria-keyshortcuts="N" onClick={onAdd}>
           Add recipe
         </Button>
         <Segmented
@@ -148,14 +176,16 @@ export function RecipeList({
         />
       </div>
       <div className={styles.toolbar}>
-        <span className={styles.search}>
-          <SearchField
-            label="Search recipes"
-            size="sm"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-          />
-        </span>
+        {!searchInHeader && (
+          <span className={styles.search}>
+            <SearchField
+              label="Search recipes"
+              size="sm"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+            />
+          </span>
+        )}
         <FilterTabs
           label="Meal type"
           options={MEALS}

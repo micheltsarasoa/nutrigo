@@ -93,6 +93,12 @@ const APPROVED = [
   "molecule/mealitem",
   "molecule/servingsprompt",
   "organism/caloriescard",
+  "molecule/actionlist",
+  "organism/searchpicker",
+  "organism/grocerypreview",
+  "organism/nutritionplot",
+  "molecule/pageheader",
+  "organism/featurepanel",
 ];
 
 for (const slug of APPROVED) {

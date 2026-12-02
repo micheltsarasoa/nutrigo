@@ -1,6 +1,7 @@
 import {
   apiError,
   healthScore,
+  healthFactors,
   nutritionPerServing,
   RecipeInput,
   RecipeQuery,
@@ -8,8 +9,9 @@ import {
   type RecipeDetail,
   type RecipeSort,
 } from "@nutrigo/shared";
-import { and, asc, eq, inArray, like, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, like, or, type SQL } from "drizzle-orm";
 import { Hono, type Context } from "hono";
+import { z } from "zod";
 import type { Db } from "../db/client.ts";
 import {
   ingredient,
@@ -51,6 +53,7 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
       servings: r.servings,
       ingredients: own.map((l) => ({ ...l.line, ingredient: l.ingredient })),
     });
+    const categories = own.map((l) => l.ingredient.category);
     return {
       ...r,
       notes: notesMd,
@@ -67,10 +70,8 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
         .filter((t) => t.recipeId === r.id)
         .map(({ name }) => ({ name })),
       nutritionPerServing: nutrition,
-      healthScore: healthScore(
-        nutrition,
-        own.map((l) => l.ingredient.category),
-      ),
+      healthScore: healthScore(nutrition, categories),
+      scoreFactors: healthFactors(nutrition, categories),
       totalMin: totalTime(r),
     };
   });
@@ -123,7 +124,7 @@ function writeRecipe(
     ? tx
         .update(recipe)
         .set(values)
-        .where(eq(recipe.id, id))
+        .where(and(eq(recipe.id, id), isNull(recipe.archivedAt)))
         .returning({ id: recipe.id })
         .get()
     : tx.insert(recipe).values(values).returning({ id: recipe.id }).get();
@@ -170,7 +171,23 @@ export function recipeRoutes(db: Db) {
       const list = loadRecipes(
         db,
         and(
-          q ? like(recipe.name, `%${q}%`) : undefined,
+          isNull(recipe.archivedAt),
+          q
+            ? or(
+                like(recipe.name, `%${q}%`),
+                inArray(
+                  recipe.id,
+                  db
+                    .select({ id: recipeIngredient.recipeId })
+                    .from(recipeIngredient)
+                    .innerJoin(
+                      ingredient,
+                      eq(ingredient.id, recipeIngredient.ingredientId),
+                    )
+                    .where(like(ingredient.name, `%${q}%`)),
+                ),
+              )
+            : undefined,
           mealType ? eq(recipe.mealType, mealType) : undefined,
         ),
       ).sort((a, b) => {
@@ -188,6 +205,8 @@ export function recipeRoutes(db: Db) {
           rating: r.rating,
           photoPath: r.photoPath,
           kcalPerServing: r.nutritionPerServing.kcal,
+          proteinPerServing: r.nutritionPerServing.protein,
+          favourite: r.favourite,
           healthScore: r.healthScore,
           totalMin: r.totalMin,
         })),
@@ -199,6 +218,25 @@ export function recipeRoutes(db: Db) {
       return found ? c.json(found) : notFound(c, "Recipe");
     })
     .post("/", (c) => save(c))
+    .put("/favourites", async (c) => {
+      const body = await parseBody(
+        c,
+        z.object({
+          ids: z.array(z.number().int().positive()).min(1).max(100),
+          favourite: z.boolean(),
+        }),
+      );
+      if ("error" in body) return body.error;
+      const updated = db
+        .update(recipe)
+        .set({ favourite: body.data.favourite })
+        .where(
+          and(inArray(recipe.id, body.data.ids), isNull(recipe.archivedAt)),
+        )
+        .returning({ id: recipe.id })
+        .all();
+      return c.json({ ids: updated.map((row) => row.id) });
+    })
     .patch("/:id", (c) => {
       const id = idParam(c);
       return id ? save(c, id) : notFound(c, "Recipe");
@@ -206,20 +244,52 @@ export function recipeRoutes(db: Db) {
     .delete("/:id", (c) => {
       const id = idParam(c);
       if (!id) return notFound(c, "Recipe");
-      // SPEC-003 AC-12: name the weeks instead of surfacing the RESTRICT error.
-      const weeks = db
-        .selectDistinct({ isoWeek: mealEntry.isoWeek })
-        .from(mealEntry)
-        .where(eq(mealEntry.recipeId, id))
-        .orderBy(asc(mealEntry.isoWeek))
-        .all()
-        .map((r) => r.isoWeek);
-      if (weeks.length)
-        return c.json(
-          apiError("CONFLICT", `Planned in these weeks: ${weeks.join(", ")}`),
-          409,
-        );
-      const row = db.delete(recipe).where(eq(recipe.id, id)).returning().get();
-      return row ? c.body(null, 204) : notFound(c, "Recipe");
+      return db.transaction((tx) => {
+        const found = tx
+          .select()
+          .from(recipe)
+          .where(and(eq(recipe.id, id), isNull(recipe.archivedAt)))
+          .get();
+        if (!found) return notFound(c, "Recipe");
+        const meals = tx
+          .select({
+            date: mealEntry.date,
+            slot: mealEntry.slot,
+            eatenAt: mealEntry.eatenAt,
+          })
+          .from(mealEntry)
+          .where(eq(mealEntry.recipeId, id))
+          .orderBy(
+            asc(mealEntry.date),
+            asc(mealEntry.position),
+            asc(mealEntry.id),
+          )
+          .all();
+        const plannedMeals = meals
+          .filter((m) => !m.eatenAt)
+          .map(({ date, slot }) => ({ date, slot }));
+        const eatenCount = meals.length - plannedMeals.length;
+        if (plannedMeals.length && c.req.query("unplan") !== "true")
+          return c.json(
+            {
+              ...apiError("CONFLICT", "The recipe is still planned"),
+              plannedMeals,
+              eatenCount,
+            },
+            409,
+          );
+
+        if (plannedMeals.length)
+          tx.delete(mealEntry)
+            .where(and(eq(mealEntry.recipeId, id), isNull(mealEntry.eatenAt)))
+            .run();
+        if (eatenCount)
+          tx.update(recipe)
+            .set({ archivedAt: new Date().toISOString() })
+            .where(eq(recipe.id, id))
+            .run();
+        else tx.delete(recipe).where(eq(recipe.id, id)).run();
+        return c.body(null, 204);
+      });
     });
 }

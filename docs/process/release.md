@@ -1,5 +1,13 @@
 # Release and deployment
 
+## Local v1.0 release candidate
+
+ADR-0015 pauses GitHub Actions for the local MVP. Use `1.0.0-rc.1` for acceptance and run lint, type checking, the test suite, the production build and Playwright locally. Run the restore drill in step 4 below against a copy of the database.
+
+Use the candidate for a full week on the laptop and phone via [Tailscale](../guides/phone-access.md). Exercise planning, the diary and shopping, including closing and reopening the grocery list offline and syncing it after reconnecting. Record any problems in the integration PR and repeat the affected checks after a fix.
+
+After acceptance, update the version and changelog to `1.0.0`, merge the reviewed integration PR and create the `v1.0.0` tag manually from the accepted commit. The Railway deployment belongs to v1.1.
+
 ## 1. Versioning
 
 - **SemVer** `MAJOR.MINOR.PATCH`. The whole monorepo shares one version (ADR-0005, ADR-0007).

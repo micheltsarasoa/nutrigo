@@ -70,6 +70,24 @@ const ICONS = {
       <path d="M20 20l-3.5-3.5" />
     </>,
   ],
+  sun: [
+    1.7,
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+    </>,
+  ],
+  moon: [
+    1.7,
+    <path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5a8.6 8.6 0 1 0 11.9 11.9Z" />,
+  ],
+  system: [
+    1.7,
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" />
+    </>,
+  ],
   filter: [2, <path d="M3 5h18l-7 8v6l-4-2v-4z" />],
   add: [2.4, <path d="M12 5v14M5 12h14" />],
   check: [3.2, <path d="M5 13l4 4 10-10" />],

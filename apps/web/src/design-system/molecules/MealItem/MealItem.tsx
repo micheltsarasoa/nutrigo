@@ -1,7 +1,9 @@
 import { useId, type ComponentProps } from "react";
 import { MealCheck } from "../../atoms/MealCheck/index.ts";
+import { IconButton } from "../../atoms/IconButton/index.ts";
 import { Pill } from "../../atoms/Pill/index.ts";
 import { PhotoOrPlaceholder } from "../PhotoOrPlaceholder/index.ts";
+import { useNumber } from "../../../locale.tsx";
 import styles from "./MealItem.module.css";
 
 type Props = Pick<
@@ -13,6 +15,8 @@ type Props = Pick<
   kcal: number;
   /** Planned servings. */
   servings: number;
+  grams?: boolean;
+  grouped?: boolean;
   /** Servings actually eaten, when they differ from the plan. */
   eatenServings?: number;
   eaten: boolean;
@@ -21,6 +25,7 @@ type Props = Pick<
   /** A future day: dimmed, the check cannot be used. */
   disabled?: boolean;
   onToggle: (eaten: boolean) => void;
+  onActions?: () => void;
 };
 
 const plural = (n: number) => `${n} serving${n === 1 ? "" : "s"}`;
@@ -31,6 +36,8 @@ export function MealItem({
   mealType,
   kcal,
   servings,
+  grams,
+  grouped,
   eatenServings,
   eaten,
   next = false,
@@ -38,11 +45,18 @@ export function MealItem({
   photo,
   mosaic,
   onToggle,
+  onActions,
 }: Props) {
+  const n = useNumber();
   const hintId = useId();
   const slot = mealType.charAt(0).toUpperCase() + mealType.slice(1);
   const differs = eaten && eatenServings != null && eatenServings !== servings;
-  const cls = [styles.row, next && styles.next, disabled && styles.off]
+  const cls = [
+    styles.row,
+    next && styles.next,
+    disabled && styles.off,
+    grouped && styles.grouped,
+  ]
     .filter(Boolean)
     .join(" ");
   return (
@@ -70,7 +84,9 @@ export function MealItem({
         />
       </div>
       <div className={styles.body}>
-        <div className={styles.slot}>{next ? `${slot} · next` : slot}</div>
+        {(!grouped || next) && (
+          <div className={styles.slot}>{next ? `${slot} · next` : slot}</div>
+        )}
         <div
           className={eaten ? `${styles.title} ${styles.muted}` : styles.title}
           title={name}
@@ -78,11 +94,28 @@ export function MealItem({
           {name}
         </div>
         <div className={styles.meta}>
-          {differs ? `Planned ${servings}` : plural(servings)}
+          {grams
+            ? `${servings} g`
+            : differs
+              ? `Planned ${servings}`
+              : plural(servings)}
         </div>
       </div>
-      {differs && <Pill variant="yellow">{eatenServings} eaten</Pill>}
-      <div className={styles.kcal}>{kcal} kcal</div>
+      {differs && (
+        <Pill variant="yellow">
+          {eatenServings}
+          {grams ? " g" : ""} eaten
+        </Pill>
+      )}
+      <div className={styles.kcal}>{n(kcal)} kcal</div>
+      {onActions && (
+        <IconButton
+          icon="chevron"
+          label={`Actions for ${name}`}
+          aria-haspopup="dialog"
+          onClick={onActions}
+        />
+      )}
     </div>
   );
 }

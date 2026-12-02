@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import { freshDb } from "../test-db.ts";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 type ErrorBody = {
   error: { code: string; message: string; fields: Record<string, string> };
@@ -54,5 +56,23 @@ describe("PUT /api/settings", () => {
     const res = await send("PUT", "/api/settings");
     expect(res.status).toBe(400);
     expect((await json(res)).error.code).toBe("VALIDATION_FAILED");
+  });
+});
+
+it("lists only dated backup files in settings diagnostics", async () => {
+  const { db, send } = setup();
+  const url = "/api/settings/diagnostics";
+  expect(await (await send("GET", url)).json()).toEqual({
+    version: "test",
+    database: "SQLite",
+    backups: [],
+  });
+  const folder = join(dirname(db.$client.name), "backups");
+  mkdirSync(folder);
+  for (const name of ["2026-09-10.db", "2026-09-11.db", "ignored.txt"])
+    writeFileSync(join(folder, name), "");
+  const result = await send("GET", url);
+  expect(await result.json()).toMatchObject({
+    backups: ["2026-09-11", "2026-09-10"],
   });
 });

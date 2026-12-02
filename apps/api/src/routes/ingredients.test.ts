@@ -34,6 +34,46 @@ const setup = () => {
   return { db, send, create };
 };
 
+describe("ingredient price (SPEC-005 US-4)", () => {
+  const price = { priceCents: 120, pricePackQty: 500, pricePackUnit: "g" };
+
+  it("saves and returns the price per pack, on create and on patch", async () => {
+    const { send } = setup();
+    const res = await send("POST", "/api/ingredients", { ...oats, ...price });
+    expect(res.status).toBe(201);
+    const row = await json<{ id: number }>(res);
+    expect(row).toMatchObject(price);
+    const patched = await send("PATCH", `/api/ingredients/${row.id}`, {
+      priceCents: 150,
+      pricePackQty: 1000,
+      pricePackUnit: "g",
+    });
+    expect(await patched.json()).toMatchObject({
+      priceCents: 150,
+      pricePackQty: 1000,
+    });
+  });
+
+  it("an ingredient without a price has nulls (AC-4)", async () => {
+    const { send } = setup();
+    const res = await send("POST", "/api/ingredients", oats);
+    expect(await res.json()).toMatchObject({
+      priceCents: null,
+      pricePackQty: null,
+      pricePackUnit: null,
+    });
+  });
+
+  it("400 when the price comes without its pack", async () => {
+    const { send } = setup();
+    const res = await send("POST", "/api/ingredients", {
+      ...oats,
+      priceCents: 120,
+    });
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("POST /api/ingredients", () => {
   it("SPEC-002 AC-1: creates Oats with source manual and returns 201", async () => {
     const { send } = setup();
@@ -157,5 +197,45 @@ describe("GET, PATCH and DELETE /api/ingredients/:id", () => {
     const { send } = setup();
     expect((await send(method, "/api/ingredients/999", body)).status).toBe(404);
     expect((await send(method, "/api/ingredients/abc", body)).status).toBe(404);
+  });
+});
+
+it("previews and merges a replacement with an existing recipe line", async () => {
+  const { send, create } = setup();
+  const from = await create();
+  const to = await create({
+    ...oats,
+    name: "Rice",
+    kcal100g: oats.kcal100g / 2,
+  });
+  const dish = await json<{ id: number }>(
+    await send("POST", "/api/recipes", {
+      name: "Porridge",
+      mealType: "breakfast",
+      servings: 1,
+      tools: [],
+      steps: [],
+      ingredients: [
+        { ingredientId: from.id, quantity: 50, unit: "g" },
+        { ingredientId: to.id, quantity: 25, unit: "g" },
+      ],
+    }),
+  );
+  const group = `/api/ingredients/${from.id}`;
+  expect(await (await send("GET", `${group}/usage`)).json()).toEqual([
+    { id: dish.id, name: "Porridge" },
+  ]);
+  expect(
+    (await send("POST", `${group}/replace`, { ingredientId: from.id })).status,
+  ).toBe(400);
+  const response = await send("POST", `${group}/replace`, {
+    ingredientId: to.id,
+    match: "energy",
+  });
+  expect(await response.json()).toEqual({ replacedCount: 1 });
+  expect(
+    await (await send("GET", `/api/recipes/${dish.id}`)).json(),
+  ).toMatchObject({
+    ingredients: [{ ingredientId: to.id, quantity: 125, unit: "g" }],
   });
 });

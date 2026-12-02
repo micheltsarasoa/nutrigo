@@ -15,6 +15,17 @@ export default {
         targets={targets}
       />
     ),
+    "Eaten and planned": (
+      <CaloriesCard
+        overview
+        kcal={1264}
+        target={2200}
+        macros={{ carbs: 140, protein: 75, fat: 45 }}
+        targets={targets}
+        remaining={{ kcal: 633, carbs: 65, protein: 55, fat: 17 }}
+        projected={1897}
+      />
+    ),
     "Ring over, macros mixed": (
       <CaloriesCard
         kcal={2340}

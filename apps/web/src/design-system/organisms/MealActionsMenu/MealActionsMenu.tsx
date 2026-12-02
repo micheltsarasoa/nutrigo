@@ -1,6 +1,7 @@
 import type { MealType } from "@nutrigo/shared";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../atoms/Button/index.ts";
+import { Field } from "../../atoms/Field/index.ts";
 import { Select } from "../../atoms/Select/index.ts";
 import { Stepper } from "../../atoms/Stepper/index.ts";
 import styles from "./MealActionsMenu.module.css";
@@ -19,6 +20,7 @@ type Props = {
   /** The planned recipe's name: it names the dialog. */
   title: string;
   servings: number;
+  grams?: boolean;
   /** Where the meal is now. */
   date: string;
   slot: MealType;
@@ -43,6 +45,7 @@ export function MealActionsMenu({
   open,
   title,
   servings,
+  grams,
   date,
   slot,
   days,
@@ -84,7 +87,16 @@ export function MealActionsMenu({
   let body;
   let confirm;
   if (step === "servings") {
-    body = (
+    body = grams ? (
+      <Field
+        label="Quantity"
+        unit="g"
+        type="number"
+        min={0.01}
+        value={count || ""}
+        onChange={(event) => setCount(Number(event.target.value))}
+      />
+    ) : (
       <Stepper
         label="Servings"
         value={count}
@@ -97,7 +109,7 @@ export function MealActionsMenu({
       <Button
         icon="check"
         loading={saving}
-        disabled={count === servings}
+        disabled={count === servings || !Number.isFinite(count) || count <= 0}
         onClick={() => onServings(count)}
       >
         Save
@@ -146,7 +158,7 @@ export function MealActionsMenu({
     body = (
       <div className={styles.menu}>
         <Button variant="ghost" onClick={() => setStep("servings")}>
-          Change servings
+          {grams ? "Change quantity" : "Change servings"}
         </Button>
         <Button variant="ghost" onClick={() => setStep("move")}>
           Move

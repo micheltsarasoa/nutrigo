@@ -215,13 +215,49 @@ describe("DELETE /api/recipes/:id", () => {
 
     const res = await send("DELETE", `/api/recipes/${id}`);
     expect(res.status).toBe(409);
-    expect((await json(res)).error).toMatchObject({
-      code: "CONFLICT",
-      message: expect.stringContaining("2026-W40"),
+    expect(await json(res)).toMatchObject({
+      error: { code: "CONFLICT" },
+      plannedMeals: [{ date: "2026-09-30", slot: "lunch" }],
+      eatenCount: 0,
     });
     expect((await send("GET", `/api/recipes/${id}`)).status).toBe(200);
 
     db.$client.exec("delete from meal_entry");
     expect((await send("DELETE", `/api/recipes/${id}`)).status).toBe(204);
+  });
+
+  it("archives recipes with eaten meals and removes only the planned meals", async () => {
+    const { db, send } = setup();
+    const { id } = await json<Detail>(await send("POST", "/api/recipes", bowl));
+    db.$client.exec(`insert into plan_week (iso_week) values ('2026-W40');
+      insert into meal_entry (iso_week, date, slot, recipe_id, servings, position, eaten_at, eaten_servings)
+      values ('2026-W40', '2026-09-30', 'lunch', ${id}, 1, 0, '2026-09-30T12:00:00Z', 1),
+             ('2026-W40', '2026-10-03', 'lunch', ${id}, 1, 0, null, null)`);
+    const res = await send("DELETE", `/api/recipes/${id}`);
+    expect(res.status).toBe(409);
+    expect(await json(res)).toMatchObject({
+      plannedMeals: [{ date: "2026-10-03", slot: "lunch" }],
+      eatenCount: 1,
+    });
+    expect(
+      (await send("DELETE", `/api/recipes/${id}?unplan=true`)).status,
+    ).toBe(204);
+    expect(await json(await send("GET", "/api/recipes"))).toEqual([]);
+    expect((await send("GET", `/api/recipes/${id}`)).status).toBe(200);
+    expect(
+      db.$client
+        .prepare("select date from meal_entry where recipe_id = ?")
+        .all(id),
+    ).toEqual([{ date: "2026-09-30" }]);
+    expect(
+      (
+        await send("POST", "/api/plans/2026-W40/entries", {
+          date: "2026-10-03",
+          slot: "lunch",
+          recipeId: id,
+          servings: 1,
+        })
+      ).status,
+    ).toBe(404);
   });
 });

@@ -4,18 +4,30 @@ import {
   type MealEntry,
   type MealType,
   type Plan,
+  type GroceryScope,
+  type SuggestedMeal,
   isoWeekOf,
-  RecipeSummary,
+  mealReference,
+  plannedKcal,
   weekDays,
   weekLabel,
 } from "@nutrigo/shared";
 import { useEffect, useState } from "react";
 import { Button } from "../design-system/atoms/Button/index.ts";
 import { WeekNav } from "../design-system/molecules/WeekNav/index.ts";
+import { PageHeader } from "../design-system/molecules/PageHeader/index.ts";
+import { FeaturePanel } from "../design-system/organisms/FeaturePanel/index.ts";
+import {
+  ColumnChart,
+  type ChartDay,
+} from "../design-system/organisms/ColumnChart/index.ts";
+import { GroceryPreview } from "../design-system/organisms/GroceryPreview/index.ts";
 import { MealActionsMenu } from "../design-system/organisms/MealActionsMenu/index.ts";
 import { MealPlanGrid } from "../design-system/organisms/MealPlanGrid/index.ts";
 import { RecipePicker } from "../design-system/organisms/RecipePicker/index.ts";
 import { navigate } from "../router.ts";
+import { useFoodChoices } from "./use-food-choices.ts";
+import { useGroceryPreview } from "./use-grocery-preview.ts";
 import styles from "./PlanPage.module.css";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -48,7 +60,13 @@ const send = (method: string, url: string, body?: unknown) =>
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-export function PlanPage({ isoWeek }: { isoWeek?: string }) {
+export function PlanPage({
+  isoWeek,
+  target = 0,
+}: {
+  isoWeek?: string;
+  target?: number;
+}) {
   // Local date, so the highlighted day changes at the owner's midnight.
   const today = new Date().toLocaleDateString("en-CA");
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -60,12 +78,21 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
     slot: MealType | null;
   } | null>(null);
   const [query, setQuery] = useState("");
-  const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
+  const recipes = useFoodChoices(adding !== null, query);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerQuery, setDrawerQuery] = useState("");
+  const drawerRecipes = useFoodChoices(drawerOpen, drawerQuery, false);
   const [entry, setEntry] = useState<MealEntry | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [groceries, showGroceries] = useState(false);
+  const [scope, setScope] = useState<GroceryScope>("week");
+  const grocery = useGroceryPreview(isoWeek, groceries, scope);
+  const [suggested, setSuggested] = useState<SuggestedMeal[]>();
+  const [pickedSuggestions, setPickedSuggestions] = useState<string[]>([]);
+  const suggestionKey = (meal: SuggestedMeal) => `${meal.date}/${meal.slot}`;
 
   // /plan has no week yet: replace it, so Back doesn't land on the redirect.
   useEffect(() => {
@@ -76,6 +103,26 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
   const day = days.includes(selected) ? selected : (days[0] ?? today);
   const entries =
     plan?.days.flatMap((d) => Object.values(d.slots).flat()) ?? [];
+
+  const chart: ChartDay[] = days.map((date) => {
+    const slots = plan?.days.find((d) => d.date === date)?.slots;
+    const kcal = Math.round(plannedKcal(Object.values(slots ?? {}).flat()));
+    return {
+      day: label(date).split(" ")[0]!,
+      kcal,
+      status: kcal ? "planned" : "none",
+      slots: Object.keys(SLOT_LABEL).map((slot) =>
+        Boolean(slots?.[slot as MealType]?.length),
+      ),
+    };
+  });
+  const emptySlots = chart.reduce(
+    (sum, item) => sum + (item.slots?.filter((filled) => !filled).length ?? 0),
+    0,
+  );
+  const onTarget = chart.filter(
+    ({ kcal }) => target > 0 && Math.abs(kcal - target) <= target * 0.05,
+  ).length;
 
   useEffect(() => {
     if (!isoWeek) return;
@@ -91,21 +138,6 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
       });
     return () => controller.abort();
   }, [isoWeek, attempt]);
-
-  // The picker searches the recipes by name; the owner's pick is the only state kept.
-  useEffect(() => {
-    if (!adding) return;
-    const controller = new AbortController();
-    const params = new URLSearchParams({ sort: "name" });
-    if (query.trim()) params.set("q", query.trim());
-    fetch(`/api/recipes?${params}`, { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) throw new Error();
-        setRecipes(RecipeSummary.array().parse(await res.json()));
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [adding, query]);
 
   // Runs one change, then refetches the week and closes what it came from.
   async function run(
@@ -127,6 +159,14 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
   }
 
   const entriesUrl = `/api/plans/${isoWeek}/entries`;
+  function addRecipe(id: number, date: string, slot: MealType, servings = 1) {
+    if (!isoWeek || saving) return;
+    void run(
+      send("POST", entriesUrl, { date, slot, recipeId: id, servings }),
+      SAVE_ERROR,
+      () => undefined,
+    );
+  }
   const copy = (mode: "replace" | "merge") =>
     run(
       send("POST", `/api/plans/${isoWeek}/copy-from/${shift(isoWeek!, -1)}`, {
@@ -136,11 +176,41 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
       () => setAsking(false),
     );
   const closeMenu = () => setMenuOpen(false);
+  const saveEntry = (
+    entry: MealEntry,
+    date: string,
+    slot: MealType,
+    duplicate: boolean,
+  ) =>
+    run(
+      duplicate
+        ? send("POST", entriesUrl, { date, slot, ...mealReference(entry) })
+        : send("PATCH", `${entriesUrl}/${entry.id}`, { date, slot }),
+      SAVE_ERROR,
+      closeMenu,
+    );
+  async function loadSuggestions() {
+    setSaving(true);
+    setProblem(null);
+    try {
+      const res = await fetch(`/api/plans/${isoWeek}/suggestions`);
+      if (!res.ok) throw new Error();
+      const items = (await res.json()) as SuggestedMeal[];
+      setSuggested(items);
+      setPickedSuggestions(items.map(suggestionKey));
+    } catch {
+      setProblem("Couldn’t load suggested meals.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <main>
-      <div className={styles.head}>
-        <h1>Meal plan</h1>
+      <PageHeader
+        title="Meal plan"
+        subtitle={isoWeek ? `Week ${Number(isoWeek.slice(-2))}` : undefined}
+      >
         {isoWeek && (
           <WeekNav
             label={weekLabel(isoWeek)}
@@ -160,7 +230,16 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
           Copy previous week
         </Button>
         <Button
+          variant="ghost"
+          icon="menu"
+          aria-pressed={drawerOpen}
+          onClick={() => setDrawerOpen((open) => !open)}
+        >
+          Recipe drawer
+        </Button>
+        <Button
           icon="add"
+          aria-keyshortcuts="N"
           onClick={() => {
             setQuery("");
             setProblem(null);
@@ -169,7 +248,130 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
         >
           Add meal
         </Button>
-      </div>
+      </PageHeader>
+      {isoWeek && !error && (
+        <FeaturePanel
+          label={`Week ${Number(isoWeek.slice(-2))} · ${weekLabel(isoWeek)}`}
+          title={
+            entries.length && target
+              ? `${onTarget} of 7 days on target`
+              : "Planning the week"
+          }
+          media={<ColumnChart days={chart} target={target} ribbon />}
+          metrics={[
+            {
+              label: "Avg / day",
+              value: `${Math.round(plannedKcal(entries) / 7)} kcal`,
+            },
+            { label: "Meals planned", value: entries.length },
+            { label: "Daily goal", value: target ? `${target} kcal` : "—" },
+            {
+              label: "Free slots",
+              value: plan?.isoWeek === isoWeek ? emptySlots : "—",
+            },
+          ]}
+          footer={
+            <>
+              <span>
+                {target > 0
+                  ? "Days within 5% of the daily goal count as on target."
+                  : "Set daily targets to compare your planned meals."}
+              </span>
+              <div className={styles.panelActions}>
+                <Button
+                  variant="ghost"
+                  loading={saving}
+                  disabled={!isoWeek || !plan}
+                  onClick={loadSuggestions}
+                >
+                  Fill gaps
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={!entries.length}
+                  onClick={() => showGroceries(true)}
+                >
+                  Build grocery list
+                </Button>
+              </div>
+            </>
+          }
+        />
+      )}
+      {groceries && (
+        <GroceryPreview
+          {...grocery}
+          scope={scope}
+          onScope={setScope}
+          saving={saving}
+          onCancel={() => showGroceries(false)}
+          onApply={() =>
+            grocery.preview &&
+            void run(
+              send("POST", `/api/shopping-lists/${isoWeek}/generate`, {
+                mode: grocery.preview.mode,
+                scope: grocery.preview.scope,
+              }),
+              SAVE_ERROR,
+              () => navigate(`/groceries/${isoWeek}`),
+            )
+          }
+        />
+      )}
+      {suggested && (
+        <section aria-label="Meal suggestions" className={styles.ask}>
+          <h2>Suggested meals</h2>
+          {suggested.length ? (
+            <>
+              {suggested.map((meal) => (
+                <label key={suggestionKey(meal)}>
+                  <input
+                    type="checkbox"
+                    checked={pickedSuggestions.includes(suggestionKey(meal))}
+                    onChange={(event) => {
+                      const checked = event.currentTarget.checked;
+                      setPickedSuggestions((previous) =>
+                        checked
+                          ? [...previous, suggestionKey(meal)]
+                          : previous.filter((id) => id !== suggestionKey(meal)),
+                      );
+                    }}
+                  />
+                  {label(meal.date)} · {SLOT_LABEL[meal.slot]} · {meal.name} ·{" "}
+                  {meal.servings} serving · {Math.round(meal.kcal)} kcal
+                </label>
+              ))}
+              <Button
+                loading={saving}
+                disabled={!pickedSuggestions.length}
+                onClick={() =>
+                  void run(
+                    send(
+                      "POST",
+                      `/api/plans/${isoWeek}/suggestions`,
+                      suggested.filter((meal) =>
+                        pickedSuggestions.includes(suggestionKey(meal)),
+                      ),
+                    ),
+                    "The plan or targets changed. Refresh the suggestions and try again.",
+                    () => setSuggested(undefined),
+                  )
+                }
+              >
+                Add selected meals
+              </Button>
+            </>
+          ) : (
+            <p>
+              No suggestions. Set a daily target and add recipes for your open
+              slots.
+            </p>
+          )}
+          <Button variant="ghost" onClick={() => setSuggested(undefined)}>
+            Close suggestions
+          </Button>
+        </section>
+      )}
       {asking && (
         <div
           role="group"
@@ -198,36 +400,62 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
           {problem}
         </p>
       )}
-      <MealPlanGrid
-        plan={plan ?? { isoWeek: isoWeek ?? "", days: [] }}
-        today={today}
-        selectedDate={day}
-        loading={(plan === null || plan.isoWeek !== isoWeek) && !error}
-        error={error}
-        onSelectDay={setSelected}
-        onAdd={(date, slot) => {
-          setQuery("");
-          setProblem(null);
-          setAdding({ date, slot });
-        }}
-        onOpenEntry={(e) => {
-          setProblem(null);
-          setEntry(e);
-          setMenuOpen(true);
-        }}
-        onRetry={() => setAttempt((n) => n + 1)}
-      />
+      <h2 className={styles.board}>Week board</h2>
+      <div className={drawerOpen ? styles.boardWithDrawer : undefined}>
+        <MealPlanGrid
+          plan={plan ?? { isoWeek: isoWeek ?? "", days: [] }}
+          today={today}
+          target={target}
+          onDropRecipe={
+            drawerOpen
+              ? (id, date, slot) => {
+                  if (drawerRecipes?.some((recipe) => recipe.id === id))
+                    addRecipe(id, date, slot);
+                }
+              : undefined
+          }
+          selectedDate={day}
+          loading={(plan === null || plan.isoWeek !== isoWeek) && !error}
+          error={error}
+          onSelectDay={setSelected}
+          onAdd={(date, slot) => {
+            setQuery("");
+            setProblem(null);
+            setAdding({ date, slot });
+          }}
+          onOpenEntry={(e) => {
+            setProblem(null);
+            setEntry(e);
+            setMenuOpen(true);
+          }}
+          onRetry={() => setAttempt((n) => n + 1)}
+          onDropEntry={(entry, date, slot, copy) => {
+            if (!saving) void saveEntry(entry, date, slot, copy);
+          }}
+        />
+        {drawerOpen && (
+          <RecipePicker
+            drawer
+            open
+            heading="Recipe drawer"
+            recipes={drawerRecipes ?? []}
+            loading={drawerRecipes === null}
+            query={drawerQuery}
+            onQueryChange={setDrawerQuery}
+            chooseSlot
+            saving={saving}
+            onPick={(recipe, servings, slot) =>
+              addRecipe(recipe.id, day, slot ?? recipe.mealType, servings)
+            }
+            onClose={() => setDrawerOpen(false)}
+          />
+        )}
+      </div>
       <RecipePicker
         open={adding !== null}
+        includeFoods
         heading={`Add to ${label(adding?.date ?? day)}${adding?.slot ? ` · ${SLOT_LABEL[adding.slot]}` : ""}`}
-        recipes={(recipes ?? []).map((r) => ({
-          id: r.id,
-          title: r.name,
-          mealType: r.mealType,
-          kcalPerServing: Math.round(r.kcalPerServing),
-          photo: r.photoPath,
-          mosaic: [],
-        }))}
+        recipes={recipes ?? []}
         loading={recipes === null}
         query={query}
         error={adding ? problem : null}
@@ -238,8 +466,9 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
             send("POST", entriesUrl, {
               date: adding!.date,
               slot: adding!.slot ?? r.mealType,
-              recipeId: r.id,
-              servings,
+              ...(r.ingredient
+                ? { ingredientId: r.id, quantity: servings }
+                : { recipeId: r.id, servings }),
             }),
             SAVE_ERROR,
             () => setAdding(null),
@@ -252,6 +481,7 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
           open={menuOpen}
           title={entry.recipeName}
           servings={entry.servings}
+          grams={Boolean(entry.ingredientId)}
           date={entry.date}
           slot={entry.slot}
           days={days.map((date) => ({ date, label: label(date) }))}
@@ -264,25 +494,8 @@ export function PlanPage({ isoWeek }: { isoWeek?: string }) {
               closeMenu,
             )
           }
-          onMove={(date, slot) =>
-            run(
-              send("PATCH", `${entriesUrl}/${entry.id}`, { date, slot }),
-              SAVE_ERROR,
-              closeMenu,
-            )
-          }
-          onDuplicate={(date, slot) =>
-            run(
-              send("POST", entriesUrl, {
-                date,
-                slot,
-                recipeId: entry.recipeId,
-                servings: entry.servings,
-              }),
-              SAVE_ERROR,
-              closeMenu,
-            )
-          }
+          onMove={(date, slot) => saveEntry(entry, date, slot, false)}
+          onDuplicate={(date, slot) => saveEntry(entry, date, slot, true)}
           onRemove={() =>
             run(
               send("DELETE", `${entriesUrl}/${entry.id}`),

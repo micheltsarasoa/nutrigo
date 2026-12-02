@@ -78,7 +78,8 @@ test("SPEC-003 AC-1: /plan goes to the current week and highlights today", async
 }) => {
   await page.goto("/plan");
   await expect(page).toHaveURL(/\/plan\/2026-W40$/);
-  await expect(page.getByText("Sep 28 – Oct 4, 2026")).toBeVisible();
+  const navigation = page.getByRole("group", { name: "Week", exact: true });
+  await expect(navigation.getByText("Sep 28 – Oct 4, 2026")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Wed\s?30/ })).toHaveAttribute(
     "aria-current",
     "date",
@@ -92,7 +93,8 @@ test("SPEC-003 AC-2: next week changes the URL and the label", async ({
   await page.goto("/plan/2026-W40");
   await page.getByRole("button", { name: "Next week" }).click();
   await expect(page).toHaveURL(/\/plan\/2026-W41$/);
-  await expect(page.getByText("Oct 5 – 11, 2026")).toBeVisible();
+  const navigation = page.getByRole("group", { name: "Week", exact: true });
+  await expect(navigation.getByText("Oct 5 – 11, 2026")).toBeVisible();
 });
 
 test("SPEC-003 AC-3: adding a recipe to Tue lunch shows its card with 1 serving", async ({
@@ -126,7 +128,40 @@ test("SPEC-003 AC-4: changing servings to 2 doubles the kcal", async ({
   await page.getByRole("button", { name: "Change servings" }).click();
   await page.getByRole("button", { name: "Increase Servings" }).click();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(card(page, "Chicken curry")).toContainText("1556 kcal");
+  await expect(card(page, "Chicken curry")).toContainText(
+    `${new Intl.NumberFormat("fr-FR").format(1556)} kcal`,
+  );
+});
+
+test("the recipe drawer saves a dropped recipe and supports adding by keyboard", async ({
+  page,
+  request,
+}) => {
+  const { porridge, curry } = await seed(request);
+  await page.goto("/plan/2026-W40");
+  await page.getByRole("button", { name: "Recipe drawer" }).click();
+  const drawer = page.getByRole("complementary", { name: "Recipe drawer" });
+  const recipe = drawer.getByRole("button", { name: /Porridge/ });
+  await recipe.dragTo(page.getByRole("button", { name: "Add lunch on Tue" }));
+  await expect(
+    page.getByRole("button", { name: "Add lunch on Tue" }),
+  ).toHaveCount(0);
+
+  await drawer.getByRole("button", { name: /Chicken curry/ }).press("Enter");
+  await drawer.getByLabel("Meal").focus();
+  await page.keyboard.press("Home");
+  await drawer.getByRole("button", { name: "Add", exact: true }).press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Add breakfast on Wed" }),
+  ).toHaveCount(0);
+
+  const saved = await (await request.get("/api/plans/2026-W40")).json();
+  expect(saved.days[1].slots.lunch).toEqual([
+    expect.objectContaining({ recipeId: porridge, servings: 1 }),
+  ]);
+  expect(saved.days[2].slots.breakfast).toEqual([
+    expect.objectContaining({ recipeId: curry, servings: 1 }),
+  ]);
 });
 
 test("SPEC-003 AC-5: moving a meal to Thu dinner empties the old slot", async ({
@@ -143,8 +178,12 @@ test("SPEC-003 AC-5: moving a meal to Thu dinner empties the old slot", async ({
   await page.goto("/plan/2026-W40");
   await card(page, "Chicken curry").click();
   await page.getByRole("button", { name: "Move", exact: true }).click();
-  await page.getByLabel("Day").selectOption({ label: "Thu 1" });
-  await page.getByLabel("Slot").selectOption("dinner");
+  await page
+    .getByLabel("Day", { exact: true })
+    .selectOption({ label: "Thu 1" });
+  await page
+    .getByRole("combobox", { name: "Slot", exact: true })
+    .selectOption("dinner");
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Add lunch on Tue" }),

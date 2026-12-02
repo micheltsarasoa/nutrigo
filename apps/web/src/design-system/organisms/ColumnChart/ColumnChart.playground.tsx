@@ -11,6 +11,9 @@ const week = (kcals: number[], eaten: number): ChartDay[] =>
   }));
 const empty = week([0, 0, 0, 0, 0, 0, 0], 0);
 const mixed = week([1850, 1920, 1760, 2050, 1500, 1700, 1600], 3);
+const partial = mixed.map((day, i) =>
+  i === 3 ? { ...day, eatenKcal: 1250 } : day,
+);
 const over = week([1850, 2210, 2340, 1980, 1500, 1700, 1600], 4);
 
 // Shows the Wed tooltip without a hover, by focusing its column once mounted.
@@ -49,6 +52,7 @@ export default {
   states: {
     "Empty week": <ColumnChart days={empty} target={2000} />,
     "Mixed eaten and planned": <ColumnChart days={mixed} target={2000} />,
+    "Partially eaten day": <ColumnChart days={partial} target={2000} />,
     "Over-target days (tooltip on Wed)": <WedFocused />,
     "Table view": <TableView />,
   },

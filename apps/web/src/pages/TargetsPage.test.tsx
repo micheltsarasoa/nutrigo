@@ -16,7 +16,7 @@ describe("TargetsPage", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(null)));
     render(<TargetsPage />);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Targets" }),
+      screen.getByRole("heading", { level: 1, name: "Targets & settings" }),
     ).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe("Loading…");
     await screen.findByLabelText("Calories");

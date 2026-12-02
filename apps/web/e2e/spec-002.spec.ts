@@ -341,7 +341,9 @@ test("SPEC-002 AC-7: switching to the grid changes the layout and is remembered 
   const topOf = async (i: number) =>
     (await cards(page).nth(i).boundingBox())!.y;
 
-  // List: one card per row. Grid: two side by side on a desktop screen.
+  // The Proposals open in grid view. List shows one card per row.
+  await expect(page.getByRole("radio", { name: "Grid view" })).toBeChecked();
+  await pick(page, "List view");
   expect(await topOf(1)).toBeGreaterThan(await topOf(0));
   await pick(page, "Grid view");
   await expect.poll(async () => (await topOf(1)) - (await topOf(0))).toBe(0);

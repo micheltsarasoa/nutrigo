@@ -20,3 +20,15 @@
 .loading {
   opacity: var(--opacity-disabled);
 }
+
+@media (width <= 600px) {
+  .nav {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .label {
+    min-width: 0;
+    white-space: normal;
+  }
+}

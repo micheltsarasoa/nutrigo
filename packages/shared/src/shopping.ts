@@ -35,27 +35,30 @@ const canConvert = (unit: Unit, i: Weighable) =>
 export function buildList(
   entries: { recipeId: number; servings: number }[],
   recipes: { id: number; servings: number; lines: PlanLine[] }[],
+  ingredients: PlanLine[] = [],
 ): BuiltItem[] {
   const byIngredient = new Map<
     number,
     { line: PlanLine; perUnit: Map<Unit, number> }
   >();
+  const add = (line: PlanLine, quantity: number) => {
+    const group = byIngredient.get(line.ingredient.id) ?? {
+      line,
+      perUnit: new Map(),
+    };
+    group.perUnit.set(
+      line.unit,
+      (group.perUnit.get(line.unit) ?? 0) + quantity,
+    );
+    byIngredient.set(line.ingredient.id, group);
+  };
   for (const { recipeId, servings } of entries) {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe) continue;
-    for (const line of recipe.lines) {
-      const group = byIngredient.get(line.ingredient.id) ?? {
-        line,
-        perUnit: new Map(),
-      };
-      group.perUnit.set(
-        line.unit,
-        (group.perUnit.get(line.unit) ?? 0) +
-          (line.quantity * servings) / recipe.servings,
-      );
-      byIngredient.set(line.ingredient.id, group);
-    }
+    for (const line of recipe.lines)
+      add(line, (line.quantity * servings) / recipe.servings);
   }
+  for (const line of ingredients) add(line, line.quantity);
   return [...byIngredient.values()].flatMap(
     ({ line: { ingredient: i }, perUnit }) => {
       const base = { ingredientId: i.id, label: i.name, category: i.category };

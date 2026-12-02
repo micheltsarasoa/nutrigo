@@ -4,30 +4,43 @@
   gap: var(--space-5);
 }
 
-@media (min-width: 1200px) {
+@media (width >= 1000px) {
   .layout {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--proposal-size-trend));
     align-items: start;
   }
 }
 
-.main,
-.meals {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.meals,
+.trend {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
-.main h2,
-.meals h2,
-.trend h2 {
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.sectionHeader h2 {
   margin: 0;
+  font: var(--font-weight-bold) var(--font-size-figure-sm)/1.1
+    var(--proposal-font-display);
+}
+
+.sectionHeader p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-caption);
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -48,4 +61,59 @@
 
 .alert p {
   margin: 0;
+}
+
+.weekStrip {
+  display: flex;
+  overflow: auto;
+  max-width: 100%;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-track);
+}
+
+.weekStrip button {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--size-touch-target);
+  min-block-size: var(--size-touch-target);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-neutral-muted);
+  font: inherit;
+  font-size: var(--font-size-micro);
+  cursor: pointer;
+}
+
+.weekStrip button[aria-pressed="true"] {
+  background: var(--color-neutral-surface);
+  color: var(--color-green-on-light);
+  box-shadow: var(--shadow-card);
+}
+
+.weekStrip b {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-badge-sm);
+  block-size: var(--size-badge-sm);
+  border: thin solid var(--color-green-on-light);
+  border-radius: var(--radius-pill);
+}
+
+.diaryGroup {
+  position: relative;
+}
+
+.diaryGroup > section {
+  padding: var(--space-3);
+}
+
+.groupTotal {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
 }

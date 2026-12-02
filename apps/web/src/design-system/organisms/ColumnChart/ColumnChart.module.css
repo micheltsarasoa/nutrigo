@@ -144,25 +144,59 @@
   border-radius: var(--radius-sm);
 }
 
-.table {
-  border-collapse: collapse;
+.ribbon p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--proposal-font-eyebrow);
+  text-transform: uppercase;
+}
+
+.ribbon svg {
+  display: block;
   width: 100%;
 }
 
-.table th,
-.table td {
-  padding: var(--space-2) var(--space-3);
-  text-align: left;
-  border-bottom: var(--size-border) solid var(--color-neutral-line);
+.ribbon text {
+  fill: var(--color-neutral-ink);
+  font: var(--font-weight-semibold) var(--font-size-micro)
+    var(--proposal-font-display);
 }
 
-.table th {
-  font-size: var(--font-size-micro);
-  text-transform: uppercase;
-  color: var(--color-neutral-muted);
+.goalLine {
+  stroke: var(--color-green-on-light);
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
 }
 
-.table .n {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.ribbonFill {
+  fill: var(--color-green-base);
+  opacity: 0.23;
+}
+
+.ribbonLine {
+  fill: none;
+  stroke: var(--color-green-on-light);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ribbonDot {
+  fill: var(--color-green-light);
+  stroke: var(--color-green-on-light);
+  stroke-width: 1.5;
+}
+
+.ribbonDot.overGoal {
+  fill: var(--color-orange-light);
+  stroke: var(--color-orange-on-light);
+}
+
+.goalBand {
+  fill: color-mix(in srgb, var(--color-green-base) 38%, transparent);
+}
+.emptySlot {
+  fill: none;
+  stroke: var(--color-neutral-outline);
 }

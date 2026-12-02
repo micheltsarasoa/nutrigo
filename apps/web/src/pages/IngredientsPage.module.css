@@ -1,30 +1,5 @@
-/* SPEC-002: the ingredients list. The editor screens are IngredientEditor's own styles. */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-}
-
-.title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-}
-
-.head h1 {
-  margin: 0;
-  font-size: var(--font-size-page);
-  font-weight: var(--font-weight-bold);
-}
-
-.title p {
-  margin: 0;
-  font-size: var(--font-size-body);
-  color: var(--color-neutral-muted);
+.replacement {
+  margin-block: var(--space-4);
 }
 
 .alert {
@@ -40,4 +15,19 @@
 
 .alert p {
   margin: 0;
+}
+
+.pantry {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--proposal-font-small);
+}
+
+.pantry div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-neutral-surface) 66%, transparent);
 }

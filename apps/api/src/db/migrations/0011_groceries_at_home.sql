@@ -1,0 +1,1 @@
+ALTER TABLE `shopping_item` ADD `at_home` integer DEFAULT false NOT NULL;

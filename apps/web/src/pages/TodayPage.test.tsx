@@ -6,7 +6,13 @@ import {
   weekDays,
   weekNutrition,
 } from "@nutrigo/shared";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "../axe.ts";
 import { TodayPage } from "./TodayPage.tsx";
@@ -139,7 +145,12 @@ describe("TodayPage", () => {
     fakeApi();
     render(<TodayPage />);
     expect(await ring()).toBeTruthy();
-    expect(screen.getByText("2150 kcal planned")).toBeTruthy();
+    const overview = within(
+      screen.getByRole("region", { name: "Calories & macros" }),
+    );
+    expect(overview.getByText("Planned").nextElementSibling?.textContent).toBe(
+      "2150 kcal",
+    );
     expect(screen.getAllByRole("checkbox")).toHaveLength(4);
   });
 
@@ -149,7 +160,9 @@ describe("TodayPage", () => {
     await ring();
     await tick("breakfast");
     expect(
-      await screen.findByRole("img", { name: "300 kcal of 2990" }),
+      await screen.findByRole("img", {
+        name: "300 kcal of 2990, 1850 kcal planned",
+      }),
     ).toBeTruthy();
     expect((check("breakfast") as HTMLInputElement).checked).toBe(true);
     expect(
@@ -174,7 +187,9 @@ describe("TodayPage", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Mark as eaten" }));
     expect(
-      await screen.findByRole("img", { name: "675 kcal of 2990" }),
+      await screen.findByRole("img", {
+        name: "675 kcal of 2990, 1700 kcal planned",
+      }),
     ).toBeTruthy();
     expect(calls.at(-4)).toMatchObject({ body: { servings: 1.5 } });
   });
@@ -184,10 +199,14 @@ describe("TodayPage", () => {
     render(<TodayPage />);
     await ring();
     await tick("breakfast");
-    await screen.findByRole("img", { name: "300 kcal of 2990" });
+    await screen.findByRole("img", {
+      name: "300 kcal of 2990, 1850 kcal planned",
+    });
     fireEvent.click(check("breakfast"));
     expect(
-      await screen.findByRole("img", { name: "0 kcal of 2990" }),
+      await screen.findByRole("img", {
+        name: "0 kcal of 2990, 2150 kcal planned",
+      }),
     ).toBeTruthy();
     expect((check("breakfast") as HTMLInputElement).checked).toBe(false);
     expect(calls.some((c) => c.method === "DELETE")).toBe(true);
@@ -196,11 +215,15 @@ describe("TodayPage", () => {
   it("AC-5: over the target shows '+N kcal over ▲'", async () => {
     fakeApi({ ...TARGETS, kcal: 100 });
     render(<TodayPage />);
-    await screen.findByRole("img", { name: "0 kcal of 100" });
+    await screen.findByRole("img", {
+      name: "0 kcal of 100, 2150 kcal planned",
+    });
     await tick("breakfast");
     expect(await screen.findByText("+200 kcal over ▲")).toBeTruthy();
     expect(
-      screen.getByRole("img", { name: "300 kcal of 100, over target" }),
+      screen.getByRole("img", {
+        name: "300 kcal of 100, over target, 1850 kcal planned",
+      }),
     ).toBeTruthy();
   });
 

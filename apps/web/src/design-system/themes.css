@@ -1,0 +1,37 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-neutral-cream: var(--color-dark-canvas);
+  --color-neutral-surface: var(--color-dark-surface);
+  --color-neutral-subtle: var(--color-dark-raised);
+  --color-neutral-rail: var(--color-dark-raised);
+  --color-neutral-track: var(--color-dark-line);
+  --color-neutral-grey-fill: var(--color-dark-raised);
+  --color-neutral-line: var(--color-dark-line);
+  --color-neutral-outline: var(--color-dark-outline);
+  --color-neutral-ink: var(--color-dark-ink);
+  --color-neutral-muted: var(--color-dark-muted);
+  --color-neutral-faint: var(--color-dark-faint);
+  --focus-color: var(--color-dark-focus);
+  --color-on-primary-green: var(--color-dark-canvas);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+
+    --color-neutral-cream: var(--color-dark-canvas);
+    --color-neutral-surface: var(--color-dark-surface);
+    --color-neutral-subtle: var(--color-dark-raised);
+    --color-neutral-rail: var(--color-dark-raised);
+    --color-neutral-track: var(--color-dark-line);
+    --color-neutral-grey-fill: var(--color-dark-raised);
+    --color-neutral-line: var(--color-dark-line);
+    --color-neutral-outline: var(--color-dark-outline);
+    --color-neutral-ink: var(--color-dark-ink);
+    --color-neutral-muted: var(--color-dark-muted);
+    --color-neutral-faint: var(--color-dark-faint);
+    --focus-color: var(--color-dark-focus);
+    --color-on-primary-green: var(--color-dark-canvas);
+  }
+}

@@ -57,22 +57,40 @@ export function weekLabel(isoWeek: string) {
   return `${md(first)} – ${end}, ${y(last)}`;
 }
 
-export const MealEntryInput = z.object({
+const mealSlot = z.object({
   date: IsoDate,
   slot: MealType,
-  recipeId: z.number().int().positive(),
-  servings: z.number().positive(),
 });
+const id = z.number().int().positive();
+const quantity = z.number().positive();
+export const MealEntryInput = z.union([
+  mealSlot.extend({
+    recipeId: id,
+    servings: quantity,
+    logged: z.boolean().optional(),
+    ingredientId: z.never().optional(),
+  }),
+  mealSlot.extend({
+    ingredientId: id,
+    quantity,
+    logged: z.boolean().optional(),
+    recipeId: z.never().optional(),
+  }),
+]);
 export type MealEntryInput = z.infer<typeof MealEntryInput>;
-export const MealEntryPatch = MealEntryInput.omit({ recipeId: true })
-  .extend({ position: z.number().int().min(0) })
+export const MealEntryPatch = mealSlot
+  .extend({ servings: quantity, position: z.number().int().min(0) })
   .partial();
 export type MealEntryPatch = z.infer<typeof MealEntryPatch>;
 /** SPEC-004 §5: eaten servings, 0.5 to 20 in steps of 0.5; omitted = the planned servings. */
 export const EatenInput = z.object({
   servings: z.number().min(0.5).max(20).multipleOf(0.5).optional(),
+  quantity: quantity.optional(),
 });
-export const MealEntry = MealEntryInput.extend({
+export const MealEntry = mealSlot.extend({
+  recipeId: id.nullable(),
+  ingredientId: id.nullish(),
+  servings: quantity,
   id: z.number().int(),
   isoWeek: IsoWeek,
   position: z.number().int(),
@@ -101,7 +119,20 @@ export const plannedKcal = (
   entries: { servings: number; kcalPerServing: number }[],
 ) => entries.reduce((sum, e) => sum + e.servings * e.kcalPerServing, 0);
 
-type Planned = MealEntryInput & { id: number };
+type Planned = z.infer<typeof mealSlot> & {
+  id: number;
+  recipeId: number | null;
+  ingredientId?: number | null;
+  servings: number;
+};
+
+export function mealReference(
+  e: Pick<Planned, "recipeId" | "ingredientId" | "servings">,
+) {
+  return e.ingredientId
+    ? { ingredientId: e.ingredientId, quantity: e.servings }
+    : { recipeId: e.recipeId!, servings: e.servings };
+}
 
 // Pure plan of a copy: which target entries to delete and which to create. The
 // caller runs it in one transaction. Merge adds to what the target already has.
@@ -115,11 +146,10 @@ export function copyWeek(
   const shift = mondayOf(toWeek) - mondayOf(fromWeek);
   return {
     remove: mode === "replace" ? target.map((e) => e.id) : [],
-    add: from.map(({ date, slot, recipeId, servings }) => ({
-      date: fmt(utc(date) + shift),
-      slot,
-      recipeId,
-      servings,
+    add: from.map((entry) => ({
+      date: fmt(utc(entry.date) + shift),
+      slot: entry.slot,
+      ...mealReference(entry),
     })),
   };
 }

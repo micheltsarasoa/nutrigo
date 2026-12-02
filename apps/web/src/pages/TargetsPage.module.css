@@ -1,5 +1,40 @@
-.page {
-  max-width: calc(2 * var(--size-aside));
+.layout,
+.panels {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.page h1 {
+  margin-bottom: var(--space-4);
+}
+
+.editor,
+.panels {
+  min-width: 0;
+}
+
+.panels details {
+  padding: var(--space-4);
+  background: var(--color-neutral-surface);
+  border: thin solid var(--color-neutral-line);
+  border-radius: var(--radius-lg);
+}
+
+.panels summary {
+  color: var(--color-neutral-ink);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.panels pre {
+  white-space: pre-wrap;
+}
+
+@media (width >= 1200px) {
+  .panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .message {

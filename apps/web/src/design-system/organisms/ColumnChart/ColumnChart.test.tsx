@@ -51,6 +51,22 @@ describe("ColumnChart", () => {
     expect(cols()[3]!.getAttribute("data-kind")).toBe("planned-over");
   });
 
+  it("shows both portions of a partially eaten day in the chart and table", () => {
+    render(
+      <ColumnChart
+        days={[{ day: "Wed", kcal: 750, eatenKcal: 300, status: "planned" }]}
+        target={2000}
+      />,
+    );
+    const [column] = cols();
+    expect(column!.querySelectorAll("rect")).toHaveLength(3);
+    fireEvent.focus(column!);
+    const portions = "300 kcal eaten + 450 kcal planned";
+    expect(screen.getByRole("tooltip").textContent).toContain(portions);
+    fireEvent.click(screen.getByRole("button", { name: "Table" }));
+    expect(screen.getByRole("cell", { name: portions })).toBeTruthy();
+  });
+
   it("shows the tooltip with the ▲ marker on hover and on focus", () => {
     render(<ColumnChart days={over} target={2000} />);
     const wed = cols()[2]!;

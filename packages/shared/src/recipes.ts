@@ -24,7 +24,7 @@ const name = z.string().trim().min(1).max(100);
 const amount = z.number().min(0);
 const minutes = z.number().int().min(0);
 
-export const IngredientInput = z.object({
+const IngredientBase = z.object({
   name,
   category: Category,
   kcal100g: amount,
@@ -36,11 +36,47 @@ export const IngredientInput = z.object({
   sodiumMg100g: amount.nullish(),
   defaultUnit: Unit,
   gramsPerUnit: z.number().positive().nullish(),
+  // The price per pack (SPEC-005 §6): all three or none.
+  priceCents: z.number().int().min(0).nullish(),
+  pricePackQty: z.number().positive().nullish(),
+  pricePackUnit: Unit.nullish(),
 });
+
+const PRICE = ["priceCents", "pricePackQty", "pricePackUnit"] as const;
+const wholePrice = (v: Partial<Record<(typeof PRICE)[number], unknown>>) => {
+  const set = PRICE.filter((k) => v[k] != null).length;
+  return set === 0 || set === 3;
+};
+const priceRule = {
+  message: "A price needs its pack size and unit",
+  path: ["priceCents"],
+};
+
+export const IngredientInput = IngredientBase.refine(wholePrice, priceRule);
 export type IngredientInput = z.infer<typeof IngredientInput>;
-export const IngredientPatch = IngredientInput.partial();
+export const NutritionSource = z.enum(["ciqual", "off"]);
+export type NutritionSource = z.infer<typeof NutritionSource>;
+export const IngredientCandidate = IngredientBase.partial().extend({
+  name,
+  source: NutritionSource,
+  externalId: z.string().regex(/^\d{1,20}$/),
+});
+export type IngredientCandidate = z.infer<typeof IngredientCandidate>;
+export const IngredientImportInput = z.object({
+  source: NutritionSource,
+  externalId: IngredientCandidate.shape.externalId,
+  ingredient: IngredientInput,
+});
+// A patch with any price field carries all three (or nulls them all).
+export const IngredientPatch = IngredientBase.partial().refine(
+  (v) =>
+    PRICE.every((k) => v[k] === undefined) ||
+    (PRICE.every((k) => v[k] !== undefined) && wholePrice(v)),
+  priceRule,
+);
 export type IngredientPatch = z.infer<typeof IngredientPatch>;
-export const Ingredient = IngredientInput.extend({
+export const Ingredient = IngredientBase.extend({
+  recipeUses: z.number().int().nonnegative().optional(),
   id: z.number().int(),
   source: Source,
   updatedAt: z.string(),
@@ -84,6 +120,8 @@ export type RecipeInput = z.infer<typeof RecipeInput>;
 export const Recipe = RecipeInput.extend({
   id: z.number().int(),
   photoPath: z.string().nullable(),
+  favourite: z.boolean().optional(),
+  archivedAt: z.string().nullish(),
   updatedAt: z.string(),
   ingredients: z.array(RecipeIngredientInput.extend({ name })),
 });
@@ -96,6 +134,8 @@ export const RecipeSummary = z.object({
   rating: z.number().int().nullable(),
   photoPath: z.string().nullable(),
   kcalPerServing: z.number(),
+  proteinPerServing: z.number().optional(),
+  favourite: z.boolean().optional(),
   healthScore: z.number(),
   totalMin: z.number().nullable(),
 });
@@ -112,6 +152,9 @@ export const RecipeQuery = z.object({
 
 // GET /api/recipes/:id: the recipe plus its computed values (SPEC-002 §7).
 export const RecipeDetail = Recipe.extend({
+  scoreFactors: z
+    .array(z.object({ label: z.string(), points: z.number() }))
+    .optional(),
   nutritionPerServing: z.object({
     kcal: z.number(),
     carbs: z.number(),

@@ -10,6 +10,8 @@ import { Pill } from "../../atoms/Pill/index.ts";
 import { DayHead } from "../../molecules/DayHead/index.ts";
 import { MealAddSlot } from "../../molecules/MealAddSlot/index.ts";
 import { MealMiniCard } from "../../molecules/MealMiniCard/index.ts";
+import { RECIPE_DRAG } from "../RecipePicker/index.ts";
+import { useNumber } from "../../../locale.tsx";
 import styles from "./MealPlanGrid.module.css";
 
 const SLOTS = [
@@ -21,6 +23,8 @@ const SLOTS = [
 
 type Props = {
   plan: Plan;
+  target?: number;
+  onDropRecipe?: (id: number, date: string, slot: MealType) => void;
   /** The date to highlight as today, if it is in this week. */
   today: string | null;
   selectedDate: string;
@@ -29,6 +33,12 @@ type Props = {
   onSelectDay: (date: string) => void;
   onAdd: (date: string, slot: MealType) => void;
   onOpenEntry: (entry: MealEntry) => void;
+  onDropEntry?: (
+    entry: MealEntry,
+    date: string,
+    slot: MealType,
+    copy: boolean,
+  ) => void;
   onRetry: () => void;
 };
 
@@ -43,6 +53,8 @@ const kcal = (entries: MealEntry[]) => Math.round(plannedKcal(entries));
 // day's kcal (SPEC-003 §4). Props only: the page fetches and mutates.
 export function MealPlanGrid({
   plan,
+  target,
+  onDropRecipe,
   today,
   selectedDate,
   loading = false,
@@ -50,8 +62,10 @@ export function MealPlanGrid({
   onSelectDay,
   onAdd,
   onOpenEntry,
+  onDropEntry,
   onRetry,
 }: Props) {
+  const n = useNumber();
   if (loading) {
     return (
       <p role="status" className={styles.status}>
@@ -80,6 +94,10 @@ export function MealPlanGrid({
             dow={dow(day.date)}
             dayNumber={Number(day.date.slice(8))}
             kcal={kcal(Object.values(day.slots).flat())}
+            target={target}
+            openSlots={
+              SLOTS.filter(({ slot }) => day.slots[slot].length === 0).length
+            }
             isToday={day.date === today}
             isSelected={day.date === selectedDate}
             onSelect={() => onSelectDay(day.date)}
@@ -90,13 +108,55 @@ export function MealPlanGrid({
             <div className={styles.slotCell}>
               <Pill variant={pill}>{label}</Pill>
               <span className={styles.slotKcal} data-slot-kcal>
-                {kcal(selected?.slots[slot] ?? [])} kcal
+                {n(kcal(selected?.slots[slot] ?? []))} kcal
               </span>
             </div>
             {plan.days.map((day) => {
               const entries = day.slots[slot];
               return (
-                <div key={day.date} className={styles.cell}>
+                <div
+                  key={day.date}
+                  className={styles.cell}
+                  onDragOver={(event) => {
+                    const types = event.dataTransfer.types;
+                    if (
+                      (onDropEntry &&
+                        types.includes("application/x-nutrigo-meal")) ||
+                      (onDropRecipe && types.includes(RECIPE_DRAG))
+                    )
+                      event.preventDefault();
+                  }}
+                  onDrop={(event) => {
+                    const recipeId = Number(
+                      event.dataTransfer.getData(RECIPE_DRAG),
+                    );
+                    if (
+                      onDropRecipe &&
+                      Number.isSafeInteger(recipeId) &&
+                      recipeId > 0
+                    ) {
+                      event.preventDefault();
+                      onDropRecipe(recipeId, day.date, slot);
+                      return;
+                    }
+                    if (!onDropEntry) return;
+                    const id = Number(
+                      event.dataTransfer.getData("application/x-nutrigo-meal"),
+                    );
+                    const entry = plan.days
+                      .flatMap((d) => Object.values(d.slots).flat())
+                      .find((e) => e.id === id);
+                    if (
+                      !entry ||
+                      (!event.altKey &&
+                        entry.date === day.date &&
+                        entry.slot === slot)
+                    )
+                      return;
+                    event.preventDefault();
+                    onDropEntry(entry, day.date, slot, event.altKey);
+                  }}
+                >
                   {entries.length === 0 ? (
                     <MealAddSlot
                       label={`Add ${slot} on ${dow(day.date)}`}
@@ -109,10 +169,22 @@ export function MealPlanGrid({
                         name={e.recipeName}
                         kcalPerServing={e.kcalPerServing}
                         servings={e.servings}
+                        grams={Boolean(e.ingredientId)}
                         photo={null}
                         mosaic={[]}
                         mealType={slot}
                         onOpen={() => onOpenEntry(e)}
+                        onDragStart={
+                          onDropEntry
+                            ? (event) => {
+                                event.dataTransfer.effectAllowed = "copyMove";
+                                event.dataTransfer.setData(
+                                  "application/x-nutrigo-meal",
+                                  String(e.id),
+                                );
+                              }
+                            : undefined
+                        }
                       />
                     ))
                   )}
