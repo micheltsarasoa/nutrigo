@@ -5,7 +5,7 @@ Prototype: [`groceries.html`](../../design/proposals/groceries.html). Code: `app
 | Step | Status |
 |---|---|
 | 1 Scope | Approved on 22 Dec 2026, as advised below |
-| 2 Look | **Waiting for the owner.** 0 open differences |
+| 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | To do |
 | 4 Interactions | To do |
 | 5 Lock | To do |
