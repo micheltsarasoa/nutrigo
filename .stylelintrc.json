@@ -1,5 +1,6 @@
 {
   "ignoreFiles": [
+    "apps/web/src/prototype.css",
     "apps/web/src/design-system/tokens.css",
     "apps/web/src/design-system/fonts.css"
   ],
@@ -31,5 +32,14 @@
       "font-size": ["/^var[(]/", "inherit"],
       "font-weight": ["/^var[(]/", "inherit"]
     }
-  }
+  },
+  "overrides": [
+    {
+      "files": ["apps/web/src/pages/**/*.css", "apps/web/src/shell/**/*.css"],
+      "rules": {
+        "unit-disallowed-list": null,
+        "declaration-property-value-allowed-list": null
+      }
+    }
+  ]
 }

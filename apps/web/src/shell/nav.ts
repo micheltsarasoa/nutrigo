@@ -1,0 +1,60 @@
+import type { IconName } from "../design-system/atoms/Icon/index.ts";
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: IconName;
+  /** Shown in the sidebar on this page. List a shortcut only once it works. */
+  shortcuts: { keys: string[]; label: string }[];
+};
+
+export const NAV: readonly NavItem[] = [
+  {
+    href: "/",
+    label: "Today",
+    icon: "today",
+    shortcuts: [
+      { keys: ["N"], label: "Add food" },
+      { keys: ["[", "]"], label: "Previous / next day" },
+      { keys: ["T"], label: "Back to today" },
+    ],
+  },
+  {
+    href: "/plan",
+    label: "Meal plan",
+    icon: "plan",
+    shortcuts: [
+      { keys: ["N"], label: "Add meal" },
+      { keys: ["[", "]"], label: "Previous / next week" },
+      { keys: ["T"], label: "This week" },
+    ],
+  },
+  {
+    href: "/recipes",
+    label: "Recipes",
+    icon: "recipes",
+    shortcuts: [{ keys: ["N"], label: "New recipe" }],
+  },
+  {
+    href: "/ingredients",
+    label: "Ingredients",
+    icon: "ingredients",
+    shortcuts: [{ keys: ["N"], label: "New ingredient" }],
+  },
+  {
+    href: "/groceries",
+    label: "Groceries",
+    icon: "groceries",
+    shortcuts: [
+      { keys: ["A"], label: "Add an item" },
+      { keys: ["R"], label: "Regenerate" },
+      { keys: ["S"], label: "Store mode" },
+    ],
+  },
+  {
+    href: "/targets",
+    label: "Settings",
+    icon: "sliders",
+    shortcuts: [{ keys: ["Ctrl S"], label: "Save the targets" }],
+  },
+];

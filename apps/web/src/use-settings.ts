@@ -57,7 +57,8 @@ export function useSettings() {
 
   return {
     locale: settings?.locale,
-    shellProps: { onSettings, settingsOpen: open },
+    open,
+    onSettings,
     dialogProps: {
       open,
       settings,

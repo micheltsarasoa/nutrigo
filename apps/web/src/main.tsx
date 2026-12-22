@@ -4,11 +4,12 @@ import { App } from "./app.tsx";
 import { initializeTheme } from "./theme.ts";
 import { interceptLinks, usePath } from "./router.ts";
 import "./design-system/tokens.css";
+import "./prototype.css";
 import "./design-system/fonts.css";
 import "./design-system/global.css";
 import "./design-system/themes.css";
 
-// --breakpoint-desktop: the tab bar becomes the sidebar (frontend.md §6).
+// --breakpoint-desktop: Groceries switches from cards to a table.
 const desktop = matchMedia("(min-width: 1200px)");
 const onResize = (listener: () => void) => {
   desktop.addEventListener("change", listener);

@@ -5,7 +5,7 @@
 | # | Step | Done when |
 |---|---|---|
 | 1 | **Scope.** List every block, dialog and action of the prototype page | The owner marked each one keep, later or drop |
-| 2 | **Port the look.** Copy the prototype's HTML structure and CSS into the page, with its demo data. No redesign, no new component | The owner accepts the side-by-side image at 1440 and 1280 px |
+| 2 | **Port the look.** Run `npm run compare -- <page>`. Copy the prototype's HTML structure and CSS into the page, with its demo data. No redesign, no new component | The owner accepts the side-by-side image at 1440 and 1280 px |
 | 3 | **Connect the data.** Replace the demo data block by block; add an API field only when a block needs it | No demo value left in the page |
 | 4 | **Interactions and states.** Dialogs, menus, shortcuts, then empty, loading, error, dark theme | Every "keep" item works |
 | 5 | **Lock.** End-to-end test per main action, screenshot baseline, axe | Gates pass and the owner used the page |

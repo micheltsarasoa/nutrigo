@@ -11,6 +11,8 @@ npm ci
 npm run dev
 ```
 
+Open http://localhost:5173. To try it with sample data instead of yours: `npm run demo`, then http://localhost:3000/plan/2026-W43.
+
 For a production-like build, use `docker compose up --build` and open `http://localhost:3000`.
 The [phone access guide](docs/guides/phone-access.md) covers Tailscale and PWA installation.
 

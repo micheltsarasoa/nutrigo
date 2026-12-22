@@ -4,7 +4,7 @@ import Database from "better-sqlite3";
 
 const KEEP = 30;
 
-// Copies the DB to backups/YYYY-MM-DD.db next to it (data-model.md §4), keeps the latest 30.
+// Copies the DB to backups/YYYY-MM-DD.db next to it, keeps the latest 30.
 export async function backupDb(dbPath: string, now = new Date()) {
   const dir = join(dirname(dbPath), "backups");
   mkdirSync(dir, { recursive: true });

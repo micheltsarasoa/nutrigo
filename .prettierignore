@@ -13,3 +13,5 @@ test-results/
 apps/api/src/db/migrations/
 # Generated from docs/design-system/tokens.json
 apps/web/src/design-system/tokens.css
+# One row per line, extracted from design/proposals/
+apps/api/src/db/demo.json

@@ -12,11 +12,13 @@ React + TypeScript + Vite (`apps/web`) · Hono + SQLite + Drizzle on Node 24, no
 
 | Task | Command |
 |---|---|
+| Compare with the prototype | `npm run compare -- today` writes `compare/today-1440.png` |
+| App with demo data | `npm run demo` |
 | Install / dev | `npm ci` / `npm run dev` |
 | Gates | `npm run lint`, `npm run typecheck`, `npm test` |
 | One test file | `npx vitest run <file>` |
 | E2E | `npm run build`, then `npm run test:e2e` |
-| Migration | `npm run db:generate`, then `npm run db:migrate` (also runs at boot) |
+| Migration | `npm run db:generate`, then `npm run db:migrate` (also runs at boot), then `npm run docs:data-model` |
 | Backup, restore drill | `npm run db:backup`, [release.md](docs/process/release.md) |
 | Local production | `docker compose up --build`, http://localhost:3000 |
 | On the phone | [phone-access.md](docs/guides/phone-access.md) |
@@ -28,7 +30,7 @@ React + TypeScript + Vite (`apps/web`) · Hono + SQLite + Drizzle on Node 24, no
 3. **No component before a second page needs it.** Reuse what exists.
 4. **Least code that works.** A new dependency needs an ADR. Decisions change through a new ADR.
 5. **Test first** for logic, API and bugs. Never skip, disable or `.only` a test.
-6. Colours and fonts come from tokens (`docs/design-system/tokens.json`). kcal green, carbs yellow, protein orange, fat grey.
+6. Colours and fonts come from variables: `apps/web/src/prototype.css` for the shell and ported pages, `docs/design-system/tokens.json` for older components. kcal green, carbs yellow, protein orange, fat grey.
 7. Weeks start on Monday. Money is EUR in integer cents. Units are written `g`.
 8. No auth code (ADR-0002). No logging library. Secrets stay in env, never in the repo, the DB or settings.
 9. Never delete a playground element unless the owner asks. `design/` is read-only.

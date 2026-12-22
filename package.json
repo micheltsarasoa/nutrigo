@@ -24,7 +24,10 @@
     "db:migrate": "npm run db:migrate -w @nutrigo/api",
     "db:backup": "npm run db:backup -w @nutrigo/api",
     "docs:map": "node scripts/code-map.mjs",
-    "design:export": "node scripts/design-system-export.mjs"
+    "design:export": "node scripts/design-system-export.mjs",
+    "docs:data-model": "node apps/api/scripts/data-model.ts",
+    "demo": "npm run build && node apps/api/scripts/demo.ts",
+    "compare": "npm run build && node scripts/compare.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

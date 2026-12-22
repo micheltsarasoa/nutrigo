@@ -11,27 +11,26 @@ test("SPEC-001 shell: the built app serves the Today page with no axe violations
   await expectNoAxeViolations(page);
 });
 
-test("SPEC-001 AC-10: the compact toolbar switches to the sidebar at 1200 px", async ({
+test("the sidebar is a column, then an icon rail up to 900 px, then a top bar up to 640 px", async ({
   page,
 }) => {
   const nav = page.getByRole("navigation", { name: "Main" });
-  const lockup = page.getByText("NutriGo", { exact: true });
-
-  await page.setViewportSize({ width: 1199, height: 800 });
   await page.goto("/");
   await expect(nav.getByRole("link")).toHaveCount(6);
-  await expect(lockup).toBeHidden();
-  const bar = (await nav.boundingBox())!;
-  expect(bar.y).toBeLessThan(80);
-
-  await page.setViewportSize({ width: 1200, height: 800 });
-  await expect(lockup).toBeVisible();
-  await expect(nav.getByRole("link")).toHaveCount(6);
+  for (const [width, column] of [
+    [1280, 236],
+    [901, 236],
+    [900, 72],
+    [641, 72],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    expect((await page.getByRole("banner").first().boundingBox())!.width).toBe(
+      column,
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect((await nav.boundingBox())!.y).toBeLessThan(80);
   await expect(nav.getByRole("link", { name: "Ingredients" })).toBeVisible();
-  expect((await nav.boundingBox())!.x).toBeLessThan(300);
-
-  await page.setViewportSize({ width: 1199, height: 800 });
-  await expect(lockup).toBeHidden();
 });
 
 test("ADR-0012: a tab changes the page without reloading, and Back returns", async ({

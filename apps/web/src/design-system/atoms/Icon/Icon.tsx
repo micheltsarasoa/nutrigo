@@ -121,6 +121,42 @@ const ICONS = {
     2,
     <path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM8 10V7M16 10V7" />,
   ],
+  // The sidebar, from design/proposals/ (#i-today, #i-plan, …).
+  today: [
+    1.8,
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5a8.5 8.5 0 0 1 8.2 6.3" />
+      <circle cx="12" cy="12" r="2.6" />
+    </>,
+  ],
+  plan: [
+    1.8,
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2" />
+    </>,
+  ],
+  recipes: [
+    1.8,
+    <path d="M5 5.5A2 2 0 0 1 7 3.5h11.5v14H7a2 2 0 0 0-2 2zM5 19.5a2 2 0 0 0 2 2h11.5v-4M9 8h6M9 11h4" />,
+  ],
+  ingredients: [
+    1.8,
+    <path d="M5 19c0-8.3 5.2-14 14-14 0 9-5.8 14-14 14zM5 19l7.5-7.5" />,
+  ],
+  groceries: [
+    1.8,
+    <path d="M3.5 9h17l-1.7 9.3a2 2 0 0 1-2 1.7H7.2a2 2 0 0 1-2-1.7zM8.5 9 11 4M15.5 9 13 4M9.5 13v3M14.5 13v3" />,
+  ],
+  sliders: [
+    1.8,
+    <>
+      <path d="M4 7h9M18 7h2M4 17h3M12 17h8" />
+      <circle cx="15.5" cy="7" r="2.3" />
+      <circle cx="9.5" cy="17" r="2.3" />
+    </>,
+  ],
 } satisfies Record<string, [number, ReactNode]>;
 
 export type IconName = keyof typeof ICONS;

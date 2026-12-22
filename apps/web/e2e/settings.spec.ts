@@ -13,7 +13,7 @@ test.beforeEach(async ({ request }) => {
 test("SPEC-008 AC-1: Settings opens with fr-FR and shows 1 240 kcal · 57,40 €", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/targets");
   await page.getByRole("button", { name: "Settings" }).click();
 
   const dialog = page.getByRole("dialog", { name: "Settings" });
@@ -29,7 +29,7 @@ test("SPEC-008 AC-1: Settings opens with fr-FR and shows 1 240 kcal · 57,40 €
 test("SPEC-008 AC-2: saving en-IE closes Settings and survives a reload", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/targets");
   await page.getByRole("button", { name: "Settings" }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
 
@@ -50,7 +50,7 @@ test("SPEC-008 AC-2: saving en-IE closes Settings and survives a reload", async 
 test("SPEC-008 AC-3: Esc and Cancel close Settings without saving", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/targets");
   const button = page.getByRole("button", { name: "Settings" });
   const dialog = page.getByRole("dialog", { name: "Settings" });
   const select = () =>
@@ -76,7 +76,7 @@ test("SPEC-008 AC-11: at 390 px Settings is a full-screen sheet, focus stays ins
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/targets");
   const button = page.getByRole("button", { name: "Settings" });
   await button.click();
 

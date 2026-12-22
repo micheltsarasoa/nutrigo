@@ -1,0 +1,50 @@
+/* Copied from .app in design/proposals/today.html. */
+.shell {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  min-height: 100dvh;
+  padding: var(--space-4) max(16px, env(safe-area-inset-right, 0px))
+    var(--space-4) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.page {
+  min-width: 0;
+}
+
+@media (width <= 900px) {
+  .shell {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+}
+
+@media (width <= 640px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
+    padding-top: 10px;
+  }
+}
+
+/* Pages not ported yet still use the design-system names: give them the prototype's colours.
+   Delete this block when the six pages are done (docs/plan.md). */
+.shell {
+  --color-neutral-cream: var(--bg);
+  --color-neutral-surface: var(--surface);
+  --color-neutral-subtle: var(--surface-2);
+  --color-neutral-track: var(--surface-sunken);
+  --color-neutral-grey-fill: var(--surface-sunken);
+  --color-neutral-line: var(--line);
+  --color-neutral-outline: var(--line-strong);
+  --color-neutral-ink: var(--ink);
+  --color-neutral-muted: var(--ink-2);
+  --color-neutral-faint: var(--ink-3);
+  --color-green-light: var(--kcal-soft);
+  --color-green-on-light: var(--kcal-ink);
+  --focus-color: var(--focus);
+}

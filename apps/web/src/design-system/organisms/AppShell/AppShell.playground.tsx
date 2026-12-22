@@ -4,7 +4,7 @@ import type { Demo } from "../../../playground/types.ts";
 import { SettingsDialog } from "../SettingsDialog/index.ts";
 import { AppShell, type NavItem } from "./AppShell.tsx";
 
-// The app's 5 destinations (frontend.md §6). Groceries and Targets use the closest icons for now.
+// The app's 5 destinations. Groceries and Targets use the closest icons for now.
 const items: NavItem[] = [
   { href: "#today", icon: "dashboard", label: "Today" },
   { href: "#recipes", icon: "menu", label: "Recipes" },

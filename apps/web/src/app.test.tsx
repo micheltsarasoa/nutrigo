@@ -24,12 +24,15 @@ describe("App", () => {
     ["/recipes", "Recipes"],
     ["/groceries", "Groceries"],
     ["/groceries/2026-W40", "Groceries"],
-    ["/targets", "Targets & settings"],
-  ])("%s shows the %s page inside the shell, marked current", (path, name) => {
-    render(<App path={path} wide={false} />);
-    expect(heading().textContent).toBe(name);
-    expect(current()).toEqual([name]);
-  });
+    ["/targets", "Targets & settings", "Settings"],
+  ])(
+    "%s shows the %s page inside the shell, marked current",
+    (path, name, nav = name) => {
+      render(<App path={path} wide={false} />);
+      expect(heading().textContent).toBe(name);
+      expect(current()).toEqual([nav]);
+    },
+  );
 
   it.each(["/plan/2026-W40", "/plan/2026-W41"])(
     "%s shows the meal plan inside the shell, marked current",
@@ -50,14 +53,6 @@ describe("App", () => {
       expect(current()).toEqual([]);
     },
   );
-
-  it("uses compact navigation below 1200 px and the sidebar from 1200 px (SPEC-001 AC-10)", () => {
-    const { rerender } = render(<App path="/" wide={false} />);
-    expect(screen.queryByText("NutriGo")).toBeNull();
-    rerender(<App path="/" wide />);
-    expect(screen.getByText("NutriGo")).toBeTruthy();
-    expect(screen.getAllByRole("navigation")).toHaveLength(1);
-  });
 
   it.each([false, true])("has no axe violations (wide: %s)", async (wide) => {
     const { container } = render(<App path="/groceries" wide={wide} />);
@@ -175,7 +170,7 @@ describe("App settings (SPEC-008)", () => {
         Promise.resolve(jsonResponse({ locale: "fr-FR" })),
       );
       vi.stubGlobal("fetch", fetchMock);
-      render(<App path="/groceries" wide={wide} />);
+      render(<App path="/targets" wide={wide} />);
 
       const button = settingsButton();
       expect(button.getAttribute("aria-expanded")).toBe("false");
@@ -197,7 +192,7 @@ describe("App settings (SPEC-008)", () => {
       Promise.resolve(jsonResponse({ locale: init ? "en-IE" : "fr-FR" })),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<App path="/groceries" wide={false} />);
+    render(<App path="/targets" wide={false} />);
 
     const button = settingsButton();
     fireEvent.click(button);
@@ -232,7 +227,7 @@ describe("App settings (SPEC-008)", () => {
       (url: string, init?: RequestInit) => Promise<unknown>
     >(() => Promise.resolve(jsonResponse({ locale: "fr-FR" })));
     vi.stubGlobal("fetch", fetchMock);
-    render(<App path="/groceries" wide={false} />);
+    render(<App path="/targets" wide={false} />);
 
     fireEvent.click(settingsButton());
     const field = await select();
@@ -256,15 +251,16 @@ describe("App settings (SPEC-008)", () => {
   ])(
     "shows a load error on %s, and Retry reloads the settings",
     async (_label, failOnce) => {
-      const fetchMock = vi
-        .fn()
-        .mockImplementationOnce(failOnce) // at start
-        .mockImplementationOnce(failOnce) // on open
-        .mockImplementationOnce(() =>
-          Promise.resolve(jsonResponse({ locale: "fr-FR" })),
-        );
+      let loads = 0;
+      const fetchMock = vi.fn((url: string) => {
+        if (url !== "/api/settings") return new Promise(() => {});
+        loads += 1; // at start, on open, then Retry
+        return loads <= 2
+          ? failOnce()
+          : Promise.resolve(jsonResponse({ locale: "fr-FR" }));
+      });
       vi.stubGlobal("fetch", fetchMock);
-      render(<App path="/groceries" wide={false} />);
+      render(<App path="/targets" wide={false} />);
 
       fireEvent.click(settingsButton());
       const alert = await screen.findByRole("alert");
@@ -275,18 +271,20 @@ describe("App settings (SPEC-008)", () => {
       fireEvent.click(screen.getByRole("button", { name: "Retry" }));
       const field = await select();
       expect(field.value).toBe("fr-FR");
-      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(loads).toBe(3);
     },
   );
 
   it("shows a save error and keeps the dialog open with the picked locale", async () => {
-    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
-      init
-        ? Promise.resolve(jsonResponse(null, false, 500))
-        : Promise.resolve(jsonResponse({ locale: "fr-FR" })),
+    const fetchMock = vi.fn((url: string, init?: RequestInit) =>
+      url !== "/api/settings"
+        ? new Promise(() => {})
+        : init
+          ? Promise.resolve(jsonResponse(null, false, 500))
+          : Promise.resolve(jsonResponse({ locale: "fr-FR" })),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<App path="/groceries" wide={false} />);
+    render(<App path="/targets" wide={false} />);
 
     fireEvent.click(settingsButton());
     const field = await selectSettled();

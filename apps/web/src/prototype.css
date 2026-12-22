@@ -1,0 +1,323 @@
+/* The prototype's tokens, copied from design/proposals/*.html (the six files share them).
+   Ported pages use these names, so CSS moves over unchanged. Spacing (--space-*) is in tokens.css. */
+:root {
+  /* palette: green ramp (brand = 300) */
+  --green-50: #f5fbe6;
+  --green-100: #ecf7cf;
+  --green-200: #ddf1a8;
+  --green-300: #c2e66e;
+  --green-400: #add84e;
+  --green-500: #8ebc2e;
+  --green-600: #6c9318;
+  --green-700: #4f6d0e;
+  --green-800: #33480b;
+  --green-900: #1e2b08;
+  --green-950: #121b06;
+  /* palette: macro hues */
+  --yellow-100: #fff1d6;
+  --yellow-300: #ffca65;
+  --yellow-700: #8e5f08;
+  --orange-100: #ffeedf;
+  --orange-300: #ffa257;
+  --orange-700: #b0561a;
+  --grey-100: #efefe8;
+  --grey-300: #b4b7a8;
+  --grey-700: #5f6357;
+  --red-100: #fce9e6;
+  --red-500: #d63b2f;
+  --red-700: #a82418;
+  /* palette: olive-biased neutrals */
+  --n-0: #ffffff;
+  --n-25: #fbfbf7;
+  --n-50: #f4f4ec;
+  --n-100: #ecece2;
+  --n-150: #e3e4d8;
+  --n-200: #d6d8c9;
+  --n-300: #bdc0ae;
+  --n-400: #8e9180;
+  --n-500: #727663;
+  --n-600: #555948;
+  --n-700: #3c4032;
+  --n-800: #262a1f;
+  --n-900: #161912;
+
+  /* role: surfaces + text */
+  --bg: var(--n-50);
+  --surface: var(--n-0);
+  --surface-2: var(--n-25);
+  --surface-sunken: var(--n-100);
+  --surface-hover: #f7f7f1;
+  --line: var(--n-150);
+  --line-strong: var(--n-200);
+  --ink: var(--n-900);
+  --ink-2: var(--n-600);
+  --ink-3: var(--n-400);
+  /* role: brand + semantic */
+  --accent: var(--green-300);
+  --accent-hover: var(--green-400);
+  --on-accent: var(--green-950);
+  --kcal: var(--green-300);
+  --kcal-ink: var(--green-700);
+  --kcal-soft: var(--green-100);
+  --carbs: var(--yellow-300);
+  --carbs-ink: var(--yellow-700);
+  --carbs-soft: var(--yellow-100);
+  --protein: var(--orange-300);
+  --protein-ink: var(--orange-700);
+  --protein-soft: var(--orange-100);
+  --fat: var(--grey-300);
+  --fat-ink: var(--grey-700);
+  --fat-soft: var(--grey-100);
+  --over: var(--orange-300);
+  --over-ink: var(--orange-700);
+  --danger: var(--red-500);
+  --danger-ink: var(--red-700);
+  --danger-soft: var(--red-100);
+  --on-danger: #ffffff;
+  --focus: var(--green-700);
+  /* role: food categories (tokens.json semantic.food-category) */
+  --cat-grains-bg: var(--green-100);
+  --cat-grains-ink: var(--green-700);
+  --cat-veggies-bg: var(--yellow-100);
+  --cat-veggies-ink: var(--yellow-700);
+  --cat-protein-bg: var(--orange-100);
+  --cat-protein-ink: var(--orange-700);
+  --cat-fruits-bg: #ffe6d3;
+  --cat-fruits-ink: #b85a22;
+  --cat-dairy-bg: #fff5ec;
+  --cat-dairy-ink: #a0652e;
+  --cat-others-bg: var(--n-100);
+  --cat-others-ink: var(--n-600);
+  /* role: hero ("forest") surface */
+  --hero-bg-1: #26360f;
+  --hero-bg-2: #121a07;
+  --hero-ink: #f1f5e7;
+  --hero-ink-2: #aeb99c;
+  --hero-line: rgb(241 245 231 / 0.12);
+  --hero-track: rgb(241 245 231 / 0.08);
+  --hero-glass: rgb(241 245 231 / 0.06);
+  --hero-kcal: #c9ec78;
+  --hero-fat: #cdd0c2;
+  --kcal-glow: rgb(194 230 110 / 0.45);
+  --seg-breakfast: #dcf29c;
+  --seg-lunch: #c2e66e;
+  --seg-snacks: #a9d64a;
+  --seg-dinner: #8dc22c;
+  --aura-1: rgb(194 230 110 / 0.38);
+  --aura-2: rgb(255 202 101 / 0.2);
+  --aura-3: rgb(255 162 87 / 0.2);
+  --aura-0: rgb(194 230 110 / 0);
+  /* role: glass + overlays */
+  --glass: rgb(251 251 247 / 0.76);
+  --glass-strong: rgb(251 251 247 / 0.9);
+  --glass-line: rgb(22 25 18 / 0.07);
+  --scrim: rgb(22 25 18 / 0.38);
+  --scrim-soft: rgb(22 25 18 / 0.22);
+  --toast-bg: rgb(22 25 18 / 0.93);
+  --toast-ink: #f1f5e7;
+  --toast-ink-2: #aeb99c;
+  --kbd-on-accent: rgb(18 27 6 / 0.12);
+  /* brand tile */
+  --brand-tile: var(--green-950);
+  --brand-ring: var(--green-300);
+  --brand-dot: #ffffff;
+
+  /* elevation */
+  --elev-1: 0 1px 2px rgb(22 25 18 / 0.04), 0 0 0 1px rgb(22 25 18 / 0.04);
+  --elev-2:
+    0 1px 2px rgb(22 25 18 / 0.05), 0 8px 24px -8px rgb(22 25 18 / 0.14);
+  --elev-3:
+    0 4px 12px -2px rgb(22 25 18 / 0.1), 0 20px 44px -12px rgb(22 25 18 / 0.22);
+  --elev-4:
+    0 12px 32px -8px rgb(22 25 18 / 0.24),
+    0 48px 96px -24px rgb(22 25 18 / 0.36);
+  --elev-hero:
+    0 24px 60px -24px rgb(18 27 7 / 0.55), 0 2px 6px rgb(18 27 7 / 0.2);
+  --elev-fab:
+    0 10px 24px -6px rgb(77 109 14 / 0.45), 0 2px 4px rgb(22 25 18 / 0.12);
+
+  /* type */
+  --font-ui: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Poppins", system-ui, sans-serif;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 34px;
+  --text-display: 48px;
+  --tracking-display: -0.035em;
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.08em;
+
+  /* radius + size */
+
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-2xl: 24px;
+  --r-3xl: 32px;
+  --r-pill: 999px;
+  --sidebar-w: 236px;
+  --aside-w: 316px;
+  --touch: 44px;
+  --blur: 18px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-1: 90ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 420ms;
+  --dur-orbit: 1400ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d100a;
+    --surface: #151910;
+    --surface-2: #191e13;
+    --surface-sunken: #10130c;
+    --surface-hover: #1c2216;
+    --line: #252b1d;
+    --line-strong: #343c29;
+    --ink: #ecf0e2;
+    --ink-2: #a6ae96;
+    --ink-3: #727a66;
+    --kcal-ink: #cdeb86;
+    --kcal-soft: #1f2a10;
+    --carbs-ink: #ffd383;
+    --carbs-soft: #2b220f;
+    --protein-ink: #ffb27a;
+    --protein-soft: #2e1e11;
+    --fat: #8c9081;
+    --fat-ink: #c4c7b8;
+    --fat-soft: #20241a;
+    --over-ink: #ffb27a;
+    --danger: #ee6656;
+    --danger-ink: #ff9d91;
+    --danger-soft: #33160f;
+    --on-danger: #1a0703;
+    --focus: #cdeb86;
+    --cat-grains-bg: #1f2a10;
+    --cat-grains-ink: #cdeb86;
+    --cat-veggies-bg: #2b220f;
+    --cat-veggies-ink: #ffd383;
+    --cat-protein-bg: #2e1e11;
+    --cat-protein-ink: #ffb27a;
+    --cat-fruits-bg: #30190f;
+    --cat-fruits-ink: #ffa77a;
+    --cat-dairy-bg: #2a2117;
+    --cat-dairy-ink: #f0c59a;
+    --cat-others-bg: #20241a;
+    --cat-others-ink: #c4c7b8;
+    --hero-bg-1: #1e2b0f;
+    --hero-bg-2: #11170a;
+    --hero-line: rgb(241 245 231 / 0.1);
+    --glass: rgb(21 25 16 / 0.74);
+    --glass-strong: rgb(25 30 19 / 0.9);
+    --glass-line: rgb(236 240 226 / 0.08);
+    --scrim: rgb(0 0 0 / 0.58);
+    --scrim-soft: rgb(0 0 0 / 0.42);
+    --toast-bg: rgb(40 47 31 / 0.95);
+    --toast-ink: #f1f5e7;
+    --toast-ink-2: #b5bfa4;
+    --brand-tile: #c2e66e;
+    --brand-ring: #121b06;
+    --brand-dot: #121b06;
+    --elev-1: 0 0 0 1px rgb(236 240 226 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+    --elev-2:
+      0 0 0 1px rgb(236 240 226 / 0.06), 0 10px 24px -8px rgb(0 0 0 / 0.6);
+    --elev-3:
+      0 0 0 1px rgb(236 240 226 / 0.07), 0 20px 44px -12px rgb(0 0 0 / 0.7);
+    --elev-4:
+      0 0 0 1px rgb(236 240 226 / 0.08), 0 48px 96px -24px rgb(0 0 0 / 0.8);
+    --elev-hero:
+      0 0 0 1px rgb(194 230 110 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+    --elev-fab:
+      0 0 0 1px rgb(194 230 110 / 0.3), 0 12px 32px -8px rgb(194 230 110 / 0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d100a;
+  --surface: #151910;
+  --surface-2: #191e13;
+  --surface-sunken: #10130c;
+  --surface-hover: #1c2216;
+  --line: #252b1d;
+  --line-strong: #343c29;
+  --ink: #ecf0e2;
+  --ink-2: #a6ae96;
+  --ink-3: #727a66;
+  --kcal-ink: #cdeb86;
+  --kcal-soft: #1f2a10;
+  --carbs-ink: #ffd383;
+  --carbs-soft: #2b220f;
+  --protein-ink: #ffb27a;
+  --protein-soft: #2e1e11;
+  --fat: #8c9081;
+  --fat-ink: #c4c7b8;
+  --fat-soft: #20241a;
+  --over-ink: #ffb27a;
+  --danger: #ee6656;
+  --danger-ink: #ff9d91;
+  --danger-soft: #33160f;
+  --on-danger: #1a0703;
+  --focus: #cdeb86;
+  --cat-grains-bg: #1f2a10;
+  --cat-grains-ink: #cdeb86;
+  --cat-veggies-bg: #2b220f;
+  --cat-veggies-ink: #ffd383;
+  --cat-protein-bg: #2e1e11;
+  --cat-protein-ink: #ffb27a;
+  --cat-fruits-bg: #30190f;
+  --cat-fruits-ink: #ffa77a;
+  --cat-dairy-bg: #2a2117;
+  --cat-dairy-ink: #f0c59a;
+  --cat-others-bg: #20241a;
+  --cat-others-ink: #c4c7b8;
+  --hero-bg-1: #1e2b0f;
+  --hero-bg-2: #11170a;
+  --hero-line: rgb(241 245 231 / 0.1);
+  --glass: rgb(21 25 16 / 0.74);
+  --glass-strong: rgb(25 30 19 / 0.9);
+  --glass-line: rgb(236 240 226 / 0.08);
+  --scrim: rgb(0 0 0 / 0.58);
+  --scrim-soft: rgb(0 0 0 / 0.42);
+  --toast-bg: rgb(40 47 31 / 0.95);
+  --toast-ink: #f1f5e7;
+  --toast-ink-2: #b5bfa4;
+  --brand-tile: #c2e66e;
+  --brand-ring: #121b06;
+  --brand-dot: #121b06;
+  --elev-1: 0 0 0 1px rgb(236 240 226 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+  --elev-2:
+    0 0 0 1px rgb(236 240 226 / 0.06), 0 10px 24px -8px rgb(0 0 0 / 0.6);
+  --elev-3:
+    0 0 0 1px rgb(236 240 226 / 0.07), 0 20px 44px -12px rgb(0 0 0 / 0.7);
+  --elev-4:
+    0 0 0 1px rgb(236 240 226 / 0.08), 0 48px 96px -24px rgb(0 0 0 / 0.8);
+  --elev-hero:
+    0 0 0 1px rgb(194 230 110 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+  --elev-fab:
+    0 0 0 1px rgb(194 230 110 / 0.3), 0 12px 32px -8px rgb(194 230 110 / 0.35);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+    --dur-4: 1ms;
+    --dur-orbit: 1ms;
+  }
+}

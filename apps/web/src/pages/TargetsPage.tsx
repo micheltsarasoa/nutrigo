@@ -12,9 +12,18 @@ import { useTheme, type Theme } from "../theme.ts";
 type TargetVersion = Targets & { id: number; savedAt: string };
 const jsonHeaders = { "content-type": "application/json" };
 
+type Props = {
+  onTargetsChange?: (targets: Targets) => void;
+  /** Opens the number and money format dialog. */
+  onSettings?: () => void;
+  settingsOpen?: boolean;
+};
+
 export function TargetsPage({
   onTargetsChange,
-}: { onTargetsChange?: (targets: Targets) => void } = {}) {
+  onSettings,
+  settingsOpen = false,
+}: Props = {}) {
   const { theme, setTheme } = useTheme();
   const [diagnostics, setDiagnostics] = useState<string>();
   // undefined: loading; null: nothing saved yet.
@@ -176,7 +185,17 @@ export function TargetsPage({
         subtitle={
           targets ? `Daily targets · ${targets.kcal} kcal` : "Daily targets"
         }
-      />
+      >
+        <Button
+          variant="ghost"
+          icon="sliders"
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen}
+          onClick={onSettings}
+        >
+          Settings
+        </Button>
+      </PageHeader>
       {loadError ? (
         <p role="alert" className={styles.message}>
           Couldn’t load your targets. Check the connection and reload the page.
