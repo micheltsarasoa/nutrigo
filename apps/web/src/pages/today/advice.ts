@@ -5,7 +5,7 @@ import {
   mealsToEat,
   percent,
   quantityText,
-} from "./day.ts";
+} from "../shared/day.ts";
 
 export type Advice = {
   /** `**bold**` marks the figures that matter. */

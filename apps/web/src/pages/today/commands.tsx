@@ -5,7 +5,7 @@ import { fold } from "../../shell/fold.ts";
 import type { Command } from "../../shell/palette-commands.ts";
 import { PaletteIcon } from "../../shell/PaletteIcon.tsx";
 import ui from "../../shell/ui.module.css";
-import { MEAL_NAMES } from "./day.ts";
+import { MEAL_NAMES } from "../shared/day.ts";
 import {
   amountText,
   type Food,
@@ -15,7 +15,7 @@ import {
   parseQuick,
   searchFoods,
 } from "./foods.ts";
-import { Marked } from "./Marked.tsx";
+import { Marked } from "../shared/Marked.tsx";
 import { SourceTag } from "./SourceTag.tsx";
 
 type Context = {

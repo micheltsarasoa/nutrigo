@@ -1,7 +1,13 @@
 import type { MealEntry, MealType } from "@nutrigo/shared";
 import { useNumber } from "../../locale.tsx";
-import { whose } from "./dates.ts";
-import { type Day, MEAL_NAMES, quantityOf, quantityText, sum } from "./day.ts";
+import { whose } from "../shared/dates.ts";
+import {
+  type Day,
+  MEAL_NAMES,
+  quantityOf,
+  quantityText,
+  sum,
+} from "../shared/day.ts";
 import { amountText, type Food, foodOf, isRecipe } from "./foods.ts";
 import type { DayBefore } from "./TodayPage.tsx";
 import { type Change, useChanges } from "./use-changes.ts";

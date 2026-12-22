@@ -1,18 +1,20 @@
 # Meal plan
 
-Prototype: [`plan.html`](../../design/proposals/plan.html). Code: `apps/web/src/pages/PlanPage.tsx`. Method: [how-we-work.md](../how-we-work.md).
+Prototype: [`plan.html`](../../design/proposals/plan.html). Code: `apps/web/src/pages/plan/`. Method: [how-we-work.md](../how-we-work.md).
 
 | Step | Status |
 |---|---|
-| 1 Scope | **Waiting for the owner** |
-| 2 Look | To do |
+| 1 Scope | Approved on 22 Dec 2026, as advised below |
+| 2 Look | **Waiting for the owner.** 0 open differences |
 | 3 Data | To do |
 | 4 Interactions | To do |
 | 5 Lock | To do |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
-## Decisions for the owner
+## Decisions
+
+The owner took the four advices on 22 Dec 2026.
 
 | # | Question | Advice |
 |---|---|---|
@@ -99,6 +101,12 @@ Prototype: [`plan.html`](../../design/proposals/plan.html). Code: `apps/web/src/
 | A | The grocery dialog says what changes when a list already exists | Keep, as one line |
 | B | A day can be selected, and Add meal uses it | Drop: the dialog asks for the day |
 | C | Without targets, the page says to set them | Keep |
+
+## Left by step 2
+
+- `demo.ts` holds what the API doesn't give yet: the drawings, the grocery total, the advice line and the number of gaps. Step 3 deletes it.
+- The day menu and "Clear week" do nothing yet. Add, edit, copy, suggestions and groceries still open the dialogs of before. Step 4.
+- The curve doesn't move when a figure changes, and a hovered day doesn't light up. Step 4.
 
 ## API work this needs
 

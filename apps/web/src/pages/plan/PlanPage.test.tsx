@@ -4,7 +4,13 @@ import {
   type Plan,
   weekDays,
 } from "@nutrigo/shared";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import {
   afterEach,
   beforeAll,
@@ -14,13 +20,14 @@ import {
   it,
   vi,
 } from "vitest";
-import { axeViolations } from "../axe.ts";
-import { usePath } from "../router.ts";
-import { PlanPage } from "./PlanPage.tsx";
+import { axeViolations } from "../../axe.ts";
+import { usePath } from "../../router.ts";
+import { CurrentPlan, PlanPage } from "./PlanPage.tsx";
 
 // What App does: the week comes from the URL, so navigating re-renders the page.
 function Routed() {
-  return <PlanPage isoWeek={/\d{4}-W\d{2}/.exec(usePath())?.[0]} />;
+  const isoWeek = /\d{4}-W\d{2}/.exec(usePath())?.[0];
+  return isoWeek ? <PlanPage isoWeek={isoWeek} /> : <CurrentPlan />;
 }
 
 // jsdom has no modal dialogs yet: see SettingsDialog.test.tsx.
@@ -61,6 +68,13 @@ function fakeApi(initial: Partial<MealEntry>[] = []) {
       position: 0,
       recipeName: recipe.name,
       kcalPerServing: recipe.kcalPerServing,
+      nutrition: {
+        kcal: recipe.kcalPerServing,
+        carbs: 30,
+        protein: 20,
+        fat: 10,
+      },
+      category: null,
       servings: 1,
       ...e,
     } as MealEntry);
@@ -142,6 +156,16 @@ afterEach(() => {
 });
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const board = () => screen.findByRole("group", { name: "Meals for the week" });
+/** The card of a planned meal; the drawer and the picker list the same recipes. */
+const card = async (name: string) =>
+  within(await board()).findByRole("button", { name: new RegExp(`^${name},`) });
+const pick = async (name: RegExp) =>
+  fireEvent.click(
+    await within(await screen.findByRole("dialog")).findByRole("button", {
+      name,
+    }),
+  );
 const mutations = (calls: Call[]) => calls.filter((c) => c.method !== "GET");
 
 describe("PlanPage", () => {
@@ -150,18 +174,18 @@ describe("PlanPage", () => {
     history.replaceState(null, "", "/plan");
     render(<Routed />);
     await waitFor(() => expect(location.pathname).toBe("/plan/2026-W40"));
-    expect(await screen.findByText("Sep 28 – Oct 4, 2026")).toBeTruthy();
-    expect(button(/^Wed\s?30/).getAttribute("aria-current")).toBe("date");
+    expect(await screen.findByText("28 Sep – 4 Oct 2026")).toBeTruthy();
+    expect(button(/^Today 30/).getAttribute("aria-current")).toBe("date");
   });
 
   it("AC-2: next and previous week change the URL and the label", async () => {
     fakeApi();
     history.replaceState(null, "", "/plan/2026-W40");
     render(<Routed />);
-    await screen.findByText("Sep 28 – Oct 4, 2026");
+    await screen.findByText("28 Sep – 4 Oct 2026");
     fireEvent.click(button("Next week"));
     expect(location.pathname).toBe("/plan/2026-W41");
-    expect(await screen.findByText("Oct 5 – 11, 2026")).toBeTruthy();
+    expect(await screen.findByText("5–11 Oct 2026")).toBeTruthy();
     fireEvent.click(button("Previous week"));
     expect(location.pathname).toBe("/plan/2026-W40");
   });
@@ -170,14 +194,12 @@ describe("PlanPage", () => {
     const { calls } = fakeApi();
     render(<PlanPage isoWeek="2026-W40" />);
     fireEvent.click(
-      await screen.findByRole("button", { name: "Add lunch on Tue" }),
+      await screen.findByRole("button", { name: "Add lunch on Tue 29 Sep" }),
     );
     expect(
-      await screen.findByRole("dialog", { name: "Add to Tue 29 · Lunch" }),
+      await screen.findByRole("dialog", { name: "Add to Tue 29 Sep · Lunch" }),
     ).toBeTruthy();
-    fireEvent.click(
-      await screen.findByRole("button", { name: /Chicken curry/ }),
-    );
+    await pick(/Chicken curry/);
     fireEvent.click(button("Add"));
     await waitFor(() =>
       expect(
@@ -187,9 +209,7 @@ describe("PlanPage", () => {
         ),
       ).toHaveLength(2),
     );
-    expect(
-      await screen.findByRole("button", { name: /Chicken curry/ }),
-    ).toBeTruthy();
+    expect(await card("Chicken curry")).toBeTruthy();
     expect(mutations(calls)[0]).toMatchObject({
       method: "POST",
       url: "/api/plans/2026-W40/entries",
@@ -197,12 +217,13 @@ describe("PlanPage", () => {
     });
   });
 
-  it("Add meal uses the selected day and the recipe's meal type", async () => {
+  it("a day's header adds a meal to that day, at the recipe's meal", async () => {
     const { calls } = fakeApi();
     render(<PlanPage isoWeek="2026-W40" />);
-    fireEvent.click(await screen.findByRole("button", { name: /^Fri\s?2/ }));
-    fireEvent.click(button("Add meal"));
-    fireEvent.click(await screen.findByRole("button", { name: /Porridge/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Fri 2: add a meal" }),
+    );
+    await pick(/Porridge/);
     fireEvent.click(button("Add"));
     await waitFor(() => expect(mutations(calls)).toHaveLength(1));
     expect(mutations(calls)[0]!.body).toMatchObject({
@@ -212,20 +233,38 @@ describe("PlanPage", () => {
     });
   });
 
+  it("a recipe of the drawer goes to the slot picked next", async () => {
+    const { calls } = fakeApi();
+    render(<PlanPage isoWeek="2026-W40" />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Porridge/ }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Place Porridge in lunch on Tue 29 Sep",
+      }),
+    );
+    await waitFor(() => expect(mutations(calls)).toHaveLength(1));
+    expect(mutations(calls)[0]!.body).toMatchObject({
+      date: "2026-09-29",
+      slot: "lunch",
+      recipeId: 1,
+      servings: 1,
+    });
+    expect(screen.queryByText("Place here")).toBeNull();
+  });
+
   it("AC-4: changing servings doubles the kcal", async () => {
     const { calls } = fakeApi([
       { date: "2026-09-29", slot: "lunch", recipeId: 2 },
     ]);
     render(<PlanPage isoWeek="2026-W40" />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: /Chicken curry/ }),
-    );
+    fireEvent.click(await card("Chicken curry"));
     fireEvent.click(button("Change servings"));
     fireEvent.click(button("Increase Servings"));
     fireEvent.click(button("Save"));
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: /Chicken curry/ }).textContent,
+        screen.getByRole("button", { name: /^Chicken curry, 2 serv/ })
+          .textContent,
       ).toContain("1280 kcal"),
     );
     expect(mutations(calls)[0]).toMatchObject({
@@ -240,9 +279,7 @@ describe("PlanPage", () => {
       { date: "2026-09-29", slot: "lunch", recipeId: 2 },
     ]);
     render(<PlanPage isoWeek="2026-W40" />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: /Chicken curry/ }),
-    );
+    fireEvent.click(await card("Chicken curry"));
     fireEvent.click(button("Move"));
     fireEvent.change(screen.getByLabelText("Day"), {
       target: { value: "2026-10-01" },
@@ -261,7 +298,7 @@ describe("PlanPage", () => {
     );
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Add lunch on Tue" }),
+        screen.getByRole("button", { name: "Add lunch on Tue 29 Sep" }),
       ).toBeTruthy(),
     );
     expect(mutations(calls)[0]).toMatchObject({
@@ -275,9 +312,7 @@ describe("PlanPage", () => {
       { date: "2026-09-29", slot: "lunch", recipeId: 2 },
     ]);
     render(<PlanPage isoWeek="2026-W40" />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: /Chicken curry/ }),
-    );
+    fireEvent.click(await card("Chicken curry"));
     fireEvent.click(button("Remove"));
     expect(mutations(calls)).toEqual([]);
     fireEvent.click(button("Remove"));
@@ -290,7 +325,7 @@ describe("PlanPage", () => {
       ).toHaveLength(2),
     );
     expect(
-      await screen.findByRole("button", { name: "Add lunch on Tue" }),
+      await screen.findByRole("button", { name: "Add lunch on Tue 29 Sep" }),
     ).toBeTruthy();
     expect(mutations(calls)[0]).toMatchObject({
       method: "DELETE",
@@ -303,11 +338,9 @@ describe("PlanPage", () => {
       { date: "2026-09-29", slot: "lunch", recipeId: 2 },
     ]);
     render(<PlanPage isoWeek="2026-W41" />);
-    await screen.findByText("Oct 5 – 11, 2026");
-    fireEvent.click(button("Copy previous week"));
-    expect(
-      await screen.findByRole("button", { name: /Chicken curry/ }),
-    ).toBeTruthy();
+    await screen.findByText("5–11 Oct 2026");
+    fireEvent.click(button("Copy week"));
+    expect(await card("Chicken curry")).toBeTruthy();
     expect(mutations(calls)[0]).toMatchObject({
       method: "POST",
       url: "/api/plans/2026-W41/copy-from/2026-W40",
@@ -320,12 +353,12 @@ describe("PlanPage", () => {
       { date: "2026-10-06", slot: "breakfast", recipeId: 1 },
     ]);
     render(<PlanPage isoWeek="2026-W41" />);
-    await screen.findByRole("button", { name: /Porridge/ });
-    fireEvent.click(button("Copy previous week"));
+    await card("Porridge");
+    fireEvent.click(button("Copy week"));
     expect(mutations(calls)).toEqual([]);
     fireEvent.click(button("Cancel"));
     expect(mutations(calls)).toEqual([]);
-    fireEvent.click(button("Copy previous week"));
+    fireEvent.click(button("Copy week"));
     fireEvent.click(button("Replace"));
     await waitFor(() => expect(mutations(calls)).toHaveLength(1));
     expect(mutations(calls)[0]!.body).toEqual({ mode: "replace" });
@@ -337,8 +370,8 @@ describe("PlanPage", () => {
       { date: "2026-09-29", slot: "lunch", recipeId: 1, position: 1 },
     ]);
     render(<PlanPage isoWeek="2026-W40" />);
-    const cards = await screen.findAllByRole("button", {
-      name: /Chicken curry|Porridge/,
+    const cards = await within(await board()).findAllByRole("button", {
+      name: /^(Chicken curry|Porridge),/,
     });
     expect(cards.map((c) => c.textContent)).toEqual([
       expect.stringContaining("Chicken curry"),
@@ -363,7 +396,7 @@ describe("PlanPage", () => {
     );
     fakeApi();
     fireEvent.click(button("Try again"));
-    expect(await screen.findByText("Sep 28 – Oct 4, 2026")).toBeTruthy();
+    expect(await screen.findByText("28 Sep – 4 Oct 2026")).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 
@@ -371,11 +404,9 @@ describe("PlanPage", () => {
     const api = fakeApi();
     render(<PlanPage isoWeek="2026-W40" />);
     fireEvent.click(
-      await screen.findByRole("button", { name: "Add lunch on Tue" }),
+      await screen.findByRole("button", { name: "Add lunch on Tue 29 Sep" }),
     );
-    fireEvent.click(
-      await screen.findByRole("button", { name: /Chicken curry/ }),
-    );
+    await pick(/Chicken curry/);
     const ok = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation((url, init) =>
       init?.method === "POST"
@@ -396,7 +427,7 @@ describe("PlanPage", () => {
   it("has no axe violations", async () => {
     fakeApi([{ date: "2026-09-29", slot: "lunch", recipeId: 2 }]);
     const { container } = render(<PlanPage isoWeek="2026-W40" />);
-    await screen.findByRole("button", { name: /Chicken curry/ });
+    await card("Chicken curry");
     expect(await axeViolations(container)).toEqual([]);
   });
 });

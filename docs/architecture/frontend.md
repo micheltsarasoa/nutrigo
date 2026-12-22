@@ -20,7 +20,7 @@ React, TypeScript and Vite, installable as a PWA. No router library, no state li
 flowchart LR
     url["/plan/2026-W43"] --> routes["app.tsx<br/>ROUTES"]
     routes --> shell["shell/Shell.tsx<br/>sidebar"]
-    shell --> page["pages/PlanPage.tsx"]
+    shell --> page["pages/plan/PlanPage.tsx"]
     page -- "fetch" --> api["/api/plans/…"]
     page --> components["design-system/"]
 ```

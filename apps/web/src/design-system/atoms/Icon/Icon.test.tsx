@@ -33,6 +33,8 @@ const EXPECTED: IconName[] = [
   "food-dairy",
   "food-others",
   "food-recipe",
+  "bolt",
+  "drop",
   "dashboard",
   "calendar",
   "menu",

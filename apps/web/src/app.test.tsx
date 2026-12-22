@@ -39,7 +39,7 @@ describe("App", () => {
     (path) => {
       vi.stubGlobal("fetch", () => new Promise(() => {}));
       render(<App path={path} wide={false} />);
-      expect(heading().textContent).toBe("Meal plan");
+      expect(heading().textContent).toMatch(/^Week 4[01] /);
       expect(current()).toEqual(["Meal plan"]);
       vi.unstubAllGlobals();
     },

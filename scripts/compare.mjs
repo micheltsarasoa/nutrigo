@@ -1,5 +1,5 @@
 // Prototype next to app: one image per page, width and theme in compare/ (git-ignored), and the
-// measured differences in the terminal. `today` also opens its dialogs. Classes match by name: `.meal__head` is `.mealHead`.
+// measured differences in the terminal. `today-add` is a page with something opened. Classes match by name: `.meal__head` is `.mealHead`.
 // Differences we keep are in compare-accepted.json, by page, with the reason.
 // `npm run compare` for all pages, `npm run compare -- today plan` for some.
 /* global URL, document, getComputedStyle, Node */
@@ -65,6 +65,13 @@ const OPENED = {
       .getByRole("button", { name: /Mark (eaten: )?Riz basmati/ })
       .click();
     await page.getByRole("button", { name: "Undo" }).waitFor();
+  },
+  "plan-board": async (page) => {
+    await page.getByRole("button", { name: "Close recipe drawer" }).click();
+    await page.mouse.move(0, 0); // or the day under it lights up
+    await page
+      .getByRole("heading", { name: "Week board" })
+      .evaluate((heading) => heading.scrollIntoView());
   },
 };
 for (const view of Object.keys(OPENED)) PAGES[view] = PAGES[view.split("-")[0]];
@@ -208,6 +215,7 @@ function measure() {
       padding: css.padding,
       gap: css.gap,
       background: css.backgroundColor,
+      backdrop: css.backgroundImage,
       border: css.borderWidth,
       radius: css.borderRadius,
       shadow: css.boxShadow,

@@ -1,8 +1,8 @@
 import { MealType, type Targets } from "@nutrigo/shared";
 import type { ReactNode } from "react";
 import { useNumber } from "../../locale.tsx";
-import { Count } from "./Count.tsx";
-import { type Day, MEAL_NAMES, percent } from "./day.ts";
+import { Count } from "../shared/Count.tsx";
+import { type Day, MEAL_NAMES, percent } from "../shared/day.ts";
 import styles from "./Hero.module.css";
 
 const MACROS = [

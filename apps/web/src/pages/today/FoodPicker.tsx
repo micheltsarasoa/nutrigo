@@ -3,6 +3,7 @@ import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import { useOptions } from "../../shell/use-options.ts";
+import ui from "../../shell/ui.module.css";
 import styles from "./EntryDialog.module.css";
 import {
   amountText,
@@ -11,7 +12,7 @@ import {
   kcalPer,
   searchFoods,
 } from "./foods.ts";
-import { Marked } from "./Marked.tsx";
+import { Marked } from "../shared/Marked.tsx";
 import { SourceTag } from "./SourceTag.tsx";
 
 const FILTERS = [
@@ -51,7 +52,7 @@ export function FoodPicker({
   return (
     <div className={styles.picker}>
       <div className={styles.pickerTop}>
-        <div className={styles.field}>
+        <div className={ui.field}>
           <Icon name="search" />
           <input
             {...options.input}

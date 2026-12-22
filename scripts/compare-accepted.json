@@ -167,5 +167,70 @@
       "properties": ["width"],
       "classes": ["sectionTitle", "sectionSub"]
     }
+  ],
+  "plan": [
+    {
+      "reason": "The demo's recipes have slightly other nutrition values, so the kcal and the curve differ",
+      "properties": ["width", "height", "opacity"],
+      "classes": ["rbArea", "rbLine", "rbLineFuture", "heatCell", "c", "p", "f"]
+    },
+    {
+      "reason": "The first element with this class is another one: no day is over the goal in the demo",
+      "properties": [
+        "width",
+        "height",
+        "background",
+        "radius",
+        "color",
+        "font",
+        "padding",
+        "shadow"
+      ],
+      "classes": ["isOver", "isOn"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "msplitC",
+        "msplitP",
+        "msplitF",
+        "dhTagbox"
+      ]
+    },
+    {
+      "reason": "The browser plays the opening animation, without a class that comes and goes",
+      "properties": ["missing"],
+      "classes": ["isFresh", "isBoot"]
+    },
+    {
+      "reason": "Owner's decision D2: the veggie filter and its tag come with the Recipes page",
+      "properties": ["missing"],
+      "classes": ["tVeg", "tVeg svg"]
+    },
+    {
+      "reason": "Off screen until a drag starts: step 4",
+      "properties": ["missing"],
+      "classes": ["dragghost"]
+    },
+    {
+      "reason": "The search shortcut fits on one line: the prototype cuts it in two",
+      "properties": ["height"],
+      "classes": ["hints", "sidebarSpacer"]
+    }
   ]
 }

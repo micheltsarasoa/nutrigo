@@ -8,7 +8,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 |---|---|---|---|
 | 0 | Base: demo data, comparison, sidebar | shared by all pages | **Done** |
 | 1 | Today | `today.html` | [**Done**](pages/today.md) |
-| 2 | Meal plan | `plan.html` | **Step 1 of 5**: [scope](pages/plan.md) waits for the owner |
+| 2 | Meal plan | `plan.html` | **Step 2 of 5**: the [look](pages/plan.md) waits for the owner |
 | 3 | Groceries | `groceries.html` | To do |
 | 4 | Recipes | `recipes.html` | To do |
 | 5 | Ingredients | `ingredients.html` | To do |

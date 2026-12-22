@@ -85,33 +85,6 @@
   gap: 10px;
   padding: 16px 16px 8px;
 }
-.field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: var(--touch);
-  padding: 0 12px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  transition: box-shadow var(--dur-2);
-  color: var(--ink-3);
-}
-.field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--focus);
-}
-.field input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  outline: none;
-  color: var(--ink);
-}
-.field input::placeholder {
-  color: var(--ink-3);
-}
 .seg {
   display: flex;
   gap: 2px;
@@ -580,11 +553,6 @@
 }
 .pvOrbit .pvTrack {
   stroke: var(--hero-track);
-}
-.field svg {
-  stroke-width: 1.8;
-  width: 20px;
-  height: 20px;
 }
 .stepper svg {
   stroke-width: 1.8;

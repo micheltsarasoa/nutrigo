@@ -61,7 +61,7 @@ test("ADR-0012: a deep link opens its page, and an unknown path shows Page not f
 }) => {
   await page.goto("/plan/2026-W40");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Plan" }),
+    page.getByRole("heading", { level: 1, name: "Week 40" }),
   ).toBeVisible();
   await page.goto("/nope");
   await expect(

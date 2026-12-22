@@ -71,16 +71,17 @@ const plan = (
 ) => request.post(`/api/plans/${week}/entries`, { data });
 
 const card = (page: Page, name: string) =>
-  page.getByRole("button", { name: new RegExp(name) });
+  page
+    .getByRole("group", { name: "Meals for the week" })
+    .getByRole("button", { name: new RegExp(`^${name},`) });
 
 test("SPEC-003 AC-1: /plan goes to the current week and highlights today", async ({
   page,
 }) => {
   await page.goto("/plan");
   await expect(page).toHaveURL(/\/plan\/2026-W40$/);
-  const navigation = page.getByRole("group", { name: "Week", exact: true });
-  await expect(navigation.getByText("Sep 28 – Oct 4, 2026")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Wed\s?30/ })).toHaveAttribute(
+  await expect(page.getByText("28 Sep – 4 Oct 2026")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Today 30/ })).toHaveAttribute(
     "aria-current",
     "date",
   );
@@ -93,8 +94,7 @@ test("SPEC-003 AC-2: next week changes the URL and the label", async ({
   await page.goto("/plan/2026-W40");
   await page.getByRole("button", { name: "Next week" }).click();
   await expect(page).toHaveURL(/\/plan\/2026-W41$/);
-  const navigation = page.getByRole("group", { name: "Week", exact: true });
-  await expect(navigation.getByText("Oct 5 – 11, 2026")).toBeVisible();
+  await expect(page.getByText("5–11 Oct 2026")).toBeVisible();
 });
 
 test("SPEC-003 AC-3: adding a recipe to Tue lunch shows its card with 1 serving", async ({
@@ -104,8 +104,9 @@ test("SPEC-003 AC-3: adding a recipe to Tue lunch shows its card with 1 serving"
   await seed(request);
   await page.goto("/plan/2026-W40");
   await page.getByRole("button", { name: "Add lunch on Tue" }).click();
-  await page.getByRole("button", { name: /Chicken curry/ }).click();
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const picker = page.getByRole("dialog");
+  await picker.getByRole("button", { name: /Chicken curry/ }).click();
+  await picker.getByRole("button", { name: "Add", exact: true }).click();
   await expect(card(page, "Chicken curry")).toContainText("778 kcal");
   await expect(
     page.getByRole("button", { name: "Add lunch on Tue" }),
@@ -139,18 +140,18 @@ test("the recipe drawer saves a dropped recipe and supports adding by keyboard",
 }) => {
   const { porridge, curry } = await seed(request);
   await page.goto("/plan/2026-W40");
-  await page.getByRole("button", { name: "Recipe drawer" }).click();
+  await page.getByRole("button", { name: "Recipes", exact: true }).click();
   const drawer = page.getByRole("complementary", { name: "Recipe drawer" });
-  const recipe = drawer.getByRole("button", { name: /Porridge/ });
+  const recipe = drawer.getByRole("button", { name: /^Porridge/ });
   await recipe.dragTo(page.getByRole("button", { name: "Add lunch on Tue" }));
   await expect(
     page.getByRole("button", { name: "Add lunch on Tue" }),
   ).toHaveCount(0);
 
-  await drawer.getByRole("button", { name: /Chicken curry/ }).press("Enter");
-  await drawer.getByLabel("Meal").focus();
-  await page.keyboard.press("Home");
-  await drawer.getByRole("button", { name: "Add", exact: true }).press("Enter");
+  await drawer.getByRole("button", { name: /^Chicken curry/ }).press("Enter");
+  await page
+    .getByRole("button", { name: "Place Chicken curry in breakfast on Wed" })
+    .press("Enter");
   await expect(
     page.getByRole("button", { name: "Add breakfast on Wed" }),
   ).toHaveCount(0);
@@ -180,7 +181,7 @@ test("SPEC-003 AC-5: moving a meal to Thu dinner empties the old slot", async ({
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await page
     .getByLabel("Day", { exact: true })
-    .selectOption({ label: "Thu 1" });
+    .selectOption({ label: "Thu 1 Oct" });
   await page
     .getByRole("combobox", { name: "Slot", exact: true })
     .selectOption("dinner");
@@ -209,7 +210,7 @@ test("SPEC-003 AC-6: removing a meal after confirming shows + again", async ({
   await card(page, "Chicken curry").click();
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(
-    page.getByText(/Remove Chicken curry from Tue 29/),
+    page.getByText(/Remove Chicken curry from Tue 29 Sep/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(
@@ -229,7 +230,7 @@ test("SPEC-003 AC-7: copying the previous week fills an empty week", async ({
     servings: 1,
   });
   await page.goto("/plan/2026-W41");
-  await page.getByRole("button", { name: "Copy previous week" }).click();
+  await page.getByRole("button", { name: "Copy week" }).click();
   await expect(card(page, "Chicken curry")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Add lunch on Tue" }),
@@ -254,10 +255,10 @@ test("SPEC-003 AC-8: a week with meals asks replace or merge; Cancel changes not
     servings: 1,
   });
   await page.goto("/plan/2026-W41");
-  await page.getByRole("button", { name: "Copy previous week" }).click();
+  await page.getByRole("button", { name: "Copy week" }).click();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(card(page, "Chicken curry")).toHaveCount(0);
-  await page.getByRole("button", { name: "Copy previous week" }).click();
+  await page.getByRole("button", { name: "Copy week" }).click();
   await page.getByRole("button", { name: "Merge" }).click();
   await expect(card(page, "Chicken curry")).toBeVisible();
   await expect(card(page, "Porridge")).toBeVisible();
@@ -276,7 +277,9 @@ test("SPEC-003 AC-9: a slot with 2 recipes stacks both cards", async ({
       servings: 1,
     });
   await page.goto("/plan/2026-W40");
-  const cards = page.getByRole("button", { name: /Chicken curry|Porridge/ });
+  const cards = page.getByRole("button", {
+    name: /^(Chicken curry|Porridge),/,
+  });
   await expect(cards).toHaveCount(2);
   await expect(cards.first()).toContainText("Chicken curry");
   await expect(cards.last()).toContainText("Porridge");
@@ -290,12 +293,12 @@ test("SPEC-003 AC-11: the keyboard alone adds a meal to a slot", async ({
   await page.goto("/plan/2026-W40");
   const focused = (name: string) =>
     page.evaluate(
-      (n) => document.activeElement?.getAttribute("aria-label") === n,
+      (n) => document.activeElement?.textContent?.startsWith(n),
       name,
     );
-  for (let i = 0; i < 80 && !(await focused("Add lunch on Tue")); i++)
+  for (let i = 0; i < 80 && !(await focused("Add lunch on Tue 29 Sep")); i++)
     await page.keyboard.press("Tab");
-  expect(await focused("Add lunch on Tue")).toBe(true);
+  expect(await focused("Add lunch on Tue 29 Sep")).toBe(true);
   await page.keyboard.press("Enter");
   await page.keyboard.type("Chicken");
   await page.keyboard.press("Tab");

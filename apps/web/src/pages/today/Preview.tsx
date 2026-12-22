@@ -1,10 +1,10 @@
 import type { Macros, Targets } from "@nutrigo/shared";
 import { Fragment } from "react";
 import { useNumber } from "../../locale.tsx";
-import { percent } from "./day.ts";
+import { percent } from "../shared/day.ts";
 import styles from "./EntryDialog.module.css";
 import { Arc } from "./Orbit.tsx";
-import { useCount } from "./use-count.ts";
+import { useCount } from "../shared/use-count.ts";
 
 const RINGS = [
   { key: "kcal", radius: 58, colour: styles.pvK },

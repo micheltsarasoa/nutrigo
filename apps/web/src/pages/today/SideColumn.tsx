@@ -3,8 +3,8 @@ import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
-import { MEAL_NAMES, quantityOf, quantityText, sum } from "./day.ts";
-import { fullDate, whose } from "./dates.ts";
+import { MEAL_NAMES, quantityOf, quantityText, sum } from "../shared/day.ts";
+import { fullDate, whose } from "../shared/dates.ts";
 import styles from "./SideColumn.module.css";
 import type { DayBefore, WeekDay } from "./TodayPage.tsx";
 

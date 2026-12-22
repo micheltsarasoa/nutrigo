@@ -1,6 +1,6 @@
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
-import { Rich } from "./Rich.tsx";
+import { Rich } from "../shared/Rich.tsx";
 import styles from "./Toasts.module.css";
 
 export type Toast = {

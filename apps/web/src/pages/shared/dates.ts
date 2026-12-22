@@ -27,3 +27,26 @@ export function whose(date: string, today: string) {
   const isWeekday = !["Today", "Yesterday", "Tomorrow"].includes(name);
   return `${isWeekday ? name : name.toLowerCase()}’s`;
 }
+
+/** "Fri 23 Oct" */
+export const shortDate = (date: string) => fullDate(date).slice(0, -5);
+
+/** The first and last day of a week: "19–25 Oct 2026", "28 Sep – 4 Oct 2026". */
+export function weekRange(days: string[]) {
+  const [first = "", last = ""] = [days[0]!, days.at(-1)!].map((date) =>
+    fullDate(date).slice(4),
+  );
+  const [day, month, year] = first.split(" ");
+  if (!last.endsWith(year!)) return `${first} – ${last}`;
+  if (!last.includes(month!)) return `${day} ${month} – ${last}`;
+  return `${day}–${last}`;
+}
+
+/** "This week", "Last week", "In 3 weeks", from the days of two weeks. */
+export function relativeWeek(monday: string, thisMonday: string) {
+  const n = Math.round((+at(monday) - +at(thisMonday)) / (7 * 86_400_000));
+  if (n === 0) return "This week";
+  if (n === -1) return "Last week";
+  if (n === 1) return "Next week";
+  return n < 0 ? `${-n} weeks ago` : `In ${n} weeks`;
+}

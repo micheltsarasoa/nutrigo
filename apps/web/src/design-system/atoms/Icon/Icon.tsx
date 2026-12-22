@@ -300,6 +300,9 @@ const ICONS = {
       <path d="M9 7.5c0-1.2 1-1.6 1-2.8M13.5 7.5c0-1.2 1-1.6 1-2.8M8 21h8" />
     </>,
   ],
+  // Meal plan, from design/proposals/plan.html.
+  bolt: [1.8, <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />],
+  drop: [1.8, <path d="M12 4v11M7 10l5 5 5-5M4.5 19.5h15" />],
 } satisfies Record<string, [number, ReactNode]>;
 
 export type IconName = keyof typeof ICONS;

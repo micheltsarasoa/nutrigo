@@ -1,11 +1,14 @@
-import { useContext } from "react";
 import type { Targets } from "@nutrigo/shared";
-import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
-import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
 import type { WeekDay } from "./TodayPage.tsx";
-import { addDays, dayName, fullDate } from "./dates.ts";
+import { addDays, dayName, fullDate } from "../shared/dates.ts";
+import {
+  DateNav,
+  SearchButton,
+  TodayButton,
+  TopBar as Bar,
+} from "../shared/TopBar.tsx";
 import styles from "./TopBar.module.css";
 
 type Props = {
@@ -16,75 +19,34 @@ type Props = {
   onDate: (date: string) => void;
 };
 
-export function TopBar({ date, today, week, targets, onDate }: Props) {
-  const palette = useContext(PaletteContext);
-  return (
-    <header className={styles.topbar}>
-      <div className={styles.datesw}>
-        <button
-          type="button"
-          className={ui.iconBtn}
-          aria-label="Previous day"
-          aria-keyshortcuts="["
-          onClick={() => onDate(addDays(date, -1))}
-        >
-          <Icon name="prev" />
-        </button>
-        <h1 className={styles.dateTitle} aria-live="polite">
-          <span className={styles.dateTitleRel}>{dayName(date, today)}</span>{" "}
-          <span className={styles.dateTitleFull}>{fullDate(date)}</span>
-        </h1>
-        <button
-          type="button"
-          className={ui.iconBtn}
-          aria-label="Next day"
-          aria-keyshortcuts="]"
-          onClick={() => onDate(addDays(date, 1))}
-        >
-          <Icon name="next" />
-        </button>
-      </div>
-      {date !== today && (
-        <button
-          type="button"
-          className={styles.todayBtn}
-          aria-keyshortcuts="T"
-          onClick={() => onDate(today)}
-        >
-          Back to today
-        </button>
-      )}
-      <ol className={styles.week} aria-label="This week">
-        {week.map((day) => (
-          <li key={day.date}>
-            <DayButton
-              {...day}
-              selected={day.date === date}
-              today={today}
-              goal={targets?.kcal}
-              onClick={() => onDate(day.date)}
-            />
-          </li>
-        ))}
-      </ol>
-      <button
-        type="button"
-        className={styles.searchBtn}
-        aria-haspopup="dialog"
-        onClick={palette.open}
-      >
-        <Icon name="search" />
-        <span className={styles.searchText} aria-hidden="true">
-          Search foods and recipes
-        </span>
-        <span className={ui.srOnly}>Search foods and recipes</span>
-        <kbd className={ui.kbd} aria-hidden="true">
-          Ctrl K
-        </kbd>
-      </button>
-    </header>
-  );
-}
+export const TopBar = ({ date, today, week, targets, onDate }: Props) => (
+  <Bar>
+    <DateNav
+      unit="day"
+      title={dayName(date, today)}
+      detail={fullDate(date)}
+      onPrevious={() => onDate(addDays(date, -1))}
+      onNext={() => onDate(addDays(date, 1))}
+    />
+    {date !== today && (
+      <TodayButton onClick={() => onDate(today)}>Back to today</TodayButton>
+    )}
+    <ol className={styles.week} aria-label="This week">
+      {week.map((day) => (
+        <li key={day.date}>
+          <DayButton
+            {...day}
+            selected={day.date === date}
+            today={today}
+            goal={targets?.kcal}
+            onClick={() => onDate(day.date)}
+          />
+        </li>
+      ))}
+    </ol>
+    <SearchButton label="Search foods and recipes" />
+  </Bar>
+);
 
 type DayButtonProps = WeekDay & {
   selected: boolean;

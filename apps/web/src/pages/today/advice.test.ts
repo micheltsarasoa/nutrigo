@@ -1,7 +1,7 @@
 import type { Ingredient, MealEntry } from "@nutrigo/shared";
 import { expect, it } from "vitest";
 import { adviceFor } from "./advice.ts";
-import { dayOf } from "./day.ts";
+import { dayOf } from "../shared/day.ts";
 
 const TODAY = "2026-10-23";
 const GOAL = { kcal: 2200, carbs: 240, protein: 160, fat: 75 };

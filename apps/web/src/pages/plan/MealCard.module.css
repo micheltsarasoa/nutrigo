@@ -1,0 +1,242 @@
+/* Copied from design/proposals/plan.html. */
+.ent {
+  position: relative;
+}
+.ent :where(svg[stroke]) {
+  stroke-width: 1.8;
+}
+.mc {
+  display: grid;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+  cursor: grab;
+  transition:
+    box-shadow var(--dur-2),
+    transform var(--dur-2) var(--ease-out),
+    opacity var(--dur-2);
+}
+.mc:hover {
+  box-shadow: var(--elev-2);
+  transform: translateY(-1px);
+}
+.mc:active {
+  cursor: grabbing;
+}
+.mcOpen {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  cursor: inherit;
+}
+.mcOpen:focus-visible {
+  outline-offset: -2px;
+}
+.mcArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 60px;
+  background: var(--m-soft);
+  overflow: hidden;
+}
+.mcArt svg {
+  width: 56px;
+  height: 56px;
+  transition: transform var(--dur-4) var(--ease-spring);
+}
+.mc:hover .mcArt svg {
+  transform: rotate(-8deg) scale(1.06);
+}
+.mcBody {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px 7px;
+}
+.mcName {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.mcMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mcMeta b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.mcSplit {
+  display: flex;
+  gap: 1px;
+  height: 3px;
+}
+.mcSplit i {
+  display: block;
+  height: 100%;
+}
+.mcSplit .c {
+  background: var(--carbs);
+}
+.mcSplit .p {
+  background: var(--protein);
+}
+.mcSplit .f {
+  background: var(--fat);
+}
+.mcSrv {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: var(--elev-1);
+}
+.mcTick {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.mcTick svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+.mcMore,
+.miMore {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--glass-strong);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+  opacity: 0;
+  transition:
+    opacity var(--dur-2),
+    background var(--dur-2);
+}
+.mcMore svg,
+.miMore svg {
+  width: 16px;
+  height: 16px;
+}
+.ent:hover .mcMore,
+.ent:focus-within .mcMore,
+.ent:hover .miMore,
+.ent:focus-within .miMore,
+.mcMore[aria-expanded="true"],
+.miMore[aria-expanded="true"] {
+  opacity: 1;
+}
+.mcMore:hover,
+.miMore:hover {
+  background: var(--surface);
+}
+.ent.isEaten .mcArt svg {
+  filter: saturate(0.75);
+}
+.ent.isEaten .mcName {
+  color: var(--ink-2);
+}
+.mi {
+  display: flex;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+  cursor: grab;
+  transition: box-shadow var(--dur-2);
+}
+.mi:hover {
+  box-shadow: var(--elev-2);
+}
+.miOpen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px 4px 4px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: inherit;
+}
+.miOpen:focus-visible {
+  outline-offset: -2px;
+}
+.miTxt {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.miName {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.miG {
+  font-size: 10px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.miMore {
+  top: 50%;
+  margin-top: -12px;
+  width: 24px;
+  height: 24px;
+  right: 3px;
+}
+.ent.isEaten .miOpen > :first-child {
+  opacity: 0.8;
+}
+.mi .miTickd {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--kcal);
+  flex: none;
+  margin-left: auto;
+}
+/* A touch screen has no hover. */
+@media (hover: none) {
+  .mcMore,
+  .miMore {
+    opacity: 1;
+  }
+}

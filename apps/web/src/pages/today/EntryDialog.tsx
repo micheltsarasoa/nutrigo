@@ -4,7 +4,7 @@ import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
-import { type Day, MEAL_NAMES, sum } from "./day.ts";
+import { type Day, MEAL_NAMES, sum } from "../shared/day.ts";
 import styles from "./EntryDialog.module.css";
 import {
   amountText,

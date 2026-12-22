@@ -27,6 +27,8 @@ export const NAV: readonly NavItem[] = [
       { keys: ["N"], label: "Add meal" },
       { keys: ["[", "]"], label: "Previous / next week" },
       { keys: ["T"], label: "This week" },
+      { keys: ["R"], label: "Recipe drawer" },
+      { keys: ["Alt"], label: "+ drag to copy" },
     ],
   },
   {

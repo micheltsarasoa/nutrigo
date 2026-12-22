@@ -240,6 +240,74 @@
 .btnDangerText:hover {
   background: var(--danger-soft);
 }
+.btn kbd {
+  margin-left: 2px;
+  background: var(--surface-sunken);
+  box-shadow: none;
+}
+.btnPrimary kbd {
+  background: var(--kbd-on-accent);
+  color: inherit;
+}
+.btn[aria-pressed="true"] {
+  background: var(--kcal-soft);
+  box-shadow: inset 0 0 0 1px var(--kcal-ink);
+  color: var(--ink);
+}
+/* A search field: a <label> around its icon and input. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--touch);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow var(--dur-2);
+  color: var(--ink-3);
+}
+.field svg {
+  stroke-width: 1.8;
+  width: 20px;
+  height: 20px;
+}
+.field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+}
+.field input::placeholder {
+  color: var(--ink-3);
+}
+/* A meal's colours: --m, --m-soft behind it, --m-ink for text and icons. */
+.mBreakfast {
+  --m: var(--kcal);
+  --m-soft: var(--kcal-soft);
+  --m-ink: var(--kcal-ink);
+}
+.mLunch {
+  --m: var(--carbs);
+  --m-soft: var(--carbs-soft);
+  --m-ink: var(--carbs-ink);
+}
+.mSnacks {
+  --m: var(--fat);
+  --m-soft: var(--fat-soft);
+  --m-ink: var(--fat-ink);
+}
+.mDinner {
+  --m: var(--protein);
+  --m-soft: var(--protein-soft);
+  --m-ink: var(--protein-ink);
+}
 /* The searched word in a name. */
 .found {
   background: none;

@@ -2,11 +2,12 @@ import type { MealType, Targets } from "@nutrigo/shared";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import type { Advice } from "./advice.ts";
-import { Count } from "./Count.tsx";
-import { type Day, headline, percent } from "./day.ts";
+import { Count } from "../shared/Count.tsx";
+import { type Day, headline, percent } from "../shared/day.ts";
+import hero from "../shared/hero.module.css";
 import styles from "./Hero.module.css";
 import { Orbit } from "./Orbit.tsx";
-import { Rich } from "./Rich.tsx";
+import { Rich } from "../shared/Rich.tsx";
 
 type Props = {
   day: Day;
@@ -41,7 +42,7 @@ export function Hero({ day, date, today, targets, focus, ...tip }: Props) {
       data-surface="hero"
       aria-labelledby="hero-title"
     >
-      <div className={styles.heroAura} aria-hidden="true" />
+      <div className={hero.heroAura} aria-hidden="true" />
       {targets && (
         <Orbit
           day={day}
@@ -54,14 +55,14 @@ export function Hero({ day, date, today, targets, focus, ...tip }: Props) {
       )}
       <div className={styles.heroBody}>
         <div>
-          <p className={styles.eyebrow}>Calories &amp; macros</p>
-          <h2 className={styles.heroTitle} id="hero-title">
+          <p className={hero.eyebrow}>Calories &amp; macros</p>
+          <h2 className={hero.heroTitle} id="hero-title">
             {title}
           </h2>
         </div>
-        <dl className={styles.kpis}>
+        <dl className={hero.kpis}>
           {figures.map(({ label, kcal, swatch }) => (
-            <div key={label} className={styles.kpi}>
+            <div key={label} className={hero.kpi}>
               <dt>
                 {swatch && <i className={swatch} />}
                 {label}
@@ -172,17 +173,17 @@ function Insight({ advice, saving, onFollow }: InsightProps) {
   if (!advice) return null;
   const { text, action } = advice;
   return (
-    <div className={styles.insight}>
-      <span className={styles.insightIc} aria-hidden="true">
+    <div className={hero.insight}>
+      <span className={hero.insightIc} aria-hidden="true">
         <Icon name="spark" />
       </span>
-      <p key={text} className={styles.insightText}>
+      <p key={text} className={hero.insightText}>
         <Rich text={text} />
       </p>
       {action && (
         <button
           type="button"
-          className={styles.insightBtn}
+          className={hero.insightBtn}
           disabled={saving}
           onClick={() => onFollow(action)}
         >

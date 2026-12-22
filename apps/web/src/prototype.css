@@ -178,6 +178,39 @@
   --dur-3: 240ms;
   --dur-4: 420ms;
   --dur-orbit: 1400ms;
+
+  /* the dish drawings, and the week board (plan.html) */
+  --art-plate: #ffffff;
+  --art-rim: #e6e7da;
+  --art-shadow: rgb(22 25 18 / 0.1);
+  --art-bowl: #f4efe3;
+  --art-bowl-rim: #e3dbc8;
+  --art-pan: #3a3f33;
+  --art-glass: rgb(255 255 255 / 0.62);
+  --art-gloss: rgb(255 255 255 / 0.55);
+  --f-tomato: #e8573f;
+  --f-leaf: #6fa83a;
+  --f-herb: #3f7a2a;
+  --f-avocado: #a8c957;
+  --f-cream: #fff2d6;
+  --f-grain: #f1e0b3;
+  --f-bread: #c98a4b;
+  --f-crust: #e1b06a;
+  --f-meat: #9a5534;
+  --f-salmon: #f49a72;
+  --f-yolk: #ffc83d;
+  --f-pumpkin: #f28c28;
+  --f-berry: #5b5da8;
+  --f-lentil: #e8a23e;
+  --f-white: #ffffff;
+  --f-choc: #6a4630;
+  --f-fish: #f6efe3;
+  --f-chick: #e9c77e;
+  --cell-bg: var(--n-25);
+  --cell-today: rgb(194 230 110 / 0.12);
+  --cell-past: var(--n-50);
+  --ghost-line: var(--green-600);
+  --dock-h: 212px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -243,6 +276,22 @@
       0 0 0 1px rgb(194 230 110 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.8);
     --elev-fab:
       0 0 0 1px rgb(194 230 110 / 0.3), 0 12px 32px -8px rgb(194 230 110 / 0.35);
+    --art-plate: #2b3223;
+    --art-rim: #3a4330;
+    --art-shadow: rgb(0 0 0 / 0.35);
+    --art-bowl: #323a2a;
+    --art-bowl-rim: #434c38;
+    --art-pan: #0b0e08;
+    --art-glass: rgb(236 240 226 / 0.12);
+    --art-gloss: rgb(236 240 226 / 0.18);
+    --f-cream: #eadcb8;
+    --f-grain: #dccb9c;
+    --f-white: #e9ece0;
+    --f-fish: #ddd5c6;
+    --cell-bg: #12160e;
+    --cell-today: rgb(194 230 110 / 0.07);
+    --cell-past: #0f120b;
+    --ghost-line: #cdeb86;
     color-scheme: dark;
   }
 }
@@ -309,6 +358,22 @@
     0 0 0 1px rgb(194 230 110 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.8);
   --elev-fab:
     0 0 0 1px rgb(194 230 110 / 0.3), 0 12px 32px -8px rgb(194 230 110 / 0.35);
+  --art-plate: #2b3223;
+  --art-rim: #3a4330;
+  --art-shadow: rgb(0 0 0 / 0.35);
+  --art-bowl: #323a2a;
+  --art-bowl-rim: #434c38;
+  --art-pan: #0b0e08;
+  --art-glass: rgb(236 240 226 / 0.12);
+  --art-gloss: rgb(236 240 226 / 0.18);
+  --f-cream: #eadcb8;
+  --f-grain: #dccb9c;
+  --f-white: #e9ece0;
+  --f-fish: #ddd5c6;
+  --cell-bg: #12160e;
+  --cell-today: rgb(194 230 110 / 0.07);
+  --cell-past: #0f120b;
+  --ghost-line: #cdeb86;
   color-scheme: dark;
 }
 
@@ -386,4 +451,15 @@
       0 0 0 1px rgb(22 25 18 / 0.06), 0 1px 2px rgb(22 25 18 / 0.05),
       0 8px 24px -8px rgb(22 25 18 / 0.14);
   }
+}
+
+/* Scrolling to something leaves room for the top bar. */
+html {
+  scroll-padding-top: 110px;
+}
+/* How full a segment of the day's gauge is, so CSS can animate it. */
+@property --f {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }

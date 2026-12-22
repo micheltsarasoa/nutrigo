@@ -7,7 +7,7 @@ import {
   nutritionPerGram,
 } from "@nutrigo/shared";
 import { fold } from "../../shell/fold.ts";
-import { quantityOf } from "./day.ts";
+import { quantityOf } from "../shared/day.ts";
 
 /** Something to log: an ingredient, counted in grams, or a recipe, counted in servings. */
 export type Food = {

@@ -4,7 +4,7 @@ import { SettingsDialog } from "./design-system/organisms/SettingsDialog/index.t
 import { GroceriesPage } from "./pages/GroceriesPage.tsx";
 import { GroceryInsightsPage } from "./pages/GroceryInsightsPage.tsx";
 import { IngredientsPage } from "./pages/IngredientsPage.tsx";
-import { PlanPage } from "./pages/PlanPage.tsx";
+import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
 import { RecipeEditPage } from "./pages/RecipeEditPage.tsx";
 import { RecipePage } from "./pages/RecipePage.tsx";
 import { RecipesPage } from "./pages/RecipesPage.tsx";
@@ -46,9 +46,8 @@ const ROUTES: Route[] = [
   {
     path: /^\/plan(?:\/(\d{4}-W\d{2}))?$/,
     nav: "/plan",
-    page: (week, { targets }) => (
-      <PlanPage key={week} isoWeek={week} target={targets?.kcal} />
-    ),
+    page: (week, { targets }) =>
+      week ? <PlanPage isoWeek={week} targets={targets} /> : <CurrentPlan />,
   },
   { path: /^\/recipes$/, nav: "/recipes", page: () => <RecipesPage /> },
   {

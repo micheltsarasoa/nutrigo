@@ -11,11 +11,11 @@ import {
   quantityOf,
   quantityText,
   sum,
-} from "./day.ts";
-import { whose } from "./dates.ts";
+} from "../shared/day.ts";
+import { whose } from "../shared/dates.ts";
 import styles from "./Diary.module.css";
 import { MenuButton } from "./MenuButton.tsx";
-import { Rich } from "./Rich.tsx";
+import { Rich } from "../shared/Rich.tsx";
 import type { DayBefore } from "./TodayPage.tsx";
 
 /** What the diary can ask the page to do. */
