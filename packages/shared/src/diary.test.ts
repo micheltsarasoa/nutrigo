@@ -206,6 +206,8 @@ describe("schemas", () => {
       position: 0,
       recipeName: "x",
       kcalPerServing: 1,
+      nutrition: { kcal: 1, carbs: 0, protein: 0, fat: 0 },
+      category: null,
     };
     expect(MealEntry.parse(base).eatenAt).toBeUndefined();
     const ticked = MealEntry.parse({

@@ -264,7 +264,9 @@ function EntryRow({ entry, future, next, ...actions }: EntryRowProps) {
               <span className={styles.entryName}>{name}</span>
               <span className={styles.entryMeta}>
                 {planned && (
-                  <span className={`${ui.pill} ${ui.pillPlanned}`}>
+                  <span
+                    className={`${ui.pill} ${ui.pillPlanned} ${styles.planned}`}
+                  >
                     Planned
                   </span>
                 )}

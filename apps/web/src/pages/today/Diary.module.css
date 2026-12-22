@@ -179,7 +179,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.entryMeta .pill {
+.planned {
   height: 18px;
   margin-right: 4px;
 }
