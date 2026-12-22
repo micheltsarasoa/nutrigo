@@ -1,6 +1,6 @@
 # ADR-0018: Build page by page from the Proposals prototype
 
-- Status: Proposed
+- Status: Accepted (2026-12-22)
 - Date: 2026-12-22
 - Deciders: Owner
 - Amends: ADR-0006 (playground for every component), ADR-0013 (the prototype sets the layouts), ADR-0015 (sketch per component)

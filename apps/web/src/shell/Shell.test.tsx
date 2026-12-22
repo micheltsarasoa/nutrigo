@@ -52,7 +52,9 @@ it("shows the daily targets, offers to set them, or waits for them", () => {
   at(null);
   expect(screen.getByRole("link", { name: "Set" })).toBeTruthy();
   at(undefined);
-  expect(screen.queryByRole("region", { name: "Saved daily targets" })).toBeNull();
+  expect(
+    screen.queryByRole("region", { name: "Saved daily targets" }),
+  ).toBeNull();
 });
 
 it("switches the theme", () => {

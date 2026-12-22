@@ -115,6 +115,11 @@
     color var(--dur-2);
 }
 
+.nav svg {
+  width: 20px;
+  height: 20px;
+}
+
 .nav a:hover {
   background: var(--surface-sunken);
   color: var(--ink);

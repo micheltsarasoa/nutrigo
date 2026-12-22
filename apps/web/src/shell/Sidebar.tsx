@@ -120,7 +120,6 @@ function Shortcuts({ current, onSearch }: Pick<Props, "current" | "onSearch">) {
         onClick={onSearch}
       >
         <kbd aria-hidden="true">Ctrl K</kbd>
-        <kbd aria-hidden="true">/</kbd>
         Search and commands
       </button>
       {shortcuts.map(({ keys, label }) => (

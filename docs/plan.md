@@ -23,7 +23,7 @@ The order follows daily use: Today, Meal plan and Groceries first. The API alrea
 |---|---|
 | `npm run demo` | The app with the prototype's data, on http://localhost:3000. Your own data is untouched |
 | `npm run compare` | Prototype (left) and app (right), one image per page in `compare/` |
-| `src/shell/` | The sidebar, identical to the prototype in light and dark |
+| `src/shell/` | The sidebar. Same look as the prototype, but it lists only the shortcuts that work today |
 | `src/prototype.css` | The prototype's variables, so its CSS can be copied as is |
 
 **Expect small kcal differences on Today and Meal plan.** Their prototypes use hand-written recipe values (325 kcal for the skyr bowl). The Recipes prototype computes them (340 kcal), and so does the app.

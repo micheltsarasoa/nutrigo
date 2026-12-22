@@ -22,7 +22,7 @@ These use the Michael Nygard format. An ADR is **immutable once Accepted**: to c
 | [0015](0015-no-github-actions-sketch-validation.md) | No GitHub Actions; design validated on sketches | Accepted |
 | [0016](0016-grocery-list-mobile-in-s4.md) | Phone grocery list in v1.0.0 | Accepted |
 | [0017](0017-delete-planned-recipe.md) | Deleting a planned recipe takes it off the plan; eaten meals keep it archived | Accepted |
-| [0018](0018-page-by-page.md) | Build page by page from the Proposals prototype | Proposed |
+| [0018](0018-page-by-page.md) | Build page by page from the Proposals prototype | Accepted |
 
 ```mermaid
 stateDiagram-v2
