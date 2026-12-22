@@ -302,6 +302,12 @@ const ICONS = {
   ],
   // Meal plan, from design/proposals/plan.html.
   bolt: [1.8, <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />],
+  compact: [1.8, <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />],
+  pot: [
+    1.8,
+    <path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2.5 10h19M9 6.5c0-1.2 1-1.6 1-2.8M14 6.5c0-1.2 1-1.6 1-2.8" />,
+  ],
+  merge: [1.8, <path d="M6 4v5a5 5 0 0 0 5 5h7M15 11l3 3-3 3M6 20v-4" />],
   drop: [1.8, <path d="M12 4v11M7 10l5 5 5-5M4.5 19.5h15" />],
 } satisfies Record<string, [number, ReactNode]>;
 

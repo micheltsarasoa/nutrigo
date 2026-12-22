@@ -7,7 +7,7 @@ Prototype: [`plan.html`](../../design/proposals/plan.html). Code: `apps/web/src/
 | 1 Scope | Approved on 22 Dec 2026, as advised below |
 | 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | Done |
-| 4 Interactions | To do |
+| 4 Interactions | Done |
 | 5 Lock | To do |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
@@ -102,10 +102,28 @@ The owner took the four advices on 22 Dec 2026.
 | B | A day can be selected, and Add meal uses it | Drop: the dialog asks for the day |
 | C | Without targets, the page says to set them | Keep |
 
-## Left for step 4
+## How a change is saved
 
-- The day menu and "Clear week" do nothing yet. Add, edit, copy, suggestions and groceries still open the dialogs of before.
-- The curve doesn't move when a figure changes, and a hovered day doesn't light up.
+Every action builds one list: the entries to put and the ids to remove ([`changes.ts`](../../apps/web/src/pages/plan/changes.ts)). `POST /api/plans/changes` saves it in one go, in any week. **Undo sends the opposite list.**
+
+```mermaid
+flowchart LR
+    action["Drag, menu, dialog"] --> list["put + remove"]
+    list --> api["POST /plans/changes"]
+    api --> toast["Message with Undo"]
+    toast -. "the opposite list" .-> api
+```
+
+## Added by the owner
+
+**Compact view**, 22 Dec 2026: a button above the board. A recipe shows only its name and its macro bar, so the week fits on one screen. The browser remembers it.
+
+## Differences with the prototype
+
+- The add dialog is the one of Today, with the day and the drawings: shorter quantities, no cooking time in the list.
+- A recipe has one meal, so the "For lunch" group is shorter.
+- The grocery dialog doesn't say how many packs.
+- Cards don't glide to their new place. They light up. The browser draws the card that is dragged.
 
 ## Where the figures come from
 
@@ -118,11 +136,6 @@ The owner took the four advices on 22 Dec 2026.
 
 One advice differs from the prototype: it says "Balanced week" even when past days missed the goal. The app lists those days: "**4 of 7 days on target.** Under: Tue, Sat."
 
-## API work left for step 4
+## To clean up in step 5
 
-- Put a whole week back in a single write, for Undo and for clearing or duplicating (24, 26, 41).
-- Change the recipe of an entry (37).
-- Grocery preview: number of meals and category of each item (39).
-- Copying a week or a meal to a past day marks it eaten (D4).
-
-Shared with Today, so moved out of its folder: the add and edit dialog, the menus, the messages.
+`POST /plans/:week/suggestions` and `/copy-from/:otherWeek` have no caller left: `/plans/changes` does both.

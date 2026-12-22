@@ -1,10 +1,10 @@
 import type { Macros, Targets } from "@nutrigo/shared";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useNumber } from "../../locale.tsx";
-import { percent } from "../shared/day.ts";
-import styles from "./EntryDialog.module.css";
-import { Arc } from "./Orbit.tsx";
-import { useCount } from "../shared/use-count.ts";
+import { percent } from "./day.ts";
+import styles from "./Dialog.module.css";
+import { Arc } from "./Arc.tsx";
+import { useCount } from "./use-count.ts";
 
 const RINGS = [
   { key: "kcal", radius: 58, colour: styles.pvK },
@@ -19,18 +19,32 @@ const BARS = [
 ] as const;
 
 type Props = {
-  future: boolean;
-  targets: Targets | null;
-  added: Macros;
   before: Macros;
+  added: Macros;
+  /** The figures written next to the rings. */
+  shown: Macros;
+  sign?: string;
+  unit: string;
+  targets: Targets | null;
+  /** From here a ring turns orange, as a share of the goal. */
+  limit?: number;
+  /** What it means for the day. */
+  children: ReactNode;
 };
 
-/** What the quantity brings, on top of the day. */
-export function Preview({ added, before, future, targets }: Props) {
+/** The rings of the day with the new food, and its figures. */
+export function Preview({
+  before,
+  added,
+  shown,
+  sign = "",
+  unit,
+  targets,
+  limit = 1,
+  children,
+}: Props) {
   const number = useNumber();
-  const kcal = useCount(added.kcal, 450);
-  const after = before.kcal + added.kcal;
-  const left = targets && targets.kcal - after;
+  const kcal = useCount(shown.kcal, 450);
   return (
     <section
       className={styles.preview}
@@ -48,7 +62,8 @@ export function Preview({ added, before, future, targets }: Props) {
             const goal = targets?.[key];
             const share = (n: number) => (goal ? (n / goal) * 100 : 0);
             const start = Math.min(share(before[key]), 100);
-            const over = goal != null && before[key] + added[key] > goal;
+            const over =
+              goal != null && before[key] + added[key] > goal * limit;
             return (
               <Fragment key={key}>
                 <circle className={styles.pvTrack} cx="66" cy="66" r={radius} />
@@ -73,8 +88,11 @@ export function Preview({ added, before, future, targets }: Props) {
       </svg>
       <div>
         <div className={styles.pvHead}>
-          <span className={styles.pvKcal}>+{number(Math.round(kcal))}</span>
-          <span className={styles.pvKcalUnit}>kcal</span>
+          <span className={styles.pvKcal}>
+            {sign}
+            {number(Math.round(kcal))}
+          </span>
+          <span className={styles.pvKcalUnit}>{unit}</span>
         </div>
         <div className={styles.pvMacros}>
           {BARS.map(({ key, name, colour }) => {
@@ -84,19 +102,19 @@ export function Preview({ added, before, future, targets }: Props) {
                 <div className={styles.pvmTop}>
                   <i />
                   {name}
-                  <b>{Math.round(added[key])} g</b>
+                  <b>{Math.round(shown[key])} g</b>
                 </div>
                 {goal && (
                   <>
                     <div className={styles.pvmBar}>
                       <i
                         style={{
-                          width: `${Math.min((added[key] / goal) * 100, 100)}%`,
+                          width: `${Math.min((shown[key] / goal) * 100, 100)}%`,
                         }}
                       />
                     </div>
                     <span className={styles.pvmPct}>
-                      {percent(added[key], goal)} of goal
+                      {percent(shown[key], goal)} of goal
                     </span>
                   </>
                 )}
@@ -104,25 +122,7 @@ export function Preview({ added, before, future, targets }: Props) {
             );
           })}
         </div>
-        <p className={styles.pvAfter}>
-          {future ? "Planned day" : "Day"} after saving:{" "}
-          <b>{number(Math.round(after))}</b>
-          {left !== null && (
-            <>
-              {" "}
-              / {number(targets!.kcal)} kcal ·{" "}
-              {left >= 0 ? (
-                <>
-                  <b>{number(Math.round(left))}</b> left
-                </>
-              ) : (
-                <b className={styles.isOver}>
-                  +{number(Math.round(-left))} over ▲
-                </b>
-              )}
-            </>
-          )}
-        </p>
+        <p className={styles.pvAfter}>{children}</p>
       </div>
     </section>
   );

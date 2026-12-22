@@ -1,4 +1,5 @@
-import { MEAL_SHARE } from "@nutrigo/shared";
+import { MEAL_SHARE, type SuggestedMeal } from "@nutrigo/shared";
+import type { CSSProperties } from "react";
 import { useNumber } from "../../locale.tsx";
 import { MEAL_NAMES } from "../shared/day.ts";
 import { shortDate } from "../shared/dates.ts";
@@ -35,15 +36,30 @@ function curve(points: Point[]) {
   return `M${points[0]} ${parts.join(" ")}`;
 }
 
+/** A path that moves to its new shape. The attribute is for browsers without `d` in CSS. */
+const drawn = (d: string) => ({
+  d,
+  style: { d: `path("${d}")` } as CSSProperties,
+});
+
 type Props = {
   week: WeekDay[];
   today: string;
   goal: number;
+  suggested: SuggestedMeal[];
+  onPoint: (date: string | null) => void;
   onDay: (date: string) => void;
 };
 
 /** The week's energy: a curve against the target zone, then one bar per meal and one button per day. */
-export function Ribbon({ week, today, goal, onDay }: Props) {
+export function Ribbon({
+  week,
+  today,
+  goal,
+  suggested,
+  onPoint,
+  onDay,
+}: Props) {
   const number = useNumber();
   const days = week.map(({ date, total }, i) => ({
     date,
@@ -55,11 +71,22 @@ export function Ribbon({ week, today, goal, onDay }: Props) {
   const now = days.find((day) => day.date === today);
   // Solid up to today, dotted after.
   const solid = now?.x ?? (week[0]!.date < today ? 700 : 0);
-  const line = curve([
-    [0, days[0]!.y],
-    ...days.map(({ x, y }): Point => [x, y]),
-    [700, days[6]!.y],
-  ]);
+  const lineOf = (ys: number[]) =>
+    curve([
+      [0, ys[0]!],
+      ...ys.map((y, i): Point => [xOf(i), y]),
+      [700, ys[6]!],
+    ]);
+  const line = lineOf(days.map(({ y }) => y));
+  // With the suggestions, in dashes.
+  const ideas = week.map(({ date, total }) => {
+    const meals = suggested.filter((meal) => meal.date === date);
+    return {
+      date,
+      added: meals.length > 0,
+      y: yOf(meals.reduce((sum, meal) => sum + meal.kcal, total.kcal) / goal),
+    };
+  });
   const zone = { top: yOf(TARGET_ZONE.to), bottom: yOf(TARGET_ZONE.from) };
   return (
     <div className={styles.ribbon}>
@@ -78,6 +105,12 @@ export function Ribbon({ week, today, goal, onDay }: Props) {
             <i className={styles.o} />
             Over
           </span>
+          {suggested.length > 0 && (
+            <span>
+              <i className={styles.d} />
+              After suggestions
+            </span>
+          )}
         </div>
       </div>
       <svg
@@ -123,13 +156,17 @@ export function Ribbon({ week, today, goal, onDay }: Props) {
         <path
           className={styles.rbArea}
           fill="url(#ribbon-fade)"
-          d={`${line} L700,136 L0,136 Z`}
+          {...drawn(`${line} L700,136 L0,136 Z`)}
         />
-        <path className={styles.rbLine} clipPath="url(#ribbon-past)" d={line} />
+        <path
+          className={styles.rbLine}
+          clipPath="url(#ribbon-past)"
+          {...drawn(line)}
+        />
         <path
           className={`${styles.rbLine} ${styles.rbLineFuture}`}
           clipPath="url(#ribbon-future)"
-          d={line}
+          {...drawn(line)}
         />
         {now && (
           <>
@@ -150,6 +187,21 @@ export function Ribbon({ week, today, goal, onDay }: Props) {
             </text>
             <circle className={styles.rbPing} cx={now.x} cy={now.y} r="6.5" />
           </>
+        )}
+        {suggested.length > 0 && (
+          <path className={styles.rbPrev} d={lineOf(ideas.map(({ y }) => y))} />
+        )}
+        {ideas.map(
+          ({ date, added, y }, i) =>
+            added && (
+              <circle
+                key={date}
+                className={styles.rbGpt}
+                cx={xOf(i)}
+                cy={y}
+                r="4"
+              />
+            ),
         )}
         {days.map(({ date, kcal, status, x, y }) => (
           <g key={date}>
@@ -178,7 +230,7 @@ export function Ribbon({ week, today, goal, onDay }: Props) {
               return (
                 <span
                   key={slot}
-                  className={`${styles.heatCell} ${!kcal ? styles.isEmpty : share > 1.6 ? styles.isOver : ""}`}
+                  className={`${styles.heatCell} ${!kcal ? (suggested.some((idea) => idea.date === date && idea.slot === slot) ? styles.isGhost : styles.isEmpty) : share > 1.6 ? styles.isOver : ""}`}
                   style={{
                     opacity: kcal ? 0.28 + 0.72 * Math.min(share, 1) : 1,
                   }}
@@ -198,6 +250,8 @@ export function Ribbon({ week, today, goal, onDay }: Props) {
               type="button"
               className={`${styles.rday} ${date === today ? styles.isToday : ""}`}
               aria-label={`Show ${shortDate(date)} on the board`}
+              onPointerEnter={() => onPoint(date)}
+              onPointerLeave={() => onPoint(null)}
               onClick={() => onDay(date)}
             >
               {weekday} <b>{day}</b>

@@ -1,6 +1,6 @@
 import type { Macros, MealEntry, SuggestedMeal } from "@nutrigo/shared";
 import { expect, it } from "vitest";
-import { weekAdvice } from "./advice.ts";
+import { dayAdvice, weekAdvice } from "./advice.ts";
 import type { WeekDay } from "./week.ts";
 
 const GOAL = { kcal: 2000, carbs: 200, protein: 100, fat: 50 };
@@ -81,4 +81,76 @@ it("names the days with empty slots", () => {
   expect(adviceOn("2026-10-23", week, [gap("2026-10-24")])).toBe(
     "**1 empty slot** from Saturday on (Sat). Fill it to bring that day into the target zone.",
   );
+});
+
+const dish = (name: string, kcal: number, protein = 100) =>
+  ({
+    recipeName: name,
+    servings: 1,
+    nutrition: { kcal, carbs: 0, protein, fat: 0 },
+  }) as MealEntry;
+const dayWith = (...entries: MealEntry[]) => ({
+  date: "2026-10-23",
+  meals: (["breakfast", "lunch", "snack", "dinner"] as const).map(
+    (slot, i) => ({
+      slot,
+      entries: entries[i] ? [entries[i]] : [],
+      kcal: entries[i]?.nutrition.kcal ?? 0,
+    }),
+  ),
+  entries,
+  total: {
+    kcal: entries.reduce((sum, e) => sum + e.nutrition.kcal, 0),
+    carbs: 0,
+    protein: entries.reduce((sum, e) => sum + e.nutrition.protein, 0),
+    fat: 0,
+  },
+});
+
+it.each([
+  [
+    "empty",
+    "2026-10-23",
+    dayWith(),
+    "Nothing planned. Drag recipes here or use Fill gaps.",
+  ],
+  ["empty and past", "2026-10-24", dayWith(), "Nothing logged on this day."],
+  [
+    "over",
+    "2026-10-23",
+    dayWith(dish("Dahl", 1000), dish("Pie", 1400)),
+    "400 kcal over. Halving Pie brings it to 1700 kcal.",
+  ],
+  [
+    "over and past",
+    "2026-10-24",
+    dayWith(dish("Dahl", 1000), dish("Pie", 1400)),
+    "400 kcal over. The biggest item was Pie (1400 kcal).",
+  ],
+  [
+    "under with empty meals",
+    "2026-10-23",
+    dayWith(dish("Dahl", 700), dish("Pie", 700), dish("Nuts", 100)),
+    "500 kcal left with dinner empty. Fill gaps would add Soup.",
+  ],
+  [
+    "under and short of protein",
+    "2026-10-24",
+    dayWith(dish("Dahl", 1500, 60)),
+    "500 kcal under goal, and protein is 40 g short.",
+  ],
+  [
+    "on target",
+    "2026-10-23",
+    dayWith(dish("Dahl", 2000)),
+    "On target with balanced macros.",
+  ],
+])("a day %s", (_case, today, day, text) => {
+  expect(
+    dayAdvice(day, GOAL, {
+      today,
+      gaps: [{ date: "2026-10-23", name: "Soup" } as SuggestedMeal],
+      number: String,
+    }),
+  ).toBe(text);
 });

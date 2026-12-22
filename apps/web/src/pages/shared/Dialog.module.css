@@ -604,3 +604,38 @@
     flex-wrap: wrap;
   }
 }
+.dlgPad {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.dlg.isSm {
+  width: min(580px, calc(100vw - 32px));
+}
+.dlg.isSm .dlgForm {
+  max-height: min(720px, calc(100dvh - 32px));
+}
+.dlgTitlebox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.insightIc {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.insightIc {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+.insightIc svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}

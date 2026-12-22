@@ -1,4 +1,12 @@
-import { Fragment, type KeyboardEvent, type ReactNode, useId } from "react";
+import {
+  Fragment,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import styles from "./Menu.module.css";
@@ -12,18 +20,22 @@ export type MenuItem = {
   disabled?: boolean;
   /** In red, after a line. */
   danger?: boolean;
-  run: () => void;
-};
+  /** After a line. */
+  apart?: boolean;
+} & (
+  | { run: () => void; menu?: undefined }
+  /** Opens another menu in its place. */
+  | { menu: () => Menu; run?: undefined }
+);
+export type Menu = { title?: string; items: MenuItem[] };
 
 type Props = {
   className?: string;
   /** The button's name, also shown on hover. */
   label: string;
-  /** A heading in the menu. */
-  title?: string;
-  items: MenuItem[];
+  /** `title` is a heading in the menu. */
   children: ReactNode;
-};
+} & Menu;
 
 /** A button and its menu. The browser opens, places and closes it (popover). */
 export function MenuButton({
@@ -34,6 +46,12 @@ export function MenuButton({
   children,
 }: Props) {
   const id = useId();
+  const list = useRef<HTMLUListElement>(null);
+  const [inner, setInner] = useState<Menu | null>(null);
+  const shown = inner ?? { title, items };
+  useEffect(() => {
+    if (inner) choices(list.current!)[0]?.focus();
+  }, [inner]);
   return (
     <>
       <button
@@ -47,34 +65,39 @@ export function MenuButton({
         {children}
       </button>
       <ul
+        ref={list}
         id={id}
         popover="auto"
         role="menu"
-        aria-label={title ?? label}
+        aria-label={shown.title ?? label}
         className={`${ui.page} ${styles.menu}`}
         onToggle={(event) => {
           if (event.newState === "open")
             choices(event.currentTarget)[0]?.focus();
+          else setInner(null);
         }}
         onKeyDown={move}
       >
-        {title && (
+        {shown.title && (
           <li role="presentation" className={styles.menuLabel}>
-            {title}
+            {shown.title}
           </li>
         )}
-        {items.map(({ label, icon, dot, hint, disabled, danger, run }) => (
+        {shown.items.map(({ label, icon, dot, hint, ...item }) => (
           <Fragment key={label}>
-            {danger && <li role="separator" className={styles.menuSep} />}
+            {(item.danger || item.apart) && (
+              <li role="separator" className={styles.menuSep} />
+            )}
             <li role="none">
               <button
                 type="button"
                 role="menuitem"
-                className={`${styles.menuItem} ${danger ? styles.isDanger : ""}`}
-                disabled={disabled}
+                className={`${styles.menuItem} ${item.danger ? styles.isDanger : ""}`}
+                disabled={item.disabled}
                 onClick={(event) => {
+                  if (item.menu) return setInner(item.menu());
                   event.currentTarget.closest("ul")!.hidePopover();
-                  run();
+                  item.run();
                 }}
               >
                 {icon && <Icon name={icon} />}

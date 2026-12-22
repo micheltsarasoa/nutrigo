@@ -1,6 +1,6 @@
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
-import { Rich } from "../shared/Rich.tsx";
+import { Rich } from "./Rich.tsx";
 import styles from "./Toasts.module.css";
 
 export type Toast = {
@@ -11,11 +11,19 @@ export type Toast = {
   undo?: () => void;
 };
 
-type Props = { toasts: Toast[]; onClose: (id: number) => void };
+type Props = {
+  toasts: Toast[];
+  /** Above the recipe drawer. */
+  above?: boolean;
+  onClose: (id: number) => void;
+};
 
 /** Messages at the bottom. Each leaves when its bar is empty; pointing at it stops the bar. */
-export const Toasts = ({ toasts, onClose }: Props) => (
-  <div className={`${ui.page} ${styles.toasts}`} role="status">
+export const Toasts = ({ toasts, above, onClose }: Props) => (
+  <div
+    className={`${ui.page} ${styles.toasts} ${above ? styles.isAbove : ""}`}
+    role="status"
+  >
     {toasts.map(({ id, text, icon, undo }) => (
       <div
         key={id}

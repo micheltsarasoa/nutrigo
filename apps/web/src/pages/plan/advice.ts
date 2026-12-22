@@ -1,5 +1,6 @@
-import type { SuggestedMeal, Targets } from "@nutrigo/shared";
+import type { MealEntry, SuggestedMeal, Targets } from "@nutrigo/shared";
 import { longWeekday, weekday } from "../shared/dates.ts";
+import { MEAL_NAMES, sum } from "../shared/day.ts";
 import { type DayStatus, dayStatus, summaryOf, type WeekDay } from "./week.ts";
 
 type Context = {
@@ -56,4 +57,47 @@ export function weekAdvice(week: WeekDay[], goal: Targets, context: Context) {
       ? ` ${label}: ${days.map((day) => weekday(day.date)).join(", ")}.`
       : "";
   return `**${onTarget} of 7 days on target.**${list("Under", under)}${list("Over", over)}`;
+}
+
+/** The tip of a day's card. */
+export function dayAdvice(
+  day: WeekDay,
+  goal: Targets,
+  { today, gaps, number }: Omit<Context, "weekNumber">,
+) {
+  const { date, entries, meals, total } = day;
+  const isPast = date < today;
+  const kcal = (n: number) => `${number(Math.round(n))} kcal`;
+  const missing =
+    goal.protein && total.protein < goal.protein * 0.85
+      ? `protein is ${number(Math.round(goal.protein - total.protein))} g short`
+      : null;
+  switch (dayStatus(total.kcal, goal.kcal)) {
+    case "empty":
+      return isPast
+        ? "Nothing logged on this day."
+        : "Nothing planned. Drag recipes here or use Fill gaps.";
+    case "over": {
+      const kcalOf = (entry: MealEntry) => sum([entry]).kcal;
+      const biggest = entries.toSorted((a, b) => kcalOf(b) - kcalOf(a))[0]!;
+      const over = `${kcal(total.kcal - goal.kcal)} over.`;
+      return isPast
+        ? `${over} The biggest item was ${biggest.recipeName} (${kcal(kcalOf(biggest))}).`
+        : `${over} Halving ${biggest.recipeName} brings it to ${kcal(total.kcal - kcalOf(biggest) / 2)}.`;
+    }
+    case "under": {
+      const left = kcal(goal.kcal - total.kcal);
+      const empty = meals
+        .filter((meal) => !meal.entries.length)
+        .map((meal) => MEAL_NAMES[meal.slot].toLowerCase());
+      if (isPast || !empty.length)
+        return `${left} under goal${missing ? `, and ${missing}` : ""}.`;
+      const gap = gaps.find((meal) => meal.date === date);
+      return `${left} left with ${new Intl.ListFormat("en").format(empty)} empty.${gap ? ` Fill gaps would add ${gap.name}.` : ""}`;
+    }
+    case "on":
+      return missing
+        ? `On target, but ${missing}.`
+        : "On target with balanced macros.";
+  }
 }

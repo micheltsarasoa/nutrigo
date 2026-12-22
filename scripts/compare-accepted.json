@@ -231,6 +231,124 @@
       "reason": "The search shortcut fits on one line: the prototype cuts it in two",
       "properties": ["height"],
       "classes": ["hints", "sidebarSpacer"]
+    },
+    {
+      "reason": "The owner asked for a Compact button",
+      "properties": ["width"],
+      "classes": ["bhActs", "btnSm"]
+    }
+  ],
+  "plan-add": [
+    {
+      "reason": "One dialog for Today and Meal plan: shorter quantities, and other names in the demo",
+      "properties": ["width", "height", "background"],
+      "classes": [
+        "resBody",
+        "resName",
+        "resMeta",
+        "resPortion",
+        "qchips",
+        "qchip",
+        "thumbSm"
+      ]
+    },
+    {
+      "reason": "The quantity gets the focus once a dish is picked, as on Today",
+      "properties": ["shadow"],
+      "classes": ["stepper"]
+    },
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg", "oTrk"]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "The first recipe of the list is another one, of another meal",
+      "properties": ["background"],
+      "classes": ["artSm"]
+    }
+  ],
+  "plan-edit": [
+    {
+      "reason": "One dialog for Today and Meal plan: shorter quantities, and other names in the demo",
+      "properties": ["width", "height", "background"],
+      "classes": [
+        "resBody",
+        "resName",
+        "resMeta",
+        "resPortion",
+        "qchips",
+        "qchip",
+        "thumbSm"
+      ]
+    },
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg", "oTrk"]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "The first recipe of the list is another one, of another meal",
+      "properties": ["background"],
+      "classes": ["artSm"]
+    }
+  ],
+  "plan-palette": [
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    }
+  ],
+  "plan-tip": [
+    {
+      "reason": "The day's card is inside its header, so its meals are found first",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "background",
+        "radius"
+      ],
+      "classes": ["mBreakfast", "mLunch", "mSnacks", "mDinner"]
+    }
+  ],
+  "plan-suggestions": [
+    {
+      "reason": "The app suggests other recipes: it has one meal per recipe, and other kcal",
+      "properties": ["height"],
+      "classes": [
+        "content",
+        "planner",
+        "boardWrap",
+        "board",
+        "slotlbl",
+        "mBreakfast",
+        "cell"
+      ]
+    },
+    {
+      "reason": "The legend's dash, and a letter elsewhere in the prototype",
+      "properties": ["width", "height", "border"],
+      "classes": ["d"]
+    }
+  ],
+  "plan-groceries": [
+    {
+      "reason": "The demo buys other items",
+      "properties": ["height"],
+      "classes": ["gcats", "gnote"]
     }
   ]
 }

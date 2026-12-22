@@ -14,7 +14,7 @@ import {
 } from "../shared/day.ts";
 import { whose } from "../shared/dates.ts";
 import styles from "./Diary.module.css";
-import { MenuButton } from "./MenuButton.tsx";
+import { MenuButton } from "../shared/MenuButton.tsx";
 import { Rich } from "../shared/Rich.tsx";
 import type { DayBefore } from "./TodayPage.tsx";
 

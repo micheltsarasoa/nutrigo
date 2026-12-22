@@ -262,7 +262,8 @@ test("Today: add from the dialog, and in one go from the palette", async ({
   await page.keyboard.press("n");
   const dialog = page.getByRole("dialog", { name: "Add food" });
   await expect(dialog.getByRole("option", { name: /^Rice/ })).toBeVisible();
-  await dialog.getByRole("combobox").fill("rice");
+  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await page.keyboard.type("rice");
   await page.keyboard.press("Enter");
   await expect(dialog.getByRole("spinbutton")).toBeFocused();
   await page.keyboard.type("250");

@@ -158,8 +158,8 @@
 .ent:focus-within .mcMore,
 .ent:hover .miMore,
 .ent:focus-within .miMore,
-.mcMore[aria-expanded="true"],
-.miMore[aria-expanded="true"] {
+.mcMore:has(+ :popover-open),
+.miMore:has(+ :popover-open) {
   opacity: 1;
 }
 .mcMore:hover,
@@ -232,6 +232,147 @@
   background: var(--kcal);
   flex: none;
   margin-left: auto;
+}
+.ent.dropBefore::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: 4px;
+  right: 4px;
+  top: -4px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--kcal-ink);
+}
+.ent.isDragging {
+  opacity: 0.3;
+  transform: scale(0.97);
+}
+.ent.isNew {
+  animation: cardIn var(--dur-4) var(--ease-spring);
+}
+.ent.isNew .mcOpen,
+.ent.isNew .miOpen {
+  animation: flash 1600ms var(--ease-out);
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes flash {
+  0%,
+  35% {
+    background: var(--kcal-soft);
+  }
+  100% {
+    background: var(--surface);
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.mcConfirm {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  font-size: var(--text-xs);
+  animation: fadeUp var(--dur-3) var(--ease-out);
+}
+.mcConfirm p {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.mcConfirm div {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.mcConfirm .btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: var(--text-2xs);
+  flex: 1;
+}
+
+/* ghost suggestion */
+.mc.isGhost {
+  cursor: default;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--ghost-line);
+  animation: cardIn var(--dur-4) var(--ease-spring);
+}
+.mc.isGhost:hover {
+  transform: none;
+}
+.mc.isGhost .mcArt {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--kcal-soft) 0 6px,
+    var(--surface-2) 6px 12px
+  );
+}
+.mc.isGhost .mcArt svg {
+  opacity: 0.85;
+}
+.mcWhy {
+  font-size: 10px;
+  color: var(--kcal-ink);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mcGacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 0 6px 6px;
+}
+.mcGacts button {
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background var(--dur-2);
+}
+.mcGacts button svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+.mcGacts .yes {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.mcGacts .yes:hover {
+  background: var(--accent-hover);
+}
+.mcGacts .no:hover {
+  background: var(--surface-sunken);
+}
+/* Compact view: the name and the macro bar. */
+.isCompact .mcOpen {
+  overflow: visible;
+}
+.isCompact .mcBody {
+  gap: 5px;
+  padding: 6px 8px 7px;
+}
+.isCompact .mcMore {
+  top: 1px;
 }
 /* A touch screen has no hover. */
 @media (hover: none) {

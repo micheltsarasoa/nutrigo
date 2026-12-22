@@ -7,7 +7,7 @@ import {
   nutritionPerGram,
 } from "@nutrigo/shared";
 import { fold } from "../../shell/fold.ts";
-import { quantityOf } from "../shared/day.ts";
+import { quantityOf } from "./day.ts";
 
 /** Something to log: an ingredient, counted in grams, or a recipe, counted in servings. */
 export type Food = {
@@ -22,6 +22,9 @@ export type Food = {
   usual: number;
   /** Where it comes from. */
   tag: string;
+  /** Only for a recipe: its meal and its drawing. */
+  meal?: MealType;
+  drawing?: string | null;
 };
 
 const SOURCES: Record<Ingredient["source"], string> = {
@@ -47,6 +50,8 @@ export const foodOf = (entry: MealEntry): Food => ({
   nutrition: entry.nutrition,
   usual: quantityOf(entry),
   tag: entry.ingredientId ? "" : "RECIPE",
+  meal: entry.slot,
+  drawing: entry.drawing,
 });
 
 /** All the foods by name, and those eaten lately (`eaten`: the latest entry of each). */
@@ -85,6 +90,8 @@ export function foodsOf(
         },
         usual: last.get(key) ?? 1,
         tag: "RECIPE",
+        meal: r.mealType,
+        drawing: r.drawing,
       };
     }),
   ].sort((a, b) => a.name.localeCompare(b.name, "fr"));

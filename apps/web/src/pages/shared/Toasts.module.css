@@ -12,6 +12,9 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
+.toasts.isAbove {
+  bottom: calc(var(--dock-h) + 30px);
+}
 .toast {
   position: relative;
   display: flex;

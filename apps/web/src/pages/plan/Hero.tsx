@@ -22,7 +22,9 @@ type Props = {
   gaps: SuggestedMeal[] | null;
   /** The whole week's list. Null while loading, or without a meal. */
   groceries: GroceryPreview | null;
-  saving: boolean;
+  /** Suggestions on the board: their effect is drawn. */
+  suggested: SuggestedMeal[];
+  onPoint: (date: string | null) => void;
   onDay: (date: string) => void;
   onFillGaps: () => void;
   onBuildList: () => void;
@@ -37,7 +39,7 @@ export function Hero({
   targets,
   gaps,
   groceries,
-  saving,
+  suggested,
   ...on
 }: Props) {
   const number = useNumber();
@@ -57,7 +59,14 @@ export function Hero({
         className={`${hero.heroAura} ${styles.heroAura}`}
         aria-hidden="true"
       />
-      <Ribbon week={week} today={today} goal={goal} onDay={on.onDay} />
+      <Ribbon
+        week={week}
+        today={today}
+        goal={goal}
+        suggested={suggested}
+        onPoint={on.onPoint}
+        onDay={on.onDay}
+      />
       <div className={styles.wheroBody}>
         <div>
           <p className={hero.eyebrow}>
@@ -130,13 +139,15 @@ export function Hero({
           <button
             type="button"
             className={`${hero.insightBtn} ${styles.insightBtn}`}
-            disabled={saving || !gaps?.length}
+            disabled={!gaps?.length || suggested.length > 0}
             onClick={on.onFillGaps}
           >
             <Icon name="spark" />
-            {gaps?.length === 0
-              ? "No gaps"
-              : `Fill ${gaps?.length ?? ""} gap${gaps?.length === 1 ? "" : "s"}`}
+            {suggested.length
+              ? "Previewing"
+              : gaps?.length === 0
+                ? "No gaps"
+                : `Fill ${gaps?.length ?? ""} gap${gaps?.length === 1 ? "" : "s"}`}
           </button>
           <button
             type="button"

@@ -1,8 +1,8 @@
 import type { MealEntry } from "@nutrigo/shared";
 import { isoWeekOf } from "@nutrigo/shared";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { IconName } from "../../design-system/atoms/Icon/index.ts";
-import type { Toast } from "./Toasts.tsx";
+import { useToasts } from "../shared/use-toasts.ts";
 
 /** One request on the week's plan. `id` is the entry it changes; none adds food. */
 export type Change = {
@@ -22,20 +22,13 @@ export function useChanges(
 ) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [toasts, setToasts] = useState<Toast[]>([]);
-  const nextToast = useRef(0);
+  const { toasts, say, closeToast } = useToasts();
   // What the last change touched, for the animations.
   const [last, setLast] = useState<{
     date: string;
     before: number[];
     changes: Change[];
   } | null>(null);
-
-  const say = (text: string, icon: IconName, undo?: () => void) =>
-    setToasts((all) => [
-      ...all.slice(-2),
-      { id: nextToast.current++, text, icon, undo },
-    ]);
 
   /** Sends the changes one after the other. */
   async function send(day: string, changes: Change[]) {
@@ -93,7 +86,6 @@ export function useChanges(
     say,
     touched,
     toasts,
-    closeToast: (id: number) =>
-      setToasts((all) => all.filter((toast) => toast.id !== id)),
+    closeToast,
   };
 }

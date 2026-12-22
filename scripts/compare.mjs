@@ -73,6 +73,48 @@ const OPENED = {
       .getByRole("heading", { name: "Week board" })
       .evaluate((heading) => heading.scrollIntoView());
   },
+  "plan-add": async (page) => {
+    await page.getByRole("button", { name: /^Add meal/ }).click();
+    await page
+      .getByRole("option", { name: /Dahl de lentilles/ })
+      .first()
+      .click();
+  },
+  "plan-edit": (page) =>
+    page
+      .getByRole("button", { name: /^Salade niçoise, .*Edit$/ })
+      .first()
+      .click(),
+  "plan-menu": async (page) => {
+    const card = page.getByRole("button", {
+      name: /^Actions for Bol skyr/,
+    });
+    await card.first().focus();
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Enter");
+    await page
+      .getByRole("menuitem", { name: "Cook once, eat twice" })
+      .waitFor();
+  },
+  "plan-copy": async (page) => {
+    await page.getByRole("button", { name: "Copy week" }).click();
+    await page.getByRole("menuitem", { name: /Copy last week/ }).click();
+  },
+  "plan-groceries": (page) =>
+    page.getByRole("button", { name: "Build grocery list" }).click(),
+  "plan-suggestions": async (page) => {
+    await page.getByRole("button", { name: "Fill 3 gaps" }).click();
+    await page.mouse.move(0, 0);
+  },
+  "plan-tip": async (page) => {
+    await page.getByRole("button", { name: /23: add a meal/ }).focus();
+  },
+  "plan-palette": async (page) => {
+    await page
+      .getByRole("button", { name: "Search recipes and commands" })
+      .click();
+    await page.keyboard.type("dahl");
+  },
 };
 for (const view of Object.keys(OPENED)) PAGES[view] = PAGES[view.split("-")[0]];
 const wanted = process.argv.slice(2);

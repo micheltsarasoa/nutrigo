@@ -56,3 +56,6 @@ export function relativeWeek(monday: string, thisMonday: string) {
   if (n === 1) return "Next week";
   return n < 0 ? `${-n} weeks ago` : `In ${n} weeks`;
 }
+
+/** 43 for "2026-W43" */
+export const weekNumberOf = (isoWeek: string) => Number(isoWeek.slice(-2));

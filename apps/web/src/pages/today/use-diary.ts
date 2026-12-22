@@ -8,7 +8,7 @@ import {
   quantityText,
   sum,
 } from "../shared/day.ts";
-import { amountText, type Food, foodOf, isRecipe } from "./foods.ts";
+import { amountText, type Food, foodOf, isRecipe } from "../shared/foods.ts";
 import type { DayBefore } from "./TodayPage.tsx";
 import { type Change, useChanges } from "./use-changes.ts";
 

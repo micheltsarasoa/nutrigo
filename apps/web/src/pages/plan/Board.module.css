@@ -374,6 +374,85 @@
 .dh.isToday .dhDow {
   color: var(--kcal-ink);
 }
+.dh.isHl,
+.cell.isHl {
+  box-shadow: inset 0 0 0 2px var(--kcal-ink);
+}
+.board.isDragging .cell {
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+.board.isDragging .cell.isDrop {
+  background: var(--kcal-soft);
+  box-shadow: inset 0 0 0 2px var(--kcal-ink);
+}
+.cell.isDrop::after {
+  content: attr(data-drop);
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 4;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--kcal-ink);
+  color: var(--surface);
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.cell.dropEnd > .addSlot::before,
+.cell.dropEnd.isEmpty::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--kcal-ink);
+}
+.cell.dropEnd > .addSlot {
+  position: relative;
+}
+.cell.dropEnd > .addSlot::before {
+  top: -4px;
+}
+.board.isNext {
+  animation: boardIn var(--dur-4) var(--ease-out);
+}
+.board.isPrev {
+  animation: boardInR var(--dur-4) var(--ease-out);
+}
+@keyframes boardIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes boardInR {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fuel i.pv {
+  --c: transparent;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--ghost-line) 0 1.5px,
+    transparent 1.5px 3.5px
+  );
+  box-shadow: inset 0 0 0 1px var(--ghost-line);
+}
+.cell.isCompact {
+  min-height: 72px;
+}
 /* A touch screen has no hover. */
 @media (hover: none) {
   .addSlot {
