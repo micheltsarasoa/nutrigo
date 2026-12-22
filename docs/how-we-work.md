@@ -5,12 +5,22 @@
 | # | Step | Done when |
 |---|---|---|
 | 1 | **Scope.** List every block, dialog and action of the prototype page | The owner marked each one keep, later or drop |
-| 2 | **Port the look.** Run `npm run compare -- <page>`. Copy the prototype's HTML structure and CSS into the page, with its demo data. No redesign, no new component | The owner accepts the side-by-side image at 1440 and 1280 px |
+| 2 | **Port the look.** Copy the prototype's HTML structure, class names and CSS into the page, with its demo data. No redesign, no new component. Then run `npm run compare -- <page>` | 0 open differences, and the owner accepts the side-by-side image at 1440 and 1280 px |
 | 3 | **Connect the data.** Replace the demo data block by block; add an API field only when a block needs it | No demo value left in the page |
 | 4 | **Interactions and states.** Dialogs, menus, shortcuts, then empty, loading, error, dark theme | Every "keep" item works |
 | 5 | **Lock.** End-to-end test per main action, screenshot baseline, axe | Gates pass and the owner used the page |
 
 The owner decides twice: after step 1 (scope) and after step 2 (look). Work stops there until the answer.
+
+## Check the look
+
+`npm run compare` measures; the owner judges. An AI model never decides from a screenshot that a page matches.
+
+1. Fix every difference it lists.
+2. A difference we want to keep goes in `scripts/compare-accepted.json`, with its reason.
+3. Show the owner the image once, when 0 differences are open.
+
+It measures the first visible element of each class: size, spacing, colours, font, icon. It doesn't see positions, hover, closed dialogs or the dark theme.
 
 ## Components
 

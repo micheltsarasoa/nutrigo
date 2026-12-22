@@ -12,7 +12,7 @@ React + TypeScript + Vite (`apps/web`) · Hono + SQLite + Drizzle on Node 24, no
 
 | Task | Command |
 |---|---|
-| Compare with the prototype | `npm run compare -- today` writes `compare/today-1440.png` |
+| Compare with the prototype | `npm run compare -- today` lists the measured differences and writes `compare/today-1440.png` |
 | App with demo data | `npm run demo` |
 | Install / dev | `npm ci` / `npm run dev` |
 | Gates | `npm run lint`, `npm run typecheck`, `npm test` |

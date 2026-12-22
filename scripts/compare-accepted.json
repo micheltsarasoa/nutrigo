@@ -1,0 +1,80 @@
+{
+  "today": [
+    {
+      "reason": "The demo logs recipes as one line, so meals, names and totals differ",
+      "properties": ["width", "height"],
+      "classes": [
+        "content",
+        "macroFill",
+        "cols",
+        "diary",
+        "meals",
+        "meal",
+        "mealLunch",
+        "entries",
+        "mm",
+        "mmC",
+        "mmP",
+        "mmF",
+        "emptyTitle",
+        "emptyText",
+        "emptyActs",
+        "side",
+        "tcolVal",
+        "tcolEaten",
+        "tcolPlan",
+        "quick",
+        "chips",
+        "chip"
+      ]
+    },
+    {
+      "reason": "A recipe has no category, so its thumb is grey",
+      "properties": ["background"],
+      "classes": ["thumb", "thumbSm", "thumbXs"]
+    },
+    {
+      "reason": "Drag comes later: no grip, so the row keeps its space as padding",
+      "properties": ["padding", "missing"],
+      "classes": ["entryRow", "entryGrip", "entryGrip svg"]
+    },
+    {
+      "reason": "Owner's decision: no plan icon",
+      "properties": ["missing"],
+      "classes": ["planIc", "planIc svg"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "mealBreakfast",
+        "mealSnacks",
+        "oSegSnacks"
+      ]
+    },
+    {
+      "reason": "Empty arc at 16:10: the app draws it once something is eaten",
+      "properties": ["missing"],
+      "classes": ["oSegDinner"]
+    },
+    {
+      "reason": "Animations: step 4",
+      "properties": ["missing"],
+      "classes": ["isBoot", "isFresh"]
+    }
+  ]
+}

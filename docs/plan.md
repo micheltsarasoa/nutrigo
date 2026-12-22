@@ -22,7 +22,7 @@ The order follows daily use: Today, Meal plan and Groceries first. The API alrea
 | Tool | Use |
 |---|---|
 | `npm run demo` | The app with the prototype's data, on http://localhost:3000. Your own data is untouched |
-| `npm run compare` | Prototype (left) and app (right), one image per page in `compare/` |
+| `npm run compare` | Prototype (left) and app (right), one image per page in `compare/`, plus the measured differences in the terminal |
 | `src/shell/` | The sidebar. Same look as the prototype, but it lists only the shortcuts that work today |
 | `src/prototype.css` | The prototype's variables, so its CSS can be copied as is |
 

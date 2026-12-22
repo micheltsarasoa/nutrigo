@@ -160,6 +160,11 @@
     box-shadow var(--dur-2),
     color var(--dur-2);
 }
+.searchBtn svg {
+  stroke-width: 1.8;
+  width: 20px;
+  height: 20px;
+}
 .searchBtn:hover {
   box-shadow: inset 0 0 0 1px var(--line-strong);
   color: var(--ink-2);

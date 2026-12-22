@@ -42,7 +42,7 @@ flowchart LR
 
 1. Use the shared pieces of `shell/ui.module.css` (buttons, pills) and `shell/FoodThumb.tsx`.
 2. Copy the block's CSS into the page's `.module.css`. The variable names already exist in `prototype.css`.
-3. Run `npm run compare -- today` and open `compare/today-1440.png`.
+3. Run `npm run compare -- today` until it lists 0 open differences ([how](../how-we-work.md#check-the-look)).
 
 ## Two sets of variables, for now
 

@@ -87,3 +87,22 @@ test("SPEC-001 AC-4: a production build has no playground", async ({
   expect(code).not.toContain("No components yet");
   expect(code).not.toContain("playground-page");
 });
+
+test("reduced motion stops the endless animations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Today" }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getTiming().iterations === Infinity)
+            .length,
+      ),
+    )
+    .toBe(0);
+});

@@ -320,6 +320,14 @@
     --dur-4: 1ms;
     --dur-orbit: 1ms;
   }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* A green card (<section data-surface="hero">) has its own colours: dark by default, light in the light theme. */

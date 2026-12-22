@@ -203,10 +203,10 @@
   display: flex;
   flex: none;
 }
-.qaStack .thumb + .thumb {
+.qaStack > * + * {
   margin-left: -9px;
 }
-.qaStack .thumb {
+.qaStack > * {
   box-shadow: 0 0 0 2px var(--surface);
 }
 .qaBody {

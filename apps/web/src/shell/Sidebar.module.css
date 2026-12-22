@@ -63,33 +63,33 @@
   text-decoration: none;
 }
 
-.mark {
+.brandMark {
   flex: none;
   width: 36px;
   height: 36px;
 }
 
-.mark rect {
+.brandMark rect {
   fill: var(--brand-tile);
 }
 
-.mark path {
+.brandMark path {
   fill: none;
   stroke: var(--brand-ring);
   stroke-width: 3.2;
   stroke-linecap: round;
 }
 
-.mark circle {
+.brandMark circle {
   fill: var(--brand-dot);
 }
 
-.word {
+.brandWord {
   font: 800 22px/1 var(--font-display);
   letter-spacing: var(--tracking-tight);
 }
 
-.word span {
+.brandWord span {
   color: var(--kcal-ink);
 }
 
@@ -98,7 +98,7 @@
   gap: 2px;
 }
 
-.nav a {
+.navLink {
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -115,27 +115,27 @@
     color var(--dur-2);
 }
 
-.nav svg {
+.navLink svg {
   width: 20px;
   height: 20px;
 }
 
-.nav a:hover {
+.navLink:hover {
   background: var(--surface-sunken);
   color: var(--ink);
 }
 
-.nav a[aria-current] {
+.navLink[aria-current] {
   background: var(--kcal-soft);
   color: var(--ink);
   font-weight: 600;
 }
 
-.nav a[aria-current] svg {
+.navLink[aria-current] svg {
   color: var(--kcal-ink);
 }
 
-.nav a[aria-current]::before {
+.navLink[aria-current]::before {
   position: absolute;
   inset: 11px auto 11px -12px;
   width: 4px;
@@ -144,7 +144,7 @@
   content: "";
 }
 
-.spacer {
+.sidebarSpacer {
   flex: 1;
 }
 
@@ -164,7 +164,7 @@
   gap: 8px;
 }
 
-.goalHead span {
+.goalLbl {
   color: var(--ink-2);
   font-size: var(--text-2xs);
   font-weight: 600;
@@ -172,7 +172,7 @@
   text-transform: uppercase;
 }
 
-.goalHead a {
+.linkSm {
   padding: 4px 6px;
   border-radius: 6px;
   color: var(--kcal-ink);
@@ -181,16 +181,16 @@
   text-decoration: none;
 }
 
-.goalHead a:hover {
+.linkSm:hover {
   background: var(--kcal-soft);
 }
 
-.goalKcal {
+.goalK {
   font: 700 var(--text-xl) / 1 var(--font-display);
   letter-spacing: var(--tracking-tight);
 }
 
-.goalKcal span {
+.goalK span {
   margin-left: 4px;
   color: var(--ink-2);
   font: 500 var(--text-xs) var(--font-ui);
@@ -206,7 +206,7 @@
   list-style: none;
 }
 
-.goalMacros li {
+.mchip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -219,7 +219,7 @@
   font-weight: 600;
 }
 
-.goalMacros li::before {
+.mchip::before {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -291,20 +291,20 @@
     padding: 16px 8px;
   }
 
-  .word,
+  .brandWord,
   .nav span,
   .goal,
   .hints {
     display: none;
   }
 
-  .nav a {
+  .navLink {
     justify-content: center;
     width: 48px;
     padding: 0;
   }
 
-  .nav a[aria-current]::before {
+  .navLink[aria-current]::before {
     left: -8px;
   }
 
@@ -349,16 +349,16 @@
     display: flex;
   }
 
-  .nav a {
+  .navLink {
     flex: none;
     width: var(--touch);
   }
 
-  .nav a[aria-current]::before {
+  .navLink[aria-current]::before {
     display: none;
   }
 
-  .spacer {
+  .sidebarSpacer {
     min-width: 4px;
   }
 

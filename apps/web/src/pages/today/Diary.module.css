@@ -38,6 +38,10 @@
   --m-soft: var(--protein-soft);
   --m-ink: var(--protein-ink);
 }
+.mealIcon svg {
+  width: 20px;
+  height: 20px;
+}
 .mealHead {
   display: flex;
   align-items: center;
@@ -396,6 +400,7 @@
   background: var(--kcal-soft);
 }
 .linkBtn svg {
+  stroke-width: 1.8;
   width: 15px;
   height: 15px;
 }

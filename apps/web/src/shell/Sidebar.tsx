@@ -18,12 +18,16 @@ export function Sidebar({ current, targets, onSearch }: Props) {
   return (
     <header className={styles.sidebar}>
       <a className={styles.brand} href="/" aria-label="NutriGo, Today">
-        <svg className={styles.mark} viewBox="0 0 36 36" aria-hidden="true">
+        <svg
+          className={styles.brandMark}
+          viewBox="0 0 36 36"
+          aria-hidden="true"
+        >
           <rect width="36" height="36" rx="11" />
           <path d="M18 8.5a9.5 9.5 0 1 1-9.1 6.8" />
           <circle cx="8.9" cy="15.3" r="2.6" />
         </svg>
-        <span className={styles.word}>
+        <span className={styles.brandWord}>
           Nutri<span>Go</span>
         </span>
       </a>
@@ -31,6 +35,7 @@ export function Sidebar({ current, targets, onSearch }: Props) {
         {NAV.map(({ href, icon, label }) => (
           <a
             key={href}
+            className={styles.navLink}
             href={href}
             aria-label={label}
             aria-current={href === current ? "page" : undefined}
@@ -40,7 +45,7 @@ export function Sidebar({ current, targets, onSearch }: Props) {
           </a>
         ))}
       </nav>
-      <div className={styles.spacer} />
+      <div className={styles.sidebarSpacer} />
       {targets !== undefined && <DailyTargets targets={targets} />}
       <ThemeSwitch />
       <Shortcuts current={current} onSearch={onSearch} />
@@ -53,12 +58,14 @@ function DailyTargets({ targets }: { targets: Targets | null }) {
   return (
     <section className={styles.goal} aria-label="Saved daily targets">
       <div className={styles.goalHead}>
-        <span>Daily targets</span>
-        <a href="/targets">{targets ? "Edit" : "Set"}</a>
+        <span className={styles.goalLbl}>Daily targets</span>
+        <a className={styles.linkSm} href="/targets">
+          {targets ? "Edit" : "Set"}
+        </a>
       </div>
       {targets && (
         <>
-          <div className={styles.goalKcal}>
+          <div className={styles.goalK}>
             {number(targets.kcal)}
             <span>kcal</span>
           </div>
@@ -66,7 +73,7 @@ function DailyTargets({ targets }: { targets: Targets | null }) {
             {(["carbs", "protein", "fat"] as const).map(
               (macro) =>
                 targets[macro] != null && (
-                  <li key={macro} data-macro={macro}>
+                  <li key={macro} className={styles.mchip} data-macro={macro}>
                     <span className={styles.hidden}>{macro} </span>
                     {targets[macro]} g
                   </li>
