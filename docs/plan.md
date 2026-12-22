@@ -8,8 +8,8 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 |---|---|---|---|
 | 0 | Base: demo data, comparison, sidebar | shared by all pages | **Done** |
 | 1 | Today | `today.html` | [**Done**](pages/today.md) |
-| 2 | Meal plan | `plan.html` | **Step 5 of 5** [done](pages/plan.md), waiting for the owner to accept it |
-| 3 | Groceries | `groceries.html` | To do |
+| 2 | Meal plan | `plan.html` | [**Done**](pages/plan.md) |
+| 3 | Groceries | `groceries.html` | **Step 1 of 5**: [scope](pages/groceries.md), waiting for the owner |
 | 4 | Recipes | `recipes.html` | To do |
 | 5 | Ingredients | `ingredients.html` | To do |
 | 6 | Targets & settings | `settings.html` | To do |
@@ -34,7 +34,6 @@ First screen only, at 1440 px. Today also opens its dialogs and menu (`OPENED` i
 
 | Page | Missing or different |
 |---|---|
-| Groceries | Basket ring and paid/to-buy bar; insight; grouping by aisle; "Needed for" column; pack detail; total kcal (the API returns none). Insights: the Donut legend is cut off, at every width |
 | Recipes | Dish pictures on the map; "Up next from your plan"; insight; filter counts and quick filters; cards with macros, plan status and health ring. Recipe page: scrolls sideways by 25 px on a phone |
 | Ingredients | Labels on the triangle; most used and cheapest protein; insight; row icons, second name and bars; fibre column; column picker |
 | Targets & settings | One-line target rows with reference ranges; macro balance bar; preset comparison; "Impact on week" and "Coverage" visible without unfolding |

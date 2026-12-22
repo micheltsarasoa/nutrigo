@@ -8,7 +8,7 @@ Prototype: [`plan.html`](../../design/proposals/plan.html). Code: `apps/web/src/
 | 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | Done |
 | 4 Interactions | Done |
-| 5 Lock | Done: 8 views captured in both themes, axe on each. The owner accepts it last |
+| 5 Lock | Accepted on 22 Dec 2026 |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
