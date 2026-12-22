@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useId } from "react";
+import { Fragment, type KeyboardEvent, type ReactNode, useId } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import styles from "./Menu.module.css";
@@ -10,6 +10,7 @@ export type MenuItem = {
   dot?: string;
   hint?: string;
   disabled?: boolean;
+  /** In red, after a line. */
   danger?: boolean;
   run: () => void;
 };
@@ -63,25 +64,31 @@ export function MenuButton({
           </li>
         )}
         {items.map(({ label, icon, dot, hint, disabled, danger, run }) => (
-          <li key={label} role="none">
-            <button
-              type="button"
-              role="menuitem"
-              className={`${styles.menuItem} ${danger ? styles.isDanger : ""}`}
-              disabled={disabled}
-              onClick={(event) => {
-                event.currentTarget.closest("ul")!.hidePopover();
-                run();
-              }}
-            >
-              {icon && <Icon name={icon} />}
-              {dot && (
-                <span className={styles.menuDot} style={{ background: dot }} />
-              )}
-              <span>{label}</span>
-              {hint && <small>{hint}</small>}
-            </button>
-          </li>
+          <Fragment key={label}>
+            {danger && <li role="separator" className={styles.menuSep} />}
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className={`${styles.menuItem} ${danger ? styles.isDanger : ""}`}
+                disabled={disabled}
+                onClick={(event) => {
+                  event.currentTarget.closest("ul")!.hidePopover();
+                  run();
+                }}
+              >
+                {icon && <Icon name={icon} />}
+                {dot && (
+                  <span
+                    className={styles.menuDot}
+                    style={{ background: dot }}
+                  />
+                )}
+                <span>{label}</span>
+                {hint && <small>{hint}</small>}
+              </button>
+            </li>
+          </Fragment>
         ))}
       </ul>
     </>

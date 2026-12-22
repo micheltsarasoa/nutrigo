@@ -44,10 +44,21 @@ const OPENED = {
       .click();
     await page.keyboard.type("skyr 150 breakfast");
   },
-  "today-menu": (page) =>
-    page.getByRole("button", { name: "More actions for Dinner" }).click(),
-  "today-toast": (page) =>
-    page.getByRole("button", { name: /Mark (eaten: )?Riz basmati/ }).click(),
+  "today-menu": async (page) => {
+    const button = page.getByRole("button", {
+      name: "More actions for Dinner",
+    });
+    await button.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300); // scrolling closes the prototype's menu
+    await button.click();
+    await page.getByRole("menuitem", { name: "Clear dinner" }).waitFor();
+  },
+  "today-toast": async (page) => {
+    await page
+      .getByRole("button", { name: /Mark (eaten: )?Riz basmati/ })
+      .click();
+    await page.getByRole("button", { name: "Undo" }).waitFor();
+  },
 };
 for (const view of Object.keys(OPENED)) PAGES[view] = PAGES[view.split("-")[0]];
 const wanted = process.argv.slice(2);
