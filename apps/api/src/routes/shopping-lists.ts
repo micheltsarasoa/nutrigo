@@ -81,6 +81,17 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       .orderBy(asc(shoppingItem.id))
       .all();
 
+  const inScope = (isoWeek: string, scope: GroceryScope) =>
+    and(
+      eq(mealEntry.isoWeek, isoWeek),
+      scope === "remaining"
+        ? and(
+            gte(mealEntry.date, now().toLocaleDateString("en-CA")),
+            isNull(mealEntry.eatenAt),
+          )
+        : undefined,
+    );
+
   /** What the week's plan needs now, with the frozen-at-generation estimate. */
   const planned = (isoWeek: string, scope: GroceryScope = "week") => {
     const entries = db
@@ -90,17 +101,7 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
         servings: mealEntry.servings,
       })
       .from(mealEntry)
-      .where(
-        and(
-          eq(mealEntry.isoWeek, isoWeek),
-          scope === "remaining"
-            ? and(
-                gte(mealEntry.date, now().toLocaleDateString("en-CA")),
-                isNull(mealEntry.eatenAt),
-              )
-            : undefined,
-        ),
-      )
+      .where(inScope(isoWeek, scope))
       .all();
     if (!entries.length) return null;
     const recipes = db
@@ -206,7 +207,7 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
   };
 
   return new Hono()
-    .get("/:isoWeek/preview", (c) => {
+    .get("/:isoWeek/preview", async (c) => {
       const isoWeek = weekParam(c);
       if (!isoWeek) return badWeek(c);
       const existing = listOf(isoWeek);
@@ -237,14 +238,16 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
         mode: existing ? "regenerate" : "create",
         scope: scope.data,
         items: updated.map(
-          ({ label, quantity, unit, estCostCents, atHome }) => ({
+          ({ label, category, quantity, unit, estCostCents, atHome }) => ({
             label,
+            category,
             quantity,
             unit,
             estCostCents,
             atHome,
           }),
         ),
+        meals: await db.$count(mealEntry, inScope(isoWeek, scope.data)),
         added: updated.filter((i) => i.id === undefined).length,
         changed,
         removed: old.filter((i) => !remainingIds.has(i.id)).length,

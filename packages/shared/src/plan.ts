@@ -115,19 +115,39 @@ export const MealEntry = mealSlot.extend({
 });
 export type MealEntry = z.infer<typeof MealEntry>;
 
+const Row = MealEntry.pick({
+  id: true,
+  slot: true,
+  position: true,
+  recipeId: true,
+  ingredientId: true,
+  servings: true,
+  eatenServings: true,
+  eatenAt: true,
+});
+const oneFood = (e: Pick<MealEntry, "recipeId" | "ingredientId">) =>
+  (e.recipeId == null) !== (e.ingredientId == null);
+
 /** A whole day to put back, for Undo. Extra fields of a MealEntry are ignored. */
-export const DayEntries = z.array(
-  MealEntry.pick({
-    id: true,
-    slot: true,
-    position: true,
-    recipeId: true,
-    ingredientId: true,
-    servings: true,
-    eatenServings: true,
-    eatenAt: true,
-  }).refine((e) => (e.recipeId == null) !== (e.ingredientId == null)),
-);
+export const DayEntries = z.array(Row.refine(oneFood));
+
+/**
+ * What changes in the plan, in any week. `put` adds an entry without id, and replaces the one
+ * with this id; without position it goes last in its meal. Undo is a change too.
+ */
+export const PlanChange = z.object({
+  put: z
+    .array(
+      Row.extend({ date: IsoDate })
+        .partial({ id: true, position: true })
+        .refine(oneFood),
+    )
+    .max(500),
+  remove: z.array(id).max(500),
+});
+export type PlanChange = z.infer<typeof PlanChange>;
+/** The ids given to the entries put without one, in the same order. */
+export const PlanChanged = z.object({ added: z.array(id) });
 
 export const Plan = z.object({
   isoWeek: IsoWeek,

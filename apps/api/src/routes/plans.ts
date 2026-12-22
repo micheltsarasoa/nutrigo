@@ -7,9 +7,11 @@ import {
   MealEntryInput,
   MealEntryPatch,
   MealType,
+  PlanChange,
   IsoDate,
   apiError,
   copyWeek,
+  isoWeekOf,
   mealReference,
   nutritionPerGram,
   suggestMeals,
@@ -153,6 +155,19 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
     );
   };
 
+  type Foods = { recipeId?: number | null; ingredientId?: number | null }[];
+  const foodsExist = (rows: Foods, where?: SQL) => {
+    const recipes = new Set(rows.flatMap((e) => e.recipeId ?? []));
+    const foods = new Set(rows.flatMap((e) => e.ingredientId ?? []));
+    const count = (table: typeof recipe | typeof ingredient, where?: SQL) =>
+      db.select({ id: table.id }).from(table).where(where).all().length;
+    return (
+      count(recipe, and(inArray(recipe.id, [...recipes]), where)) ===
+        recipes.size &&
+      count(ingredient, inArray(ingredient.id, [...foods])) === foods.size
+    );
+  };
+
   const plan = (isoWeek: string) => {
     const all = entries(eq(mealEntry.isoWeek, isoWeek));
     return {
@@ -273,6 +288,49 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
         return c.json(plan(isoWeek));
       });
     })
+    .post("/changes", async (c) => {
+      const body = await parseBody(c, PlanChange);
+      if ("error" in body) return body.error;
+      const { put, remove } = body.data;
+      const today = now().toLocaleDateString("en-CA");
+      if (put.some((e) => e.eatenAt && e.date > today))
+        return bad(c, "date", "Date is in the future");
+      const isNew = put.filter((e) => e.id === undefined);
+      // An archived recipe stays where it is, but can't be planned again.
+      if (!foodsExist(put) || !foodsExist(isNew, isNull(recipe.archivedAt)))
+        return notFound(c, "Food");
+      const added = db.transaction((tx) => {
+        const replaced = put.flatMap((e) => e.id ?? []);
+        tx.delete(mealEntry)
+          .where(inArray(mealEntry.id, [...remove, ...replaced]))
+          .run();
+        return put.flatMap((entry) => {
+          const isoWeek = isoWeekOf(entry.date);
+          tx.insert(planWeek).values({ isoWeek }).onConflictDoNothing().run();
+          const { last } = tx
+            .select({ last: max(mealEntry.position) })
+            .from(mealEntry)
+            .where(
+              and(
+                eq(mealEntry.date, entry.date),
+                eq(mealEntry.slot, entry.slot),
+              ),
+            )
+            .get()!;
+          const { id } = tx
+            .insert(mealEntry)
+            .values({
+              ...entry,
+              isoWeek,
+              position: entry.position ?? (last ?? -1) + 1,
+            })
+            .returning({ id: mealEntry.id })
+            .get();
+          return entry.id === undefined ? id : [];
+        });
+      });
+      return c.json({ added });
+    })
     .get("/frequent", (c) => {
       const date = IsoDate.safeParse(c.req.query("date"));
       return date.success
@@ -355,23 +413,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       const body = await parseBody(c, DayEntries);
       if ("error" in body) return body.error;
       const day = body.data;
-      const exist = (table: typeof recipe | typeof ingredient, ids: number[]) =>
-        db
-          .select({ id: table.id })
-          .from(table)
-          .where(inArray(table.id, ids))
-          .all().length === new Set(ids).size;
-      if (
-        !exist(
-          recipe,
-          day.flatMap((e) => e.recipeId ?? []),
-        ) ||
-        !exist(
-          ingredient,
-          day.flatMap((e) => e.ingredientId ?? []),
-        )
-      )
-        return notFound(c, "Food");
+      if (!foodsExist(day)) return notFound(c, "Food");
       db.transaction((tx) => {
         const ids = day.map((e) => e.id);
         tx.delete(mealEntry)

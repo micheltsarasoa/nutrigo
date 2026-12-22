@@ -520,6 +520,85 @@ describe("PUT /api/plans/:isoWeek/days/:date", () => {
   });
 });
 
+describe("POST /api/plans/changes", () => {
+  const food = { slot: "lunch", recipeId: 1, servings: 1 };
+
+  it("adds, replaces and removes entries in any week, and Undo puts them back", async () => {
+    const { add, send, week } = setup();
+    const kept = await add();
+    const gone = await add({ recipeId: 2 });
+    const before = await week();
+
+    const res = await send("POST", "/api/plans/changes", {
+      put: [
+        { ...kept, slot: "dinner", servings: 3 },
+        { ...food, date: "2026-10-07" },
+        { ...food, date: kept.date, position: 0, eatenAt: "x" },
+      ],
+      remove: [gone.id],
+    });
+    expect(res.status).toBe(200);
+    const { added } = await json<{ added: number[] }>(res);
+    expect(added).toHaveLength(2);
+    const day = (await week()).days.find((d) => d.date === kept.date)!;
+    expect(day.slots.dinner).toMatchObject([{ id: kept.id, servings: 3 }]);
+    expect(day.slots.lunch).toMatchObject([{ id: added[1], eatenAt: "x" }]);
+    const next = await week("2026-W41");
+    expect(next.days[2]!.slots.lunch).toMatchObject([
+      { id: added[0], isoWeek: "2026-W41", position: 0 },
+    ]);
+
+    await send("POST", "/api/plans/changes", {
+      put: [kept, gone],
+      remove: added,
+    });
+    expect(await week()).toEqual(before);
+  });
+
+  it("puts an entry without position last in its meal", async () => {
+    const { add, send, week } = setup();
+    const { date } = await add();
+    await send("POST", "/api/plans/changes", {
+      put: [
+        { ...food, date, recipeId: 2 },
+        { ...food, date },
+      ],
+      remove: [],
+    });
+    const day = (await week()).days.find((d) => d.date === date)!;
+    expect(day.slots.lunch!.map((e) => [e.recipeId, e.position])).toEqual([
+      [1, 0],
+      [2, 1],
+      [1, 2],
+    ]);
+  });
+
+  it("refuses an unknown food, a new meal of an archived recipe, or one eaten on a day to come", async () => {
+    const { db, add, send, week } = setup();
+    const kept = await add();
+    const before = await week();
+    const change = async (entry: object) =>
+      (
+        await send("POST", "/api/plans/changes", {
+          put: [entry],
+          remove: [kept.id],
+        })
+      ).status;
+    expect(await change({ ...food, date: kept.date, recipeId: 9 })).toBe(404);
+    expect(await change({ ...food, date: "2026-10-01", eatenAt: "x" })).toBe(
+      400,
+    );
+    expect(await change({ ...food, date: kept.date, ingredientId: 1 })).toBe(
+      400,
+    );
+    expect(await week()).toEqual(before);
+
+    db.update(recipe).set({ archivedAt: "x" }).run();
+    expect(await change({ ...food, date: kept.date })).toBe(404);
+    expect(await change({ ...kept, servings: 2 })).toBe(200);
+  });
+});
+
 describe("POST /api/plans/:isoWeek/copy-meal", () => {
   const copy = (
     send: ReturnType<typeof setup>["send"],

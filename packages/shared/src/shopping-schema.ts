@@ -71,12 +71,15 @@ export const GroceryPreview = z.object({
   items: z.array(
     ShoppingItem.pick({
       label: true,
+      category: true,
       quantity: true,
       unit: true,
       estCostCents: true,
       atHome: true,
     }),
   ),
+  /** Planned meals the list is for. */
+  meals: z.number(),
   added: z.number(),
   changed: z.number(),
   removed: z.number(),
