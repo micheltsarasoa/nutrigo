@@ -2,7 +2,7 @@
 
 A personal PWA to plan weekly meals, manage recipes, track nutrition and shop offline.
 
-> Status: **v1.0 release candidate**. The six proposed screens share one workspace. The grocery list is usable on a phone. See the [roadmap](docs/roadmap.md).
+> Status: **v1.0 release candidate**. The six proposed screens share one workspace. The grocery list is usable on a phone. See the [plan](docs/plan.md).
 
 ## Run locally
 
@@ -28,19 +28,7 @@ owner's approval before publishing or sharing a copy.
 
 ## Documentation
 
-| Doc | What's in it |
-|---|---|
-| [CLAUDE.md](CLAUDE.md) | Rules for agents working on this repo |
-| [PRD](docs/prd/PRD.md) | Vision, goals, scope, requirements |
-| [Roadmap](docs/roadmap.md) | Sprints and releases |
-| [Specs](docs/specs/) | One spec per feature |
-| [Architecture](docs/architecture/overview.md) | System, frontend, backend, data model, ADRs |
-| [Coding policy](docs/process/coding-policy.md) | Atomic design, test-first, playground validation |
-| [Workflow](docs/process/workflow.md) | Sprints, board, Definition of Ready and Definition of Done |
-| [Release](docs/process/release.md) | Versioning, changelog, deployment |
-| [Testing](docs/testing/strategy.md) | Test pyramid, tools, CI gates |
-| [Phone access](docs/guides/phone-access.md) | Open and install the local app on the phone over Tailscale |
-| [Design system](docs/design-system/) | Tokens, components, data-visualisation rules |
+Start with the [documentation index](docs/README.md). Agents start with [CLAUDE.md](CLAUDE.md).
 
 ## First-time setup
 

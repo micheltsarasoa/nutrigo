@@ -42,7 +42,7 @@ test("SPEC-001 AC-9: every component page fits the screen with no axe violations
 });
 
 // Playground pages with a committed visual baseline (Linux renders). Add a page here,
-// then write its baseline locally with CI=1 --update-snapshots=missing (ADR-0015, docs/testing/strategy.md).
+// then write its baseline locally with CI=1 --update-snapshots=missing (ADR-0015, docs/how-we-work.md).
 const APPROVED = [
   "atom/stepper",
   "molecule/menulistitem",

@@ -6,7 +6,7 @@ argument-hint: "<PRD section or feature name>"
 
 # Write a spec
 
-1. Read `docs/prd/PRD.md` (requirement IDs), `docs/roadmap.md`, `docs/architecture/*` and the relevant design in `design/source/`.
+1. Read `docs/prd/PRD.md` (requirement IDs), `docs/plan.md`, `docs/architecture/*` and the relevant design in `design/proposals/`.
 2. Copy `docs/specs/_TEMPLATE.md` to the next free `SPEC-NNN-slug.md` and fill in every section:
    - Acceptance criteria with IDs `AC-n` in Given/When/Then form. Each one must be testable by Playwright.
    - A **component inventory** table, bottom-up, marking which components already exist.

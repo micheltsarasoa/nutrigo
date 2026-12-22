@@ -175,7 +175,7 @@ journey
 
 ## 8. Release plan
 
-See [`../roadmap.md`](../roadmap.md). There is one release per two-week sprint: v0.1.0 → v1.0.0 (end of S4) → v1.2.0.
+See [`../plan.md`](../plan.md).
 
 ## 9. Risks and open questions
 

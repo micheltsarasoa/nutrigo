@@ -33,7 +33,7 @@ atoms/Button/
 
 ## 2. Atomic levels
 
-Build from the bottom up and reuse the existing blocks at each level. ESLint's `no-restricted-imports` rule keeps atoms, molecules, organisms and templates independent of higher levels.
+Build the page first and extract a block when a second page needs it (ADR-0018). ESLint's `no-restricted-imports` rule keeps atoms, molecules, organisms and templates independent of higher levels.
 
 ```mermaid
 flowchart BT

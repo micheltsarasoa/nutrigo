@@ -1,0 +1,2390 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NutriGo Today</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   NutriGo DS v2 (proposal)
+   Built on tokens.json v1: Poppins UI face, brand green #C2E66E, macro
+   semantics (kcal green · carbs yellow · protein orange · fat grey),
+   radii and 4px spacing kept. New in v2:
+   - olive-biased neutrals (n-0…n-900) instead of cool greys
+   - a full green ramp (50…950) and a deep "forest" hero surface
+   - display face: Bricolage Grotesque for figures and titles
+   - elevation scale (elev-1…4), glass surfaces (topbar, palette, toasts)
+   - motion tokens (easing + durations), zeroed for reduced motion
+   - a designed dark theme (role tokens only change)
+   ===================================================================== */
+:root{
+  /* palette: green ramp (brand = 300) */
+  --green-50:#F5FBE6; --green-100:#ECF7CF; --green-200:#DDF1A8; --green-300:#C2E66E;
+  --green-400:#ADD84E; --green-500:#8EBC2E; --green-600:#6C9318; --green-700:#4F6D0E;
+  --green-800:#33480B; --green-900:#1E2B08; --green-950:#121B06;
+  /* palette: macro hues */
+  --yellow-100:#FFF1D6; --yellow-300:#FFCA65; --yellow-700:#8E5F08;
+  --orange-100:#FFEEDF; --orange-300:#FFA257; --orange-700:#B0561A;
+  --grey-100:#EFEFE8;   --grey-300:#B4B7A8;   --grey-700:#5F6357;
+  --red-100:#FCE9E6;    --red-500:#D63B2F;    --red-700:#A82418;
+  /* palette: olive-biased neutrals */
+  --n-0:#FFFFFF; --n-25:#FBFBF7; --n-50:#F4F4EC; --n-100:#ECECE2; --n-150:#E3E4D8;
+  --n-200:#D6D8C9; --n-300:#BDC0AE; --n-400:#8E9180; --n-500:#727663; --n-600:#555948;
+  --n-700:#3C4032; --n-800:#262A1F; --n-900:#161912;
+
+  /* role: surfaces + text */
+  --bg:var(--n-50); --surface:var(--n-0); --surface-2:var(--n-25); --surface-sunken:var(--n-100);
+  --surface-hover:#F7F7F1; --line:var(--n-150); --line-strong:var(--n-200);
+  --ink:var(--n-900); --ink-2:var(--n-600); --ink-3:var(--n-400);
+  /* role: brand + semantic */
+  --accent:var(--green-300); --accent-hover:var(--green-400); --on-accent:var(--green-950);
+  --kcal:var(--green-300); --kcal-ink:var(--green-700); --kcal-soft:var(--green-100);
+  --carbs:var(--yellow-300); --carbs-ink:var(--yellow-700); --carbs-soft:var(--yellow-100);
+  --protein:var(--orange-300); --protein-ink:var(--orange-700); --protein-soft:var(--orange-100);
+  --fat:var(--grey-300); --fat-ink:var(--grey-700); --fat-soft:var(--grey-100);
+  --over:var(--orange-300); --over-ink:var(--orange-700);
+  --danger:var(--red-500); --danger-ink:var(--red-700); --danger-soft:var(--red-100); --on-danger:#FFFFFF;
+  --focus:var(--green-700);
+  /* role: food categories (tokens.json semantic.food-category) */
+  --cat-grains-bg:var(--green-100); --cat-grains-ink:var(--green-700);
+  --cat-veggies-bg:var(--yellow-100); --cat-veggies-ink:var(--yellow-700);
+  --cat-protein-bg:var(--orange-100); --cat-protein-ink:var(--orange-700);
+  --cat-fruits-bg:#FFE6D3; --cat-fruits-ink:#B85A22;
+  --cat-dairy-bg:#FFF5EC; --cat-dairy-ink:#A0652E;
+  --cat-others-bg:var(--n-100); --cat-others-ink:var(--n-600);
+  /* role: hero ("forest") surface */
+  --hero-bg-1:#26360F; --hero-bg-2:#121A07; --hero-ink:#F1F5E7; --hero-ink-2:#AEB99C;
+  --hero-line:rgb(241 245 231 / .12); --hero-track:rgb(241 245 231 / .08); --hero-glass:rgb(241 245 231 / .06);
+  --hero-kcal:#C9EC78; --hero-fat:#CDD0C2; --kcal-glow:rgb(194 230 110 / .45);
+  --seg-breakfast:#DCF29C; --seg-lunch:#C2E66E; --seg-snacks:#A9D64A; --seg-dinner:#8DC22C;
+  --aura-1:rgb(194 230 110 / .38); --aura-2:rgb(255 202 101 / .2); --aura-3:rgb(255 162 87 / .2); --aura-0:rgb(194 230 110 / 0);
+  /* role: glass + overlays */
+  --glass:rgb(251 251 247 / .76); --glass-strong:rgb(251 251 247 / .9); --glass-line:rgb(22 25 18 / .07);
+  --scrim:rgb(22 25 18 / .38); --scrim-soft:rgb(22 25 18 / .22);
+  --toast-bg:rgb(22 25 18 / .93); --toast-ink:#F1F5E7; --toast-ink-2:#AEB99C;
+  --kbd-on-accent:rgb(18 27 6 / .12);
+  /* brand tile */
+  --brand-tile:var(--green-950); --brand-ring:var(--green-300); --brand-dot:#FFFFFF;
+
+  /* elevation */
+  --elev-1:0 1px 2px rgb(22 25 18 / .04), 0 0 0 1px rgb(22 25 18 / .04);
+  --elev-2:0 1px 2px rgb(22 25 18 / .05), 0 8px 24px -8px rgb(22 25 18 / .14);
+  --elev-3:0 4px 12px -2px rgb(22 25 18 / .10), 0 20px 44px -12px rgb(22 25 18 / .22);
+  --elev-4:0 12px 32px -8px rgb(22 25 18 / .24), 0 48px 96px -24px rgb(22 25 18 / .36);
+  --elev-hero:0 24px 60px -24px rgb(18 27 7 / .55), 0 2px 6px rgb(18 27 7 / .2);
+  --elev-fab:0 10px 24px -6px rgb(77 109 14 / .45), 0 2px 4px rgb(22 25 18 / .12);
+
+  /* type */
+  --font-ui:'Poppins', system-ui, -apple-system, sans-serif;
+  --font-display:'Bricolage Grotesque', 'Poppins', system-ui, sans-serif;
+  --text-2xs:11px; --text-xs:12px; --text-sm:13px; --text-base:14px; --text-md:15px;
+  --text-lg:17px; --text-xl:20px; --text-2xl:26px; --text-3xl:34px; --text-display:48px;
+  --tracking-display:-0.035em; --tracking-tight:-0.02em; --tracking-caps:0.08em;
+
+  /* space + radius + size */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px;
+  --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-2xl:24px; --r-3xl:32px; --r-pill:999px;
+  --sidebar-w:236px; --aside-w:316px; --touch:44px; --blur:18px;
+
+  /* motion */
+  --ease-out:cubic-bezier(.16,1,.3,1); --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --dur-1:90ms; --dur-2:160ms; --dur-3:240ms; --dur-4:420ms; --dur-orbit:1400ms;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D100A; --surface:#151910; --surface-2:#191E13; --surface-sunken:#10130C; --surface-hover:#1C2216;
+    --line:#252B1D; --line-strong:#343C29; --ink:#ECF0E2; --ink-2:#A6AE96; --ink-3:#727A66;
+    --kcal-ink:#CDEB86; --kcal-soft:#1F2A10; --carbs-ink:#FFD383; --carbs-soft:#2B220F;
+    --protein-ink:#FFB27A; --protein-soft:#2E1E11; --fat:#8C9081; --fat-ink:#C4C7B8; --fat-soft:#20241A;
+    --over-ink:#FFB27A; --danger:#EE6656; --danger-ink:#FF9D91; --danger-soft:#33160F; --on-danger:#1A0703;
+    --focus:#CDEB86;
+    --cat-grains-bg:#1F2A10; --cat-grains-ink:#CDEB86; --cat-veggies-bg:#2B220F; --cat-veggies-ink:#FFD383;
+    --cat-protein-bg:#2E1E11; --cat-protein-ink:#FFB27A; --cat-fruits-bg:#30190F; --cat-fruits-ink:#FFA77A;
+    --cat-dairy-bg:#2A2117; --cat-dairy-ink:#F0C59A; --cat-others-bg:#20241A; --cat-others-ink:#C4C7B8;
+    --hero-bg-1:#1E2B0F; --hero-bg-2:#11170A; --hero-line:rgb(241 245 231 / .1);
+    --glass:rgb(21 25 16 / .74); --glass-strong:rgb(25 30 19 / .9); --glass-line:rgb(236 240 226 / .08);
+    --scrim:rgb(0 0 0 / .58); --scrim-soft:rgb(0 0 0 / .42);
+    --toast-bg:rgb(40 47 31 / .95); --toast-ink:#F1F5E7; --toast-ink-2:#B5BFA4;
+    --brand-tile:#C2E66E; --brand-ring:#121B06; --brand-dot:#121B06;
+    --elev-1:0 0 0 1px rgb(236 240 226 / .05), 0 1px 2px rgb(0 0 0 / .4);
+    --elev-2:0 0 0 1px rgb(236 240 226 / .06), 0 10px 24px -8px rgb(0 0 0 / .6);
+    --elev-3:0 0 0 1px rgb(236 240 226 / .07), 0 20px 44px -12px rgb(0 0 0 / .7);
+    --elev-4:0 0 0 1px rgb(236 240 226 / .08), 0 48px 96px -24px rgb(0 0 0 / .8);
+    --elev-hero:0 0 0 1px rgb(194 230 110 / .1), 0 30px 60px -30px rgb(0 0 0 / .8);
+    --elev-fab:0 0 0 1px rgb(194 230 110 / .3), 0 12px 32px -8px rgb(194 230 110 / .35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D100A; --surface:#151910; --surface-2:#191E13; --surface-sunken:#10130C; --surface-hover:#1C2216;
+  --line:#252B1D; --line-strong:#343C29; --ink:#ECF0E2; --ink-2:#A6AE96; --ink-3:#727A66;
+  --kcal-ink:#CDEB86; --kcal-soft:#1F2A10; --carbs-ink:#FFD383; --carbs-soft:#2B220F;
+  --protein-ink:#FFB27A; --protein-soft:#2E1E11; --fat:#8C9081; --fat-ink:#C4C7B8; --fat-soft:#20241A;
+  --over-ink:#FFB27A; --danger:#EE6656; --danger-ink:#FF9D91; --danger-soft:#33160F; --on-danger:#1A0703;
+  --focus:#CDEB86;
+  --cat-grains-bg:#1F2A10; --cat-grains-ink:#CDEB86; --cat-veggies-bg:#2B220F; --cat-veggies-ink:#FFD383;
+  --cat-protein-bg:#2E1E11; --cat-protein-ink:#FFB27A; --cat-fruits-bg:#30190F; --cat-fruits-ink:#FFA77A;
+  --cat-dairy-bg:#2A2117; --cat-dairy-ink:#F0C59A; --cat-others-bg:#20241A; --cat-others-ink:#C4C7B8;
+  --hero-bg-1:#1E2B0F; --hero-bg-2:#11170A; --hero-line:rgb(241 245 231 / .1);
+  --glass:rgb(21 25 16 / .74); --glass-strong:rgb(25 30 19 / .9); --glass-line:rgb(236 240 226 / .08);
+  --scrim:rgb(0 0 0 / .58); --scrim-soft:rgb(0 0 0 / .42);
+  --toast-bg:rgb(40 47 31 / .95); --toast-ink:#F1F5E7; --toast-ink-2:#B5BFA4;
+  --brand-tile:#C2E66E; --brand-ring:#121B06; --brand-dot:#121B06;
+  --elev-1:0 0 0 1px rgb(236 240 226 / .05), 0 1px 2px rgb(0 0 0 / .4);
+  --elev-2:0 0 0 1px rgb(236 240 226 / .06), 0 10px 24px -8px rgb(0 0 0 / .6);
+  --elev-3:0 0 0 1px rgb(236 240 226 / .07), 0 20px 44px -12px rgb(0 0 0 / .7);
+  --elev-4:0 0 0 1px rgb(236 240 226 / .08), 0 48px 96px -24px rgb(0 0 0 / .8);
+  --elev-hero:0 0 0 1px rgb(194 230 110 / .1), 0 30px 60px -30px rgb(0 0 0 / .8);
+  --elev-fab:0 0 0 1px rgb(194 230 110 / .3), 0 12px 32px -8px rgb(194 230 110 / .35);
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion: reduce){
+  :root{ --dur-1:1ms; --dur-2:1ms; --dur-3:1ms; --dur-4:1ms; --dur-orbit:1ms; }
+  *,*::before,*::after{ animation-duration:1ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
+}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 var(--text-base)/1.5 var(--font-ui);-webkit-font-smoothing:antialiased;overflow:hidden;text-rendering:optimizeLegibility}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:not-allowed}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;font:600 var(--text-2xs)/1 var(--font-ui);background:var(--surface-sunken);color:var(--ink-2);box-shadow:inset 0 -1px 0 var(--line-strong)}
+[hidden]{display:none !important}
+
+/* ---------- app shell ---------- */
+.app{height:100%;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);gap:var(--space-4);
+  padding:var(--space-4) max(16px, env(safe-area-inset-right,0px)) var(--space-4) max(16px, env(safe-area-inset-left,0px))}
+.sidebar{display:flex;flex-direction:column;gap:var(--space-6);min-height:0;overflow-y:auto;padding:var(--space-5) var(--space-3);
+  background:var(--surface);border-radius:var(--r-2xl);box-shadow:var(--elev-1)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px;color:var(--ink);text-decoration:none;border-radius:var(--r-md)}
+.brand__mark{width:36px;height:36px;flex:none}
+.brand__mark .t{fill:var(--brand-tile)} .brand__mark .r{fill:none;stroke:var(--brand-ring);stroke-width:3.2;stroke-linecap:round} .brand__mark .d{fill:var(--brand-dot)}
+.brand__word{font:800 22px/1 var(--font-display);letter-spacing:var(--tracking-tight)}
+.brand__word span{color:var(--kcal-ink)}
+.nav{display:grid;gap:2px}
+.nav__link{position:relative;display:flex;align-items:center;gap:12px;height:var(--touch);padding:0 12px;border-radius:var(--r-md);color:var(--ink-2);font-weight:500;text-decoration:none;transition:background var(--dur-2),color var(--dur-2)}
+.nav__link:hover{background:var(--surface-sunken);color:var(--ink)}
+.nav__link.is-active{background:var(--kcal-soft);color:var(--ink);font-weight:600}
+.nav__link.is-active .ic{color:var(--kcal-ink)}
+.nav__link.is-active::before{content:"";position:absolute;left:-12px;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.sidebar__spacer{flex:1}
+.goal{display:grid;gap:10px;padding:14px;border-radius:var(--r-lg);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.goal__head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.goal__lbl{font-size:var(--text-2xs);font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-2)}
+.goal__k{font:700 var(--text-xl)/1 var(--font-display);letter-spacing:var(--tracking-tight)}
+.goal__k span{font:500 var(--text-xs) var(--font-ui);color:var(--ink-2);margin-left:4px;letter-spacing:0}
+.goal__macros{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:var(--r-pill);font-size:var(--text-2xs);font-weight:600;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.mchip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.link-sm{font-size:var(--text-xs);font-weight:600;color:var(--kcal-ink);padding:4px 6px;border-radius:6px}
+.link-sm:hover{background:var(--kcal-soft)}
+.theme{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border-radius:var(--r-md);background:var(--surface-sunken)}
+.theme button{position:relative;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--ink-2);transition:background var(--dur-2),color var(--dur-2)}
+.theme button .ic{width:17px;height:17px}
+.theme button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--elev-1)}
+.hints{display:grid;gap:6px;padding:0 6px;font-size:var(--text-2xs);color:var(--ink-2)}
+.hints div{display:flex;align-items:center;gap:6px}
+.hints kbd{min-width:22px}
+
+.main{position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:var(--r-2xl);scroll-padding-top:110px}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--space-4);padding:10px 12px;margin-bottom:var(--space-5);
+  border-radius:var(--r-2xl);background:var(--glass);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.5);backdrop-filter:blur(var(--blur)) saturate(1.5);box-shadow:var(--elev-1)}
+.icon-btn{width:36px;height:36px;flex:none;border-radius:var(--r-md);display:grid;place-items:center;color:var(--ink-2);transition:background var(--dur-2),color var(--dur-2)}
+.icon-btn:hover{background:var(--surface-sunken);color:var(--ink)}
+.icon-btn:disabled{opacity:.4}
+.datesw{display:flex;align-items:center;gap:2px}
+.date-title{display:grid;min-width:152px;padding:0 6px;line-height:1.1}
+.date-title__rel{font:700 var(--text-2xl)/1.05 var(--font-display);letter-spacing:var(--tracking-tight)}
+.date-title__full{font-size:var(--text-xs);color:var(--ink-2);font-weight:500;margin-top:3px}
+.today-btn{height:28px;padding:0 10px;border-radius:var(--r-pill);font-size:var(--text-xs);font-weight:600;background:var(--kcal-soft);color:var(--kcal-ink);white-space:nowrap}
+.week{display:flex;gap:2px;padding:4px;border-radius:var(--r-lg);background:var(--surface-sunken);overflow-x:auto;scrollbar-width:none;min-width:0}
+.week::-webkit-scrollbar{display:none}
+.day{position:relative;flex:none;display:grid;justify-items:center;gap:3px;width:44px;padding:5px 0 6px;border-radius:12px;color:var(--ink-2);transition:background var(--dur-2),box-shadow var(--dur-2),color var(--dur-2)}
+.day:hover{background:var(--surface)}
+.day.is-selected{background:var(--surface);color:var(--ink);box-shadow:var(--elev-2)}
+.day__dow{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.day__ring{position:relative;width:30px;height:30px;display:grid;place-items:center}
+.day__ring svg{position:absolute;inset:0;width:30px;height:30px;transform:rotate(-90deg)}
+.day__ring circle{fill:none;stroke-width:3}
+.day__trk{stroke:var(--line-strong)}
+.day__arc{stroke:var(--kcal);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray var(--dur-4) var(--ease-out),stroke var(--dur-3)}
+.day.is-future .day__arc{opacity:.5}
+.day.is-over .day__arc{stroke:var(--over)}
+.day__num{position:relative;font-size:var(--text-xs);font-weight:600;line-height:1}
+.day.is-today .day__num{color:var(--kcal-ink);font-weight:700}
+.day.is-today::after{content:"";position:absolute;bottom:1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--kcal-ink)}
+.search-btn{margin-left:auto;display:flex;align-items:center;gap:10px;height:var(--touch);min-width:236px;padding:0 8px 0 14px;border-radius:var(--r-pill);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-3);transition:box-shadow var(--dur-2),color var(--dur-2)}
+.search-btn:hover{box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink-2)}
+.search-btn span{flex:1;text-align:left;font-size:var(--text-sm);white-space:nowrap}
+
+.content{display:grid;gap:var(--space-6);padding:0 2px 120px}
+
+/* ---------- hero / nutrition orbit (signature) ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--space-8);align-items:center;
+  padding:28px 32px 28px 28px;border-radius:var(--r-3xl);color:var(--hero-ink);
+  background:radial-gradient(120% 140% at 12% 8%, var(--hero-bg-1) 0%, var(--hero-bg-2) 68%);box-shadow:var(--elev-hero);--focus:var(--hero-kcal)}
+.hero__aura{position:absolute;left:-70px;top:50%;width:440px;height:440px;margin-top:-220px;border-radius:50%;z-index:-1;pointer-events:none;opacity:.6;filter:blur(46px);
+  background:conic-gradient(from 0deg, var(--aura-0), var(--aura-1), var(--aura-2), var(--aura-3), var(--aura-0));animation:spin 48s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit{position:relative;width:300px;max-width:100%;aspect-ratio:1;justify-self:center}
+.orbit__svg{display:block;width:100%;height:100%;overflow:visible}
+.orbit circle{fill:none}
+.o-trk{stroke:var(--hero-track)}
+.o-k{stroke-width:16}
+.o-m{stroke-width:10}
+.o-seg,.o-plan,.o-arc{stroke-dasharray:0 1000;transition:stroke-dasharray var(--dur-orbit) var(--ease-out),stroke-dashoffset var(--dur-orbit) var(--ease-out),opacity var(--dur-3),stroke var(--dur-3);transition-delay:var(--d,0ms)}
+.orbit.is-ready .o-seg,.orbit.is-ready .o-plan,.orbit.is-ready .o-arc{transition-delay:0ms}
+.o-seg--breakfast{stroke:var(--seg-breakfast)} .o-seg--lunch{stroke:var(--seg-lunch)} .o-seg--snacks{stroke:var(--seg-snacks)} .o-seg--dinner{stroke:var(--seg-dinner)}
+.o-segs{filter:drop-shadow(0 0 10px var(--kcal-glow))}
+.orbit.is-over .o-seg{stroke:var(--over)}
+.o-arc{stroke-linecap:round}
+.o-arc--c{stroke:var(--carbs)} .o-arc--p{stroke:var(--protein)} .o-arc--f{stroke:var(--hero-fat)}
+.o-plan{opacity:.85}
+.orbit.is-focus .o-seg:not(.is-focus){opacity:.18}
+.orbit.is-focus .o-plan{opacity:.25}
+.o-tick{stroke:var(--hero-line);stroke-width:1.2;stroke-linecap:round}
+.o-tick.is-major{stroke:var(--hero-ink-2);opacity:.45}
+.hatch-k{fill:var(--hero-kcal)} .hatch-o{fill:var(--over)} .hatch-c{fill:var(--carbs)} .hatch-p{fill:var(--protein)} .hatch-f{fill:var(--hero-fat)}
+.comet{transform-box:view-box;transform-origin:150px 150px;transition:transform var(--dur-orbit) var(--ease-out),opacity var(--dur-3)}
+.comet circle{fill:var(--hero-ink);filter:drop-shadow(0 0 6px var(--hero-kcal))}
+.orbit__center{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none}
+.orbit__label{font-size:var(--text-2xs);font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--hero-ink-2)}
+.orbit__value{font:700 var(--text-display)/1 var(--font-display);letter-spacing:var(--tracking-display);font-variant-numeric:tabular-nums;margin:6px 0 4px;white-space:nowrap}
+.orbit__sub{font-size:var(--text-xs);color:var(--hero-ink-2)}
+.orbit.is-over .orbit__value,.orbit.is-over .orbit__sub{color:var(--over)}
+.orbit::before{content:"";position:absolute;inset:4%;border-radius:50%;border:2px solid var(--hero-kcal);opacity:0;pointer-events:none}
+.orbit.pulse::before{animation:pulse 900ms var(--ease-out)}
+@keyframes pulse{0%{opacity:.55;transform:scale(.92)}100%{opacity:0;transform:scale(1.1)}}
+.orbit__center > *{transition:opacity var(--dur-2)}
+
+.hero__body{display:grid;gap:var(--space-5);min-width:0}
+.eyebrow{font-size:var(--text-2xs);font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--hero-ink-2)}
+.hero__title{font:600 var(--text-2xl)/1.15 var(--font-display);letter-spacing:var(--tracking-tight);margin-top:6px;text-wrap:balance}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.kpi{min-width:0;padding:2px 14px}
+.kpi:first-child{padding-left:0}
+.kpi + .kpi{border-left:1px solid var(--hero-line)}
+.kpi dt{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:var(--hero-ink-2);white-space:nowrap}
+.kpi dd{white-space:nowrap}
+.kpi dd b{font:600 var(--text-xl)/1.3 var(--font-display);font-variant-numeric:tabular-nums}
+.kpi dd span{font-size:var(--text-xs);color:var(--hero-ink-2);margin-left:3px}
+.sw{width:10px;height:10px;border-radius:3px;background:var(--hero-kcal);flex:none}
+.sw--plan{background:repeating-linear-gradient(-45deg,var(--hero-kcal) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--hero-kcal)}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5)}
+.macro{display:grid;gap:7px;min-width:0}
+.macro--c{--c:var(--carbs)} .macro--p{--c:var(--protein)} .macro--f{--c:var(--hero-fat)}
+.macro__head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--text-sm)}
+.macro__name{display:flex;align-items:center;gap:7px;font-weight:600}
+.macro__name i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.macro__pct{font-weight:600;color:var(--hero-ink-2);font-variant-numeric:tabular-nums}
+.macro__val{font-size:var(--text-sm);color:var(--hero-ink-2);white-space:nowrap}
+.macro__val b{font:600 var(--text-lg)/1 var(--font-display);color:var(--hero-ink);font-variant-numeric:tabular-nums}
+.macro__bar{position:relative;height:6px;border-radius:var(--r-pill);background:var(--hero-track);overflow:hidden}
+.macro__fill,.macro__plan{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:var(--r-pill);transition:width var(--dur-orbit) var(--ease-out),left var(--dur-orbit) var(--ease-out)}
+.macro__fill{background:var(--c)}
+.macro__plan{background:repeating-linear-gradient(-45deg,var(--c) 0 2px,transparent 2px 5px);opacity:.8}
+.macro__left{font-size:var(--text-xs);color:var(--hero-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.macro__left.is-over{color:var(--over)}
+.insight{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:var(--r-lg);background:var(--hero-glass);box-shadow:inset 0 0 0 1px var(--hero-line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.insight__ic{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--hero-kcal);color:var(--on-hero-kcal,var(--green-950))}
+.insight__ic .ic{width:18px;height:18px}
+.insight__text{flex:1;min-width:0;font-size:var(--text-sm);line-height:1.45}
+.insight__text b{font-weight:600;color:var(--hero-kcal)}
+.insight__text.is-fresh{animation:fadeUp var(--dur-4) var(--ease-out)}
+.insight__btn{flex:none;height:36px;padding:0 14px;border-radius:var(--r-pill);background:var(--hero-ink);color:var(--on-hero-ink,var(--green-950));font-weight:600;font-size:var(--text-sm);white-space:nowrap;transition:background var(--dur-2),transform var(--dur-1)}
+.insight__btn:hover{background:var(--hero-kcal)}
+.insight__btn:active{transform:scale(.97)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- diary ---------- */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) var(--aside-w);gap:var(--space-6);align-items:start}
+.diary{display:grid;gap:var(--space-4);min-width:0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 4px}
+.section-title{font:700 var(--text-xl)/1.2 var(--font-display);letter-spacing:var(--tracking-tight)}
+.section-sub{font-size:var(--text-sm);color:var(--ink-2)}
+.meals{display:grid;gap:var(--space-4)}
+.meal{--m:var(--kcal);--m-soft:var(--kcal-soft);--m-ink:var(--kcal-ink);
+  background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--elev-1);padding:var(--space-2);outline:2px dashed transparent;outline-offset:-2px;transition:outline-color var(--dur-2),background var(--dur-2),box-shadow var(--dur-2)}
+.meal--lunch{--m:var(--carbs);--m-soft:var(--carbs-soft);--m-ink:var(--carbs-ink)}
+.meal--snacks{--m:var(--fat);--m-soft:var(--fat-soft);--m-ink:var(--fat-ink)}
+.meal--dinner{--m:var(--protein);--m-soft:var(--protein-soft);--m-ink:var(--protein-ink)}
+.is-boot .meal{animation:rise 560ms var(--ease-out) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.is-dragging .meal{outline-color:var(--line-strong)}
+.meal.is-drop{outline-color:var(--kcal-ink);background:var(--surface-2)}
+.meal__head{display:flex;align-items:center;gap:12px;padding:8px}
+.meal__icon{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--m-soft);color:var(--m-ink)}
+.meal__title{flex:1;min-width:0}
+.meal__title h3{display:flex;align-items:center;gap:8px;font:600 var(--text-md)/1.3 var(--font-ui)}
+.meal__title p{font-size:var(--text-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.split{display:flex;gap:2px;width:60px;height:6px;flex:none}
+.split i{display:block;height:100%;border-radius:var(--r-pill);transition:flex-basis var(--dur-4) var(--ease-out)}
+.split__c{background:var(--carbs)} .split__p{background:var(--protein)} .split__f{background:var(--fat)}
+.split.is-empty{background:var(--surface-sunken);border-radius:var(--r-pill)}
+.meal__kcal{min-width:74px;text-align:right;line-height:1.15}
+.meal__kcal b{font:600 var(--text-lg)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.meal__kcal span{font-size:var(--text-xs);color:var(--ink-2);margin-left:3px}
+.meal__kcal small{display:block;font-size:var(--text-2xs);color:var(--carbs-ink);font-weight:600;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:var(--r-pill);font:600 var(--text-2xs)/1 var(--font-ui);white-space:nowrap;vertical-align:1px}
+.pill--next{background:var(--protein-soft);color:var(--protein-ink);box-shadow:inset 0 0 0 1px var(--protein)}
+.pill--planned{background:var(--carbs-soft);color:var(--carbs-ink)}
+.pill--plan{color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.entries{display:grid;gap:2px;padding-bottom:2px}
+.entry{position:relative;border-radius:var(--r-md);overflow:hidden}
+.entry__row{position:relative;z-index:1;display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:2px;padding:2px 6px 2px 0;
+  background:var(--surface);border-radius:var(--r-md);transition:background var(--dur-2),transform var(--dur-3) var(--ease-out);touch-action:pan-y}
+.entry:hover .entry__row{background:var(--surface-hover)}
+.entry__grip{display:grid;place-items:center;color:var(--ink-3);opacity:0;cursor:grab;transition:opacity var(--dur-2)}
+.entry__grip .ic{width:14px;height:14px}
+.entry:hover .entry__grip{opacity:1}
+.entry__main{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 64px 78px;align-items:center;gap:12px;min-width:0;padding:6px 8px 6px 4px;border-radius:10px;text-align:left}
+.entry__main:focus-visible,.act:focus-visible,.mark-btn:focus-visible{outline-offset:-2px}
+.thumb{--cat-bg:var(--cat-others-bg);--cat-ink:var(--cat-others-ink);width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--cat-bg);color:var(--cat-ink)}
+.thumb[data-cat="grains"]{--cat-bg:var(--cat-grains-bg);--cat-ink:var(--cat-grains-ink)}
+.thumb[data-cat="veggies"]{--cat-bg:var(--cat-veggies-bg);--cat-ink:var(--cat-veggies-ink)}
+.thumb[data-cat="protein"]{--cat-bg:var(--cat-protein-bg);--cat-ink:var(--cat-protein-ink)}
+.thumb[data-cat="fruits"]{--cat-bg:var(--cat-fruits-bg);--cat-ink:var(--cat-fruits-ink)}
+.thumb[data-cat="dairy"]{--cat-bg:var(--cat-dairy-bg);--cat-ink:var(--cat-dairy-ink)}
+.thumb .ic{width:21px;height:21px;stroke-width:1.6}
+.thumb--sm{width:28px;height:28px;border-radius:9px} .thumb--sm .ic{width:15px;height:15px}
+.thumb--xs{width:22px;height:22px;border-radius:7px} .thumb--xs .ic{width:13px;height:13px}
+.thumb--lg{width:56px;height:56px;border-radius:16px} .thumb--lg .ic{width:28px;height:28px}
+.entry__text{display:grid;min-width:0}
+.entry__name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry__meta{font-size:var(--text-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry__meta .pill{height:18px;margin-right:4px}
+.mm{font-variant-numeric:tabular-nums}
+.mm::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 4px 1px 0;background:var(--c)}
+.mm--c{--c:var(--carbs)} .mm--p{--c:var(--protein)} .mm--f{--c:var(--fat)}
+.mm + .mm{margin-left:6px}
+.entry__qtyi{display:none}
+.plan-ic{display:inline-grid;vertical-align:-2px;margin-right:6px;color:var(--ink-3)}
+.plan-ic .ic{width:13px;height:13px}
+.entry__qty{text-align:right;font-size:var(--text-sm);color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.entry__kcal{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.entry__kcal b{font-weight:600}
+.entry__kcal span{font-size:var(--text-xs);color:var(--ink-2);margin-left:2px}
+.entry.is-planned .entry__row{outline:1.5px dashed var(--line-strong);outline-offset:-1.5px}
+.entry.is-planned .thumb{opacity:.75;filter:saturate(.6)}
+.entry.is-planned .entry__name,.entry.is-planned .entry__kcal b{color:var(--ink-2)}
+.mark-btn{display:inline-flex;align-items:center;gap:7px;height:32px;margin-left:4px;padding:0 12px 0 7px;border-radius:var(--r-pill);font-size:var(--text-xs);font-weight:600;white-space:nowrap;
+  background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong);transition:box-shadow var(--dur-2),background var(--dur-2)}
+.mark-btn .tick{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--ink-3);color:transparent;transition:background var(--dur-2),box-shadow var(--dur-2),color var(--dur-2)}
+.mark-btn .tick .ic{width:12px;height:12px;stroke-width:3}
+.mark-btn:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px var(--kcal-ink);background:var(--kcal-soft)}
+.mark-btn:hover:not(:disabled) .tick{background:var(--kcal);box-shadow:none;color:var(--on-accent)}
+.mark-btn:disabled{opacity:.5}
+.entry.is-next .mark-btn .tick{box-shadow:inset 0 0 0 2px var(--protein)}
+.entry__cell{position:relative;min-width:0}
+.entry__acts{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:2px;padding:4px 4px 4px 32px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg, transparent, var(--surface-hover) 28px);transition:opacity var(--dur-2)}
+.entry:hover .entry__acts,.entry:focus-within .entry__acts{opacity:1;pointer-events:auto}
+.act{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--ink-2);transition:background var(--dur-1),color var(--dur-1)}
+.act .ic{width:17px;height:17px}
+.act:hover{background:var(--surface);color:var(--ink);box-shadow:var(--elev-1)}
+.act--danger:hover{background:var(--danger-soft);color:var(--danger-ink)}
+.entry__tray{position:absolute;top:0;right:0;bottom:0;width:132px;display:none;grid-template-columns:1fr 1fr}
+.tray__btn{display:grid;place-content:center;justify-items:center;gap:2px;font-size:var(--text-2xs);font-weight:600;background:var(--surface-sunken);color:var(--ink)}
+.tray__btn--danger{background:var(--danger);color:var(--on-danger)}
+.entry.is-swiped .entry__row{transform:translateX(-132px)}
+.entry.is-new .entry__row{animation:rowIn var(--dur-4) var(--ease-out),flash 1600ms var(--ease-out)}
+.entry.is-eaten-now .entry__row{animation:flash 1600ms var(--ease-out)}
+.entry.is-eaten-now .thumb{animation:pop 520ms var(--ease-spring)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes flash{0%,35%{background:var(--kcal-soft)}100%{background:var(--surface)}}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+.entry.is-dragging{opacity:.35}
+.entry.drop-before::before{content:"";position:absolute;z-index:3;left:8px;right:8px;top:0;height:2px;border-radius:2px;background:var(--kcal-ink)}
+.meal.drop-end .entries::after,.meal.drop-end .empty::after{content:"";display:block;height:2px;margin:2px 8px 0;border-radius:2px;background:var(--kcal-ink)}
+.entry__confirm{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 6px 6px 12px;border-radius:var(--r-md);background:var(--danger-soft);animation:fadeUp var(--dur-3) var(--ease-out)}
+.entry__confirm > .ic{color:var(--danger-ink);width:18px;height:18px}
+.entry__confirm span{flex:1;min-width:0;font-size:var(--text-sm)}
+.empty{position:relative;display:flex;align-items:center;gap:16px;margin:0 4px 4px;padding:12px 14px;border-radius:var(--r-lg);border:1.5px dashed var(--line-strong);background:var(--surface-2)}
+.empty__art{width:76px;height:64px;flex:none;color:var(--ink-3)}
+.empty__art .a{fill:var(--m-soft);stroke:none}
+.empty__art .b{stroke:var(--m-ink)}
+.empty__title{font-weight:600}
+.empty__text{font-size:var(--text-sm);color:var(--ink-2)}
+.empty__acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.meal__foot{display:flex;justify-content:flex-end;padding:2px 6px 4px}
+.link-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:var(--r-sm);font-size:var(--text-xs);font-weight:600;color:var(--kcal-ink);transition:background var(--dur-2)}
+.link-btn:hover{background:var(--kcal-soft)}
+.link-btn .ic{width:15px;height:15px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-pill);font-weight:600;font-size:var(--text-sm);white-space:nowrap;
+  transition:background var(--dur-2),box-shadow var(--dur-2),transform var(--dur-1),opacity var(--dur-2)}
+.btn .ic{width:17px;height:17px}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.btn--primary{background:var(--accent);color:var(--on-accent)}
+.btn--primary:hover:not(:disabled){background:var(--accent-hover)}
+.btn--ghost{box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink)}
+.btn--ghost:hover:not(:disabled){background:var(--surface-sunken)}
+.btn--soft{background:var(--kcal-soft);color:var(--kcal-ink)}
+.btn--soft:hover{box-shadow:inset 0 0 0 1px var(--kcal-ink)}
+.btn--danger{background:var(--danger);color:var(--on-danger)}
+.btn--danger-text{color:var(--danger-ink)}
+.btn--danger-text:hover{background:var(--danger-soft)}
+.btn--sm{height:32px;padding:0 12px;font-size:var(--text-xs)}
+
+/* ---------- aside ---------- */
+.side{display:grid;gap:var(--space-4);position:sticky;top:96px;min-width:0}
+.card{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--elev-1);padding:var(--space-5);min-width:0}
+.card__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:var(--space-4)}
+.card__title{font:600 var(--text-md)/1.3 var(--font-ui);white-space:nowrap}
+.card__sub{font-size:var(--text-xs);color:var(--ink-2);text-align:right}
+.trend{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:156px}
+.trend__goal{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed var(--ink-3);pointer-events:none;z-index:2;transition:bottom var(--dur-4) var(--ease-out)}
+.trend__goal span{position:absolute;right:0;bottom:2px;font-size:10px;font-weight:600;color:var(--ink-2);background:var(--surface);padding:0 0 0 4px;line-height:1.2}
+.tcol{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;height:100%;min-width:0;border-radius:10px;padding:0 0 4px}
+.tcol__track{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;border-radius:8px;padding:0 4px;transition:background var(--dur-2)}
+.tcol:hover .tcol__track{background:var(--surface-2)}
+.tcol.is-selected .tcol__track{background:var(--surface-sunken)}
+.tcol__val{font-size:10px;font-weight:600;color:var(--ink-2);white-space:nowrap;opacity:0;transition:opacity var(--dur-2);font-variant-numeric:tabular-nums}
+.tcol:hover .tcol__val,.tcol.is-selected .tcol__val{opacity:1}
+.tcol__plan,.tcol__eaten{width:100%;max-width:22px;border-radius:6px;transition:height var(--dur-4) var(--ease-out),background var(--dur-3)}
+.tcol__eaten{background:var(--kcal)}
+.tcol__plan{background:repeating-linear-gradient(-45deg,var(--kcal) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--kcal)}
+.tcol.is-over .tcol__eaten{background:var(--over)}
+.tcol__lbl{font-size:var(--text-2xs);font-weight:600;color:var(--ink-3);text-align:center;line-height:1}
+.tcol.is-selected .tcol__lbl{color:var(--ink)}
+.tcol.is-today .tcol__lbl{color:var(--kcal-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:var(--text-2xs);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;background:var(--kcal)}
+.legend i.p{background:repeating-linear-gradient(-45deg,var(--kcal) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--kcal)}
+.legend i.o{background:var(--over)}
+.legend i.g{height:0;border-top:1.5px dashed var(--ink-3);border-radius:0;background:none}
+.quick{display:grid;gap:8px}
+.qa{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:var(--r-lg);text-align:left;box-shadow:inset 0 0 0 1px var(--line);transition:background var(--dur-2),box-shadow var(--dur-2)}
+.qa:hover:not(:disabled){background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.qa:disabled{opacity:.5}
+.qa__stack{display:flex;flex:none}
+.qa__stack .thumb + .thumb{margin-left:-9px}
+.qa__stack .thumb{box-shadow:0 0 0 2px var(--surface)}
+.qa__body{display:grid;min-width:0;flex:1}
+.qa__t{font-weight:600;font-size:var(--text-sm)}
+.qa__s{font-size:var(--text-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa > .ic{color:var(--ink-3);width:18px;height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px 0 5px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font-size:var(--text-xs);font-weight:500;white-space:nowrap;transition:background var(--dur-2),box-shadow var(--dur-2),transform var(--dur-1)}
+.chip:hover{background:var(--kcal-soft);box-shadow:inset 0 0 0 1px var(--kcal-ink)}
+.chip:active{transform:scale(.96)}
+.chip small{color:var(--ink-2);font-size:var(--text-2xs)}
+.sublbl{font-size:var(--text-2xs);font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-3);margin-top:10px}
+
+/* ---------- FAB, toasts, menu ---------- */
+.fab{position:fixed;right:max(36px, calc(env(safe-area-inset-right,0px) + 28px));bottom:28px;z-index:40;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px 0 18px;
+  border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:var(--elev-fab);transition:transform var(--dur-3) var(--ease-spring),background var(--dur-2)}
+.fab:hover{transform:translateY(-2px);background:var(--accent-hover)}
+.fab:active{transform:scale(.97)}
+.fab .ic{width:22px;height:22px;stroke-width:2.2}
+.fab kbd{background:var(--kbd-on-accent);color:inherit;box-shadow:none}
+.toasts{position:fixed;left:50%;bottom:24px;z-index:80;display:grid;justify-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);pointer-events:none}
+.toast{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;max-width:100%;padding:8px 8px 8px 14px;border-radius:var(--r-lg);overflow:hidden;pointer-events:auto;
+  background:var(--toast-bg);color:var(--toast-ink);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--elev-3);font-size:var(--text-sm);animation:toastIn var(--dur-4) var(--ease-spring)}
+.toast.is-leaving{animation:toastOut var(--dur-3) var(--ease-in) forwards}
+.toast__ic{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.toast__ic .ic{width:13px;height:13px;stroke-width:2.6}
+.toast__msg{min-width:0}
+.toast__msg b{font-weight:600}
+.toast__undo{height:32px;padding:0 12px;border-radius:10px;font-size:var(--text-xs);font-weight:700;color:var(--hero-kcal);transition:background var(--dur-2)}
+.toast__undo:hover{background:var(--hero-glass)}
+.toast__bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--hero-kcal);transform-origin:left;animation:bar 5s linear forwards}
+.toast.is-paused .toast__bar{animation-play-state:paused}
+.toast--plain{padding-right:16px}
+@keyframes bar{to{transform:scaleX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+.menu{position:fixed;z-index:60;min-width:224px;max-width:calc(100vw - 16px);padding:6px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--elev-3);animation:menuIn var(--dur-2) var(--ease-out)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.menu__label{padding:6px 10px 4px;font-size:var(--text-2xs);font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-3)}
+.menu__item{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:4px 10px;border-radius:10px;font-size:var(--text-sm);text-align:left}
+.menu__item .ic{width:17px;height:17px;color:var(--ink-2)}
+.menu__item:hover:not(:disabled),.menu__item:focus-visible{background:var(--surface-sunken);outline:none;box-shadow:inset 0 0 0 1.5px var(--focus)}
+.menu__item:hover:not(:disabled){box-shadow:none}
+.menu__item:disabled{opacity:.45}
+.menu__item small{margin-left:auto;padding-left:12px;color:var(--ink-3);font-size:var(--text-2xs);white-space:nowrap}
+.menu__item.is-danger,.menu__item.is-danger .ic{color:var(--danger-ink)}
+.menu__dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;margin:0 3px}
+.menu__sep{height:1px;background:var(--line);margin:4px 6px}
+
+/* ---------- dialogs ---------- */
+.dlg{border:0;padding:0;margin:auto;width:min(940px, calc(100vw - 32px));max-width:none;max-height:min(740px, calc(100dvh - 32px));background:var(--surface);color:var(--ink);border-radius:var(--r-3xl);box-shadow:var(--elev-4);overflow:hidden}
+.dlg::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dlg.is-edit{width:min(600px, calc(100vw - 32px))}
+.dlg__form{display:flex;flex-direction:column;max-height:min(740px, calc(100dvh - 32px))}
+.dlg__head{display:flex;align-items:center;gap:12px;padding:18px 18px 16px 24px;border-bottom:1px solid var(--line)}
+.dlg__head > div{flex:1;min-width:0}
+.dlg__title{font:700 var(--text-xl)/1.2 var(--font-display);letter-spacing:var(--tracking-tight)}
+.dlg__sub{font-size:var(--text-xs);color:var(--ink-2)}
+.dlg__body{display:grid;grid-template-columns:350px minmax(0,1fr);min-height:0;flex:1 1 auto;height:548px}
+.dlg.is-edit .dlg__body{grid-template-columns:minmax(0,1fr);height:auto;overflow-y:auto}
+.dlg.is-edit .picker{display:none}
+.picker{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--surface-2)}
+.picker__top{display:grid;gap:10px;padding:16px 16px 8px}
+.field{display:flex;align-items:center;gap:10px;height:var(--touch);padding:0 12px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong);transition:box-shadow var(--dur-2);color:var(--ink-3)}
+.field:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
+.field input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:none;color:var(--ink)}
+.field input::placeholder{color:var(--ink-3)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:var(--r-md);background:var(--surface-sunken)}
+.seg button{flex:1;height:30px;border-radius:9px;font-size:var(--text-xs);font-weight:600;color:var(--ink-2);transition:background var(--dur-2),color var(--dur-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--elev-1)}
+.results{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 12px}
+.res__group{padding:10px 8px 4px;font-size:var(--text-2xs);font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-3)}
+.res{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:var(--r-md);cursor:pointer;transition:background var(--dur-1)}
+.res.is-active{background:var(--surface-sunken)}
+.res[aria-selected="true"]{background:var(--kcal-soft);box-shadow:inset 0 0 0 1.5px var(--kcal)}
+.res__body{display:grid;min-width:0;flex:1}
+.res__name{font-weight:500;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res__name mark,.pal__label mark{background:none;color:var(--kcal-ink);font-weight:700}
+.res__meta{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:var(--ink-2);white-space:nowrap}
+.src{font-size:9.5px;font-weight:700;letter-spacing:.06em;line-height:1;padding:3px 5px;border-radius:5px;background:var(--surface-sunken);color:var(--ink-2)}
+.src--recipe{background:var(--protein-soft);color:var(--protein-ink)}
+.res__portion{flex:none;font-size:var(--text-xs);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.results__empty{padding:28px 12px;text-align:center;color:var(--ink-2);font-size:var(--text-sm)}
+.detail{min-height:0;overflow-y:auto;padding:22px 24px}
+.detail__empty{height:100%;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:var(--ink-2);padding:24px}
+.detail__empty svg{width:120px;height:96px}
+.detail__empty .a{fill:var(--kcal-soft);stroke:none}
+.detail__empty .b{stroke:var(--kcal-ink)}
+.detail__empty p{max-width:30ch;font-size:var(--text-sm)}
+.detail__empty strong{color:var(--ink);font-size:var(--text-md)}
+.detail__body{display:grid;gap:20px}
+.food-head{display:flex;align-items:center;gap:14px}
+.food-head > div{min-width:0}
+.food-head h3{font:600 var(--text-lg)/1.25 var(--font-ui)}
+.food-head p{font-size:var(--text-xs);color:var(--ink-2)}
+.fs{border:0;margin:0;padding:0;min-width:0}
+.lbl{display:block;padding:0;margin-bottom:8px;font-size:var(--text-xs);font-weight:600;color:var(--ink-2)}
+.qty{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;height:52px;padding:4px;border-radius:var(--r-lg);background:var(--surface-sunken);transition:box-shadow var(--dur-2)}
+.stepper:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
+.stepper.is-invalid{box-shadow:inset 0 0 0 2px var(--danger)}
+.stepper button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;transition:background var(--dur-1)}
+.stepper button:hover{background:var(--surface)}
+.stepper input{width:76px;height:44px;border:0;background:transparent;outline:none;text-align:right;font:700 var(--text-2xl)/1 var(--font-display);font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper .unit{padding:0 8px 0 4px;font-weight:600;color:var(--ink-2)}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchip{height:36px;padding:0 14px;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line-strong);font-size:var(--text-sm);font-weight:600;white-space:nowrap;transition:background var(--dur-2),color var(--dur-2),box-shadow var(--dur-2)}
+.qchip:hover{background:var(--surface-sunken)}
+.qchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);box-shadow:none}
+.err{min-height:18px;margin-top:6px;font-size:var(--text-xs);color:var(--danger-ink)}
+.mealpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mealpick input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.mealpick label{--m:var(--kcal);--m-soft:var(--kcal-soft);--m-ink:var(--kcal-ink);display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--line-strong);font-size:var(--text-xs);font-weight:600;color:var(--ink-2);cursor:pointer;transition:background var(--dur-2),box-shadow var(--dur-2),color var(--dur-2)}
+.mealpick label .ic{width:18px;height:18px}
+.mealpick label:hover{background:var(--surface-2)}
+.mealpick .lunch{--m:var(--carbs);--m-soft:var(--carbs-soft);--m-ink:var(--carbs-ink)}
+.mealpick .snacks{--m:var(--fat);--m-soft:var(--fat-soft);--m-ink:var(--fat-ink)}
+.mealpick .dinner{--m:var(--protein);--m-soft:var(--protein-soft);--m-ink:var(--protein-ink)}
+.mealpick input:checked + label{background:var(--m-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--m)}
+.mealpick input:checked + label .ic{color:var(--m-ink)}
+.mealpick input:focus-visible + label{outline:2px solid var(--focus);outline-offset:2px}
+.preview{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:center;padding:18px;border-radius:var(--r-xl);color:var(--hero-ink);
+  background:radial-gradient(120% 140% at 10% 0%, var(--hero-bg-1), var(--hero-bg-2) 70%)}
+.pv-orbit{width:132px;height:132px;display:block;overflow:visible}
+.pv-orbit circle{fill:none}
+.pv-base{opacity:.38}
+.pv-base,.pv-add{transition:stroke-dasharray var(--dur-4) var(--ease-out),stroke-dashoffset var(--dur-4) var(--ease-out),stroke var(--dur-3)}
+.pv-add{filter:drop-shadow(0 0 5px var(--kcal-glow))}
+.pv-k{stroke:var(--hero-kcal)} .pv-c{stroke:var(--carbs)} .pv-p{stroke:var(--protein)} .pv-f{stroke:var(--hero-fat)}
+.pv-add.is-over{stroke:var(--over)}
+.pv-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pv-kcal{font:700 var(--text-3xl)/1 var(--font-display);letter-spacing:var(--tracking-tight);font-variant-numeric:tabular-nums}
+.pv-kcal-unit{font-size:var(--text-sm);color:var(--hero-ink-2)}
+.pv-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.pvm{display:grid;gap:5px;min-width:0}
+.pvm--c{--c:var(--carbs)} .pvm--p{--c:var(--protein)} .pvm--f{--c:var(--hero-fat)}
+.pvm__top{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:var(--hero-ink-2);white-space:nowrap}
+.pvm__top i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pvm__top b{font:600 var(--text-md)/1 var(--font-display);color:var(--hero-ink);margin-left:auto;font-variant-numeric:tabular-nums}
+.pvm__bar{height:4px;border-radius:var(--r-pill);background:var(--hero-track);overflow:hidden}
+.pvm__bar i{display:block;height:100%;width:0;border-radius:var(--r-pill);background:var(--c);transition:width var(--dur-4) var(--ease-out)}
+.pvm__pct{font-size:var(--text-2xs);color:var(--hero-ink-2);font-variant-numeric:tabular-nums}
+.pv-after{margin-top:14px;padding-top:12px;border-top:1px solid var(--hero-line);font-size:var(--text-xs);color:var(--hero-ink-2)}
+.pv-after b{color:var(--hero-ink);font-weight:600}
+.pv-after .is-over{color:var(--over)}
+.dlg__foot{display:flex;align-items:center;gap:8px;padding:14px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.dlg__foot .spacer{flex:1}
+.delc{display:flex;align-items:center;gap:8px;font-size:var(--text-sm);font-weight:500;color:var(--danger-ink);animation:fadeUp var(--dur-3) var(--ease-out)}
+.palette{border:0;padding:0;margin:12vh auto auto;width:min(640px, calc(100vw - 32px));max-width:none;max-height:min(560px, 76dvh);border-radius:var(--r-2xl);
+  background:var(--glass-strong);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);color:var(--ink);box-shadow:var(--elev-4), 0 0 0 1px var(--glass-line);overflow:hidden}
+.palette[open]{display:flex;flex-direction:column}
+.palette::backdrop{background:var(--scrim-soft)}
+.pal__input{display:flex;align-items:center;gap:12px;height:62px;flex:none;padding:0 16px 0 20px;border-bottom:1px solid var(--line);color:var(--ink-3)}
+.pal__input input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:none;font-size:var(--text-lg);color:var(--ink)}
+.pal__input input::placeholder{color:var(--ink-3)}
+.pal__list{flex:1;min-height:0;overflow-y:auto;padding:6px 8px 8px}
+.pal__group{padding:10px 10px 4px;font-size:var(--text-2xs);font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--ink-3)}
+.pal__opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border-radius:var(--r-md);cursor:pointer}
+.pal__opt.is-active{background:var(--surface-sunken)}
+.pal__opt--quick{box-shadow:inset 0 0 0 1px var(--kcal)}
+.pal__opt--quick.is-active{background:var(--kcal-soft)}
+.pal__ic{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--surface-sunken);color:var(--ink-2)}
+.pal__ic .ic{width:17px;height:17px}
+.pal__opt.is-active .pal__ic{background:var(--surface)}
+.pal__body{display:grid;min-width:0;flex:1}
+.pal__label{font-size:var(--text-sm);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal__sub{font-size:var(--text-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal__end{flex:none;display:flex;gap:4px;align-items:center;font-size:var(--text-2xs);color:var(--ink-3)}
+.pal__empty{padding:28px;text-align:center;color:var(--ink-2);font-size:var(--text-sm)}
+.pal__foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;flex:none;padding:10px 18px;border-top:1px solid var(--line);font-size:var(--text-2xs);color:var(--ink-2)}
+.pal__foot span{display:inline-flex;align-items:center;gap:4px}
+.pal__foot em{font-style:normal;color:var(--kcal-ink);font-weight:600}
+
+/* ---------- responsive (desktop-first; below 1200 px it only has to hold) ---------- */
+@media (max-width:1240px){
+  .search-btn{min-width:0}
+  .search-btn span{display:none}
+}
+@media (max-width:1180px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+}
+@media (max-width:1000px){
+  .hero{grid-template-columns:minmax(0,1fr);justify-items:stretch;padding:24px}
+  .orbit{width:min(300px,100%)}
+}
+@media (max-width:900px){
+  .app{--sidebar-w:72px}
+  .sidebar{align-items:center;padding:16px 8px}
+  .brand__word,.nav__link span,.goal,.hints{display:none}
+  /* compact: one larger button showing the current mode; a click toggles light/dark */
+  .theme{grid-template-columns:1fr;padding:0;background:none}
+  .theme button{width:44px;height:44px;border-radius:var(--r-md)}
+  .theme button:not([aria-pressed="true"]){display:none}
+  .theme button .ic{width:22px;height:22px}
+  .nav__link{justify-content:center;padding:0;width:48px}
+  .nav__link.is-active::before{left:-8px}
+  .topbar{flex-wrap:wrap}
+  .week{order:3;width:100%}
+}
+@media (max-width:640px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px;padding-top:10px;padding-bottom:0}
+  .sidebar{flex-direction:row;align-items:center;gap:6px;padding:6px 8px;overflow-x:auto;overflow-y:hidden;border-radius:var(--r-xl)}
+  .nav{display:flex;gap:2px}
+  .nav__link{width:44px;flex:none}
+  .nav__link.is-active::before{display:none}
+  .sidebar__spacer{flex:1;min-width:4px}
+  .brand{padding:0 4px}
+  .theme{flex:none}
+  .main{border-radius:var(--r-xl) var(--r-xl) 0 0}
+  .topbar{position:relative;gap:8px;padding:8px;margin-bottom:12px}
+  .date-title{min-width:0}
+  .date-title__rel{font-size:var(--text-xl)}
+  .week{justify-content:space-between}
+  .day{width:40px}
+  .hero{padding:20px 16px;border-radius:var(--r-2xl)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .kpi:nth-child(3){border-left:0;padding-left:0}
+  .macros{grid-template-columns:minmax(0,1fr);gap:14px}
+  .insight{flex-wrap:wrap}
+  .insight__btn{margin-left:44px}
+  .meal__head{flex-wrap:wrap}
+  .split{display:none}
+  .entry__main{grid-template-columns:36px minmax(0,1fr) auto;gap:10px;padding-right:4px}
+  .entry__qty{display:none}
+  .entry__qtyi{display:inline}
+  .thumb{width:36px;height:36px}
+  .mark-btn{padding:0 8px 0 7px;font-size:0;gap:0}
+  .empty{flex-direction:column;align-items:flex-start}
+  .fab{right:16px;bottom:16px;padding:0 16px}
+  .fab span,.fab kbd{display:none}
+  .dlg,.dlg.is-edit{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:var(--r-2xl)}
+  .dlg__form{max-height:calc(100dvh - 16px)}
+  .dlg__body{grid-template-columns:minmax(0,1fr);height:auto;overflow-y:auto}
+  .picker{border-right:0;border-bottom:1px solid var(--line)}
+  .results{max-height:220px;flex:none}
+  .detail{overflow:visible;padding:18px 16px}
+  .preview{grid-template-columns:minmax(0,1fr);justify-items:start}
+  .pv-macros{grid-template-columns:minmax(0,1fr)}
+  .mealpick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dlg__foot{flex-wrap:wrap}
+  .delc{flex-wrap:wrap}
+}
+@media (max-width:440px){
+  .brand{display:none}
+}
+@media (hover:none){
+  .entry__tray{display:grid}
+  .entry__acts,.entry__grip{display:none}
+  .entry__row{grid-template-columns:minmax(0,1fr) auto;padding-left:4px}
+}
+
+/* ---------- v2.6: hero surfaces follow the light theme ---------- */
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .whero,
+:root[data-theme="light"] .rhero,
+:root[data-theme="light"] .thero,
+:root[data-theme="light"] .preview,
+:root[data-theme="light"] .mini-heat,
+:root[data-theme="light"] .gkpi--hero,
+:root[data-theme="light"] .nutri,
+:root[data-theme="light"] .ed__live,
+:root[data-theme="light"] .cmp__verdict,
+:root[data-theme="light"] .st__side,
+:root[data-theme="light"] .tdy,
+:root[data-theme="light"] .pvw{
+  --hero-bg-1:#FBFDF2; --hero-bg-2:#E9F3CD; --hero-ink:#161912; --hero-ink-2:#555948;
+  --hero-line:rgb(22 25 18 / .1); --hero-track:rgb(22 25 18 / .08); --hero-glass:rgb(255 255 255 / .62);
+  --hero-kcal:#4F6D0E; --hero-fat:#8E9180; --kcal-glow:rgb(108 147 24 / .28);
+  --on-hero-ink:#FFFFFF; --on-hero-kcal:#FFFFFF; --on-hero-warn:#FFFFFF;
+  --hero-danger:#A82418; --hero-warn:#8E5F08; --hero-unset:rgb(22 25 18 / .14);
+  --hero-shimmer:rgb(22 25 18 / .06); --hero-focus-bg:rgb(22 25 18 / .05); --hero-stripe:rgb(22 25 18 / .04);
+  --map-grid:rgb(22 25 18 / .07); --map-sweet:rgb(108 147 24 / .12); --map-sweet-line:rgb(79 109 14 / .4);
+  --elev-hero:0 0 0 1px rgb(22 25 18 / .06), 0 1px 2px rgb(22 25 18 / .05), 0 8px 24px -8px rgb(22 25 18 / .14);
+}
+@media (prefers-color-scheme: light){
+:root:not([data-theme]) .hero,
+:root:not([data-theme]) .whero,
+:root:not([data-theme]) .rhero,
+:root:not([data-theme]) .thero,
+:root:not([data-theme]) .preview,
+:root:not([data-theme]) .mini-heat,
+:root:not([data-theme]) .gkpi--hero,
+:root:not([data-theme]) .nutri,
+:root:not([data-theme]) .ed__live,
+:root:not([data-theme]) .cmp__verdict,
+:root:not([data-theme]) .st__side,
+:root:not([data-theme]) .tdy,
+:root:not([data-theme]) .pvw{
+  --hero-bg-1:#FBFDF2; --hero-bg-2:#E9F3CD; --hero-ink:#161912; --hero-ink-2:#555948;
+  --hero-line:rgb(22 25 18 / .1); --hero-track:rgb(22 25 18 / .08); --hero-glass:rgb(255 255 255 / .62);
+  --hero-kcal:#4F6D0E; --hero-fat:#8E9180; --kcal-glow:rgb(108 147 24 / .28);
+  --on-hero-ink:#FFFFFF; --on-hero-kcal:#FFFFFF; --on-hero-warn:#FFFFFF;
+  --hero-danger:#A82418; --hero-warn:#8E5F08; --hero-unset:rgb(22 25 18 / .14);
+  --hero-shimmer:rgb(22 25 18 / .06); --hero-focus-bg:rgb(22 25 18 / .05); --hero-stripe:rgb(22 25 18 / .04);
+  --map-grid:rgb(22 25 18 / .07); --map-sweet:rgb(108 147 24 / .12); --map-sweet-line:rgb(79 109 14 / .4);
+  --elev-hero:0 0 0 1px rgb(22 25 18 / .06), 0 1px 2px rgb(22 25 18 / .05), 0 8px 24px -8px rgb(22 25 18 / .14);
+}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.2 6.3"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></symbol>
+    <symbol id="i-recipes" viewBox="0 0 24 24"><path d="M5 5.5A2 2 0 0 1 7 3.5h11.5v14H7a2 2 0 0 0-2 2z"/><path d="M5 19.5a2 2 0 0 0 2 2h11.5v-4"/><path d="M9 8h6M9 11h4"/></symbol>
+    <symbol id="i-ingredients" viewBox="0 0 24 24"><path d="M5 19c0-8.3 5.2-14 14-14 0 9-5.8 14-14 14z"/><path d="M5 19l7.5-7.5"/></symbol>
+    <symbol id="i-groceries" viewBox="0 0 24 24"><path d="M3.5 9h17l-1.7 9.3a2 2 0 0 1-2 1.7H7.2a2 2 0 0 1-2-1.7z"/><path d="M8.5 9 11 4M15.5 9 13 4M9.5 13v3M14.5 13v3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10.3-10.3a2.1 2.1 0 0 0-3-3L5.5 16.5z"/><path d="m14 7.5 2.5 2.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l.9 11.2A2 2 0 0 0 8.9 20h6.2a2 2 0 0 0 2-1.8L18 7M9 7V4.5h6V7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.7 4.5 3 6.9 8.5 8.5-5.5 1.6-7.8 4-8.5 8.5-.7-4.5-3-6.9-8.5-8.5 5.5-1.6 7.8-4 8.5-8.5z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 3 3 3-3 3"/><path d="M4 12v-1a5 5 0 0 1 5-5h11"/><path d="m7 21-3-3 3-3"/><path d="M20 12v1a5 5 0 0 1-5 5H4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-breakfast" viewBox="0 0 24 24"><path d="M4 9.5h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1.2 1 1.6 1 2.8M12 3.5c0 1.2 1 1.6 1 2.8M3.5 21h13"/></symbol>
+    <symbol id="i-lunch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></symbol>
+    <symbol id="i-snacks" viewBox="0 0 24 24"><path d="M12 7.5c-1.6-1.3-5.2-1.5-6.6 1.2-1.5 2.9-.7 6.9 1.6 9.6 1.7 2 3.4 2.4 5 1.6 1.6.8 3.3.4 5-1.6 2.3-2.7 3.1-6.7 1.6-9.6-1.4-2.7-5-2.5-6.6-1.2z"/><path d="M12 7.5c0-2 1-3.5 3-4.3"/></symbol>
+    <symbol id="i-dinner" viewBox="0 0 24 24"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/><path d="M16 3.5v3M14.5 5h3"/></symbol>
+    <symbol id="c-grains" viewBox="0 0 24 24"><path d="M12 21.5V8.5"/><path d="M12 8.5C9.6 8.5 8 6.8 8 4.2c2.4 0 4 1.7 4 4.3zM12 8.5c2.4 0 4-1.7 4-4.3-2.4 0-4 1.7-4 4.3zM12 13.5c-2.4 0-4-1.7-4-4.3 2.4 0 4 1.7 4 4.3zM12 13.5c2.4 0 4-1.7 4-4.3-2.4 0-4 1.7-4 4.3zM12 18.5c-2.4 0-4-1.7-4-4.3 2.4 0 4 1.7 4 4.3zM12 18.5c2.4 0 4-1.7 4-4.3-2.4 0-4 1.7-4 4.3z"/></symbol>
+    <symbol id="c-veggies" viewBox="0 0 24 24"><path d="M14.5 9.5 5 19.5"/><path d="M14.5 9.5c-2-2-1.6-4.8.5-6 1.2 2.1-.5 4-.5 6zM14.5 9.5c2 2 4.8 1.6 6-.5-2.1-1.2-4 .5-6 .5z"/><path d="M14.5 9.5c1.7 1.7 1.7 4.2-.6 6.5L8 21.9 2.1 16l5.9-5.9c2.3-2.3 4.8-2.3 6.5-.6z"/><path d="M7.5 13.5 9 15M10.5 11.5l1.2 1.2"/></symbol>
+    <symbol id="c-protein" viewBox="0 0 24 24"><path d="M14.5 3.5a6 6 0 0 1 6 6c0 4-4.3 6.3-7.5 6.8l-2.6 2.6a2 2 0 1 1-2.8 2.1 2 2 0 1 1 2.1-2.8l2.6-2.6c.5-3.2 2.2-12.1 2.2-12.1z"/><path d="M14.5 3.5c-3.3 0-6 2.7-6 6 0 1.2.3 2.4.9 3.4"/></symbol>
+    <symbol id="c-fruits" viewBox="0 0 24 24"><path d="M12 8c-1.6-1.3-5.2-1.5-6.6 1.2-1.5 2.9-.7 6.9 1.6 9.6 1.7 2 3.4 2.4 5 1.6 1.6.8 3.3.4 5-1.6 2.3-2.7 3.1-6.7 1.6-9.6C17.2 6.5 13.6 6.7 12 8z"/><path d="M12 8c0-2 .8-3.6 2.5-4.5"/><path d="M12.5 5.5c1.6-1.6 3.6-1.8 5-1-1 1.6-3 2-5 1z"/></symbol>
+    <symbol id="c-dairy" viewBox="0 0 24 24"><path d="M8.5 3h7M9.5 3v3.2L7.5 9.5v10a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2v-10l-2-3.3V3"/><path d="M7.5 13.5c1.5-.9 3-.9 4.5 0s3 .9 4.5 0"/></symbol>
+    <symbol id="c-others" viewBox="0 0 24 24"><path d="M12 3.5c3 3.7 5.5 6.9 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.4 9 7.2 12 3.5z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
+    <symbol id="c-recipe" viewBox="0 0 24 24"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 7.5c0-1.2 1-1.6 1-2.8M13.5 7.5c0-1.2 1-1.6 1-2.8M8 21h8"/></symbol>
+  </defs>
+</svg>
+
+<div class="app is-boot" id="app">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="brand" href="#today" aria-label="NutriGo, Today">
+      <svg class="brand__mark" viewBox="0 0 36 36" aria-hidden="true"><rect class="t" width="36" height="36" rx="11"/><path class="r" d="M18 8.5a9.5 9.5 0 1 1-9.1 6.8"/><circle class="d" cx="8.9" cy="15.3" r="2.6"/></svg>
+      <span class="brand__word">Nutri<span>Go</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav__link is-active" href="#today" aria-current="page"><svg class="ic"><use href="#i-today"/></svg><span>Today</span></a>
+      <a class="nav__link" href="#plan" data-soon><svg class="ic"><use href="#i-plan"/></svg><span>Meal plan</span></a>
+      <a class="nav__link" href="#recipes" data-soon><svg class="ic"><use href="#i-recipes"/></svg><span>Recipes</span></a>
+      <a class="nav__link" href="#ingredients" data-soon><svg class="ic"><use href="#i-ingredients"/></svg><span>Ingredients</span></a>
+      <a class="nav__link" href="#groceries" data-soon><svg class="ic"><use href="#i-groceries"/></svg><span>Groceries</span></a>
+      <a class="nav__link" href="#settings" data-soon><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="sidebar__spacer"></div>
+    <section class="goal" aria-label="Daily targets">
+      <div class="goal__head"><span class="goal__lbl">Daily targets</span><button type="button" class="link-sm" data-soon>Edit</button></div>
+      <div class="goal__k num" id="goal-k">2&#8239;200<span>kcal</span></div>
+      <div class="goal__macros">
+        <span class="mchip" style="--c:var(--carbs)"><i></i>240 g</span>
+        <span class="mchip" style="--c:var(--protein)"><i></i>160 g</span>
+        <span class="mchip" style="--c:var(--fat)"><i></i>75 g</span>
+      </div>
+    </section>
+    <div class="theme" role="group" aria-label="Theme">
+      <button type="button" id="theme-auto" data-theme-set="auto" aria-pressed="true" title="Match system"><svg class="ic"><use href="#i-auto"/></svg><span class="sr-only">Auto</span></button>
+      <button type="button" id="theme-light" data-theme-set="light" aria-pressed="false" title="Light"><svg class="ic"><use href="#i-sun"/></svg><span class="sr-only">Light</span></button>
+      <button type="button" id="theme-dark" data-theme-set="dark" aria-pressed="false" title="Dark"><svg class="ic"><use href="#i-moon"/></svg><span class="sr-only">Dark</span></button>
+    </div>
+    <div class="hints" aria-label="Keyboard shortcuts">
+      <div><kbd class="kbd-mod">⌘K</kbd><kbd>/</kbd>Search and add</div>
+      <div><kbd>N</kbd>Add food</div>
+      <div><kbd>[</kbd><kbd>]</kbd>Previous / next day</div>
+      <div><kbd>T</kbd>Back to today</div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="datesw">
+        <button type="button" class="icon-btn" id="prev-day" aria-label="Previous day" title="Previous day ( [ )"><svg class="ic"><use href="#i-chev-l"/></svg></button>
+        <h1 class="date-title" aria-live="polite"><span class="date-title__rel" id="date-rel">Today</span><span class="date-title__full" id="date-full">Thu 23 Oct 2026</span></h1>
+        <button type="button" class="icon-btn" id="next-day" aria-label="Next day" title="Next day ( ] )"><svg class="ic"><use href="#i-chev-r"/></svg></button>
+      </div>
+      <button type="button" class="today-btn" id="go-today" hidden>Back to today</button>
+      <ol class="week" id="week-strip" aria-label="This week"></ol>
+      <button type="button" class="search-btn" id="open-palette" aria-label="Search foods and recipes"><svg class="ic"><use href="#i-search"/></svg><span>Search foods and recipes</span><kbd class="kbd-mod">⌘K</kbd></button>
+    </header>
+
+    <div class="content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__aura" aria-hidden="true"></div>
+        <div class="orbit" id="orbit">
+          <svg class="orbit__svg" viewBox="0 0 300 300" role="img" aria-labelledby="orbit-desc">
+            <defs>
+              <pattern id="hatch-k" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-k" width="2" height="5"/></pattern>
+              <pattern id="hatch-o" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-o" width="2" height="5"/></pattern>
+              <pattern id="hatch-c" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-c" width="1.6" height="4"/></pattern>
+              <pattern id="hatch-p" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-p" width="1.6" height="4"/></pattern>
+              <pattern id="hatch-f" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-f" width="1.6" height="4"/></pattern>
+            </defs>
+            <g id="orbit-ticks"></g>
+            <g transform="rotate(-90 150 150)">
+              <circle class="o-trk o-k" cx="150" cy="150" r="130"/>
+              <circle class="o-plan o-k" id="o-plan-k" cx="150" cy="150" r="130" stroke="url(#hatch-k)"/>
+              <g class="o-segs">
+                <circle class="o-seg o-k o-seg--breakfast" data-meal="breakfast" cx="150" cy="150" r="130"/>
+                <circle class="o-seg o-k o-seg--lunch" data-meal="lunch" cx="150" cy="150" r="130"/>
+                <circle class="o-seg o-k o-seg--snacks" data-meal="snacks" cx="150" cy="150" r="130"/>
+                <circle class="o-seg o-k o-seg--dinner" data-meal="dinner" cx="150" cy="150" r="130"/>
+              </g>
+              <circle class="o-trk o-m" cx="150" cy="150" r="107"/>
+              <circle class="o-plan o-m" id="o-plan-c" cx="150" cy="150" r="107" stroke="url(#hatch-c)"/>
+              <circle class="o-arc o-m o-arc--c" id="o-arc-c" cx="150" cy="150" r="107" style="--d:140ms"/>
+              <circle class="o-trk o-m" cx="150" cy="150" r="92"/>
+              <circle class="o-plan o-m" id="o-plan-p" cx="150" cy="150" r="92" stroke="url(#hatch-p)"/>
+              <circle class="o-arc o-m o-arc--p" id="o-arc-p" cx="150" cy="150" r="92" style="--d:240ms"/>
+              <circle class="o-trk o-m" cx="150" cy="150" r="77"/>
+              <circle class="o-plan o-m" id="o-plan-f" cx="150" cy="150" r="77" stroke="url(#hatch-f)"/>
+              <circle class="o-arc o-m o-arc--f" id="o-arc-f" cx="150" cy="150" r="77" style="--d:340ms"/>
+            </g>
+            <g class="comet" id="comet"><circle cx="150" cy="20" r="4.5"/></g>
+          </svg>
+          <div class="orbit__center" aria-hidden="true">
+            <span class="orbit__label" id="orbit-label">Left</span>
+            <span class="orbit__value" id="orbit-value">0</span>
+            <span class="orbit__sub" id="orbit-sub">of 2&#8239;200 kcal</span>
+          </div>
+          <p class="sr-only" id="orbit-desc">Calories and macros for the day</p>
+        </div>
+
+        <div class="hero__body">
+          <div>
+            <p class="eyebrow">Calories &amp; macros</p>
+            <h2 class="hero__title" id="hero-title">On pace for your goal</h2>
+          </div>
+          <dl class="kpis">
+            <div class="kpi"><dt><i class="sw"></i>Eaten</dt><dd><b id="kpi-eaten">0</b><span>kcal</span></dd></div>
+            <div class="kpi"><dt><i class="sw sw--plan"></i>Planned</dt><dd><b id="kpi-planned">0</b><span>kcal</span></dd></div>
+            <div class="kpi"><dt>Goal</dt><dd><b id="kpi-goal">2&#8239;200</b><span>kcal</span></dd></div>
+            <div class="kpi"><dt>Projected</dt><dd><b id="kpi-proj">0</b><span>kcal</span></dd></div>
+          </dl>
+          <div class="macros">
+            <div class="macro macro--c" id="macro-c">
+              <div class="macro__head"><span class="macro__name"><i></i>Carbs</span><span class="macro__pct" id="mpct-c">0%</span></div>
+              <div class="macro__val"><b id="mval-c">0</b> / 240 g</div>
+              <div class="macro__bar"><span class="macro__plan" id="mplan-c"></span><span class="macro__fill" id="mfill-c"></span></div>
+              <p class="macro__left" id="mleft-c"></p>
+            </div>
+            <div class="macro macro--p" id="macro-p">
+              <div class="macro__head"><span class="macro__name"><i></i>Protein</span><span class="macro__pct" id="mpct-p">0%</span></div>
+              <div class="macro__val"><b id="mval-p">0</b> / 160 g</div>
+              <div class="macro__bar"><span class="macro__plan" id="mplan-p"></span><span class="macro__fill" id="mfill-p"></span></div>
+              <p class="macro__left" id="mleft-p"></p>
+            </div>
+            <div class="macro macro--f" id="macro-f">
+              <div class="macro__head"><span class="macro__name"><i></i>Fat</span><span class="macro__pct" id="mpct-f">0%</span></div>
+              <div class="macro__val"><b id="mval-f">0</b> / 75 g</div>
+              <div class="macro__bar"><span class="macro__plan" id="mplan-f"></span><span class="macro__fill" id="mfill-f"></span></div>
+              <p class="macro__left" id="mleft-f"></p>
+            </div>
+          </div>
+          <div class="insight" id="insight" aria-live="polite">
+            <span class="insight__ic" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></span>
+            <p class="insight__text" id="insight-text"></p>
+            <button type="button" class="insight__btn" id="insight-action" hidden></button>
+          </div>
+        </div>
+      </section>
+
+      <div class="cols">
+        <section class="diary" aria-labelledby="diary-title">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="diary-title">Food diary</h2>
+              <p class="section-sub" id="diary-sub"></p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="diary-add"><svg class="ic"><use href="#i-plus"/></svg>Add food</button>
+          </div>
+          <div class="meals" id="meals"></div>
+        </section>
+
+        <aside class="side" aria-label="Week and quick add">
+          <section class="card" aria-labelledby="trend-title">
+            <div class="card__head"><h2 class="card__title" id="trend-title">This week</h2><p class="card__sub" id="trend-sub"></p></div>
+            <div class="trend" id="trend"></div>
+            <div class="legend"><span><i></i>Eaten</span><span><i class="p"></i>Planned</span><span><i class="o"></i>Over</span><span><i class="g"></i>Goal</span></div>
+          </section>
+          <section class="card" aria-labelledby="quick-title">
+            <div class="card__head"><h2 class="card__title" id="quick-title">Quick add</h2><p class="card__sub" id="quick-sub">to Snacks</p></div>
+            <div class="quick" id="quick"></div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <button type="button" class="fab" id="fab" aria-label="Add food (N)"><svg class="ic"><use href="#i-plus"/></svg><span>Add food</span><kbd>N</kbd></button>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<ul class="menu" id="menu" role="menu" aria-label="Actions" hidden></ul>
+
+<dialog class="dlg" id="entry-dialog" aria-labelledby="entry-title">
+  <form class="dlg__form" id="entry-form" novalidate>
+    <header class="dlg__head">
+      <div><h2 class="dlg__title" id="entry-title">Add food</h2><p class="dlg__sub" id="entry-sub">Thu 23 Oct</p></div>
+      <button type="button" class="icon-btn" id="entry-close" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="dlg__body">
+      <div class="picker">
+        <div class="picker__top">
+          <label class="field" for="food-search"><svg class="ic"><use href="#i-search"/></svg><span class="sr-only">Search foods and recipes</span>
+            <input id="food-search" type="text" role="combobox" aria-expanded="true" aria-controls="food-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search Skyr, lentilles, dahl…">
+          </label>
+          <div class="seg" role="group" aria-label="Filter">
+            <button type="button" id="filter-all" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" id="filter-food" data-filter="food" aria-pressed="false">Ingredients</button>
+            <button type="button" id="filter-recipe" data-filter="recipe" aria-pressed="false">Recipes</button>
+          </div>
+        </div>
+        <ul class="results" id="food-results" role="listbox" aria-label="Foods and recipes"></ul>
+      </div>
+      <div class="detail">
+        <div class="detail__empty" id="detail-empty">
+          <svg viewBox="0 0 120 96" class="ic" aria-hidden="true"><ellipse class="a" cx="60" cy="58" rx="46" ry="30"/><path class="b" d="M20 50h80a40 32 0 0 1-80 0z"/><path d="M46 36c0-5 4-6 4-11M60 36c0-5 4-6 4-11M74 36c0-5 4-6 4-11M44 84h32"/></svg>
+          <strong>Pick a food or a recipe</strong>
+          <p>Its nutrition, your quantity and what it does to today show up here, live.</p>
+        </div>
+        <div class="detail__body" id="detail-body" hidden>
+          <div class="food-head"><span id="sel-thumb"></span><div><h3 id="sel-name">Food</h3><p id="sel-per"></p></div></div>
+          <fieldset class="fs">
+            <legend class="lbl">Quantity</legend>
+            <div class="qty">
+              <div class="stepper" id="stepper">
+                <button type="button" id="qty-minus" aria-label="Less"><svg class="ic"><use href="#i-minus"/></svg></button>
+                <label class="sr-only" for="qty-input">Quantity in grams</label>
+                <input id="qty-input" name="qty" type="number" inputmode="decimal" min="1" max="5000" step="1" aria-describedby="qty-error">
+                <span class="unit" aria-hidden="true">g</span>
+                <button type="button" id="qty-plus" aria-label="More"><svg class="ic"><use href="#i-plus"/></svg></button>
+              </div>
+              <div class="qchips" role="group" aria-label="Quick quantities">
+                <button type="button" class="qchip" id="qty-chip-50" data-g="50" aria-pressed="false">50 g</button>
+                <button type="button" class="qchip" id="qty-chip-100" data-g="100" aria-pressed="false">100 g</button>
+                <button type="button" class="qchip" id="qty-chip-150" data-g="150" aria-pressed="false">150 g</button>
+                <button type="button" class="qchip" id="qty-chip-portion" data-g="0" aria-pressed="false">1 portion</button>
+              </div>
+            </div>
+            <p class="err" id="qty-error" aria-live="polite"></p>
+          </fieldset>
+          <fieldset class="fs">
+            <legend class="lbl">Meal</legend>
+            <div class="mealpick">
+              <input type="radio" name="meal" id="meal-opt-breakfast" value="breakfast"><label for="meal-opt-breakfast" class="breakfast"><svg class="ic"><use href="#i-breakfast"/></svg>Breakfast</label>
+              <input type="radio" name="meal" id="meal-opt-lunch" value="lunch"><label for="meal-opt-lunch" class="lunch"><svg class="ic"><use href="#i-lunch"/></svg>Lunch</label>
+              <input type="radio" name="meal" id="meal-opt-snacks" value="snacks"><label for="meal-opt-snacks" class="snacks"><svg class="ic"><use href="#i-snacks"/></svg>Snacks</label>
+              <input type="radio" name="meal" id="meal-opt-dinner" value="dinner"><label for="meal-opt-dinner" class="dinner"><svg class="ic"><use href="#i-dinner"/></svg>Dinner</label>
+            </div>
+          </fieldset>
+          <section class="preview" aria-label="Nutrition preview">
+            <svg class="pv-orbit" viewBox="0 0 132 132" aria-hidden="true">
+              <g transform="rotate(-90 66 66)">
+                <circle class="o-trk" cx="66" cy="66" r="58" stroke-width="9"/>
+                <circle class="pv-base pv-k" id="pv-base-k" cx="66" cy="66" r="58" stroke-width="9"/>
+                <circle class="pv-add pv-k" id="pv-add-k" cx="66" cy="66" r="58" stroke-width="9"/>
+                <circle class="o-trk" cx="66" cy="66" r="45" stroke-width="6"/>
+                <circle class="pv-base pv-c" id="pv-base-c" cx="66" cy="66" r="45" stroke-width="6"/>
+                <circle class="pv-add pv-c" id="pv-add-c" cx="66" cy="66" r="45" stroke-width="6"/>
+                <circle class="o-trk" cx="66" cy="66" r="36" stroke-width="6"/>
+                <circle class="pv-base pv-p" id="pv-base-p" cx="66" cy="66" r="36" stroke-width="6"/>
+                <circle class="pv-add pv-p" id="pv-add-p" cx="66" cy="66" r="36" stroke-width="6"/>
+                <circle class="o-trk" cx="66" cy="66" r="27" stroke-width="6"/>
+                <circle class="pv-base pv-f" id="pv-base-f" cx="66" cy="66" r="27" stroke-width="6"/>
+                <circle class="pv-add pv-f" id="pv-add-f" cx="66" cy="66" r="27" stroke-width="6"/>
+              </g>
+            </svg>
+            <div>
+              <div class="pv-head"><span class="pv-kcal" id="pv-kcal">0</span><span class="pv-kcal-unit">kcal</span></div>
+              <div class="pv-macros">
+                <div class="pvm pvm--c"><div class="pvm__top"><i></i>Carbs<b id="pv-c">0 g</b></div><div class="pvm__bar"><i id="pv-bar-c"></i></div><span class="pvm__pct" id="pv-pct-c">0% of goal</span></div>
+                <div class="pvm pvm--p"><div class="pvm__top"><i></i>Protein<b id="pv-p">0 g</b></div><div class="pvm__bar"><i id="pv-bar-p"></i></div><span class="pvm__pct" id="pv-pct-p">0% of goal</span></div>
+                <div class="pvm pvm--f"><div class="pvm__top"><i></i>Fat<b id="pv-f">0 g</b></div><div class="pvm__bar"><i id="pv-bar-f"></i></div><span class="pvm__pct" id="pv-pct-f">0% of goal</span></div>
+              </div>
+              <p class="pv-after" id="pv-after"></p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <footer class="dlg__foot">
+      <button type="button" class="btn btn--danger-text" id="entry-delete" hidden><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+      <div class="delc" id="entry-del-confirm" hidden>
+        <span>Remove this entry?</span>
+        <button type="button" class="btn btn--sm btn--ghost" id="entry-del-keep">Keep</button>
+        <button type="button" class="btn btn--sm btn--danger" id="entry-del-yes">Remove</button>
+      </div>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost" id="entry-cancel">Cancel</button>
+      <button type="submit" class="btn btn--primary" id="entry-save" disabled>Add</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="palette" id="palette" aria-label="Search and commands">
+  <div class="pal__input">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <label class="sr-only" for="palette-input">Search foods, recipes and actions</label>
+    <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search foods, recipes, actions… try “skyr 150 breakfast”">
+    <kbd>Esc</kbd>
+  </div>
+  <ul class="pal__list" id="palette-list" role="listbox" aria-label="Results"></ul>
+  <div class="pal__foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+    <span><kbd>Enter</kbd> choose</span>
+    <span>Add in one go: <em>name · grams · meal</em></span>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => mqReduce.matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nfInt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const fmt = n => nfInt.format(Math.round(n)).replace(/[  \s]/g, ' ');
+const fmtG = n => (n > 0 && n < 1) ? '<1' : fmt(n);
+const pct = x => Math.round(x * 100) + '%';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked: fine */ } }
+};
+
+/* ---------- dates (UTC, ISO strings) ---------- */
+const TODAY = '2026-10-23';
+const NOW_MIN = 16 * 60 + 10; // sample clock: 16:10
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toIso = dt => dt.toISOString().slice(0, 10);
+const addDays = (iso, n) => { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
+const dow = iso => (toDate(iso).getUTCDay() + 6) % 7;
+const mondayOf = iso => addDays(iso, -dow(iso));
+const fmtDate = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fmtShort = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const relLabel = iso => iso === TODAY ? 'Today' : iso === addDays(TODAY, -1) ? 'Yesterday' : iso === addDays(TODAY, 1) ? 'Tomorrow' : DOW_LONG[dow(iso)];
+const dayNum = iso => Math.round(toDate(iso).getTime() / 864e5);
+
+/* ---------- data (sample, per 100 g, CIQUAL-like values) ---------- */
+const GOAL = { k: 2200, c: 240, p: 160, f: 75 };
+const MACRO_NAME = { c: 'carbs', p: 'protein', f: 'fat' };
+const FOODS = [
+  ['skyr', 'Skyr nature', 'yogurt yaourt', 'dairy', 63, 4, 11, 0.2, 150],
+  ['avoine', 'Flocons d’avoine', 'oats oatmeal porridge', 'grains', 370, 59, 13.5, 7, 50],
+  ['myrtilles', 'Myrtilles', 'blueberries', 'fruits', 57, 12, 0.7, 0.3, 80],
+  ['lait', 'Lait demi-écrémé', 'milk', 'dairy', 46, 4.8, 3.3, 1.6, 200],
+  ['cafe', 'Café noir', 'coffee espresso', 'others', 2, 0.3, 0.1, 0, 150],
+  ['pain', 'Pain complet', 'wholemeal bread', 'grains', 247, 41, 9, 3.4, 60],
+  ['baguette', 'Baguette tradition', 'bread', 'grains', 270, 55, 9, 1.5, 80],
+  ['beurre', 'Beurre doux', 'butter', 'dairy', 717, 0.7, 0.9, 81, 10],
+  ['confiture', 'Confiture d’abricot', 'jam apricot', 'others', 240, 59, 0.5, 0.1, 20],
+  ['poulet', 'Poulet rôti', 'roast chicken', 'protein', 190, 0, 27, 9, 140],
+  ['lentilles', 'Lentilles corail cuites', 'red lentils', 'protein', 116, 18, 9, 0.4, 200],
+  ['comte', 'Comté', 'cheese fromage', 'dairy', 410, 0.5, 27, 33, 30],
+  ['pomme', 'Pomme', 'apple', 'fruits', 52, 12, 0.3, 0.2, 150],
+  ['banane', 'Banane', 'banana', 'fruits', 89, 21, 1.1, 0.3, 120],
+  ['saumon', 'Saumon au four', 'salmon fish', 'protein', 206, 0, 22, 13, 140],
+  ['riz', 'Riz basmati cuit', 'rice', 'grains', 130, 28, 2.7, 0.3, 160],
+  ['haricots', 'Haricots verts', 'green beans', 'veggies', 31, 4.5, 1.8, 0.2, 150],
+  ['huile', 'Huile d’olive', 'olive oil', 'others', 900, 0, 0, 100, 10],
+  ['amandes', 'Amandes', 'almonds nuts', 'others', 579, 9, 21, 50, 30],
+  ['grec', 'Yaourt grec 2 %', 'greek yogurt', 'dairy', 73, 3.9, 9.9, 2, 170],
+  ['fblanc', 'Fromage blanc 0 %', 'quark', 'dairy', 49, 4, 7.5, 0.2, 150],
+  ['oeuf', 'Œuf dur', 'boiled egg', 'protein', 145, 0.7, 12.5, 10, 60],
+  ['avocat', 'Avocat', 'avocado', 'veggies', 160, 2, 2, 15, 80],
+  ['chocolat', 'Chocolat noir 70 %', 'dark chocolate', 'others', 580, 33, 8, 43, 20],
+  ['carottes', 'Carottes râpées', 'grated carrots', 'veggies', 36, 7, 0.8, 0.2, 120],
+  ['patate', 'Patate douce rôtie', 'sweet potato', 'veggies', 90, 20, 2, 0.1, 200],
+  ['tofu', 'Tofu ferme', 'tofu', 'protein', 145, 2, 15, 9, 120],
+  ['pates', 'Pâtes complètes cuites', 'pasta wholewheat', 'grains', 150, 28, 6, 1, 180],
+  ['jambon', 'Jambon blanc', 'ham', 'protein', 115, 0.5, 21, 3, 40],
+  ['tomates', 'Tomates cerises', 'cherry tomatoes', 'veggies', 20, 3, 0.9, 0.2, 100],
+  ['clementine', 'Clémentine', 'clementine mandarin', 'fruits', 47, 10, 0.8, 0.2, 70],
+  ['chevre', 'Chèvre frais', 'goat cheese', 'dairy', 200, 2.5, 12, 16, 40],
+  ['quinoa', 'Quinoa cuit', 'quinoa', 'grains', 120, 21, 4.4, 1.9, 150]
+].map(([id, name, alias, cat, k, c, p, f, portion]) => ({ id, name, alias, cat, k, c, p, f, portion, type: 'food', src: 'CIQUAL' }));
+const RECIPES = [
+  ['r-bowl', 'Bol yaourt grec, amandes & miel', 'greek yogurt bowl honey', 'dairy', 142, 11, 9, 7, 220],
+  ['r-dahl', 'Dahl de lentilles corail', 'dal dhal lentil curry', 'protein', 125, 16, 6, 4, 350],
+  ['r-nicoise', 'Salade niçoise', 'nicoise salad tuna', 'veggies', 105, 6, 8, 6, 380],
+  ['r-poulet', 'Poulet rôti & patates douces', 'chicken sweet potato traybake', 'protein', 135, 10, 12, 5, 420],
+  ['r-oats', 'Overnight oats banane', 'overnight oats banana', 'grains', 150, 22, 6, 4, 280],
+  ['r-quiche', 'Quiche poireaux & chèvre', 'leek quiche', 'others', 240, 17, 9, 15, 180],
+  ['r-ratatouille', 'Ratatouille', 'ratatouille vegetables', 'veggies', 60, 7, 1.5, 3, 250],
+  ['r-soupe', 'Velouté de potimarron', 'pumpkin soup squash', 'veggies', 52, 7, 1.2, 2, 300]
+].map(([id, name, alias, cat, k, c, p, f, portion]) => ({ id, name, alias, cat, k, c, p, f, portion, type: 'recipe', src: 'Recipe' }));
+const ITEMS = FOODS.concat(RECIPES);
+const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+ITEMS.forEach(i => { i.key = fold(i.name + ' ' + i.alias); i.nameKey = fold(i.name); });
+
+const MEALS = [
+  { id: 'breakfast', name: 'Breakfast', time: '07:45' },
+  { id: 'lunch', name: 'Lunch', time: '12:30' },
+  { id: 'snacks', name: 'Snacks', time: '16:00' },
+  { id: 'dinner', name: 'Dinner', time: '19:30' }
+];
+const MEAL = Object.fromEntries(MEALS.map(m => [m.id, m]));
+const slotNow = () => NOW_MIN < 630 ? 'breakfast' : NOW_MIN < 900 ? 'lunch' : NOW_MIN < 1080 ? 'snacks' : 'dinner';
+const defaultMeal = () => slotNow();
+const EMPTY_COPY = {
+  breakfast: ['No breakfast logged', 'Skyr, oats and fruit is your usual. Add it, or repeat yesterday’s.'],
+  lunch: ['No lunch logged', 'Add what you ate, or copy yesterday’s lunch.'],
+  snacks: ['No snacks yet', 'An apple or a skyr keeps you going until dinner.'],
+  dinner: ['Nothing for dinner yet', 'No recipe planned tonight. Add one, or copy yesterday’s.']
+};
+
+const TPL = {
+  breakfast: [[['r-oats', 280], ['cafe', 150]], [['pain', 60], ['beurre', 10], ['confiture', 20], ['lait', 200]], [['skyr', 150], ['avoine', 50], ['myrtilles', 80], ['lait', 200]], [['oeuf', 120], ['pain', 60], ['clementine', 140]]],
+  lunch: [[['r-nicoise', 380], ['baguette', 60]], [['r-dahl', 350], ['riz', 120]], [['poulet', 140], ['lentilles', 200], ['pain', 60], ['comte', 30]], [['r-quiche', 180], ['carottes', 120], ['pomme', 150]]],
+  snacks: [[['amandes', 30], ['pomme', 150]], [['grec', 170], ['banane', 120]], [['chocolat', 20], ['clementine', 70]], []],
+  dinner: [[['saumon', 140], ['riz', 160], ['haricots', 150], ['huile', 10]], [['r-poulet', 420]], [['r-soupe', 300], ['tofu', 120], ['quinoa', 150]], [['pates', 180], ['r-ratatouille', 250], ['chevre', 40]]]
+};
+const OFFS = { breakfast: 0, lunch: 1, snacks: 2, dinner: 3 };
+const EXTRA = { '2026-10-21': [['snacks', 'r-quiche', 180], ['snacks', 'chocolat', 30]] };
+
+let uid = 1;
+const mk = (food, g, meal, status, plan) => ({ id: 'e' + (uid++), food, g, meal, status, plan });
+
+function todaySample() {
+  return [
+    mk('skyr', 150, 'breakfast', 'eaten', true), mk('avoine', 50, 'breakfast', 'eaten', true),
+    mk('myrtilles', 80, 'breakfast', 'eaten', true), mk('lait', 200, 'breakfast', 'eaten', false),
+    mk('poulet', 140, 'lunch', 'eaten', true), mk('lentilles', 200, 'lunch', 'eaten', true),
+    mk('pain', 60, 'lunch', 'eaten', false), mk('comte', 30, 'lunch', 'eaten', false), mk('pomme', 150, 'lunch', 'eaten', false),
+    mk('saumon', 140, 'dinner', 'planned', true), mk('riz', 160, 'dinner', 'planned', true),
+    mk('haricots', 150, 'dinner', 'planned', true), mk('huile', 10, 'dinner', 'planned', true)
+  ];
+}
+function genDay(iso) {
+  if (iso === TODAY) return todaySample();
+  const n = dayNum(iso), future = iso > TODAY, list = [];
+  for (const m of MEALS) {
+    for (const [food, g0] of TPL[m.id][(n + OFFS[m.id]) % 4]) {
+      const g = g0 > 20 ? Math.round(g0 * 1.15 / 5) * 5 : g0;
+      list.push(mk(food, g, m.id, future ? 'planned' : 'eaten', m.id !== 'snacks'));
+    }
+  }
+  for (const [meal, food, g] of (EXTRA[iso] || [])) list.push(mk(food, g, meal, future ? 'planned' : 'eaten', false));
+  return list;
+}
+
+/* ---------- state ---------- */
+const state = { date: TODAY, days: {}, confirmId: null, focusMeal: null };
+const fresh = new Set(), justEaten = new Set();
+const getDay = iso => (state.days[iso] || (state.days[iso] = genDay(iso)));
+const findEntry = id => getDay(state.date).find(e => e.id === id);
+const zero = () => ({ k: 0, c: 0, p: 0, f: 0 });
+const addTo = (a, b) => { a.k += b.k; a.c += b.c; a.p += b.p; a.f += b.f; return a; };
+const sum = (a, b) => addTo(addTo(zero(), a), b);
+const nutr = (foodId, g) => { const f = BY_ID[foodId], r = g / 100; return { k: f.k * r, c: f.c * r, p: f.p * r, f: f.f * r }; };
+const entryN = e => nutr(e.food, e.g);
+function totals(iso) {
+  const r = { eaten: zero(), planned: zero(), meals: {}, count: 0 };
+  MEALS.forEach(m => { r.meals[m.id] = { eaten: zero(), planned: zero(), n: 0, nPlanned: 0 }; });
+  for (const e of getDay(iso)) {
+    const n = entryN(e), b = e.status === 'planned' ? 'planned' : 'eaten', mt = r.meals[e.meal];
+    addTo(r[b], n); addTo(mt[b], n); mt.n++; r.count++;
+    if (b === 'planned') mt.nPlanned++;
+  }
+  return r;
+}
+const snapshot = iso => ({ iso, data: JSON.parse(JSON.stringify(getDay(iso))) });
+function nextMeal(iso) {
+  if (iso !== TODAY) return null;
+  const list = getDay(iso), order = MEALS.map(m => m.id), start = order.indexOf(slotNow());
+  for (let i = start; i < order.length; i++) if (list.some(e => e.meal === order[i] && e.status === 'planned')) return order[i];
+  return null;
+}
+
+/* ---------- motion helpers ---------- */
+function tween(el, to, format = fmt, dur = 900) {
+  if (!el) return;
+  const from = typeof el._v === 'number' ? el._v : 0;
+  el._v = to;
+  cancelAnimationFrame(el._raf || 0);
+  if (reduced() || Math.abs(from - to) < 0.5) { el.textContent = format(to); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
+    el.textContent = format(from + (to - from) * e);
+    if (t < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function arc(el, startPct, lenPct) {
+  const r = Number(el.getAttribute('r')), C = 2 * Math.PI * r;
+  const len = Math.max(0, lenPct) * C / 100;
+  el.style.strokeDasharray = `${len} ${C}`;
+  el.style.strokeDashoffset = `${-Math.max(0, startPct) * C / 100}`;
+}
+function animateIn(el) {
+  if (reduced()) return;
+  el.animate([{ opacity: 0, transform: 'translateY(10px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.16,1,.3,1)' });
+}
+
+/* ---------- small templates ---------- */
+const icon = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const thumb = (f, size = '') => `<span class="thumb ${size}" data-cat="${f.cat}" aria-hidden="true">${icon(f.type === 'recipe' ? 'c-recipe' : 'c-' + f.cat)}</span>`;
+function hl(name, term) {
+  if (!term) return esc(name);
+  let norm = '';
+  const map = [];
+  for (let i = 0; i < name.length; i++) { const k = fold(name[i]); for (const ch of k) { norm += ch; map.push(i); } }
+  const at = norm.indexOf(term);
+  if (at < 0) return esc(name);
+  const s = map[at], e = map[at + term.length - 1] + 1;
+  return esc(name.slice(0, s)) + '<mark>' + esc(name.slice(s, e)) + '</mark>' + esc(name.slice(e));
+}
+function searchItems(q, filter = 'all') {
+  const terms = q.split(/\s+/).filter(Boolean);
+  return ITEMS
+    .filter(i => filter === 'all' || i.type === filter)
+    .filter(i => terms.every(t => i.key.includes(t)))
+    .map(i => ({ i, s: i.nameKey.startsWith(terms[0] || '') ? 0 : i.nameKey.split(/[\s'’-]+/).some(w => w.startsWith(terms[0] || '')) ? 1 : i.nameKey.includes(terms[0] || '') ? 2 : 3 }))
+    .sort((a, b) => a.s - b.s || a.i.name.localeCompare(b.i.name, 'fr'))
+    .map(x => x.i);
+}
+function recentFoods() {
+  const seen = new Set(), out = [];
+  for (let d = 0; d < 4; d++) for (const e of getDay(addDays(state.date, -d))) if (!seen.has(e.food)) { seen.add(e.food); out.push(BY_ID[e.food]); }
+  return out;
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const orbitEl = $('#orbit');
+function renderAll(opts = {}) {
+  renderTopbar();
+  renderHero(opts);
+  renderDiary(opts);
+  renderAside();
+}
+
+/* ---------- top bar + week strip ---------- */
+function dayValue(iso) {
+  const t = totals(iso);
+  return { t, v: iso > TODAY ? t.planned.k : t.eaten.k, plan: t.planned.k };
+}
+function renderTopbar() {
+  const iso = state.date;
+  $('#date-rel').textContent = relLabel(iso);
+  $('#date-full').textContent = fmtDate(iso);
+  $('#go-today').hidden = iso === TODAY;
+  const strip = $('#week-strip'), mon = mondayOf(iso);
+  if (strip.dataset.week !== mon) {
+    strip.dataset.week = mon;
+    strip.innerHTML = Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(mon, i);
+      return `<li><button type="button" class="day" data-date="${d}" id="day-${d}">
+        <span class="day__dow" aria-hidden="true">${DOW[i].slice(0, 1)}</span>
+        <span class="day__ring" aria-hidden="true"><svg viewBox="0 0 30 30"><circle class="day__trk" cx="15" cy="15" r="12"/><circle class="day__arc" cx="15" cy="15" r="12"/></svg><span class="day__num">${toDate(d).getUTCDate()}</span></span>
+      </button></li>`;
+    }).join('');
+  }
+  $$('.day', strip).forEach(b => {
+    const d = b.dataset.date, { v } = dayValue(d), ratio = v / GOAL.k, future = d > TODAY;
+    b.classList.toggle('is-selected', d === iso);
+    b.classList.toggle('is-today', d === TODAY);
+    b.classList.toggle('is-future', future);
+    b.classList.toggle('is-over', ratio > 1.0001 && !future);
+    if (d === TODAY) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current');
+    b.setAttribute('aria-pressed', d === iso ? 'true' : 'false');
+    b.setAttribute('aria-label', `${DOW_LONG[dow(d)]} ${fmtShort(d).split(' ').slice(1).join(' ')}: ${fmt(v)} of ${fmt(GOAL.k)} kcal ${future ? 'planned' : 'eaten'}`);
+    arc($('.day__arc', b), 0, Math.min(ratio, 1) * 100);
+  });
+  const sel = $('.day.is-selected', strip);
+  if (sel && strip.scrollWidth > strip.clientWidth) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+/* ---------- hero ---------- */
+function renderHero(opts = {}) {
+  const iso = state.date, t = totals(iso), E = t.eaten, P = t.planned, proj = sum(E, P);
+  const past = iso < TODAY, future = iso > TODAY;
+  const scale = Math.max(GOAL.k, E.k);
+  const over = E.k > GOAL.k;
+  orbitEl.classList.toggle('is-over', over);
+  let start = 0;
+  MEALS.forEach(m => {
+    const el = $(`.o-seg[data-meal="${m.id}"]`, orbitEl);
+    const len = t.meals[m.id].eaten.k / scale * 100;
+    arc(el, start, len > 0.8 ? len - 0.6 : 0);
+    start += len;
+  });
+  const planLen = Math.min(P.k / scale * 100, 100 - start);
+  const planEl = $('#o-plan-k');
+  planEl.setAttribute('stroke', proj.k > GOAL.k * 1.0001 && !over ? 'url(#hatch-o)' : 'url(#hatch-k)');
+  arc(planEl, start, planLen > 0.5 ? planLen : 0);
+  const comet = $('#comet');
+  comet.style.transform = `rotate(${Math.min(start, 100) * 3.6}deg)`;
+  comet.style.opacity = start > 0.5 ? 1 : 0;
+
+  for (const m of ['c', 'p', 'f']) {
+    const pe = Math.min(E[m] / GOAL[m] * 100, 100), pp = Math.min(P[m] / GOAL[m] * 100, 100 - pe);
+    arc($('#o-arc-' + m), 0, pe);
+    arc($('#o-plan-' + m), pe, pp > 0.3 ? pp : 0);
+    $('#mfill-' + m).style.width = pe + '%';
+    const pl = $('#mplan-' + m);
+    pl.style.left = pe + '%'; pl.style.width = pp + '%';
+    const shown = future ? P[m] : E[m];
+    tween($('#mval-' + m), shown);
+    $('#mpct-' + m).textContent = pct(shown / GOAL[m]);
+    const left = $('#mleft-' + m);
+    const isOver = !future && E[m] > GOAL[m];
+    left.classList.toggle('is-over', isOver);
+    if (future) left.textContent = `${fmtG(P[m])} g planned`;
+    else if (isOver) left.textContent = `+${fmt(E[m] - GOAL[m])} g over ▲`;
+    else left.textContent = `${fmt(GOAL[m] - E[m])} g left` + (P[m] > 0.5 ? ` · ${fmt(P[m])} planned` : '');
+  }
+
+  tween($('#kpi-eaten'), E.k);
+  tween($('#kpi-planned'), P.k);
+  tween($('#kpi-proj'), proj.k);
+  $('#kpi-goal').textContent = fmt(GOAL.k);
+
+  const plannedMeals = MEALS.filter(m => t.meals[m.id].nPlanned).map(m => m.name.toLowerCase());
+  const plannedLabel = plannedMeals.join(' and ');
+  let title;
+  if (future) title = `Planned: ${fmt(P.k)} kcal, ${pct(P.k / GOAL.k)} of your goal`;
+  else if (past) title = over ? `Closed ${fmt(E.k - GOAL.k)} kcal over goal` : `Closed at ${fmt(E.k)} kcal, ${pct(E.k / GOAL.k)} of goal`;
+  else if (over) title = `${fmt(E.k - GOAL.k)} kcal over your goal`;
+  else if (E.k === 0) title = 'Nothing logged yet today';
+  else if (P.k > 0) title = `On pace for ${fmt(proj.k)} kcal with ${plannedLabel} as planned`;
+  else title = `${pct(E.k / GOAL.k)} of today’s goal so far`;
+  $('#hero-title').textContent = title;
+  $('#orbit-desc').textContent = `${title}. Eaten ${fmt(E.k)} kcal, planned ${fmt(P.k)} kcal, goal ${fmt(GOAL.k)} kcal. Carbs ${fmt(E.c)} of ${GOAL.c} g, protein ${fmt(E.p)} of ${GOAL.p} g, fat ${fmt(E.f)} of ${GOAL.f} g.`;
+
+  renderCenter(t);
+  renderInsight(t);
+  if (opts.pulse && !reduced()) { orbitEl.classList.remove('pulse'); void orbitEl.offsetWidth; orbitEl.classList.add('pulse'); }
+}
+function renderCenter(t = totals(state.date)) {
+  const iso = state.date, E = t.eaten, P = t.planned, fm = state.focusMeal;
+  const lbl = $('#orbit-label'), val = $('#orbit-value'), sub = $('#orbit-sub');
+  $$('.o-seg', orbitEl).forEach(s => s.classList.toggle('is-focus', s.dataset.meal === fm));
+  orbitEl.classList.toggle('is-focus', !!fm);
+  if (fm) {
+    const mt = t.meals[fm], k = mt.eaten.k + mt.planned.k;
+    lbl.textContent = MEAL[fm].name;
+    tween(val, k, fmt, 400);
+    sub.textContent = `kcal · ${pct(k / GOAL.k)} of goal`;
+    return;
+  }
+  if (iso > TODAY) { lbl.textContent = 'Planned'; tween(val, P.k); sub.textContent = `of ${fmt(GOAL.k)} kcal`; return; }
+  if (E.k > GOAL.k) { lbl.textContent = 'Over goal'; tween(val, E.k - GOAL.k, v => '+' + fmt(v)); sub.textContent = 'kcal over ▲'; return; }
+  if (iso < TODAY) { lbl.textContent = 'Eaten'; tween(val, E.k); sub.textContent = `of ${fmt(GOAL.k)} kcal`; return; }
+  lbl.textContent = 'Left';
+  tween(val, GOAL.k - E.k);
+  sub.textContent = `of ${fmt(GOAL.k)} kcal`;
+}
+
+/* ---------- smart insight ---------- */
+const SUGGEST = { p: ['skyr', 'fblanc', 'grec', 'r-bowl', 'oeuf'], c: ['banane', 'pomme', 'clementine', 'r-oats', 'pain'], f: ['amandes', 'comte', 'avocat', 'chocolat'] };
+let insightRun = null;
+function computeInsight(t) {
+  const iso = state.date, E = t.eaten, P = t.planned, proj = sum(E, P);
+  if (iso < TODAY) return { html: `Closed at <b>${fmt(E.k)} kcal</b> (${pct(E.k / GOAL.k)} of goal). Protein reached <b>${pct(E.p / GOAL.p)}</b>, carbs ${pct(E.c / GOAL.c)}, fat ${pct(E.f / GOAL.f)}.` };
+  if (iso > TODAY) return { html: `This day comes from your meal plan: <b>${fmt(P.k)} kcal</b>, protein ${fmt(P.p)} of ${GOAL.p} g. You can mark meals eaten on the day.` };
+  const slot = defaultMeal();
+  const plannedMeals = MEALS.filter(m => t.meals[m.id].nPlanned).map(m => m.name.toLowerCase());
+  const after = plannedMeals.length ? `after ${plannedMeals.join(' and ')}` : 'today';
+  if (proj.k > GOAL.k * 1.03) {
+    const over = proj.k - GOAL.k;
+    const big = getDay(iso).filter(e => e.status === 'planned').map(e => ({ e, k: entryN(e).k })).sort((a, b) => b.k - a.k)[0];
+    if (big) {
+      const f = BY_ID[big.e.food], per = f.k / 100;
+      const ng = Math.max(0, Math.floor((big.e.g - over / per) / 10) * 10);
+      const save = (big.e.g - ng) * per;
+      return {
+        html: `${plannedMeals.length ? cap(plannedMeals.join(' and ')) + ' as planned puts' : 'This puts'} you <b>${fmt(over)} kcal</b> over. ${esc(f.name)} ${fmt(big.e.g)} g → <b>${fmt(ng)} g</b> saves ${fmt(save)} kcal.`,
+        label: ng > 0 ? `Use ${fmt(ng)} g` : 'Remove it',
+        run: () => ng > 0 ? updateEntry(big.e.id, ng, big.e.meal) : askDelete(big.e.id)
+      };
+    }
+    return { html: `<b>${fmt(E.k - GOAL.k)} kcal</b> over today. Nothing to fix now: tomorrow’s plan stays as it is.` };
+  }
+  const gaps = ['p', 'c', 'f'].map(m => ({ m, gap: GOAL[m] - proj[m], rel: (GOAL[m] - proj[m]) / GOAL[m] }));
+  const pick = gaps.find(g => g.m === 'p' && g.gap >= 10) || gaps.filter(g => g.rel > 0.08).sort((a, b) => b.rel - a.rel)[0];
+  if (!pick) return { html: `Right on plan: ${after} you land within a few % of every goal. <b>Nothing to add.</b>` };
+  const kGap = Math.max(GOAL.k - proj.k, 0);
+  if (kGap < 60) return { html: `Calories land on target ${after}. ${cap(MACRO_NAME[pick.m])} ${pick.m === 'c' ? 'end' : 'ends'} <b>${fmt(pick.gap)} g</b> under goal: fine for one day, nothing to add.` };
+  const cand = SUGGEST[pick.m].map(id => BY_ID[id]).sort((a, b) => b[pick.m] / b.k - a[pick.m] / a.k)[0];
+  const per = cand[pick.m] / 100;
+  let g = clamp(Math.ceil(pick.gap / per / 10) * 10, 30, 250);
+  if (cand.k * g / 100 > kGap + 60) g = Math.max(30, Math.floor((kGap + 60) / (cand.k / 100) / 10) * 10);
+  const brings = per * g, kcal = cand.k * g / 100;
+  return {
+    html: brings >= pick.gap * 0.8
+      ? `<b>${fmt(pick.gap)} g ${MACRO_NAME[pick.m]}</b> still open ${after}. ${esc(cand.name)} ${fmt(g)} g would close it for ${fmt(kcal)} kcal.`
+      : `<b>${fmt(pick.gap)} g ${MACRO_NAME[pick.m]}</b> still open ${after}, with ${fmt(kGap)} kcal of room. ${esc(cand.name)} ${fmt(g)} g fits: +${fmt(brings)} g for ${fmt(kcal)} kcal.`,
+    label: `Add to ${MEAL[slot].name}`,
+    run: () => addEntry(iso, cand.id, g, slot)
+  };
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function renderInsight(t) {
+  const ins = computeInsight(t), txt = $('#insight-text'), btn = $('#insight-action');
+  if (txt.innerHTML !== ins.html) {
+    txt.innerHTML = ins.html;
+    txt.classList.remove('is-fresh'); void txt.offsetWidth; txt.classList.add('is-fresh');
+  }
+  insightRun = ins.run || null;
+  btn.hidden = !ins.run;
+  if (ins.label) btn.textContent = ins.label;
+}
+
+/* ---------- diary ---------- */
+const mealsEl = $('#meals');
+function captureRects() {
+  const r = new Map();
+  $$('.entry[data-id]', mealsEl).forEach(el => r.set(el.dataset.id, el.getBoundingClientRect()));
+  return r;
+}
+function playFlip(rects) {
+  if (reduced()) return;
+  $$('.entry[data-id]', mealsEl).forEach(el => {
+    const old = rects.get(el.dataset.id);
+    if (!old) return;
+    const now = el.getBoundingClientRect(), dx = old.left - now.left, dy = old.top - now.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+  });
+}
+function focusKey(k) {
+  const el = k && mealsEl.querySelector(`[data-fk="${CSS.escape(k)}"]`);
+  if (el) { el.focus({ preventScroll: false }); return true; }
+  return false;
+}
+const act = (a, id, ic, label, name, extra = '') => `<button type="button" class="act ${a === 'del' ? 'act--danger' : ''}" data-act="${a}" data-id="${id}" data-fk="${a}:${id}" aria-label="${esc(label + ' ' + name)}" title="${esc(label)}" ${extra}>${icon(ic)}</button>`;
+function rowHTML(e, iso, isNextMeal) {
+  const f = BY_ID[e.food], n = entryN(e), planned = e.status === 'planned', future = iso > TODAY, M = MEAL[e.meal];
+  if (state.confirmId === e.id) {
+    return `<li class="entry is-confirming" data-id="${e.id}"><div class="entry__confirm" role="group" aria-label="Confirm removal">${icon('i-trash')}<span>Remove <b>${esc(f.name)}</b> · ${fmt(e.g)} g from ${M.name}?</span>
+      <button type="button" class="btn btn--sm btn--ghost" data-act="del-cancel" data-id="${e.id}" data-fk="del-cancel:${e.id}">Cancel</button>
+      <button type="button" class="btn btn--sm btn--danger" data-act="del-yes" data-id="${e.id}" data-fk="del-yes:${e.id}">Remove</button></div></li>`;
+  }
+  const cls = ['entry', planned && 'is-planned', planned && isNextMeal && 'is-next', fresh.has(e.id) && 'is-new', justEaten.has(e.id) && 'is-eaten-now'].filter(Boolean).join(' ');
+  const label = `${f.name}, ${fmt(e.g)} g, ${fmt(n.k)} kcal${planned ? ', planned' : ''}. Edit`;
+  const tag = planned ? '<span class="pill pill--planned">Planned</span>' : (e.plan ? `<span class="plan-ic" title="From your meal plan">${icon('i-calendar')}<span class="sr-only">From your meal plan.</span></span>` : '');
+  return `<li class="${cls}" data-id="${e.id}" draggable="true">
+    <div class="entry__tray"><button type="button" tabindex="-1" class="tray__btn" data-act="edit" data-id="${e.id}">${icon('i-edit')}Edit</button><button type="button" tabindex="-1" class="tray__btn tray__btn--danger" data-act="del" data-id="${e.id}">${icon('i-trash')}Delete</button></div>
+    <div class="entry__row">
+      <span class="entry__grip" aria-hidden="true" title="Drag to another meal">${icon('i-grip')}</span>
+      <div class="entry__cell"><button type="button" class="entry__main" data-act="edit" data-id="${e.id}" data-fk="edit:${e.id}" aria-label="${esc(label)}">
+        ${thumb(f)}
+        <span class="entry__text"><span class="entry__name">${esc(f.name)}</span>
+          <span class="entry__meta">${tag}<span class="entry__qtyi">${fmt(e.g)} g · </span><span class="mm mm--c">${fmtG(n.c)}</span><span class="mm mm--p">${fmtG(n.p)}</span><span class="mm mm--f">${fmtG(n.f)} g</span></span></span>
+        <span class="entry__qty">${fmt(e.g)} g</span>
+        <span class="entry__kcal"><b>${fmt(n.k)}</b><span>kcal</span></span>
+      </button>
+      <div class="entry__acts">
+        ${(e.plan && !planned) ? act('untick', e.id, 'i-undo', 'Back to planned', f.name) : ''}
+        ${act('edit', e.id, 'i-edit', 'Edit', f.name)}${act('dup', e.id, 'i-copy', 'Duplicate', f.name)}${act('move', e.id, 'i-move', 'Move to meal', f.name, 'aria-haspopup="menu"')}${act('del', e.id, 'i-trash', 'Delete', f.name)}
+      </div></div>
+      ${planned ? `<button type="button" class="mark-btn" data-act="eat" data-id="${e.id}" data-fk="eat:${e.id}" aria-label="Mark ${esc(f.name)} eaten" ${future ? 'disabled title="You can mark it eaten on the day"' : 'title="Mark eaten"'}><span class="tick">${icon('i-check')}</span>Mark eaten</button>` : ''}
+    </div></li>`;
+}
+function mealHTML(m, list, mt, isNext, i) {
+  const iso = state.date, future = iso > TODAY, yIso = addDays(iso, -1);
+  const tot = sum(mt.eaten, mt.planned), en = tot.c * 4 + tot.p * 4 + tot.f * 9;
+  const split = en > 0
+    ? `<span class="split" aria-hidden="true" title="Energy from carbs, protein and fat"><i class="split__c" style="flex-basis:${(tot.c * 4 / en * 100).toFixed(1)}%"></i><i class="split__p" style="flex-basis:${(tot.p * 4 / en * 100).toFixed(1)}%"></i><i class="split__f" style="flex-basis:${(tot.f * 9 / en * 100).toFixed(1)}%"></i></span>`
+    : '<span class="split is-empty" aria-hidden="true"></span>';
+  const bits = [list.length ? `${list.length} item${list.length > 1 ? 's' : ''}` : 'Nothing yet'];
+  if (mt.nPlanned && !future && mt.nPlanned < list.length) bits.push(`${mt.nPlanned} planned`);
+  bits.push(m.time);
+  const shownK = future ? mt.planned.k : mt.eaten.k;
+  const kcal = `<div class="meal__kcal"><b>${fmt(shownK)}</b><span>kcal</span>${(!future && mt.planned.k > 0.5) ? `<small>+${fmt(mt.planned.k)} planned</small>` : ''}</div>`;
+  let body;
+  if (list.length) {
+    body = `<ul class="entries" role="list">${list.map(e => rowHTML(e, iso, isNext)).join('')}</ul>`;
+  } else {
+    const y = getDay(yIso).filter(e => e.meal === m.id), yk = y.reduce((s, e) => s + entryN(e).k, 0);
+    const [t1, t2] = EMPTY_COPY[m.id];
+    body = `<div class="empty">
+      <svg class="empty__art ic" viewBox="0 0 76 64" aria-hidden="true"><ellipse class="a" cx="38" cy="40" rx="30" ry="20"/><path class="b" d="M10 34h56a28 22 0 0 1-56 0z"/><path d="M30 24c0-4 3-4.5 3-8.5M42 24c0-4 3-4.5 3-8.5M28 60h20"/></svg>
+      <div><p class="empty__title">${t1}</p><p class="empty__text">${t2}</p>
+      <div class="empty__acts"><button type="button" class="btn btn--soft btn--sm" data-act="add-to" data-meal="${m.id}" data-fk="empty-add:${m.id}">${icon('i-plus')}Add to ${m.name.toLowerCase()}</button>
+      ${y.length ? `<button type="button" class="btn btn--ghost btn--sm" data-act="copy-yest" data-meal="${m.id}" data-fk="copy-yest:${m.id}">${icon('i-repeat')}Copy ${relLabel(yIso) === 'Yesterday' ? 'yesterday’s' : DOW[dow(yIso)] + '’s'} · ${y.length} items, ${fmt(yk)} kcal</button>` : ''}</div></div></div>`;
+  }
+  const foot = (!future && mt.nPlanned > 1) ? `<div class="meal__foot"><button type="button" class="link-btn" data-act="eat-all" data-meal="${m.id}" data-fk="eat-all:${m.id}">${icon('i-check')}Mark all ${mt.nPlanned} eaten</button></div>` : '';
+  return `<section class="meal meal--${m.id}" data-meal="${m.id}" style="--i:${i}" aria-labelledby="meal-${m.id}-t">
+    <header class="meal__head">
+      <span class="meal__icon" aria-hidden="true">${icon('i-' + m.id)}</span>
+      <div class="meal__title"><h3 id="meal-${m.id}-t">${m.name}${isNext ? ' <span class="pill pill--next">Next meal</span>' : ''}</h3><p>${bits.join(' · ')}</p></div>
+      ${split}${kcal}
+      <button type="button" class="icon-btn" data-act="add-to" data-meal="${m.id}" data-fk="add-to:${m.id}" aria-label="Add food to ${m.name}" title="Add to ${m.name}">${icon('i-plus')}</button>
+      <button type="button" class="icon-btn" data-act="meal-menu" data-meal="${m.id}" data-fk="meal-menu:${m.id}" aria-label="More actions for ${m.name}" aria-haspopup="menu" aria-expanded="false">${icon('i-more')}</button>
+    </header>${body}${foot}</section>`;
+}
+function renderDiary(opts = {}) {
+  const iso = state.date, t = totals(iso), list = getDay(iso), next = nextMeal(iso);
+  const active = document.activeElement;
+  const fk = mealsEl.contains(active) ? active.closest('[data-fk]')?.dataset.fk : null;
+  const rects = opts.flip ? captureRects() : null;
+  mealsEl.innerHTML = MEALS.map((m, i) => mealHTML(m, list.filter(e => e.meal === m.id), t.meals[m.id], next === m.id, i)).join('');
+  fresh.clear(); justEaten.clear();
+  if (rects) playFlip(rects);
+  if (fk) focusKey(fk);
+  if (opts.dayChange && !reduced()) mealsEl.animate([{ opacity: 0, transform: `translateX(${opts.dayChange * 18}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' });
+  const bits = [`${t.count} entr${t.count === 1 ? 'y' : 'ies'}`];
+  if (iso <= TODAY) bits.push(`${fmt(t.eaten.k)} kcal eaten`);
+  if (t.planned.k > 0.5) bits.push(`${fmt(t.planned.k)} kcal planned`);
+  $('#diary-sub').textContent = bits.join(' · ');
+}
+
+/* ---------- aside: week trend + quick add ---------- */
+function renderAside() {
+  const iso = state.date, mon = mondayOf(iso), trend = $('#trend');
+  const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+  const vals = days.map(d => { const t = totals(d); return { d, e: d > TODAY ? 0 : t.eaten.k, p: d < TODAY ? 0 : t.planned.k }; });
+  const max = Math.max(GOAL.k * 1.2, ...vals.map(v => (v.e + v.p) * 1.15));
+  if (trend.dataset.week !== mon) {
+    trend.dataset.week = mon;
+    trend.innerHTML = `<div class="trend__goal" id="trend-goal"><span>${fmt(GOAL.k)}</span></div>` + days.map((d, i) => `
+      <button type="button" class="tcol" data-date="${d}" id="tcol-${d}">
+        <span class="tcol__track"><span class="tcol__val num"></span><span class="tcol__plan" style="height:0"></span><span class="tcol__eaten" style="height:0"></span></span>
+        <span class="tcol__lbl">${DOW[i].slice(0, 1)}</span>
+      </button>`).join('');
+  }
+  const trackH = trend.clientHeight - 6 - 11 - 4;
+  $('#trend-goal').style.bottom = (GOAL.k / max * trackH + 11 + 6 + 4) + 'px';
+  vals.forEach(v => {
+    const b = $(`.tcol[data-date="${v.d}"]`, trend), tot = v.e + v.p;
+    b.classList.toggle('is-selected', v.d === iso);
+    b.classList.toggle('is-today', v.d === TODAY);
+    b.classList.toggle('is-over', v.e > GOAL.k);
+    $('.tcol__eaten', b).style.height = (v.e / max * trackH) + 'px';
+    $('.tcol__plan', b).style.height = (v.p / max * trackH) + 'px';
+    $('.tcol__plan', b).style.display = v.p > 0 ? '' : 'none';
+    $('.tcol__eaten', b).style.display = v.e > 0 ? '' : 'none';
+    $('.tcol__val', b).textContent = tot ? fmt(tot) + (v.e > GOAL.k ? ' ▲' : '') : '';
+    b.setAttribute('aria-label', `${fmtShort(v.d)}: ${v.e ? fmt(v.e) + ' kcal eaten' : ''}${v.e && v.p ? ', ' : ''}${v.p ? fmt(v.p) + ' kcal planned' : ''}${!tot ? 'nothing logged' : ''}${v.e > GOAL.k ? ', over goal' : ''}`);
+    b.setAttribute('aria-pressed', v.d === iso ? 'true' : 'false');
+  });
+  const pastVals = vals.filter(v => v.d <= TODAY && v.d < TODAY);
+  const avg = pastVals.length ? pastVals.reduce((s, v) => s + v.e, 0) / pastVals.length : 0;
+  const onTarget = pastVals.filter(v => Math.abs(v.e - GOAL.k) / GOAL.k <= 0.1).length;
+  $('#trend-sub').textContent = pastVals.length ? `Avg ${fmt(avg)} kcal/day · ${onTarget}/${pastVals.length} on target` : 'Planned week';
+
+  const yIso = addDays(iso, -1), slot = defaultMeal(), yName = relLabel(yIso) === 'Yesterday' ? 'yesterday’s' : DOW[dow(yIso)] + '’s';
+  $('#quick-sub').textContent = `to ${MEAL[slot].name}`;
+  const qa = (meal, verb) => {
+    const y = getDay(yIso).filter(e => e.meal === meal), k = y.reduce((s, e) => s + entryN(e).k, 0);
+    const names = y.map(e => BY_ID[e.food].name).join(', ');
+    return `<button type="button" class="qa" data-qa="${meal}" id="qa-${meal}" ${y.length ? '' : 'disabled'}>
+      <span class="qa__stack">${y.slice(0, 3).map(e => thumb(BY_ID[e.food], 'thumb--sm')).join('') || `<span class="thumb thumb--sm">${icon('i-repeat')}</span>`}</span>
+      <span class="qa__body"><span class="qa__t">${verb} ${yName} ${meal}</span><span class="qa__s">${y.length ? `${esc(names)} · ${fmt(k)} kcal` : 'Nothing logged'}</span></span>${icon('i-arrow')}</button>`;
+  };
+  const QUICK = [['skyr', 150], ['pomme', 150], ['amandes', 30], ['banane', 120], ['comte', 30], ['r-bowl', 220]];
+  $('#quick').innerHTML = qa('breakfast', 'Repeat') + qa('lunch', 'Copy') +
+    `<p class="sublbl">Frequent</p><div class="chips">${QUICK.map(([id, g]) => { const f = BY_ID[id]; return `<button type="button" class="chip" data-quick="${id}" data-g="${g}" id="quick-${id}" title="Add ${esc(f.name)} ${g} g to ${MEAL[slot].name}">${thumb(f, 'thumb--xs')}${esc(f.name.split(/[ ,]/)[0])} <small>${g} g</small></button>`; }).join('')}</div>`;
+}
+
+/* =====================================================================
+   ACTIONS (every change: snapshot → mutate → render → toast with Undo)
+   ===================================================================== */
+function commit(iso, mutate, msg, o = {}) {
+  const snap = snapshot(iso);
+  mutate(getDay(iso));
+  state.confirmId = null;
+  renderAll({ flip: true, pulse: true });
+  toast(msg, { undo: snap, icon: o.icon || 'i-check' });
+}
+const nameG = (food, g) => `<b>${esc(BY_ID[food].name)}</b> ${fmt(g)} g`;
+function addEntry(iso, foodId, g, meal) {
+  const e = mk(foodId, g, meal, iso > TODAY ? 'planned' : 'eaten', false);
+  fresh.add(e.id);
+  if (iso !== state.date) { state.date = iso; }
+  commit(iso, list => list.push(e), `Added ${nameG(foodId, g)} to ${MEAL[meal].name}${iso > TODAY ? ' (planned)' : ''}`, { icon: 'i-plus' });
+}
+function updateEntry(id, g, meal) {
+  const e = findEntry(id);
+  if (!e) return;
+  if (e.g === g && e.meal === meal) { toast('No changes to save', { icon: 'i-check' }); return; }
+  fresh.add(id);
+  commit(state.date, list => {
+    const x = list.find(y => y.id === id);
+    if (x.meal !== meal) { list.splice(list.indexOf(x), 1); x.meal = meal; list.push(x); }
+    x.g = g;
+  }, `Updated ${nameG(e.food, g)} in ${MEAL[meal].name}`, { icon: 'i-edit' });
+}
+function askDelete(id) {
+  state.confirmId = id;
+  closeSwipes();
+  renderDiary();
+  focusKey(`del-yes:${id}`);
+}
+function deleteEntry(id) {
+  const e = findEntry(id);
+  if (!e) return;
+  const li = mealsEl.querySelector(`.entry[data-id="${CSS.escape(id)}"]`);
+  const siblings = getDay(state.date).filter(x => x.meal === e.meal);
+  const nextOne = siblings[siblings.indexOf(e) + 1] || siblings[siblings.indexOf(e) - 1];
+  const run = () => {
+    commit(state.date, list => list.splice(list.indexOf(list.find(y => y.id === id)), 1), `Removed ${nameG(e.food, e.g)} from ${MEAL[e.meal].name}`, { icon: 'i-trash' });
+    if (!(nextOne && focusKey(`edit:${nextOne.id}`))) focusKey(`add-to:${e.meal}`);
+  };
+  if (li && !reduced()) {
+    const h = li.offsetHeight;
+    li.style.pointerEvents = 'none';
+    li.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)' }).onfinish = run;
+  } else run();
+}
+function duplicateEntry(id) {
+  const e = findEntry(id);
+  const copy = mk(e.food, e.g, e.meal, state.date > TODAY ? 'planned' : 'eaten', false);
+  fresh.add(copy.id);
+  commit(state.date, list => list.splice(list.indexOf(list.find(y => y.id === id)) + 1, 0, copy), `Duplicated ${nameG(e.food, e.g)} in ${MEAL[e.meal].name}`, { icon: 'i-copy' });
+}
+function moveEntry(id, meal, beforeId) {
+  const e = findEntry(id);
+  if (!e || beforeId === id) return;
+  const list = getDay(state.date);
+  const same = e.meal === meal;
+  const order = list.filter(x => x.meal === meal).map(x => x.id);
+  if (same) {
+    const cur = order.indexOf(id), tgt = beforeId ? order.indexOf(beforeId) : order.length;
+    if (tgt === cur || tgt === cur + 1) return;
+  }
+  commit(state.date, l => {
+    const x = l.splice(l.indexOf(l.find(y => y.id === id)), 1)[0];
+    x.meal = meal;
+    const b = beforeId ? l.findIndex(y => y.id === beforeId) : -1;
+    if (b >= 0) l.splice(b, 0, x); else l.push(x);
+  }, same ? `Reordered <b>${esc(BY_ID[e.food].name)}</b> in ${MEAL[meal].name}` : `Moved <b>${esc(BY_ID[e.food].name)}</b> to ${MEAL[meal].name}`, { icon: 'i-move' });
+}
+function markEaten(id) {
+  const e = findEntry(id);
+  if (!e || state.date > TODAY) return;
+  justEaten.add(id);
+  commit(state.date, l => { l.find(y => y.id === id).status = 'eaten'; }, `Marked ${nameG(e.food, e.g)} as eaten`);
+  focusKey(`edit:${id}`);
+}
+function untick(id) {
+  const e = findEntry(id);
+  commit(state.date, l => { l.find(y => y.id === id).status = 'planned'; }, `<b>${esc(BY_ID[e.food].name)}</b> is back to planned`, { icon: 'i-undo' });
+}
+function eatAll(meal) {
+  const list = getDay(state.date).filter(e => e.meal === meal && e.status === 'planned');
+  if (!list.length || state.date > TODAY) return;
+  const k = list.reduce((s, e) => s + entryN(e).k, 0);
+  list.forEach(e => justEaten.add(e.id));
+  commit(state.date, l => l.forEach(e => { if (e.meal === meal && e.status === 'planned') e.status = 'eaten'; }), `${MEAL[meal].name} marked as eaten · ${fmt(k)} kcal`);
+}
+function copyMeal(fromIso, meal) {
+  const iso = state.date, src = getDay(fromIso).filter(e => e.meal === meal);
+  if (!src.length) { toast(`Nothing to copy for ${MEAL[meal].name.toLowerCase()}`, { icon: 'i-x' }); return; }
+  const copies = src.map(e => mk(e.food, e.g, meal, iso > TODAY ? 'planned' : 'eaten', false));
+  copies.forEach(c => fresh.add(c.id));
+  const k = copies.reduce((s, e) => s + entryN(e).k, 0);
+  const who = relLabel(fromIso) === 'Yesterday' ? 'yesterday’s' : DOW[dow(fromIso)] + '’s';
+  commit(iso, l => l.push(...copies), `Copied ${who} ${MEAL[meal].name.toLowerCase()} · ${copies.length} items, ${fmt(k)} kcal`, { icon: 'i-repeat' });
+}
+function clearMeal(meal) {
+  const n = getDay(state.date).filter(e => e.meal === meal).length;
+  commit(state.date, l => { for (let i = l.length - 1; i >= 0; i--) if (l[i].meal === meal) l.splice(i, 1); }, `Cleared ${MEAL[meal].name} · ${n} items`, { icon: 'i-trash' });
+}
+function goDate(iso) {
+  if (iso === state.date) return;
+  const dir = iso > state.date ? 1 : -1;
+  state.date = iso;
+  state.confirmId = null;
+  state.focusMeal = null;
+  closeMenu();
+  renderAll({ dayChange: dir });
+}
+
+/* ---------- toasts ---------- */
+const toastsEl = $('#toasts');
+function toast(html, o = {}) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (o.undo ? '' : ' toast--plain');
+  el.innerHTML = `<span class="toast__ic" aria-hidden="true">${icon(o.icon || 'i-check')}</span><span class="toast__msg">${html}</span>${o.undo ? '<button type="button" class="toast__undo">Undo</button>' : ''}<span class="toast__bar" aria-hidden="true"></span>`;
+  toastsEl.append(el);
+  while (toastsEl.children.length > 3) toastsEl.firstElementChild.remove();
+  let remaining = 5000, started = Date.now(), timer = setTimeout(dismiss, remaining);
+  function dismiss() {
+    if (el._gone) return;
+    el._gone = true;
+    clearTimeout(timer);
+    if (reduced()) { el.remove(); return; }
+    el.classList.add('is-leaving');
+    setTimeout(() => el.remove(), 240);
+  }
+  el.addEventListener('mouseenter', () => { clearTimeout(timer); remaining -= Date.now() - started; el.classList.add('is-paused'); });
+  el.addEventListener('mouseleave', () => { started = Date.now(); clearTimeout(timer); timer = setTimeout(dismiss, Math.max(remaining, 800)); el.classList.remove('is-paused'); });
+  if (o.undo) {
+    el.querySelector('.toast__undo').addEventListener('click', () => {
+      dismiss();
+      state.days[o.undo.iso] = o.undo.data;
+      state.confirmId = null;
+      const dir = o.undo.iso === state.date ? 0 : (o.undo.iso > state.date ? 1 : -1);
+      state.date = o.undo.iso;
+      renderAll({ flip: !dir, pulse: true, dayChange: dir || 0 });
+      toast('Undone', { icon: 'i-undo' });
+    });
+  }
+}
+
+/* ---------- popover menu ---------- */
+const menuEl = $('#menu');
+let menuState = null;
+function openMenu(anchor, items, title) {
+  closeMenu();
+  menuEl.innerHTML = (title ? `<li role="presentation" class="menu__label">${esc(title)}</li>` : '') + items.map((it, i) => it.sep
+    ? '<li role="separator" class="menu__sep"></li>'
+    : `<li role="none"><button type="button" role="menuitem" class="menu__item ${it.danger ? 'is-danger' : ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${it.dot ? `<span class="menu__dot" style="--c:var(${it.dot})"></span>` : icon(it.icon)}<span>${esc(it.label)}</span>${it.hint ? `<small>${esc(it.hint)}</small>` : ''}</button></li>`).join('');
+  menuEl.hidden = false;
+  const r = anchor.getBoundingClientRect(), mw = menuEl.offsetWidth, mh = menuEl.offsetHeight;
+  let left = r.right - mw, top = r.bottom + 6;
+  if (left < 8) left = 8;
+  if (left + mw > window.innerWidth - 8) left = window.innerWidth - 8 - mw;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  menuEl.style.left = left + 'px';
+  menuEl.style.top = top + 'px';
+  anchor.setAttribute('aria-expanded', 'true');
+  menuState = { anchor, items, fk: anchor.dataset.fk };
+  const first = $('.menu__item:not(:disabled)', menuEl);
+  if (first) first.focus();
+}
+function closeMenu(returnFocus) {
+  if (!menuState) return;
+  const { anchor, fk } = menuState;
+  menuState = null;
+  menuEl.hidden = true;
+  if (anchor.isConnected) anchor.setAttribute('aria-expanded', 'false');
+  if (returnFocus) { if (anchor.isConnected) anchor.focus(); else focusKey(fk); }
+}
+menuEl.addEventListener('click', e => {
+  const b = e.target.closest('.menu__item');
+  if (!b || !menuState) return;
+  const it = menuState.items[Number(b.dataset.i)];
+  closeMenu(false);
+  it.run();
+});
+menuEl.addEventListener('keydown', e => {
+  const items = $$('.menu__item:not(:disabled)', menuEl), i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(true); }
+  else if (e.key === 'Tab') { closeMenu(true); }
+});
+document.addEventListener('pointerdown', e => { if (menuState && !menuEl.contains(e.target) && !menuState.anchor.contains(e.target)) closeMenu(false); });
+$('#main').addEventListener('scroll', () => closeMenu(false), { passive: true });
+window.addEventListener('resize', () => { closeMenu(false); renderAside(); });
+
+const MEAL_DOT = { breakfast: '--kcal', lunch: '--carbs', snacks: '--fat', dinner: '--protein' };
+function openMoveMenu(anchor, id) {
+  const e = findEntry(id);
+  openMenu(anchor, MEALS.filter(m => m.id !== e.meal).map(m => ({ label: m.name, dot: MEAL_DOT[m.id], run: () => moveEntry(id, m.id, null) })), 'Move to');
+}
+function openMealMenu(anchor, meal) {
+  const iso = state.date, yIso = addDays(iso, -1), y = getDay(yIso).filter(e => e.meal === meal);
+  const list = getDay(iso).filter(e => e.meal === meal), planned = list.filter(e => e.status === 'planned');
+  const yk = y.reduce((s, e) => s + entryN(e).k, 0);
+  const who = relLabel(yIso) === 'Yesterday' ? 'yesterday’s' : DOW[dow(yIso)] + '’s';
+  openMenu(anchor, [
+    { label: `Add to ${MEAL[meal].name.toLowerCase()}`, icon: 'i-plus', hint: 'N', run: () => openEntry({ meal }) },
+    { label: `Copy ${who} ${MEAL[meal].name.toLowerCase()}`, icon: 'i-repeat', hint: y.length ? `${y.length} · ${fmt(yk)} kcal` : 'empty', disabled: !y.length, run: () => copyMeal(yIso, meal) },
+    { label: 'Mark all eaten', icon: 'i-check', hint: planned.length ? `${planned.length} planned` : '', disabled: !planned.length || iso > TODAY, run: () => eatAll(meal) },
+    { sep: true },
+    { label: `Clear ${MEAL[meal].name.toLowerCase()}`, icon: 'i-trash', danger: true, disabled: !list.length, run: () => clearMeal(meal) }
+  ]);
+}
+
+/* ---------- diary events: click, hover → orbit, drag & drop, swipe ---------- */
+let suppressClick = false;
+mealsEl.addEventListener('click', e => {
+  if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const { id, meal } = b.dataset;
+  switch (b.dataset.act) {
+    case 'edit': closeSwipes(); openEntry({ mode: 'edit', entryId: id }); break;
+    case 'dup': duplicateEntry(id); break;
+    case 'move': openMoveMenu(b, id); break;
+    case 'del': askDelete(id); break;
+    case 'del-cancel': state.confirmId = null; renderDiary(); focusKey(`edit:${id}`); break;
+    case 'del-yes': deleteEntry(id); break;
+    case 'eat': markEaten(id); break;
+    case 'untick': untick(id); break;
+    case 'add-to': openEntry({ meal }); break;
+    case 'meal-menu': openMealMenu(b, meal); break;
+    case 'copy-yest': copyMeal(addDays(state.date, -1), meal); break;
+    case 'eat-all': eatAll(meal); break;
+  }
+});
+function setFocusMeal(m) {
+  if (state.focusMeal === m) return;
+  state.focusMeal = m;
+  renderCenter();
+}
+mealsEl.addEventListener('mouseover', e => { const m = e.target.closest('.meal'); setFocusMeal(m ? m.dataset.meal : null); });
+mealsEl.addEventListener('mouseleave', () => setFocusMeal(null));
+mealsEl.addEventListener('focusin', e => { const m = e.target.closest('.meal'); if (m) setFocusMeal(m.dataset.meal); });
+mealsEl.addEventListener('focusout', e => { if (!mealsEl.contains(e.relatedTarget)) setFocusMeal(null); });
+
+let dragId = null;
+function clearDropMarks() {
+  $$('.drop-before', mealsEl).forEach(x => x.classList.remove('drop-before'));
+  $$('.meal.is-drop, .meal.drop-end', mealsEl).forEach(x => x.classList.remove('is-drop', 'drop-end'));
+}
+function dropTarget(mealEl, y) {
+  const rows = $$('.entry[data-id]', mealEl).filter(r => r.dataset.id !== dragId);
+  for (const r of rows) { const b = r.getBoundingClientRect(); if (y < b.top + b.height / 2) return r; }
+  return null;
+}
+mealsEl.addEventListener('dragstart', e => {
+  const li = e.target.closest('.entry[data-id]');
+  if (!li || state.confirmId) { e.preventDefault(); return; }
+  dragId = li.dataset.id;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', dragId); } catch (err) { /* some browsers restrict */ }
+  requestAnimationFrame(() => { li.classList.add('is-dragging'); document.body.classList.add('is-dragging'); });
+});
+mealsEl.addEventListener('dragover', e => {
+  if (!dragId) return;
+  const meal = e.target.closest('.meal');
+  if (!meal) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  clearDropMarks();
+  meal.classList.add('is-drop');
+  const before = dropTarget(meal, e.clientY);
+  if (before) before.classList.add('drop-before'); else meal.classList.add('drop-end');
+});
+mealsEl.addEventListener('dragleave', e => { if (!mealsEl.contains(e.relatedTarget)) clearDropMarks(); });
+mealsEl.addEventListener('drop', e => {
+  if (!dragId) return;
+  const meal = e.target.closest('.meal');
+  e.preventDefault();
+  const id = dragId;
+  const before = meal ? dropTarget(meal, e.clientY) : null;
+  clearDropMarks();
+  dragId = null;
+  document.body.classList.remove('is-dragging');
+  if (meal) moveEntry(id, meal.dataset.meal, before ? before.dataset.id : null);
+});
+mealsEl.addEventListener('dragend', () => {
+  dragId = null;
+  clearDropMarks();
+  document.body.classList.remove('is-dragging');
+  $$('.is-dragging', mealsEl).forEach(x => x.classList.remove('is-dragging'));
+});
+
+let sw = null;
+function closeSwipes(except) { $$('.entry.is-swiped', mealsEl).forEach(x => { if (x !== except) x.classList.remove('is-swiped'); }); }
+mealsEl.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  const row = e.target.closest('.entry__row');
+  if (!row) { closeSwipes(); return; }
+  sw = { row, li: row.parentElement, x: e.clientX, y: e.clientY, dx: 0, active: false, open: row.parentElement.classList.contains('is-swiped') };
+});
+mealsEl.addEventListener('pointermove', e => {
+  if (!sw) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.active) {
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { sw.active = true; sw.row.style.transition = 'none'; closeSwipes(sw.li); }
+    else if (Math.abs(dy) > 10) { sw = null; return; } else return;
+  }
+  sw.dx = dx;
+  const x = clamp((sw.open ? -132 : 0) + dx, -150, 0);
+  sw.row.style.transform = `translateX(${x}px)`;
+});
+const endSwipe = () => {
+  if (!sw) return;
+  if (sw.active) {
+    const open = (sw.open ? -132 : 0) + sw.dx < -60;
+    sw.row.style.transition = '';
+    sw.row.style.transform = '';
+    sw.li.classList.toggle('is-swiped', open);
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 350);
+  }
+  sw = null;
+};
+mealsEl.addEventListener('pointerup', endSwipe);
+mealsEl.addEventListener('pointercancel', endSwipe);
+
+/* =====================================================================
+   ADD / EDIT DIALOG
+   ===================================================================== */
+const dlgEl = $('#entry-dialog'), searchIn = $('#food-search'), resultsEl = $('#food-results'), qtyIn = $('#qty-input');
+let dlg = null, lastFocus = null;
+function openEntry(opts = {}) {
+  if (dlgEl.open) return;
+  closeMenu();
+  if (palEl.open) palEl.close();
+  dlg = { mode: 'add', foodId: null, meal: defaultMeal(), g: null, iso: state.date, active: 0, filter: 'all', results: [], ...opts };
+  if (dlg.mode === 'edit') {
+    const e = findEntry(dlg.entryId);
+    if (!e) return;
+    Object.assign(dlg, { foodId: e.food, g: e.g, meal: e.meal });
+  }
+  if (dlg.foodId && !dlg.g) dlg.g = BY_ID[dlg.foodId].portion;
+  lastFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.fk ? document.activeElement.dataset.fk : document.activeElement;
+  dlgEl.classList.toggle('is-edit', dlg.mode === 'edit');
+  $('#entry-title').textContent = dlg.mode === 'edit' ? 'Edit entry' : 'Add food';
+  $('#entry-delete').hidden = dlg.mode !== 'edit';
+  $('#entry-del-confirm').hidden = true;
+  searchIn.value = opts.query || '';
+  setFilter('all', false);
+  renderResults();
+  renderDetail();
+  dlgEl.showModal();
+  animateIn(dlgEl);
+  if (dlg.foodId) { qtyIn.focus(); qtyIn.select(); } else searchIn.focus();
+}
+function closeDialog(d) {
+  if (!d.open || d._closing) return;
+  if (reduced()) { d.close(); return; }
+  d._closing = true;
+  const a = d.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.985)' }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)' });
+  a.onfinish = () => { d._closing = false; d.close(); };
+}
+function restoreFocus() {
+  const lf = lastFocus;
+  lastFocus = null;
+  if (typeof lf === 'string') { if (!focusKey(lf)) $('#fab').focus(); }
+  else if (lf && lf.isConnected && lf.focus) lf.focus();
+  else $('#fab').focus();
+}
+dlgEl.addEventListener('close', () => { dlg = null; restoreFocus(); });
+dlgEl.addEventListener('cancel', e => {
+  e.preventDefault();
+  if (dlg && !$('#entry-del-confirm').hidden) { showDelConfirm(false); return; }
+  closeDialog(dlgEl);
+});
+dlgEl.addEventListener('mousedown', e => { if (e.target === dlgEl) closeDialog(dlgEl); });
+$('#entry-close').addEventListener('click', () => closeDialog(dlgEl));
+$('#entry-cancel').addEventListener('click', () => closeDialog(dlgEl));
+
+function setFilter(f, rerender = true) {
+  if (!dlg) return;
+  dlg.filter = f;
+  $$('.seg [data-filter]', dlgEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === f ? 'true' : 'false'));
+  if (rerender) { dlg.active = 0; renderResults(); }
+}
+$$('.seg [data-filter]', dlgEl).forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+
+function renderResults() {
+  const q = fold(searchIn.value).trim();
+  let html = '', list;
+  if (q) {
+    list = searchItems(q, dlg.filter).slice(0, 40);
+  } else {
+    const rec = recentFoods().filter(i => dlg.filter === 'all' || i.type === dlg.filter).slice(0, 6);
+    const rest = ITEMS.filter(i => !rec.includes(i) && (dlg.filter === 'all' || i.type === dlg.filter)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    list = rec.concat(rest);
+    dlg.recentCount = rec.length;
+  }
+  dlg.results = list;
+  dlg.active = clamp(dlg.active, 0, Math.max(0, list.length - 1));
+  if (!list.length) {
+    resultsEl.innerHTML = `<li class="results__empty" role="presentation">No match for “${esc(searchIn.value)}”.<br>Try the French or English name, e.g. “lentils”.</li>`;
+    searchIn.removeAttribute('aria-activedescendant');
+    return;
+  }
+  list.forEach((f, i) => {
+    if (!q && i === 0 && dlg.recentCount) html += '<li class="res__group" role="presentation">Recent</li>';
+    if (!q && i === dlg.recentCount) html += '<li class="res__group" role="presentation">All foods and recipes</li>';
+    html += `<li class="res ${i === dlg.active ? 'is-active' : ''}" role="option" id="res-${f.id}" data-food="${f.id}" data-i="${i}" aria-selected="${f.id === dlg.foodId}">
+      ${thumb(f, 'thumb--sm')}
+      <span class="res__body"><span class="res__name">${hl(f.name, q.split(/\s+/)[0])}</span><span class="res__meta"><span class="src ${f.type === 'recipe' ? 'src--recipe' : ''}">${f.type === 'recipe' ? 'RECIPE' : 'CIQUAL'}</span>${fmt(f.k)} kcal / 100 g</span></span>
+      <span class="res__portion">${f.type === 'recipe' ? '1 portion · ' : ''}${fmt(f.portion)} g</span></li>`;
+  });
+  resultsEl.innerHTML = html;
+  syncActive(false);
+}
+function syncActive(scroll = true) {
+  $$('.res', resultsEl).forEach(li => li.classList.toggle('is-active', Number(li.dataset.i) === dlg.active));
+  const cur = dlg.results[dlg.active];
+  if (cur) {
+    searchIn.setAttribute('aria-activedescendant', 'res-' + cur.id);
+    if (scroll) { const el = $('#res-' + CSS.escape(cur.id)); if (el) el.scrollIntoView({ block: 'nearest' }); }
+  }
+}
+searchIn.addEventListener('input', () => { dlg.active = 0; renderResults(); });
+searchIn.addEventListener('keydown', e => {
+  if (!dlg) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); dlg.active = Math.min(dlg.active + 1, dlg.results.length - 1); syncActive(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); dlg.active = Math.max(dlg.active - 1, 0); syncActive(); }
+  else if (e.key === 'Enter') { e.preventDefault(); const f = dlg.results[dlg.active]; if (f) selectFood(f.id, true); }
+});
+resultsEl.addEventListener('click', e => { const li = e.target.closest('.res'); if (li) selectFood(li.dataset.food, true); });
+resultsEl.addEventListener('mousemove', e => { const li = e.target.closest('.res'); if (li && Number(li.dataset.i) !== dlg.active) { dlg.active = Number(li.dataset.i); syncActive(false); } });
+function selectFood(id, focusQty) {
+  const changed = dlg.foodId !== id;
+  dlg.foodId = id;
+  if (changed || !dlg.g) dlg.g = dlg.presetG || BY_ID[id].portion;
+  dlg.presetG = null;
+  $$('.res', resultsEl).forEach(li => li.setAttribute('aria-selected', li.dataset.food === id ? 'true' : 'false'));
+  renderDetail();
+  if (focusQty) { qtyIn.focus(); qtyIn.select(); }
+}
+function renderDetail() {
+  const has = !!dlg.foodId;
+  $('#detail-empty').hidden = has;
+  $('#detail-body').hidden = !has;
+  $('#entry-sub').textContent = `${relLabel(dlg.iso)} · ${fmtShort(dlg.iso)}${dlg.iso > TODAY ? ' · logged as planned' : ''}`;
+  $$('input[name="meal"]', dlgEl).forEach(r => { r.checked = r.value === dlg.meal; });
+  if (!has) { updateSave(); return; }
+  const f = BY_ID[dlg.foodId];
+  $('#sel-thumb').innerHTML = thumb(f, 'thumb--lg');
+  $('#sel-name').textContent = f.name;
+  $('#sel-per').innerHTML = `<span class="src ${f.type === 'recipe' ? 'src--recipe' : ''}">${f.type === 'recipe' ? 'RECIPE' : 'CIQUAL'}</span> per 100 g: ${fmt(f.k)} kcal · carbs ${f.c} g · protein ${f.p} g · fat ${f.f} g`;
+  qtyIn.value = dlg.g;
+  const pc = $('#qty-chip-portion');
+  pc.dataset.g = f.portion;
+  pc.textContent = `${f.type === 'recipe' ? '1 portion' : 'Usual'} · ${fmt(f.portion)} g`;
+  pc.hidden = [50, 100, 150].includes(f.portion);
+  updatePreview();
+}
+function readQty() {
+  const v = parseFloat(String(qtyIn.value).replace(',', '.'));
+  return Number.isFinite(v) ? Math.round(v * 10) / 10 : NaN;
+}
+function validQty(v) { return Number.isFinite(v) && v >= 1 && v <= 5000; }
+function updateSave() {
+  const save = $('#entry-save');
+  const v = readQty();
+  save.disabled = !dlg || !dlg.foodId || !validQty(v);
+  save.textContent = !dlg ? 'Add' : dlg.mode === 'edit' ? 'Save changes' : `Add to ${MEAL[dlg.meal].name}`;
+}
+function updatePreview() {
+  if (!dlg || !dlg.foodId) return;
+  const v = readQty(), ok = validQty(v);
+  $('#stepper').classList.toggle('is-invalid', !ok && qtyIn.value !== '');
+  $('#qty-error').textContent = ok || qtyIn.value === '' ? '' : 'Enter a quantity between 1 and 5000 g.';
+  if (ok) dlg.g = v;
+  $$('.qchip', dlgEl).forEach(c => c.setAttribute('aria-pressed', ok && Number(c.dataset.g) === v ? 'true' : 'false'));
+  const n = ok ? nutr(dlg.foodId, v) : zero();
+  const t = totals(dlg.iso), future = dlg.iso > TODAY;
+  const base = future ? sum(t.eaten, t.planned) : addTo(zero(), t.eaten);
+  if (dlg.mode === 'edit') {
+    const e = findEntry(dlg.entryId);
+    if (e && (future || e.status === 'eaten')) { const o = entryN(e); base.k -= o.k; base.c -= o.c; base.p -= o.p; base.f -= o.f; }
+  }
+  for (const m of ['k', 'c', 'p', 'f']) {
+    const bp = clamp(base[m] / GOAL[m] * 100, 0, 100), ap = clamp(n[m] / GOAL[m] * 100, 0, 100 - bp);
+    arc($('#pv-base-' + m), 0, bp);
+    const add = $('#pv-add-' + m);
+    arc(add, bp, ap);
+    add.classList.toggle('is-over', base[m] + n[m] > GOAL[m] * 1.0001);
+  }
+  tween($('#pv-kcal'), n.k, v2 => '+' + fmt(v2), 450);
+  for (const m of ['c', 'p', 'f']) {
+    tween($('#pv-' + m), n[m], v2 => fmtG(v2) + ' g', 450);
+    const share = n[m] / GOAL[m];
+    $('#pv-bar-' + m).style.width = Math.min(share * 100, 100) + '%';
+    $('#pv-pct-' + m).textContent = `${pct(share)} of goal`;
+  }
+  const after = base.k + n.k, left = GOAL.k - after;
+  $('#pv-after').innerHTML = `${future ? 'Planned day' : 'Day'} after saving: <b>${fmt(after)}</b> / ${fmt(GOAL.k)} kcal · ` + (left >= 0 ? `<b>${fmt(left)}</b> left` : `<b class="is-over">+${fmt(-left)} over ▲</b>`);
+  updateSave();
+}
+qtyIn.addEventListener('input', updatePreview);
+function stepQty(dir) {
+  let v = readQty();
+  if (!Number.isFinite(v)) v = BY_ID[dlg.foodId].portion;
+  const step = v < 50 || (v === 50 && dir < 0) ? 5 : 10;
+  v = clamp(dir > 0 ? Math.floor(v / step) * step + step : Math.ceil(v / step) * step - step, 1, 5000);
+  qtyIn.value = v;
+  updatePreview();
+}
+$('#qty-minus').addEventListener('click', () => stepQty(-1));
+$('#qty-plus').addEventListener('click', () => stepQty(1));
+$$('.qchip', dlgEl).forEach(c => c.addEventListener('click', () => { qtyIn.value = c.dataset.g; updatePreview(); }));
+$$('input[name="meal"]', dlgEl).forEach(r => r.addEventListener('change', () => { dlg.meal = r.value; updateSave(); }));
+$('#entry-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!dlg || !dlg.foodId) return;
+  const v = readQty();
+  if (!validQty(v)) { updatePreview(); qtyIn.focus(); return; }
+  const d = dlg;
+  lastFocus = null;
+  closeDialog(dlgEl);
+  if (d.mode === 'edit') updateEntry(d.entryId, v, d.meal);
+  else addEntry(d.iso, d.foodId, v, d.meal);
+});
+function showDelConfirm(on) {
+  $('#entry-delete').hidden = on;
+  $('#entry-del-confirm').hidden = !on;
+  (on ? $('#entry-del-yes') : $('#entry-delete')).focus();
+}
+$('#entry-delete').addEventListener('click', () => showDelConfirm(true));
+$('#entry-del-keep').addEventListener('click', () => showDelConfirm(false));
+$('#entry-del-yes').addEventListener('click', () => {
+  const id = dlg.entryId;
+  lastFocus = null;
+  closeDialog(dlgEl);
+  setTimeout(() => deleteEntry(id), reduced() ? 0 : 160);
+});
+
+/* focus trap for both dialogs */
+function trap(d) {
+  d.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])', d)
+      .filter(el => el.getClientRects().length && !(el.type === 'radio' && !el.checked) && !el.closest('[hidden]'));
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
+
+/* =====================================================================
+   COMMAND PALETTE (⌘K, /)
+   ===================================================================== */
+const palEl = $('#palette'), palIn = $('#palette-input'), palList = $('#palette-list');
+let palItems = [], palActive = 0;
+const MEAL_WORDS = [
+  [/\b(petit[- ]?d[ée]j(?:euner)?|breakfast|bfast)\b/i, 'breakfast'],
+  [/\b(lunch|d[ée]jeuner)\b/i, 'lunch'],
+  [/\b(dinner|d[îi]ner|supper)\b/i, 'dinner'],
+  [/\b(snacks?|go[ûu]ter|collation)\b/i, 'snacks']
+];
+function parseQuick(raw) {
+  let s = ' ' + raw + ' ', meal = null, g = null;
+  for (const [re, id] of MEAL_WORDS) { const m = s.match(re); if (m) { meal = id; s = s.replace(m[0], ' '); break; } }
+  const gm = s.match(/(^|\s)(\d{1,4}(?:[.,]\d+)?)\s*(?:g|gr|grams?|grammes?)?(?=\s|$)/i);
+  if (gm) { g = parseFloat(gm[2].replace(',', '.')); s = s.replace(gm[0], ' '); }
+  return { term: s.replace(/\s+/g, ' ').trim(), meal, g: g && g >= 1 && g <= 5000 ? g : null };
+}
+const ACTIONS = [
+  { label: 'Add food', sub: 'Open the add dialog', icon: 'i-plus', kbd: 'N', run: () => openEntry({}) },
+  { label: 'Repeat yesterday’s breakfast', sub: 'Copy it into this day', icon: 'i-repeat', run: () => copyMeal(addDays(state.date, -1), 'breakfast') },
+  { label: 'Go to today', sub: fmtDate(TODAY), icon: 'i-calendar', kbd: 'T', run: () => goDate(TODAY) },
+  { label: 'Previous day', sub: '', icon: 'i-chev-l', kbd: '[', run: () => goDate(addDays(state.date, -1)) },
+  { label: 'Next day', sub: '', icon: 'i-chev-r', kbd: ']', run: () => goDate(addDays(state.date, 1)) },
+  { label: 'Switch theme', sub: 'Light / dark', icon: 'i-moon', run: () => setTheme(effectiveDark() ? 'light' : 'dark') }
+];
+function openPalette() {
+  if (palEl.open || dlgEl.open) return;
+  closeMenu();
+  lastPalFocus = document.activeElement;
+  palIn.value = '';
+  palActive = 0;
+  renderPalette();
+  palEl.showModal();
+  animateIn(palEl);
+  palIn.focus();
+}
+let lastPalFocus = null;
+palEl.addEventListener('close', () => { if (!dlgEl.open && lastPalFocus && lastPalFocus.isConnected) lastPalFocus.focus(); lastPalFocus = null; });
+palEl.addEventListener('cancel', e => { e.preventDefault(); closeDialog(palEl); });
+palEl.addEventListener('mousedown', e => { if (e.target === palEl) closeDialog(palEl); });
+function renderPalette() {
+  const { term, meal, g } = parseQuick(palIn.value), tk = fold(term);
+  const items = [];
+  const slot = meal || defaultMeal();
+  const hits = tk ? searchItems(tk, 'all') : [];
+  if (hits.length && g) {
+    const f = hits[0], n = nutr(f.id, g);
+    items.push({ group: 'Add in one go', quick: true, thumb: f, label: `Add <b>${hl(f.name, tk.split(' ')[0])}</b> ${fmt(g)} g to ${MEAL[slot].name}`, sub: `${fmt(n.k)} kcal · carbs ${fmtG(n.c)} g · protein ${fmtG(n.p)} g · fat ${fmtG(n.f)} g`, end: '<kbd>Enter</kbd>', run: () => addEntry(state.date, f.id, g, slot) });
+  }
+  const foods = tk ? hits.filter(i => i.type === 'food').slice(0, 6) : recentFoods().filter(i => i.type === 'food').slice(0, 4);
+  const recs = tk ? hits.filter(i => i.type === 'recipe').slice(0, 4) : [];
+  const open = f => () => openEntry({ foodId: f.id, g: g || f.portion, meal: slot });
+  foods.forEach(f => items.push({ group: tk ? 'Ingredients' : 'Recent', thumb: f, label: hl(f.name, tk.split(' ')[0]), sub: `${fmt(f.k)} kcal / 100 g · usually ${fmt(f.portion)} g`, end: '<span class="src">CIQUAL</span>', run: open(f) }));
+  recs.forEach(f => items.push({ group: 'Recipes', thumb: f, label: hl(f.name, tk.split(' ')[0]), sub: `${fmt(f.k * f.portion / 100)} kcal per portion (${fmt(f.portion)} g)`, end: '<span class="src src--recipe">RECIPE</span>', run: open(f) }));
+  ACTIONS.filter(a => !tk || fold(a.label).includes(tk)).forEach(a => items.push({ group: 'Actions', icon: a.icon, label: esc(a.label), sub: a.sub || (a.label === 'Previous day' ? fmtShort(addDays(state.date, -1)) : a.label === 'Next day' ? fmtShort(addDays(state.date, 1)) : ''), end: a.kbd ? `<kbd>${a.kbd}</kbd>` : '', run: a.run }));
+  palItems = items;
+  palActive = clamp(palActive, 0, Math.max(0, items.length - 1));
+  if (!items.length) {
+    palList.innerHTML = `<li class="pal__empty" role="presentation">Nothing matches “${esc(palIn.value)}”. Try “lentils”, “dahl” or “skyr 150 lunch”.</li>`;
+    palIn.removeAttribute('aria-activedescendant');
+    return;
+  }
+  let html = '', grp = '';
+  items.forEach((it, i) => {
+    if (it.group !== grp) { grp = it.group; html += `<li class="pal__group" role="presentation">${esc(grp)}</li>`; }
+    html += `<li class="pal__opt ${it.quick ? 'pal__opt--quick' : ''} ${i === palActive ? 'is-active' : ''}" role="option" id="pal-${i}" data-i="${i}" aria-selected="${i === palActive}">
+      ${it.thumb ? thumb(it.thumb, 'thumb--sm') : `<span class="pal__ic" aria-hidden="true">${icon(it.icon)}</span>`}
+      <span class="pal__body"><span class="pal__label">${it.label}</span>${it.sub ? `<span class="pal__sub">${esc(it.sub)}</span>` : ''}</span>
+      <span class="pal__end">${it.end || ''}</span></li>`;
+  });
+  palList.innerHTML = html;
+  palSync(false);
+}
+function palSync(scroll = true) {
+  $$('.pal__opt', palList).forEach(li => {
+    const on = Number(li.dataset.i) === palActive;
+    li.classList.toggle('is-active', on);
+    li.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  palIn.setAttribute('aria-activedescendant', 'pal-' + palActive);
+  if (scroll) { const el = $('#pal-' + palActive); if (el) el.scrollIntoView({ block: 'nearest' }); }
+}
+function palRun(i) {
+  const it = palItems[i];
+  if (!it) return;
+  const back = lastPalFocus;
+  lastPalFocus = null;
+  palEl.close();
+  if (back && back.isConnected && back.focus) back.focus();
+  it.run();
+}
+palIn.addEventListener('input', () => { palActive = 0; renderPalette(); });
+palIn.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); palActive = Math.min(palActive + 1, palItems.length - 1); palSync(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); palActive = Math.max(palActive - 1, 0); palSync(); }
+  else if (e.key === 'Enter') { e.preventDefault(); palRun(palActive); }
+});
+palList.addEventListener('click', e => { const li = e.target.closest('.pal__opt'); if (li) palRun(Number(li.dataset.i)); });
+palList.addEventListener('mousemove', e => { const li = e.target.closest('.pal__opt'); if (li && Number(li.dataset.i) !== palActive) { palActive = Number(li.dataset.i); palSync(false); } });
+
+/* =====================================================================
+   SHELL: theme, nav, top bar, aside, keyboard
+   ===================================================================== */
+const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+let themePref = store.get('nutrigo-theme') || 'auto';
+const effectiveDark = () => themePref === 'dark' || (themePref === 'auto' && darkMq.matches);
+function setTheme(p) {
+  themePref = p;
+  if (p === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', p);
+  $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === p ? 'true' : 'false'));
+  store.set('nutrigo-theme', p);
+}
+const themeCompact = window.matchMedia('(max-width:900px)');
+$$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(themeCompact.matches ? (effectiveDark() ? 'light' : 'dark') : b.dataset.themeSet)));
+$$('.nav__link:not(.is-active)').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.href = a.getAttribute('href').slice(1) + '.html'; }));
+$$('.goal__head .link-sm').forEach(b => b.addEventListener('click', () => { location.href = 'settings.html'; }));
+$('.brand').addEventListener('click', e => { e.preventDefault(); goDate(TODAY); $('#main').scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); });
+$('#prev-day').addEventListener('click', () => goDate(addDays(state.date, -1)));
+$('#next-day').addEventListener('click', () => goDate(addDays(state.date, 1)));
+$('#go-today').addEventListener('click', () => goDate(TODAY));
+$('#week-strip').addEventListener('click', e => { const b = e.target.closest('.day'); if (b) goDate(b.dataset.date); });
+$('#trend').addEventListener('click', e => { const b = e.target.closest('.tcol'); if (b) goDate(b.dataset.date); });
+$('#open-palette').addEventListener('click', openPalette);
+$('#fab').addEventListener('click', () => openEntry({}));
+$('#diary-add').addEventListener('click', () => openEntry({}));
+$('#insight-action').addEventListener('click', () => { if (insightRun) insightRun(); });
+$('#quick').addEventListener('click', e => {
+  const q = e.target.closest('[data-qa]');
+  if (q) { copyMeal(addDays(state.date, -1), q.dataset.qa); return; }
+  const c = e.target.closest('[data-quick]');
+  if (c) addEntry(state.date, c.dataset.quick, Number(c.dataset.g), defaultMeal());
+});
+$$('.kbd-mod').forEach(k => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (palEl.open) closeDialog(palEl); else openPalette();
+    return;
+  }
+  if (dlgEl.open || palEl.open) return;
+  if (k === 'Escape') {
+    if (menuState) { closeMenu(true); return; }
+    if (state.confirmId) { const id = state.confirmId; state.confirmId = null; renderDiary(); focusKey(`edit:${id}`); return; }
+    closeSwipes();
+    return;
+  }
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (k === '/') { e.preventDefault(); openPalette(); }
+  else if (k === 'n' || k === 'N') { e.preventDefault(); openEntry({}); }
+  else if (k === 't' || k === 'T') goDate(TODAY);
+  else if (k === '[') goDate(addDays(state.date, -1));
+  else if (k === ']') goDate(addDays(state.date, 1));
+});
+trap(dlgEl);
+trap(palEl);
+
+/* orbit ticks */
+(() => {
+  let s = '';
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * Math.PI * 2, major = i % 6 === 0, r1 = major ? 141.5 : 143, r2 = 147;
+    const x1 = 150 + Math.sin(a) * r1, y1 = 150 - Math.cos(a) * r1, x2 = 150 + Math.sin(a) * r2, y2 = 150 - Math.cos(a) * r2;
+    s += `<line class="o-tick${major ? ' is-major' : ''}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
+  }
+  $('#orbit-ticks').innerHTML = s;
+})();
+
+/* boot: render empty rings first, then fill so the orbit animates in */
+setTheme(themePref);
+renderTopbar();
+renderDiary();
+renderAside();
+$('#insight-text').textContent = '';
+const boot = () => {
+  renderHero({});
+  renderTopbar();
+  setTimeout(() => { orbitEl.classList.add('is-ready'); $('#app').classList.remove('is-boot'); }, 1800);
+};
+if (reduced()) boot(); else requestAnimationFrame(() => requestAnimationFrame(boot));
+})();
+</script>
+</body></html>
