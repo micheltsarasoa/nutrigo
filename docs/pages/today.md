@@ -1,8 +1,16 @@
-# Today: scope
+# Today
 
-Step 1 of 5 ([how-we-work.md](../how-we-work.md)). Prototype: [`today.html`](../../design/proposals/today.html). **Waiting for the owner's choice.**
+Prototype: [`today.html`](../../design/proposals/today.html). Code: `apps/web/src/pages/today/`. Method: [how-we-work.md](../how-we-work.md).
 
-"App today" compares with what the app does now: ✅ works, 🟡 partly, ❌ missing.
+| Step | Status |
+|---|---|
+| 1 Scope | Approved on 22 Dec 2026, as advised below |
+| 2 Look | Built, **waiting for the owner** |
+| 3 Data | To do: 8, 21, 22, and yesterday on a Monday |
+| 4 Interactions | To do: 3 and 26 (food search in the palette), 14 (move, delete), 15, 24, 25, 27, animations |
+| 5 Lock | To do: screenshot baselines |
+
+"App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
 ## Top bar
 
@@ -66,6 +74,6 @@ Step 1 of 5 ([how-we-work.md](../how-we-work.md)). Prototype: [`today.html`](../
 
 ## API work this needs
 
-- Macros and food category on each plan entry (4, 7, 9, 11, 12).
+- Done: macros and food category on each plan entry (4, 7, 9, 11, 12).
 - Copy one meal from another day in a single write (15, 21).
 - Most used foods of the last 4 weeks (22).

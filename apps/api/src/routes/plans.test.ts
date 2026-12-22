@@ -444,3 +444,28 @@ describe("eaten (SPEC-004 §5)", () => {
     expect((await week()).days[3]?.slots.lunch?.[0]?.eatenAt).toBeNull();
   });
 });
+
+describe("entry nutrition", () => {
+  it("gives the macros per serving of a recipe, or per gram of a food with its category", async () => {
+    const { db, add } = setup();
+    db.update(ingredient)
+      .set({ carbs100g: 40, protein100g: 8, fat100g: 2 })
+      .run();
+    // Bowl: 100 g of rice for 2 servings.
+    expect(await add({ recipeId: 1 })).toMatchObject({
+      nutrition: { kcal: 100, carbs: 20, protein: 4, fat: 1 },
+      category: null,
+    });
+    expect(
+      await add({
+        recipeId: undefined,
+        ingredientId: 1,
+        quantity: 150,
+        servings: undefined,
+      }),
+    ).toMatchObject({
+      nutrition: { kcal: 2, carbs: 0.4, protein: 0.08, fat: 0.02 },
+      category: "grains",
+    });
+  });
+});

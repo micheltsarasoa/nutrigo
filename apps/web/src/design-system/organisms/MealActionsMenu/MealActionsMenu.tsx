@@ -21,6 +21,8 @@ type Props = {
   title: string;
   servings: number;
   grams?: boolean;
+  /** Allows half servings, as eaten. */
+  halves?: boolean;
   /** Where the meal is now. */
   date: string;
   slot: MealType;
@@ -51,6 +53,7 @@ export function MealActionsMenu({
   days,
   error,
   saving = false,
+  halves,
   onServings,
   onMove,
   onDuplicate,
@@ -100,8 +103,9 @@ export function MealActionsMenu({
       <Stepper
         label="Servings"
         value={count}
-        min={1}
+        min={halves ? 0.5 : 1}
         max={12}
+        step={halves ? 0.5 : 1}
         onChange={setCount}
       />
     );

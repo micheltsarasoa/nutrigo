@@ -8,7 +8,7 @@ React, TypeScript and Vite, installable as a PWA. No router library, no state li
 |---|---|
 | `src/app.tsx` | `ROUTES`: which URL shows which page |
 | `src/shell/` | What every page shares: sidebar, shortcuts, command palette |
-| `src/pages/` | One page per file. Pages load and save the data |
+| `src/pages/` | The pages. They load and save the data. A ported page has its own folder, like `today/` |
 | `src/design-system/` | Shared components. They only take props |
 | `src/prototype.css` | The prototype's colours, fonts and sizes |
 | `src/sync-queue.ts` | Grocery edits made offline |
@@ -40,8 +40,9 @@ flowchart LR
 
 **Port a block of the prototype**
 
-1. Copy its CSS into the page's `.module.css`. The variable names already exist in `prototype.css`.
-2. Run `npm run compare -- today` and open `compare/today-1440.png`.
+1. Use the shared pieces of `shell/ui.module.css` (buttons, pills) and `shell/FoodThumb.tsx`.
+2. Copy the block's CSS into the page's `.module.css`. The variable names already exist in `prototype.css`.
+3. Run `npm run compare -- today` and open `compare/today-1440.png`.
 
 ## Two sets of variables, for now
 

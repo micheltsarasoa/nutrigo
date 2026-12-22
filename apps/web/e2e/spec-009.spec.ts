@@ -6,7 +6,7 @@ test("the proposal's nutrition panel precedes the diary and weekly sidebar", asy
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const hero = page.getByRole("region", { name: "Calories & macros" });
+  const hero = page.locator("[data-surface=hero]");
   await expect(hero).toBeVisible();
   await expect(hero).toHaveCSS("border-top-left-radius", "32px");
   await expect(hero).toHaveCSS("background-image", /radial-gradient/);
@@ -85,7 +85,8 @@ test("SPEC-009 AC-2 and AC-4: review a CIQUAL food before saving and log its qua
     ingredientId = ingredient.id;
     expect(ingredient.source).toBe("ciqual");
     await page.goto("/");
-    await page.getByRole("button", { name: "Add food" }).click();
+    await page.getByRole("heading", { name: "Food diary" }).waitFor();
+    await page.keyboard.press("n");
     const pick = page.getByRole("dialog", { name: /Add food/ });
     await pick
       .getByRole("searchbox", { name: "Search foods and recipes" })
@@ -105,7 +106,9 @@ test("SPEC-009 AC-2 and AC-4: review a CIQUAL food before saving and log its qua
       ingredientId,
       eatenServings: 150,
     });
-    await expect(page.getByText("150 g", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: `${unique}, 150 g` }),
+    ).toBeVisible();
     await request.delete(`/api/plans/${entry.isoWeek}/entries/${entry.id}`);
   } finally {
     await request.put(sourceUrl, { data: previous });

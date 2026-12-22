@@ -3,6 +3,7 @@ import type { Targets } from "@nutrigo/shared";
 import { SearchPicker } from "../design-system/organisms/SearchPicker/SearchPicker.tsx";
 import { navigate } from "../router.ts";
 import { NAV } from "./nav.ts";
+import { OpenPalette } from "./open-palette.ts";
 import { Sidebar } from "./Sidebar.tsx";
 import { useShortcuts } from "./use-shortcuts.ts";
 import styles from "./Shell.module.css";
@@ -18,7 +19,8 @@ type Props = {
 /** What every page shares: the sidebar, the keyboard shortcuts and the command palette. */
 export function Shell({ current, targets, onSettings, children }: Props) {
   const [query, setQuery] = useState<string | null>(null); // null: palette closed
-  useShortcuts(() => setQuery(""));
+  const openPalette = () => setQuery("");
+  useShortcuts(openPalette);
 
   const open = (href: string) => () => navigate(href);
   const commands = [
@@ -48,12 +50,10 @@ export function Shell({ current, targets, onSettings, children }: Props) {
 
   return (
     <div className={styles.shell} data-design="proposal">
-      <Sidebar
-        current={current}
-        targets={targets}
-        onSearch={() => setQuery("")}
-      />
-      <div className={styles.page}>{children}</div>
+      <Sidebar current={current} targets={targets} onSearch={openPalette} />
+      <div className={styles.page}>
+        <OpenPalette value={openPalette}>{children}</OpenPalette>
+      </div>
       {query !== null && (
         <SearchPicker
           title="Search and commands"

@@ -43,6 +43,8 @@ const bad = (c: Context, field: string, message: string) =>
   c.json(apiError("VALIDATION_FAILED", message, { [field]: message }), 400);
 
 // SPEC-003 §5. Each entry carries its recipe's name and kcal per serving, so the grid needs no second fetch.
+const NOTHING = { kcal: 0, carbs: 0, protein: 0, fat: 0 };
+
 export function planRoutes(db: Db, now: () => Date = () => new Date()) {
   const entries = (where: SQL): MealEntry[] => {
     const rows = db
@@ -76,12 +78,15 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
     return rows.map((r) => {
       const food = r.ingredientId ? foods.get(r.ingredientId) : undefined;
       const dish = r.recipeId ? recipes.get(r.recipeId) : undefined;
+      const { kcal, carbs, protein, fat } = food
+        ? nutritionPerGram(food)
+        : (dish?.nutritionPerServing ?? NOTHING);
       return {
         ...r,
         recipeName: food?.name ?? dish?.name ?? "",
-        kcalPerServing: food
-          ? nutritionPerGram(food).kcal
-          : (dish?.nutritionPerServing.kcal ?? 0),
+        kcalPerServing: kcal,
+        nutrition: { kcal, carbs, protein, fat },
+        category: food?.category ?? null,
       };
     });
   };

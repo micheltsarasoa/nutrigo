@@ -8,7 +8,7 @@ import { PlanPage } from "./pages/PlanPage.tsx";
 import { RecipeEditPage } from "./pages/RecipeEditPage.tsx";
 import { RecipePage } from "./pages/RecipePage.tsx";
 import { RecipesPage } from "./pages/RecipesPage.tsx";
-import { TodayPage } from "./pages/TodayPage.tsx";
+import { TodayPage } from "./pages/today/TodayPage.tsx";
 import { TargetsPage } from "./pages/TargetsPage.tsx";
 import { Shell } from "./shell/Shell.tsx";
 import { LocaleProvider } from "./locale.tsx";
@@ -38,7 +38,11 @@ type Route = {
 
 // The first match wins. Weeks look like 2026-W40.
 const ROUTES: Route[] = [
-  { path: /^\/$/, nav: "/", page: () => <TodayPage /> },
+  {
+    path: /^\/$/,
+    nav: "/",
+    page: (_, { targets }) => <TodayPage targets={targets} />,
+  },
   {
     path: /^\/plan(?:\/(\d{4}-W\d{2}))?$/,
     nav: "/plan",

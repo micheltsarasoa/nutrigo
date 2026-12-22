@@ -366,3 +366,9 @@
     flex: none;
   }
 }
+
+@media (width <= 440px) {
+  .brand {
+    display: none;
+  }
+}

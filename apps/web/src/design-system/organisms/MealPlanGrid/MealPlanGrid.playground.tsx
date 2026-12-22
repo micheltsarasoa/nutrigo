@@ -39,6 +39,8 @@ const entry = (
   position,
   recipeName: name,
   kcalPerServing: KCAL[slot],
+  nutrition: { kcal: KCAL[slot], carbs: 0, protein: 0, fat: 0 },
+  category: null,
 });
 
 const planOf = (entries: MealEntry[]): Plan => ({

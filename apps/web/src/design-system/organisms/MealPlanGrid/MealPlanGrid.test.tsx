@@ -29,6 +29,8 @@ const entry = (
   position,
   recipeName,
   kcalPerServing,
+  nutrition: { kcal: kcalPerServing, carbs: 0, protein: 0, fat: 0 },
+  category: null,
 });
 const planOf = (entries: MealEntry[] = []): Plan => ({
   isoWeek: "2026-W41",

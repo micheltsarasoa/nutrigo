@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { weekDays } from "./plan.ts";
+import { weekDays, type Macros } from "./plan.ts";
 import { MealType } from "./recipes.ts";
 
 // SPEC-004 §5 and §7. Values are never rounded here; rounding is for display only.
@@ -12,7 +12,6 @@ export const Targets = z.object({
 });
 export type Targets = z.infer<typeof Targets>;
 
-type Macros = { kcal: number; carbs: number; protein: number; fat: number };
 type Entry = {
   id?: number;
   date?: string;
@@ -81,7 +80,8 @@ export function dayNutrition(
 }
 
 // `now` is a local "YYYY-MM-DDTHH:MM" so the clock stays a parameter.
-const slotAt = (time: string): MealType =>
+/** The meal of a time of day, `time` being "HH:MM". */
+export const slotAt = (time: string): MealType =>
   time < "10:30"
     ? "breakfast"
     : time < "15:00"

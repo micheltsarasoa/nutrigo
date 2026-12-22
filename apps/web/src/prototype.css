@@ -321,3 +321,61 @@
     --dur-orbit: 1ms;
   }
 }
+
+/* A green card (<section data-surface="hero">) has its own colours: dark by default, light in the light theme. */
+:root[data-theme="light"] [data-surface="hero"] {
+  --hero-bg-1: #fbfdf2;
+  --hero-bg-2: #e9f3cd;
+  --hero-ink: #161912;
+  --hero-ink-2: #555948;
+  --hero-line: rgb(22 25 18 / 0.1);
+  --hero-track: rgb(22 25 18 / 0.08);
+  --hero-glass: rgb(255 255 255 / 0.62);
+  --hero-kcal: #4f6d0e;
+  --hero-fat: #8e9180;
+  --kcal-glow: rgb(108 147 24 / 0.28);
+  --on-hero-ink: #ffffff;
+  --on-hero-kcal: #ffffff;
+  --on-hero-warn: #ffffff;
+  --hero-danger: #a82418;
+  --hero-warn: #8e5f08;
+  --hero-unset: rgb(22 25 18 / 0.14);
+  --hero-shimmer: rgb(22 25 18 / 0.06);
+  --hero-focus-bg: rgb(22 25 18 / 0.05);
+  --hero-stripe: rgb(22 25 18 / 0.04);
+  --map-grid: rgb(22 25 18 / 0.07);
+  --map-sweet: rgb(108 147 24 / 0.12);
+  --map-sweet-line: rgb(79 109 14 / 0.4);
+  --elev-hero:
+    0 0 0 1px rgb(22 25 18 / 0.06), 0 1px 2px rgb(22 25 18 / 0.05),
+    0 8px 24px -8px rgb(22 25 18 / 0.14);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] [data-surface="hero"] {
+    --hero-bg-1: #fbfdf2;
+    --hero-bg-2: #e9f3cd;
+    --hero-ink: #161912;
+    --hero-ink-2: #555948;
+    --hero-line: rgb(22 25 18 / 0.1);
+    --hero-track: rgb(22 25 18 / 0.08);
+    --hero-glass: rgb(255 255 255 / 0.62);
+    --hero-kcal: #4f6d0e;
+    --hero-fat: #8e9180;
+    --kcal-glow: rgb(108 147 24 / 0.28);
+    --on-hero-ink: #ffffff;
+    --on-hero-kcal: #ffffff;
+    --on-hero-warn: #ffffff;
+    --hero-danger: #a82418;
+    --hero-warn: #8e5f08;
+    --hero-unset: rgb(22 25 18 / 0.14);
+    --hero-shimmer: rgb(22 25 18 / 0.06);
+    --hero-focus-bg: rgb(22 25 18 / 0.05);
+    --hero-stripe: rgb(22 25 18 / 0.04);
+    --map-grid: rgb(22 25 18 / 0.07);
+    --map-sweet: rgb(108 147 24 / 0.12);
+    --map-sweet-line: rgb(79 109 14 / 0.4);
+    --elev-hero:
+      0 0 0 1px rgb(22 25 18 / 0.06), 0 1px 2px rgb(22 25 18 / 0.05),
+      0 8px 24px -8px rgb(22 25 18 / 0.14);
+  }
+}
