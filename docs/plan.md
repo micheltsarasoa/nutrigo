@@ -7,8 +7,8 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | # | Step | Prototype | Status |
 |---|---|---|---|
 | 0 | Base: demo data, comparison, sidebar | shared by all pages | **Done** |
-| 1 | Today | `today.html` | **Step 5 of 5**: [the owner uses the page](pages/today.md) |
-| 2 | Meal plan | `plan.html` | To do |
+| 1 | Today | `today.html` | [**Done**](pages/today.md) |
+| 2 | Meal plan | `plan.html` | **Step 1 of 5**: [scope](pages/plan.md) waits for the owner |
 | 3 | Groceries | `groceries.html` | To do |
 | 4 | Recipes | `recipes.html` | To do |
 | 5 | Ingredients | `ingredients.html` | To do |
@@ -34,7 +34,6 @@ First screen only, at 1440 px. Today also opens its dialogs and menu (`OPENED` i
 
 | Page | Missing or different |
 |---|---|
-| Meal plan | Fuel gauge per day; energy split; grocery estimate; meal-coloured cells; eaten marks; menus per day; docked recipe drawer |
 | Groceries | Basket ring and paid/to-buy bar; insight; grouping by aisle; "Needed for" column; pack detail; total kcal (the API returns none). Insights: the Donut legend is cut off, at every width |
 | Recipes | Dish pictures on the map; "Up next from your plan"; insight; filter counts and quick filters; cards with macros, plan status and health ring. Recipe page: scrolls sideways by 25 px on a phone |
 | Ingredients | Labels on the triangle; most used and cheapest protein; insight; row icons, second name and bars; fibre column; column picker |

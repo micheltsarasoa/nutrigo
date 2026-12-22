@@ -8,7 +8,7 @@ Prototype: [`today.html`](../../design/proposals/today.html). Code: `apps/web/sr
 | 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | Done |
 | 4 Interactions | Done |
-| 5 Lock | Tests done. **Next**: the owner uses the page |
+| 5 Lock | Accepted on 22 Dec 2026 |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
