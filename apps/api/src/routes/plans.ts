@@ -92,6 +92,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
         kcalPerServing: kcal,
         nutrition: { kcal, carbs, protein, fat },
         category: food?.category ?? null,
+        drawing: dish?.drawing ?? null,
       };
     });
   };
@@ -225,32 +226,14 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
     const recipes = loadRecipes(db, isNull(recipe.archivedAt)).sort(
       (a, b) => a.id - b.id,
     );
-    const planned = entries(eq(mealEntry.isoWeek, isoWeek));
-    const foodNutrients = new Map(
-      db
-        .select()
-        .from(ingredient)
-        .where(
-          inArray(
-            ingredient.id,
-            planned.flatMap((e) => e.ingredientId ?? []),
-          ),
-        )
-        .all()
-        .map((row) => [row.id, nutritionPerGram(row).protein]),
-    );
-    const byRecipe = new Map(
-      recipes.map((r) => [r.id, r.nutritionPerServing.protein]),
-    );
     return suggestMeals(
       weekDays(isoWeek),
       now().toLocaleDateString("en-CA"),
       recipes,
-      planned.map((e) => ({
-        ...e,
-        proteinPerServing: e.ingredientId
-          ? foodNutrients.get(e.ingredientId)
-          : byRecipe.get(e.recipeId!),
+      entries(eq(mealEntry.isoWeek, isoWeek)).map((entry) => ({
+        ...entry,
+        servings: entry.eatenServings ?? entry.servings,
+        proteinPerServing: entry.nutrition.protein,
       })),
       { kcal: goal.kcal, protein: goal.proteinG },
     );

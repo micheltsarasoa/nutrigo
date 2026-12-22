@@ -6,14 +6,6 @@ import {
 } from "@nutrigo/shared";
 import { sum } from "../shared/day.ts";
 
-/** The part of the day's kcal each meal usually brings. */
-export const MEAL_SHARE: Record<MealType, number> = {
-  breakfast: 0.22,
-  lunch: 0.34,
-  snack: 0.12,
-  dinner: 0.32,
-};
-
 /** From 10% under the goal to 5% over is on target. */
 export const TARGET_ZONE = { from: 0.9, to: 1.05 };
 

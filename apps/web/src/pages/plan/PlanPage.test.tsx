@@ -2,6 +2,7 @@ import {
   type MealEntry,
   type MealType,
   type Plan,
+  type SuggestedMeal,
   weekDays,
 } from "@nutrigo/shared";
 import {
@@ -57,7 +58,10 @@ type Call = { method: string; url: string; body: unknown };
 
 // A small fake of the plan API: entries live in memory, so a refetch after a
 // mutation shows what the page just did. Today is Wed 2026-09-30, in 2026-W40.
-function fakeApi(initial: Partial<MealEntry>[] = []) {
+function fakeApi(
+  initial: Partial<MealEntry>[] = [],
+  suggested: SuggestedMeal[] = [],
+) {
   let nextId = 1;
   const entries: MealEntry[] = [];
   const add = (e: Partial<MealEntry>) => {
@@ -113,7 +117,9 @@ function fakeApi(initial: Partial<MealEntry>[] = []) {
         recipes.filter((r) => r.name.toLowerCase().includes(q.toLowerCase())),
       );
     }
+    if (url.startsWith("/api/shopping-lists")) return reply(null, 404);
     const [, , , week, kind, id] = url.split("/");
+    if (kind === "suggestions") return reply(suggested);
     if (kind === "copy-from") {
       if (body.mode === "replace")
         for (const e of entries.filter((e) => e.isoWeek === week))
@@ -250,6 +256,32 @@ describe("PlanPage", () => {
       servings: 1,
     });
     expect(screen.queryByText("Place here")).toBeNull();
+  });
+
+  it("the green card counts the gaps and shows an empty week's groceries as 0", async () => {
+    const gap = {
+      date: "2026-10-02",
+      slot: "lunch",
+      recipeId: 2,
+      name: "Chicken curry",
+      servings: 1,
+      kcal: 640,
+      protein: 20,
+      aimKcal: 680,
+    } as const;
+    fakeApi([], [gap]);
+    render(
+      <PlanPage
+        isoWeek="2026-W40"
+        targets={{ kcal: 2000, carbs: 200, protein: 100, fat: 50 }}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Fill 1 gap" }));
+    expect(
+      screen.getByRole("checkbox", { name: /Fri 2 Oct · Lunch · Chicken/ }),
+    ).toBeTruthy();
+    expect(screen.getByText("Nothing planned yet")).toBeTruthy();
+    expect(screen.getByText("0 items")).toBeTruthy();
   });
 
   it("AC-4: changing servings doubles the kcal", async () => {

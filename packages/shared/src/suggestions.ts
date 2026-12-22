@@ -1,4 +1,5 @@
-import { plannedKcal } from "./plan.ts";
+import { z } from "zod";
+import { IsoDate, plannedKcal } from "./plan.ts";
 import { MealType } from "./recipes.ts";
 import type { Targets } from "./diary.ts";
 
@@ -16,18 +17,34 @@ type Existing = {
   kcalPerServing: number;
   proteinPerServing?: number;
 };
-export type SuggestedMeal = {
-  date: string;
-  slot: MealType;
-  recipeId: number;
-  name: string;
-  servings: number;
-  kcal: number;
-  protein: number;
-};
+export const SuggestedMeal = z.object({
+  date: IsoDate,
+  slot: MealType,
+  recipeId: z.number().int(),
+  name: z.string(),
+  servings: z.number(),
+  kcal: z.number(),
+  protein: z.number(),
+  /** The kcal left for this meal, which the choice comes close to. */
+  aimKcal: z.number(),
+});
+export type SuggestedMeal = z.infer<typeof SuggestedMeal>;
 
-const share = { breakfast: 0.25, lunch: 0.3, snack: 0.1, dinner: 0.35 };
-const portions = [1, 0.5, 1.5, 2];
+/** The part of the day's kcal each meal usually brings. */
+export const MEAL_SHARE: Record<MealType, number> = {
+  breakfast: 0.22,
+  lunch: 0.34,
+  snack: 0.12,
+  dinner: 0.32,
+};
+/** The most a suggestion takes, even when the day has more room. */
+const MAX_SHARE: Record<MealType, number> = {
+  breakfast: 0.32,
+  lunch: 0.42,
+  snack: 0.2,
+  dinner: 0.42,
+};
+const PORTIONS = [1, 0.5, 1.5, 2];
 
 export function suggestMeals(
   days: readonly string[],
@@ -58,13 +75,13 @@ export function suggestMeals(
         ),
     );
     const used = new Set(here.map((entry) => entry.recipeId));
-    const total = open.reduce((sum, slot) => sum + share[slot], 0);
+    const total = open.reduce((sum, slot) => sum + MEAL_SHARE[slot], 0);
     for (const slot of open) {
       const desiredKcal = Math.min(
-        (missingKcal * share[slot]) / total,
-        target.kcal * (share[slot] + 0.1),
+        (missingKcal * MEAL_SHARE[slot]) / total,
+        target.kcal * MAX_SHARE[slot],
       );
-      const desiredProtein = (missingProtein * share[slot]) / total;
+      const desiredProtein = (missingProtein * MEAL_SHARE[slot]) / total;
       let best: { score: number; meal: SuggestedMeal } | undefined;
       for (const recipe of recipes) {
         if (
@@ -73,7 +90,7 @@ export function suggestMeals(
           recipe.nutritionPerServing.kcal <= 0
         )
           continue;
-        for (const servings of portions) {
+        for (const servings of PORTIONS) {
           const kcal = recipe.nutritionPerServing.kcal * servings;
           const protein = recipe.nutritionPerServing.protein * servings;
           const score =
@@ -81,7 +98,8 @@ export function suggestMeals(
             (0.5 * Math.max(0, desiredProtein - protein)) /
               Math.max(desiredProtein, 10) +
             0.12 * count(recipe.id) +
-            0.05 * Number(servings !== 1);
+            0.05 * Number(servings !== 1) +
+            0.08 * Number(servings > 1.5);
           if (!best || score < best.score)
             best = {
               score,
@@ -93,6 +111,7 @@ export function suggestMeals(
                 servings,
                 kcal,
                 protein,
+                aimKcal: desiredKcal,
               },
             };
         }

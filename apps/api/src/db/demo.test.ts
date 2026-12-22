@@ -1,4 +1,9 @@
-import type { RecipeSummary, ShoppingList } from "@nutrigo/shared";
+import type {
+  Plan,
+  RecipeSummary,
+  ShoppingList,
+  SuggestedMeal,
+} from "@nutrigo/shared";
 import { expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import { freshDb } from "../test-db.ts";
@@ -17,6 +22,9 @@ it("gives the figures shown on the prototype", async () => {
   const kcal = (name: string) =>
     Math.round(recipes.find((r) => r.name === name)!.kcalPerServing);
   expect(recipes).toHaveLength(25);
+  expect(recipes.find((r) => r.name === "Shakshuka")!.drawing).toBe(
+    "pan tomato yolk herb",
+  );
   expect(kcal("Bœuf bourguignon")).toBe(505);
   expect(kcal("Bol skyr, avoine & myrtilles")).toBe(340);
 
@@ -29,4 +37,16 @@ it("gives the figures shown on the prototype", async () => {
   expect(toBuy).toHaveLength(50);
   const cost = toBuy.reduce((sum, i) => sum + (i.estCostCents ?? 0), 0);
   expect(cost).toBe(17363);
+
+  // plan.html: 3 gaps from today on
+  const gaps = await get<SuggestedMeal[]>("/api/plans/2026-W43/suggestions");
+  expect(gaps.map((gap) => `${gap.date} ${gap.slot}`)).toEqual([
+    "2026-10-23 snack",
+    "2026-10-24 snack",
+    "2026-10-25 breakfast",
+  ]);
+  const plan = await get<Plan>("/api/plans/2026-W43");
+  expect(plan.days[0]!.slots.breakfast[0]!.drawing).toBe(
+    "jar cream grain yolk",
+  );
 });

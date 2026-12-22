@@ -1,12 +1,12 @@
-import type { Targets } from "@nutrigo/shared";
+import type { GroceryPreview, SuggestedMeal, Targets } from "@nutrigo/shared";
 import type { ReactNode } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
-import { useNumber } from "../../locale.tsx";
+import { useEUR, useNumber } from "../../locale.tsx";
 import { Count } from "../shared/Count.tsx";
 import { percent } from "../shared/day.ts";
 import hero from "../shared/hero.module.css";
 import { Rich } from "../shared/Rich.tsx";
-import { ADVICE, GAPS, GROCERIES } from "./demo.ts";
+import { weekAdvice } from "./advice.ts";
 import styles from "./Hero.module.css";
 import { Ribbon } from "./Ribbon.tsx";
 import { energySplit, summaryOf, TARGET_ZONE, type WeekDay } from "./week.ts";
@@ -14,9 +14,14 @@ import { energySplit, summaryOf, TARGET_ZONE, type WeekDay } from "./week.ts";
 type Props = {
   week: WeekDay[];
   today: string;
-  /** "Week 43 · This week" */
+  weekNumber: number;
+  /** "This week" */
   when: string;
   targets: Targets;
+  /** What Fill gaps would add. Null while loading. */
+  gaps: SuggestedMeal[] | null;
+  /** The whole week's list. Null while loading, or without a meal. */
+  groceries: GroceryPreview | null;
   saving: boolean;
   onDay: (date: string) => void;
   onFillGaps: () => void;
@@ -24,8 +29,20 @@ type Props = {
 };
 
 /** The green card: the week against the goals. */
-export function Hero({ week, today, when, targets, saving, ...on }: Props) {
+export function Hero({
+  week,
+  today,
+  weekNumber,
+  when,
+  targets,
+  gaps,
+  groceries,
+  saving,
+  ...on
+}: Props) {
   const number = useNumber();
+  const money = useEUR();
+  const toBuy = groceries?.items.filter((item) => !item.atHome).length ?? 0;
   const goal = targets.kcal;
   const { average, onTarget, over, filledSlots } = summaryOf(week, goal);
   const off = Math.round((average?.kcal ?? goal) - goal);
@@ -43,7 +60,9 @@ export function Hero({ week, today, when, targets, saving, ...on }: Props) {
       <Ribbon week={week} today={today} goal={goal} onDay={on.onDay} />
       <div className={styles.wheroBody}>
         <div>
-          <p className={hero.eyebrow}>{when}</p>
+          <p className={hero.eyebrow}>
+            Week {weekNumber} · {when}
+          </p>
           <h2 className={hero.heroTitle} id="hero-title">
             {!average
               ? "Nothing planned yet"
@@ -79,8 +98,14 @@ export function Hero({ week, today, when, targets, saving, ...on }: Props) {
           <Kpi label="Meals" unit="/ 28" note={`${28 - filledSlots} empty`}>
             <Count value={filledSlots} />
           </Kpi>
-          <Kpi label="Groceries" unit="€" note={`${GROCERIES.items} items`}>
-            {(GROCERIES.cents / 100).toFixed(2).replace(".", ",")}
+          <Kpi
+            label="Groceries"
+            unit="€"
+            note={`${toBuy} item${toBuy === 1 ? "" : "s"}`}
+          >
+            {money(groceries?.estimatedCents ?? 0)
+              .replace("€", "")
+              .trim()}
           </Kpi>
         </dl>
         <EnergySplit average={average} targets={targets} />
@@ -90,17 +115,28 @@ export function Hero({ week, today, when, targets, saving, ...on }: Props) {
           <Icon name="spark" />
         </span>
         <p className={hero.insightText}>
-          <Rich text={ADVICE} />
+          {gaps && (
+            <Rich
+              text={weekAdvice(week, targets, {
+                today,
+                gaps,
+                weekNumber,
+                number,
+              })}
+            />
+          )}
         </p>
         <div className={styles.insightActs}>
           <button
             type="button"
             className={`${hero.insightBtn} ${styles.insightBtn}`}
-            disabled={saving}
+            disabled={saving || !gaps?.length}
             onClick={on.onFillGaps}
           >
             <Icon name="spark" />
-            Fill {GAPS} gaps
+            {gaps?.length === 0
+              ? "No gaps"
+              : `Fill ${gaps?.length ?? ""} gap${gaps?.length === 1 ? "" : "s"}`}
           </button>
           <button
             type="button"

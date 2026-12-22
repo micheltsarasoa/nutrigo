@@ -1,9 +1,10 @@
+import { MEAL_SHARE } from "@nutrigo/shared";
 import { useNumber } from "../../locale.tsx";
 import { MEAL_NAMES } from "../shared/day.ts";
 import { shortDate } from "../shared/dates.ts";
 import hero from "../shared/hero.module.css";
 import styles from "./Hero.module.css";
-import { dayStatus, MEAL_SHARE, TARGET_ZONE, type WeekDay } from "./week.ts";
+import { dayStatus, TARGET_ZONE, type WeekDay } from "./week.ts";
 
 const STATUS = {
   empty: styles.isEmpty,

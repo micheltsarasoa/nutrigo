@@ -236,12 +236,15 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       return c.json({
         mode: existing ? "regenerate" : "create",
         scope: scope.data,
-        items: updated.map(({ label, quantity, unit, estCostCents }) => ({
-          label,
-          quantity,
-          unit,
-          estCostCents,
-        })),
+        items: updated.map(
+          ({ label, quantity, unit, estCostCents, atHome }) => ({
+            label,
+            quantity,
+            unit,
+            estCostCents,
+            atHome,
+          }),
+        ),
         added: updated.filter((i) => i.id === undefined).length,
         changed,
         removed: old.filter((i) => !remainingIds.has(i.id)).length,

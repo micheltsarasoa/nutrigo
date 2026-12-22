@@ -76,6 +76,7 @@ erDiagram
         integer rating "optional"
         text notes_md "optional"
         text photo_path "optional"
+        text drawing "optional"
         text archived_at "optional"
         integer favourite
         text updated_at

@@ -63,3 +63,24 @@ export const ShoppingList = z.object({
   excludedCount: z.number().int().min(0),
 });
 export type ShoppingList = z.infer<typeof ShoppingList>;
+
+/** GET /shopping-lists/:week/preview: what the list would hold. */
+export const GroceryPreview = z.object({
+  mode: GenerateInput.shape.mode,
+  scope: GroceryScope,
+  items: z.array(
+    ShoppingItem.pick({
+      label: true,
+      quantity: true,
+      unit: true,
+      estCostCents: true,
+      atHome: true,
+    }),
+  ),
+  added: z.number(),
+  changed: z.number(),
+  removed: z.number(),
+  /** Without what is at home. */
+  estimatedCents: cents,
+});
+export type GroceryPreview = z.infer<typeof GroceryPreview>;

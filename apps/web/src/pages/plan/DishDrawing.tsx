@@ -1,3 +1,4 @@
+import type { Dish, MealType } from "@nutrigo/shared";
 import type { ReactNode } from "react";
 
 const line = (stroke: string, strokeWidth = 2) =>
@@ -42,7 +43,7 @@ const Gloss = () => (
 );
 
 /** One shape per kind of dish, coloured with its three main foods. */
-const DISHES = {
+const DRAWINGS = {
   bowl: (a, b, c) => (
     <>
       <Bowl fill={a} />
@@ -356,17 +357,50 @@ const DISHES = {
       <path d="M23 30v18" {...line("var(--art-gloss)", 2.4)} />
     </>
   ),
-} satisfies Record<string, (a: string, b: string, c: string) => ReactNode>;
+  stack: (a, b, c) => (
+    <>
+      <Plate />
+      <circle cx="27" cy="36" r="14" fill="var(--f-crust)" />
+      <circle cx="27" cy="36" r="11.4" fill={a} />
+      <circle cx="36.5" cy="28" r="14" fill="var(--f-crust)" />
+      <circle cx="36.5" cy="28" r="11.4" fill={a} />
+      <path d="M30 21.5c3 3 9 1 12 5s1 8-3 9" {...line(c, 2.6)} />
+      <Dots
+        at="33 26 2.6, 40.5 31 2.4, 36.5 21.5 2.2, 21 40.5 2.4, 28 44.5 2.1"
+        fill={b}
+      />
+      <rect
+        x="32"
+        y="24.5"
+        width="6"
+        height="5"
+        rx="1.4"
+        fill="var(--f-cream)"
+      />
+    </>
+  ),
+} satisfies Record<Dish, (a: string, b: string, c: string) => ReactNode>;
 
-/** A dish and its three colours, --f-* in prototype.css: "bowl white berry grain". */
-export type Drawing = `${keyof typeof DISHES} ${string} ${string} ${string}`;
+/** Until a recipe has its own drawing. */
+const OF_MEAL: Record<MealType, string> = {
+  breakfast: "bowl white berry grain",
+  lunch: "salad tomato yolk leaf",
+  snack: "snack tomato bread leaf",
+  dinner: "plate meat pumpkin leaf",
+};
 
-export function DishDrawing({ drawing }: { drawing: Drawing }) {
-  const [dish, ...foods] = drawing.split(" ");
+type Props = {
+  /** The recipe's: a dish and three foods for its colours, --f-* in prototype.css. */
+  drawing: string | null | undefined;
+  meal: MealType;
+};
+
+export function DishDrawing({ drawing, meal }: Props) {
+  const [dish, ...foods] = (drawing ?? OF_MEAL[meal]).split(" ");
   const [a, b, c] = foods.map((food) => `var(--f-${food})`);
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      {DISHES[dish as keyof typeof DISHES](a!, b!, c!)}
+      {DRAWINGS[dish as Dish](a!, b!, c!)}
     </svg>
   );
 }

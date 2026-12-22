@@ -204,6 +204,7 @@ export function recipeRoutes(db: Db) {
           mealType: r.mealType,
           rating: r.rating,
           photoPath: r.photoPath,
+          drawing: r.drawing,
           kcalPerServing: r.nutritionPerServing.kcal,
           carbsPerServing: r.nutritionPerServing.carbs,
           proteinPerServing: r.nutritionPerServing.protein,

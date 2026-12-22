@@ -7,7 +7,6 @@ import ui from "../../shell/ui.module.css";
 import { MEAL_NAMES } from "../shared/day.ts";
 import { Marked } from "../shared/Marked.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
-import { drawingOf } from "./demo.ts";
 import { DishDrawing } from "./DishDrawing.tsx";
 import { RECIPE_DRAG } from "./drag.ts";
 import styles from "./RecipeDrawer.module.css";
@@ -147,7 +146,7 @@ export function RecipeDrawer({
                 onClick={() => onPlace(armed ? null : recipe)}
               >
                 <span className={styles.rtArt}>
-                  <DishDrawing drawing={drawingOf(name, mealType)} />
+                  <DishDrawing drawing={recipe.drawing} meal={mealType} />
                 </span>
                 <span className={styles.rtBody}>
                   <span className={styles.rtName}>

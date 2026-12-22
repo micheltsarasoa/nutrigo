@@ -1,4 +1,5 @@
 import {
+  GroceryPreview,
   type GroceryScope,
   isoWeekOf,
   type MealEntry,
@@ -6,14 +7,14 @@ import {
   type MealType,
   Plan,
   RecipeSummary,
-  type SuggestedMeal,
+  SuggestedMeal,
   type Targets,
   weekDays,
 } from "@nutrigo/shared";
 import { useEffect, useState } from "react";
 import { Button } from "../../design-system/atoms/Button/index.ts";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
-import { GroceryPreview } from "../../design-system/organisms/GroceryPreview/index.ts";
+import { GroceryPreview as GroceryCard } from "../../design-system/organisms/GroceryPreview/index.ts";
 import { MealActionsMenu } from "../../design-system/organisms/MealActionsMenu/index.ts";
 import { RecipePicker } from "../../design-system/organisms/RecipePicker/index.ts";
 import { navigate } from "../../router.ts";
@@ -43,6 +44,7 @@ import drawerStyles from "./RecipeDrawer.module.css";
 import { weekOf } from "./week.ts";
 
 const Recipes = RecipeSummary.array();
+const Suggestions = SuggestedMeal.array();
 const SAVE_ERROR =
   "Couldn’t save the change. Check the connection and try again.";
 const COPY_ERROR = "Couldn’t copy the previous week. It may have no meals.";
@@ -71,7 +73,20 @@ export function PlanPage({ isoWeek, targets }: Props) {
   const goToWeek = (date: string) => navigate(`/plan/${isoWeekOf(date)}`);
   const weekNumber = Number(isoWeek.slice(-2));
 
-  const { data: plan, failed, reload } = useApi(`/api/plans/${isoWeek}`, Plan);
+  const planned = useApi(`/api/plans/${isoWeek}`, Plan);
+  const { data: plan, failed } = planned;
+  const suggestions = useApi(`/api/plans/${isoWeek}/suggestions`, Suggestions);
+  const gaps = suggestions.data ?? (suggestions.failed ? [] : null);
+  // The API answers 404 for a week without a meal.
+  const estimate = useApi(
+    `/api/shopping-lists/${isoWeek}/preview?scope=week`,
+    GroceryPreview,
+  );
+  function reload() {
+    planned.reload();
+    suggestions.reload();
+    estimate.reload();
+  }
   const { data: recipes } = useApi("/api/recipes", Recipes);
 
   // Open at start when the board still has room above it.
@@ -152,22 +167,6 @@ export function PlanPage({ isoWeek, targets }: Props) {
       SAVE_ERROR,
       closeMenu,
     );
-  async function loadSuggestions() {
-    setSaving(true);
-    setProblem(null);
-    try {
-      const res = await fetch(`/api/plans/${isoWeek}/suggestions`);
-      if (!res.ok) throw new Error();
-      const items = (await res.json()) as SuggestedMeal[];
-      setSuggested(items);
-      setPickedSuggestions(items.map(suggestionKey));
-    } catch {
-      setProblem("Couldn’t load suggested meals.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
   function openPicker(date: string, slot: MealType | null, search = "") {
     setQuery(search);
     setProblem(null);
@@ -262,21 +261,27 @@ export function PlanPage({ isoWeek, targets }: Props) {
           <Hero
             week={week}
             today={today}
-            when={`Week ${weekNumber} · ${relativeWeek(monday, weekDays(thisWeek)[0]!)}`}
+            weekNumber={weekNumber}
+            when={relativeWeek(monday, weekDays(thisWeek)[0]!)}
             targets={targets}
+            gaps={gaps}
+            groceries={estimate.data}
             saving={saving}
             onDay={(date) =>
               document
                 .getElementById(`day-${date}`)
                 ?.scrollIntoView({ block: "start", inline: "center" })
             }
-            onFillGaps={loadSuggestions}
+            onFillGaps={() => {
+              setSuggested(gaps!);
+              setPickedSuggestions(gaps!.map(suggestionKey));
+            }}
             onBuildList={() => showGroceries(true)}
           />
         )}
         {targets === null && <a href="/targets">Set targets</a>}
         {groceries && (
-          <GroceryPreview
+          <GroceryCard
             {...grocery}
             scope={scope}
             onScope={setScope}

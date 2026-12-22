@@ -20,6 +20,34 @@ export type Difficulty = z.infer<typeof Difficulty>;
 export const Source = z.enum(["manual", "off", "ciqual", "ai_estimate"]);
 export type Source = z.infer<typeof Source>;
 
+/** The dish drawings, and the foods that colour them (DishDrawing.tsx). */
+export const DISHES = [
+  "bowl",
+  "soup",
+  "salad",
+  "buddha",
+  "plate",
+  "pie",
+  "galette",
+  "pasta",
+  "stew",
+  "gratin",
+  "toast",
+  "omelette",
+  "pan",
+  "snack",
+  "balls",
+  "jar",
+  "stack",
+] as const;
+export type Dish = (typeof DISHES)[number];
+const FOOD_COLOURS =
+  "tomato|leaf|herb|avocado|cream|grain|bread|crust|meat|salmon|yolk|pumpkin|berry|lentil|white|choc|fish|chick";
+/** A dish and its three colours: "bowl white berry grain". */
+export const Drawing = z
+  .string()
+  .regex(new RegExp(`^(${DISHES.join("|")})( (${FOOD_COLOURS})){3}$`));
+
 const name = z.string().trim().min(1).max(100);
 const amount = z.number().min(0);
 const minutes = z.number().int().min(0);
@@ -95,6 +123,7 @@ export const RecipeInput = z.object({
   name,
   description: z.string().trim().max(2000).nullish(),
   mealType: MealType,
+  drawing: Drawing.nullish(),
   servings: z.number().int().positive(),
   difficulty: Difficulty.nullish(),
   prepMin: minutes.nullish(),
@@ -133,6 +162,7 @@ export const RecipeSummary = z.object({
   mealType: MealType,
   rating: z.number().int().nullable(),
   photoPath: z.string().nullable(),
+  drawing: Drawing.nullish(),
   kcalPerServing: z.number(),
   carbsPerServing: z.number().optional(),
   proteinPerServing: z.number().optional(),

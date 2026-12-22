@@ -5,8 +5,8 @@ Prototype: [`plan.html`](../../design/proposals/plan.html). Code: `apps/web/src/
 | Step | Status |
 |---|---|
 | 1 Scope | Approved on 22 Dec 2026, as advised below |
-| 2 Look | **Waiting for the owner.** 0 open differences |
-| 3 Data | To do |
+| 2 Look | Approved on 22 Dec 2026 |
+| 3 Data | Done |
 | 4 Interactions | To do |
 | 5 Lock | To do |
 
@@ -102,19 +102,27 @@ The owner took the four advices on 22 Dec 2026.
 | B | A day can be selected, and Add meal uses it | Drop: the dialog asks for the day |
 | C | Without targets, the page says to set them | Keep |
 
-## Left by step 2
+## Left for step 4
 
-- `demo.ts` holds what the API doesn't give yet: the drawings, the grocery total, the advice line and the number of gaps. Step 3 deletes it.
-- The day menu and "Clear week" do nothing yet. Add, edit, copy, suggestions and groceries still open the dialogs of before. Step 4.
-- The curve doesn't move when a figure changes, and a hovered day doesn't light up. Step 4.
+- The day menu and "Clear week" do nothing yet. Add, edit, copy, suggestions and groceries still open the dialogs of before.
+- The curve doesn't move when a figure changes, and a hovered day doesn't light up.
 
-## API work this needs
+## Where the figures come from
+
+| Block | Source |
+|---|---|
+| Drawings | `drawing` on the recipe: a dish and three colours, like `bowl white berry grain`. There are 17 dishes: the Recipes prototype adds the pancakes. Without one, the meal's drawing |
+| Groceries | The preview of the whole week's list, without what is at home |
+| "Fill 3 gaps" | The suggestions, from today on |
+| Advice line | [`advice.ts`](../../apps/web/src/pages/plan/advice.ts), the first rule that applies |
+
+One advice differs from the prototype: it says "Balanced week" even when past days missed the goal. The app lists those days: "**4 of 7 days on target.** Under: Tue, Sat."
+
+## API work left for step 4
 
 - Put a whole week back in a single write, for Undo and for clearing or duplicating (24, 26, 41).
 - Change the recipe of an entry (37).
 - Grocery preview: number of meals and category of each item (39).
-- Suggestions: the prototype's shares per meal and the reason of each choice (33).
 - Copying a week or a meal to a past day marks it eaten (D4).
-- A `drawing` column on the recipe (D1).
 
 Shared with Today, so moved out of its folder: the add and edit dialog, the menus, the messages.

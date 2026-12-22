@@ -4,7 +4,6 @@ import { useNumber } from "../../locale.tsx";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
 import { quantityOf, quantityText } from "../shared/day.ts";
-import { drawingOf } from "./demo.ts";
 import { DishDrawing } from "./DishDrawing.tsx";
 import { MEAL_DRAG } from "./drag.ts";
 import styles from "./MealCard.module.css";
@@ -36,7 +35,7 @@ export function MealCard({ entry, onOpen }: Props) {
         <button type="button" className={styles.mcOpen} onClick={onOpen}>
           <span className={ui.srOnly}>{label}</span>
           <span className={styles.mcArt} aria-hidden="true">
-            <DishDrawing drawing={drawingOf(name, entry.slot)} />
+            <DishDrawing drawing={entry.drawing} meal={entry.slot} />
             {amount !== 1 && <span className={styles.mcSrv}>×{amount}</span>}
             {eatenAt && (
               <span className={styles.mcTick}>

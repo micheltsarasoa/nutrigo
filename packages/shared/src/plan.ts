@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Category, MealType } from "./recipes.ts";
+import { Category, Drawing, MealType } from "./recipes.ts";
 
 // SPEC-003 §5 and §7. Weeks are ISO 8601 (Monday start). Dates are "YYYY-MM-DD"
 // and all the maths is in UTC, so a DST change never moves a day.
@@ -108,6 +108,8 @@ export const MealEntry = mealSlot.extend({
   nutrition: Macros,
   /** The ingredient's; null for a recipe. */
   category: Category.nullable(),
+  /** The recipe's; null for an ingredient, or when none is chosen. */
+  drawing: Drawing.nullish(),
   eatenServings: z.number().positive().nullish(),
   eatenAt: z.string().nullish(),
 });

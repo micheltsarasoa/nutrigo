@@ -10,15 +10,21 @@ export function addDays(date: string, days: number) {
 export const fullDate = (date: string) =>
   at(date).toUTCString().slice(0, 16).replace(",", "").replace(" 0", " ");
 
+/** "Friday" */
+export const longWeekday = (date: string) =>
+  new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "long" }).format(
+    at(date),
+  );
+
+/** "Fri" */
+export const weekday = (date: string) => fullDate(date).slice(0, 3);
+
 /** "Today", "Yesterday", "Tomorrow", else the weekday. */
 export function dayName(date: string, today: string) {
   if (date === today) return "Today";
   if (date === addDays(today, -1)) return "Yesterday";
   if (date === addDays(today, 1)) return "Tomorrow";
-  return new Intl.DateTimeFormat("en", {
-    timeZone: "UTC",
-    weekday: "long",
-  }).format(at(date));
+  return longWeekday(date);
 }
 
 /** "yesterday’s", "today’s", "Monday’s" */

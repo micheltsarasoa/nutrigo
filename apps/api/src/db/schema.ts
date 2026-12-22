@@ -72,6 +72,7 @@ export const recipe = sqliteTable(
     rating: integer("rating"),
     notesMd: text("notes_md"),
     photoPath: text("photo_path"),
+    drawing: text("drawing"),
     archivedAt: text("archived_at"),
     favourite: integer("favourite", { mode: "boolean" })
       .notNull()
