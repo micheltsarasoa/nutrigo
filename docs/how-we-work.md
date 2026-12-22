@@ -39,6 +39,6 @@ Coverage floors are in `vitest.config.js`. External services are always mocked. 
 
 ## Git and issues
 
-- One issue per page, with step 1's list as its checklist. One branch per page, one PR per step (2 to 5) so each stays reviewable.
+- Step 1 writes the list in `docs/pages/<page>.md`. One issue per page links to it. One branch per page, one PR per step (2 to 5) so each stays reviewable.
 - Conventional Commits, squash merge. There is no CI (ADR-0015): lint, typecheck and tests run locally.
 - Done = the page's five steps are complete and `docs/plan.md` is updated.
