@@ -3,25 +3,43 @@ import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
-import { MEAL_NAMES } from "./day.ts";
-import { fullDate } from "./dates.ts";
-import { DEMO_FREQUENT } from "./demo.ts";
+import { MEAL_NAMES, quantityOf, quantityText, sum } from "./day.ts";
+import { fullDate, whose } from "./dates.ts";
 import styles from "./SideColumn.module.css";
-import type { WeekDay } from "./TodayPage.tsx";
+import type { DayBefore, WeekDay } from "./TodayPage.tsx";
 
 type Props = {
   date: string;
   today: string;
   week: WeekDay[];
   targets: Targets | null;
-  /** The entries of the day before. */
-  yesterday: MealEntry[];
+  before: DayBefore;
   /** Where a quick add goes: the meal of this time of day. */
   slot: MealType;
+  /** The latest entry of each food, most used first. */
+  frequent: MealEntry[];
+  saving: boolean;
+  onCopyBefore: (slot: MealType) => void;
+  onRepeat: (entry: MealEntry) => void;
   onDate: (date: string) => void;
 };
 
-export function SideColumn({ yesterday, slot, ...chart }: Props) {
+export function SideColumn({
+  before,
+  slot,
+  frequent,
+  saving,
+  onCopyBefore,
+  onRepeat,
+  ...chart
+}: Props) {
+  const number = useNumber();
+  const day = whose(before.date, chart.today);
+  const mealBefore = (slot: MealType) => ({
+    entries: before.meals.find((meal) => meal.slot === slot)?.entries ?? [],
+    saving,
+    onClick: () => onCopyBefore(slot),
+  });
   return (
     <aside className={styles.side} aria-label="Week and quick add">
       <WeekChart {...chart} />
@@ -32,53 +50,75 @@ export function SideColumn({ yesterday, slot, ...chart }: Props) {
           </h2>
           <p className={styles.cardSub}>to {MEAL_NAMES[slot]}</p>
         </div>
-        {/* Step 3 connects these buttons. */}
         <div className={styles.quick}>
           <RepeatMeal
-            title="Repeat yesterday’s breakfast"
-            entries={yesterday.filter((e) => e.slot === "breakfast")}
+            title={`Repeat ${day} breakfast`}
+            {...mealBefore("breakfast")}
           />
-          <RepeatMeal
-            title="Copy yesterday’s lunch"
-            entries={yesterday.filter((e) => e.slot === "lunch")}
-          />
-          <p className={styles.sublbl}>Frequent</p>
-          <div className={styles.chips}>
-            {DEMO_FREQUENT.map(({ name, quantity, category }) => (
-              <button key={name} type="button" className={styles.chip}>
-                <FoodThumb category={category} size="xs" />
-                {name} <small>{quantity}</small>
-              </button>
-            ))}
-          </div>
+          <RepeatMeal title={`Copy ${day} lunch`} {...mealBefore("lunch")} />
+          {frequent.length > 0 && (
+            <>
+              <p className={styles.sublbl}>Frequent</p>
+              <div className={styles.chips}>
+                {frequent.slice(0, 6).map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className={styles.chip}
+                    disabled={saving}
+                    title={`Add ${entry.recipeName} to ${MEAL_NAMES[slot]}`}
+                    onClick={() => onRepeat(entry)}
+                  >
+                    <FoodThumb category={entry.category} size="xs" />
+                    <span className={styles.chipName}>{entry.recipeName}</span>
+                    <small>
+                      {quantityText(entry, quantityOf(entry), number)}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </section>
     </aside>
   );
 }
 
-const RepeatMeal = ({
-  title,
-  entries,
-}: {
+type RepeatMealProps = {
   title: string;
   entries: MealEntry[];
-}) => (
-  <button type="button" className={styles.qa} disabled={!entries.length}>
-    <span className={styles.qaStack}>
-      {entries.slice(0, 3).map((e) => (
-        <FoodThumb key={e.id} category={e.category} size="sm" />
-      ))}
-    </span>
-    <span className={styles.qaBody}>
-      <span className={styles.qaT}>{title}</span>
-      <span className={styles.qaS}>
-        {entries.map((e) => e.recipeName).join(", ") || "Nothing logged"}
+  saving: boolean;
+  onClick: () => void;
+};
+
+function RepeatMeal({ title, entries, saving, onClick }: RepeatMealProps) {
+  const number = useNumber();
+  const names = entries.map((e) => e.recipeName).join(", ");
+  return (
+    <button
+      type="button"
+      className={styles.qa}
+      disabled={!entries.length || saving}
+      onClick={onClick}
+    >
+      <span className={styles.qaStack}>
+        {entries.slice(0, 3).map((e) => (
+          <FoodThumb key={e.id} category={e.category} size="sm" />
+        ))}
       </span>
-    </span>
-    <Icon name="arrow" />
-  </button>
-);
+      <span className={styles.qaBody}>
+        <span className={styles.qaT}>{title}</span>
+        <span className={styles.qaS}>
+          {entries.length
+            ? `${names} · ${number(Math.round(sum(entries).kcal))} kcal`
+            : "Nothing logged"}
+        </span>
+      </span>
+      <Icon name="arrow" />
+    </button>
+  );
+}
 
 type WeekChartProps = Pick<
   Props,

@@ -1,8 +1,8 @@
 import type { MealType, Targets } from "@nutrigo/shared";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
+import type { Advice } from "./advice.ts";
 import { type Day, headline, percent } from "./day.ts";
-import { DEMO_INSIGHT } from "./demo.ts";
 import styles from "./Hero.module.css";
 import { Orbit } from "./Orbit.tsx";
 
@@ -13,10 +13,13 @@ type Props = {
   /** Null: no goal is saved, so there is nothing to compare with. */
   targets: Targets | null;
   focus: MealType | null;
+  advice: Advice | null;
+  saving: boolean;
+  onFollow: (action: NonNullable<Advice["action"]>) => void;
 };
 
 /** The green card: what is eaten and planned, against the goals. */
-export function Hero({ day, date, today, targets, focus }: Props) {
+export function Hero({ day, date, today, targets, focus, ...tip }: Props) {
   const number = useNumber();
   const { eaten, planned } = day;
   const title = headline(day, date, today, targets, number);
@@ -94,7 +97,7 @@ export function Hero({ day, date, today, targets, focus }: Props) {
             future={date > today}
           />
         </div>
-        {targets ? <Insight /> : <a href="/targets">Set targets</a>}
+        {targets ? <Insight {...tip} /> : <a href="/targets">Set targets</a>}
       </div>
     </section>
   );
@@ -158,16 +161,32 @@ function MacroBar({
   );
 }
 
-const Insight = () => (
-  <div className={styles.insight}>
-    <span className={styles.insightIc} aria-hidden="true">
-      <Icon name="spark" />
-    </span>
-    <p className={styles.insightText}>
-      <b>{DEMO_INSIGHT.lead}</b> {DEMO_INSIGHT.text}
-    </p>
-    <button type="button" className={styles.insightBtn}>
-      {DEMO_INSIGHT.action}
-    </button>
-  </div>
-);
+type InsightProps = Pick<Props, "advice" | "saving" | "onFollow">;
+
+function Insight({ advice, saving, onFollow }: InsightProps) {
+  if (!advice) return null;
+  const { text, action } = advice;
+  return (
+    <div className={styles.insight}>
+      <span className={styles.insightIc} aria-hidden="true">
+        <Icon name="spark" />
+      </span>
+      <p className={styles.insightText}>
+        {/* Every second part was between ** and **. */}
+        {text
+          .split("**")
+          .map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}
+      </p>
+      {action && (
+        <button
+          type="button"
+          className={styles.insightBtn}
+          disabled={saving}
+          onClick={() => onFollow(action)}
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}

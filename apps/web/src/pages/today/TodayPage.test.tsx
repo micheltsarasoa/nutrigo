@@ -1,6 +1,7 @@
 import {
+  type Ingredient,
   type MealEntry,
-  type MealType,
+  MealType,
   type Targets,
   weekDays,
 } from "@nutrigo/shared";
@@ -72,6 +73,8 @@ function fakeApi() {
     eatenAt: "2026-09-29T18:00:00Z",
   });
   const calls: Call[] = [];
+  const frequent: MealEntry[] = [];
+  const foods: Ingredient[] = [];
   const reply = (body: unknown, status = 200) =>
     Promise.resolve({
       ok: status < 400,
@@ -84,21 +87,26 @@ function fakeApi() {
       const method = init?.method ?? "GET";
       const body = init?.body ? JSON.parse(init.body as string) : undefined;
       calls.push({ method, url, body });
-      if (url === `/api/plans/${WEEK}`)
+      if (url.startsWith("/api/plans/frequent")) return reply(frequent);
+      if (url === "/api/ingredients") return reply(foods);
+      if (method === "GET") {
+        const isoWeek = url.split("/")[3]!;
         return reply({
-          isoWeek: WEEK,
-          days: weekDays(WEEK).map((date) => ({
+          isoWeek,
+          days: weekDays(isoWeek).map((date) => ({
             date,
             slots: Object.fromEntries(
-              (["breakfast", "lunch", "snack", "dinner"] as const).map((s) => [
+              MealType.options.map((s) => [
                 s,
                 entries.filter((e) => e.date === date && e.slot === s),
               ]),
             ),
           })),
         });
+      }
       const id = Number(url.split("/")[5]);
-      const e = entries.find((x) => x.id === id)!;
+      const e = entries.find((x) => x.id === id);
+      if (!e) return reply({}); // an added entry or a copied meal
       if (method === "POST") {
         e.eatenServings = body?.servings ?? e.servings;
         e.eatenAt = "2026-09-30T12:00:00Z";
@@ -109,7 +117,7 @@ function fakeApi() {
       return reply(e);
     }),
   );
-  return { calls, entries };
+  return { calls, entries, frequent, foods };
 }
 
 beforeEach(() => {
@@ -250,6 +258,116 @@ describe("TodayPage", () => {
     await loaded();
     fireEvent.mouseEnter(screen.getByRole("region", { name: "Dinner" }));
     expect(screen.getByText("kcal · 40% of goal")).toBeTruthy();
+  });
+
+  it("copies a meal of the day before, from three places", async () => {
+    const { calls, entries } = fakeApi();
+    entries.splice(0, 1); // no breakfast today
+    show();
+    await loaded();
+    const copied = {
+      method: "POST",
+      url: `/api/plans/${WEEK}/copy-meal`,
+      body: { from: "2026-09-29", date: TODAY, slot: "breakfast" },
+    };
+    const copies = () => calls.filter((c) => c.url.endsWith("/copy-meal"));
+    click("Copy yesterday’s · 1 item, 1800 kcal");
+    await waitFor(() => expect(copies()).toEqual([copied]));
+    await waitFor(() => click(/^Repeat yesterday’s breakfast/));
+    await waitFor(() => expect(copies()).toEqual([copied, copied]));
+    expect(
+      screen
+        .getByRole("button", { name: /^Copy yesterday’s lunch/ })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
+  it("on a Monday, the day before comes from the week before", async () => {
+    const { entries } = fakeApi();
+    entries.push({
+      ...entries[0]!,
+      id: 20,
+      date: "2026-09-27",
+      isoWeek: "2026-W39",
+    });
+    show();
+    await loaded();
+    click("Mon 28 Sep 2026: nothing logged");
+    expect(
+      await screen.findByRole("button", {
+        name: "Copy Sunday’s · 1 item, 300 kcal",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("adds a frequent food as it was last eaten, to the meal of this hour", async () => {
+    const { calls, entries, frequent } = fakeApi();
+    frequent.push({ ...entries[4]!, servings: 1, eatenServings: 1.5 });
+    show();
+    await loaded();
+    fireEvent.click(await screen.findByTitle("Add Feast to Lunch"));
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: "POST",
+        url: `/api/plans/${WEEK}/entries`,
+        body: {
+          date: TODAY,
+          slot: "lunch",
+          logged: true,
+          recipeId: 5,
+          servings: 1.5,
+        },
+      }),
+    );
+  });
+
+  it("follows the advice: adds the food that closes the gap", async () => {
+    const { calls, foods } = fakeApi();
+    foods.push({
+      id: 7,
+      name: "Skyr",
+      category: "dairy",
+      kcal100g: 63,
+      carbs100g: 4,
+      protein100g: 11,
+      fat100g: 0.2,
+      source: "manual",
+      defaultUnit: "g",
+      updatedAt: "x",
+    });
+    // 107.5 g of protein are planned.
+    show({ ...TARGETS, protein: 124 });
+    await loaded();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add to Lunch" }),
+    );
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: "POST",
+        url: `/api/plans/${WEEK}/entries`,
+        body: {
+          date: TODAY,
+          slot: "lunch",
+          logged: true,
+          ingredientId: 7,
+          quantity: 150,
+        },
+      }),
+    );
+  });
+
+  it("follows the advice: makes the largest planned meal smaller", async () => {
+    const { calls } = fakeApi();
+    show({ ...TARGETS, kcal: 1600 });
+    await loaded();
+    click("Use 0.5 serv.");
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: "PATCH",
+        url: `/api/plans/${WEEK}/entries/4`,
+        body: { servings: 0.5 },
+      }),
+    );
   });
 
   it("shows an error with Retry when loading fails", async () => {

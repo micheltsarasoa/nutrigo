@@ -260,6 +260,11 @@
 .chip:active {
   transform: scale(0.96);
 }
+.chipName {
+  max-width: 15ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .chip small {
   color: var(--ink-2);
   font-size: var(--text-2xs);

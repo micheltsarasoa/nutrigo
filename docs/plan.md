@@ -7,7 +7,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | # | Step | Prototype | Status |
 |---|---|---|---|
 | 0 | Base: demo data, comparison, sidebar | shared by all pages | **Done** |
-| 1 | Today | `today.html` | **Step 2 of 5**: [look](pages/today.md) to accept |
+| 1 | Today | `today.html` | **Step 4 of 5**: [interactions](pages/today.md) next |
 | 2 | Meal plan | `plan.html` | To do |
 | 3 | Groceries | `groceries.html` | To do |
 | 4 | Recipes | `recipes.html` | To do |

@@ -3,12 +3,23 @@ import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
-import { type Day, type Meal, MEAL_NAMES, quantityOf } from "./day.ts";
+import {
+  type Day,
+  type Meal,
+  MEAL_NAMES,
+  quantityOf,
+  quantityText,
+  sum,
+} from "./day.ts";
+import { whose } from "./dates.ts";
 import styles from "./Diary.module.css";
+import type { DayBefore } from "./TodayPage.tsx";
 
 /** What the diary can ask the page to do. */
 export type DiaryActions = {
   onAdd: (slot?: MealType) => void;
+  /** Copies this meal from the day before. */
+  onCopyBefore: (slot: MealType) => void;
   onEat: (entries: MealEntry[]) => void;
   onUneat: (entry: MealEntry) => void;
   onEdit: (entry: MealEntry) => void;
@@ -22,9 +33,20 @@ type Props = DiaryActions & {
   /** A day to come: nothing can be marked eaten. */
   future: boolean;
   nextMeal?: MealType;
+  before: DayBefore;
+  today: string;
+  saving: boolean;
 };
 
-export function Diary({ day, future, nextMeal, ...actions }: Props) {
+export function Diary({
+  day,
+  future,
+  nextMeal,
+  before,
+  today,
+  saving,
+  ...actions
+}: Props) {
   const number = useNumber();
   const { entries, eaten, planned } = day;
   const kcal = (n: number) => number(Math.round(n));
@@ -56,12 +78,15 @@ export function Diary({ day, future, nextMeal, ...actions }: Props) {
         onMouseLeave={() => actions.onFocusMeal(null)}
         onBlur={() => actions.onFocusMeal(null)}
       >
-        {day.meals.map((meal) => (
+        {day.meals.map((meal, i) => (
           <MealCard
             key={meal.slot}
             meal={meal}
             future={future}
             next={meal.slot === nextMeal}
+            before={before.meals[i]!.entries}
+            whose={whose(before.date, today)}
+            saving={saving}
             {...actions}
           />
         ))}
@@ -81,9 +106,21 @@ type MealCardProps = DiaryActions & {
   meal: Meal;
   future: boolean;
   next: boolean;
+  /** The same meal on the day before, and that day: "yesterday’s". */
+  before: MealEntry[];
+  whose: string;
+  saving: boolean;
 };
 
-function MealCard({ meal, future, next, ...actions }: MealCardProps) {
+function MealCard({
+  meal,
+  future,
+  next,
+  before,
+  whose,
+  saving,
+  ...actions
+}: MealCardProps) {
   const number = useNumber();
   const { slot, entries, eaten, planned } = meal;
   const name = MEAL_NAMES[slot];
@@ -158,7 +195,13 @@ function MealCard({ meal, future, next, ...actions }: MealCardProps) {
           ))}
         </ul>
       ) : (
-        <EmptyMeal slot={slot} onAdd={() => actions.onAdd(slot)} />
+        <EmptyMeal
+          slot={slot}
+          before={before}
+          whose={whose}
+          saving={saving}
+          {...actions}
+        />
       )}
       {!future && toEat.length > 1 && (
         <div className={styles.mealFoot}>
@@ -209,9 +252,7 @@ function EntryRow({ entry, future, next, ...actions }: EntryRowProps) {
   const { recipeName: name, nutrition } = entry;
   const planned = !entry.eatenAt;
   const amount = quantityOf(entry);
-  const quantity = entry.ingredientId
-    ? `${number(amount)} g`
-    : `${amount} serv.`;
+  const quantity = quantityText(entry, amount, number);
   const kcal = number(Math.round(nutrition.kcal * amount));
   const buttons: { icon: IconName; label: string; run: () => void }[] = [
     {
@@ -337,7 +378,18 @@ const EMPTY: Record<MealType, [title: string, text: string]> = {
   ],
 };
 
-function EmptyMeal({ slot, onAdd }: { slot: MealType; onAdd: () => void }) {
+type EmptyMealProps = Pick<DiaryActions, "onAdd" | "onCopyBefore"> &
+  Pick<MealCardProps, "before" | "whose" | "saving"> & { slot: MealType };
+
+function EmptyMeal({
+  slot,
+  before,
+  whose,
+  saving,
+  onAdd,
+  onCopyBefore,
+}: EmptyMealProps) {
+  const number = useNumber();
   const [title, text] = EMPTY[slot];
   return (
     <div className={styles.empty}>
@@ -361,19 +413,23 @@ function EmptyMeal({ slot, onAdd }: { slot: MealType; onAdd: () => void }) {
           <button
             type="button"
             className={`${ui.btn} ${ui.btnSoft} ${ui.btnSm}`}
-            onClick={onAdd}
+            onClick={() => onAdd(slot)}
           >
             <Icon name="add" />
             Add to {MEAL_NAMES[slot].toLowerCase()}
           </button>
-          {/* Step 3 copies yesterday's meal. */}
-          <button
-            type="button"
-            className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm}`}
-          >
-            <Icon name="repeat" />
-            Copy yesterday’s
-          </button>
+          {before.length > 0 && (
+            <button
+              type="button"
+              className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm}`}
+              disabled={saving}
+              onClick={() => onCopyBefore(slot)}
+            >
+              <Icon name="repeat" />
+              Copy {whose} · {before.length} item{before.length > 1 && "s"},{" "}
+              {number(Math.round(sum(before).kcal))} kcal
+            </button>
+          )}
         </div>
       </div>
     </div>

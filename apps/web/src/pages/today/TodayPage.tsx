@@ -1,6 +1,7 @@
 import {
+  Ingredient,
+  MealEntry,
   MealType,
-  type MealEntry,
   type Macros,
   Plan,
   type Targets,
@@ -9,21 +10,28 @@ import {
   nextMealId,
   slotAt,
 } from "@nutrigo/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { MealActionsMenu } from "../../design-system/organisms/MealActionsMenu/index.ts";
 import { RecipePicker } from "../../design-system/organisms/RecipePicker/index.ts";
+import { useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
 import { useFoodChoices } from "../use-food-choices.ts";
+import { type Advice, adviceFor } from "./advice.ts";
 import { addDays, fullDate } from "./dates.ts";
-import { dayOf } from "./day.ts";
+import { dayOf, type Meal, quantityOf } from "./day.ts";
 import { Diary } from "./Diary.tsx";
 import { Hero } from "./Hero.tsx";
 import { SideColumn } from "./SideColumn.tsx";
 import styles from "./TodayPage.module.css";
 import { TopBar } from "./TopBar.tsx";
+import { useApi } from "./use-api.ts";
+
+const Entries = MealEntry.array();
+const Ingredients = Ingredient.array();
 
 export type WeekDay = { date: string; eaten: Macros; planned: Macros };
+export type DayBefore = { date: string; meals: Meal[] };
 
 type Props = {
   /** Null when no goal is saved, undefined while loading. */
@@ -37,9 +45,24 @@ export function TodayPage({ targets = null }: Props) {
   const today = now.toLocaleDateString("en-CA"); // "2026-10-23"
   const time = now.toTimeString().slice(0, 5); // "16:10"
 
+  const slotNow = slotAt(time);
+
   const [date, setDate] = useState(today);
   const isoWeek = isoWeekOf(date);
-  const { plan, failed, reload } = usePlan(isoWeek);
+  const { data: plan, failed, reload } = useApi(`/api/plans/${isoWeek}`, Plan);
+  // On a Monday, the day before is in another week.
+  const dayBefore = addDays(date, -1);
+  const weekBefore = isoWeekOf(dayBefore);
+  const { data: planBefore } = useApi(
+    weekBefore === isoWeek ? null : `/api/plans/${weekBefore}`,
+    Plan,
+  );
+  const { data: frequent } = useApi(
+    `/api/plans/frequent?date=${today}`,
+    Entries,
+  );
+  const { data: foods } = useApi("/api/ingredients", Ingredients);
+  const number = useNumber();
 
   const [focus, setFocus] = useState<MealType | null>(null);
   const [adding, setAdding] = useState(false);
@@ -54,8 +77,8 @@ export function TodayPage({ targets = null }: Props) {
     setSaving(true);
     setProblem(null);
     try {
-      for (const { method, path = "", body } of changes) {
-        const res = await fetch(`/api/plans/${isoWeek}/entries${path}`, {
+      for (const { method, path = "/entries", body } of changes) {
+        const res = await fetch(`/api/plans/${isoWeek}${path}`, {
           method,
           headers: { "content-type": "application/json" },
           body: body && JSON.stringify(body),
@@ -75,13 +98,43 @@ export function TodayPage({ targets = null }: Props) {
   }
   const eat = (entry: MealEntry, body?: object): Change => ({
     method: "POST",
-    path: `/${entry.id}/eaten`,
+    path: `/entries/${entry.id}/eaten`,
     body,
   });
   const copyOf = (entry: MealEntry, date: string, slot: MealType): Change => ({
     method: "POST",
-    body: { date, slot, logged: true, ...mealReference(entry) },
+    body: {
+      date,
+      slot,
+      logged: true,
+      ...mealReference({ ...entry, servings: quantityOf(entry) }),
+    },
   });
+  const copyDayBefore = (slot: MealType) =>
+    save({
+      method: "POST",
+      path: "/copy-meal",
+      body: { from: dayBefore, date, slot },
+    });
+  function follow(action: NonNullable<Advice["action"]>) {
+    if ("ingredientId" in action) {
+      const { ingredientId, quantity } = action;
+      void save({
+        method: "POST",
+        body: { date, slot: slotNow, logged: true, ingredientId, quantity },
+      });
+    } else if (action.servings)
+      void save({
+        method: "PATCH",
+        path: `/entries/${action.entry.id}`,
+        body: { servings: action.servings },
+      });
+    else edit(action.entry); // until step 4, deleting happens in the edit dialog
+  }
+  function edit(entry: MealEntry) {
+    setProblem(null);
+    setEditing(entry);
+  }
   function openPicker() {
     setQuery("");
     setProblem(null);
@@ -109,8 +162,8 @@ export function TodayPage({ targets = null }: Props) {
       </main>
     );
 
-  const entriesOf = (wanted: string) => {
-    const slots = plan.days.find((d) => d.date === wanted)?.slots;
+  const entriesOf = (wanted: string, from: Plan | null = plan) => {
+    const slots = from?.days.find((d) => d.date === wanted)?.slots;
     return MealType.options.flatMap((slot) => slots?.[slot] ?? []);
   };
   const day = dayOf(entriesOf(date));
@@ -118,6 +171,12 @@ export function TodayPage({ targets = null }: Props) {
     ...dayOf(entriesOf(d.date)),
     date: d.date,
   }));
+  const before = {
+    date: dayBefore,
+    meals: dayOf(
+      entriesOf(dayBefore, weekBefore === isoWeek ? plan : planBefore),
+    ).meals,
+  };
   const nextId = nextMealId(day.entries, `${today}T${time}`);
 
   return (
@@ -137,22 +196,35 @@ export function TodayPage({ targets = null }: Props) {
             today={today}
             targets={targets}
             focus={focus}
+            advice={
+              targets &&
+              adviceFor(day, targets, {
+                date,
+                today,
+                slot: slotNow,
+                foods: foods ?? [],
+                number,
+              })
+            }
+            saving={saving}
+            onFollow={follow}
           />
           {problem && !adding && !editing && <p role="alert">{problem}</p>}
           <div className={styles.cols}>
             <Diary
               day={day}
+              before={before}
+              today={today}
+              saving={saving}
+              onCopyBefore={copyDayBefore}
               future={date > today}
               nextMeal={day.entries.find((e) => e.id === nextId)?.slot}
               onFocusMeal={setFocus}
               onAdd={openPicker}
-              onEdit={(entry) => {
-                setProblem(null);
-                setEditing(entry);
-              }}
+              onEdit={edit}
               onEat={(entries) => save(...entries.map((e) => eat(e)))}
               onUneat={(e) =>
-                save({ method: "DELETE", path: `/${e.id}/eaten` })
+                save({ method: "DELETE", path: `/entries/${e.id}/eaten` })
               }
               onDuplicate={(e) => save(copyOf(e, e.date, e.slot))}
             />
@@ -161,8 +233,12 @@ export function TodayPage({ targets = null }: Props) {
               today={today}
               week={week}
               targets={targets}
-              yesterday={entriesOf(addDays(date, -1))} // step 3: also on a Monday
-              slot={slotAt(time)}
+              before={before}
+              slot={slotNow}
+              frequent={frequent ?? []}
+              saving={saving}
+              onCopyBefore={copyDayBefore}
+              onRepeat={(entry) => save(copyOf(entry, date, slotNow))}
               onDate={setDate}
             />
           </div>
@@ -237,7 +313,7 @@ export function TodayPage({ targets = null }: Props) {
                   )
                 : {
                     method: "PATCH",
-                    path: `/${editing.id}`,
+                    path: `/entries/${editing.id}`,
                     body: { servings: amount },
                   },
             )
@@ -245,12 +321,14 @@ export function TodayPage({ targets = null }: Props) {
           onMove={(date, slot) =>
             save({
               method: "PATCH",
-              path: `/${editing.id}`,
+              path: `/entries/${editing.id}`,
               body: { date, slot },
             })
           }
           onDuplicate={(date, slot) => save(copyOf(editing, date, slot))}
-          onRemove={() => save({ method: "DELETE", path: `/${editing.id}` })}
+          onRemove={() =>
+            save({ method: "DELETE", path: `/entries/${editing.id}` })
+          }
         />
       )}
     </>
@@ -262,30 +340,3 @@ type Change = {
   path?: string;
   body?: object;
 };
-
-/** The week's meals. While another week loads, `plan` is null. */
-function usePlan(isoWeek: string) {
-  const [plan, setPlan] = useState<Plan | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    setFailed(false);
-    fetch(`/api/plans/${isoWeek}`, { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) throw new Error();
-        setPlan(Plan.parse(await res.json()));
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setPlan(null);
-        setFailed(true);
-      });
-    return () => controller.abort();
-  }, [isoWeek, attempt]);
-  return {
-    plan: plan?.isoWeek === isoWeek ? plan : null,
-    failed,
-    reload: () => setAttempt((n) => n + 1),
-  };
-}

@@ -20,3 +20,10 @@ export function dayName(date: string, today: string) {
     weekday: "long",
   }).format(at(date));
 }
+
+/** "yesterday’s", "today’s", "Monday’s" */
+export function whose(date: string, today: string) {
+  const name = dayName(date, today);
+  const isWeekday = !["Today", "Yesterday", "Tomorrow"].includes(name);
+  return `${isWeekday ? name : name.toLowerCase()}’s`;
+}

@@ -5,9 +5,9 @@ Prototype: [`today.html`](../../design/proposals/today.html). Code: `apps/web/sr
 | Step | Status |
 |---|---|
 | 1 Scope | Approved on 22 Dec 2026, as advised below |
-| 2 Look | Built, **waiting for the owner** |
-| 3 Data | To do: 8, 21, 22, and yesterday on a Monday |
-| 4 Interactions | To do: 3 and 26 (food search in the palette), 14 (move, delete), 15, 24, 25, 27, animations |
+| 2 Look | Approved on 22 Dec 2026 |
+| 3 Data | Done |
+| 4 Interactions | **Next**: 3 and 26 (food search in the palette), 14 (move, delete), 15, 24, 25, 27, animations |
 | 5 Lock | To do: screenshot baselines |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
@@ -75,5 +75,19 @@ Prototype: [`today.html`](../../design/proposals/today.html). Code: `apps/web/sr
 ## API work this needs
 
 - Done: macros and food category on each plan entry (4, 7, 9, 11, 12).
-- Copy one meal from another day in a single write (15, 21).
-- Most used foods of the last 4 weeks (22).
+- Done: copy one meal from another day in a single write (15, 21).
+- Done: most used foods of the last 4 weeks (22).
+
+## How the advice line picks a food
+
+Rules: `apps/web/src/pages/today/advice.ts`. The first one that applies wins.
+
+| The day | Advice |
+|---|---|
+| Past, or to come | A summary, no button |
+| More than 3% over the kcal goal | Make the largest planned food smaller |
+| At least 10 g of protein missing | A dairy food |
+| Another macro more than 8% short | Fruit for carbs, nuts or cheese for fat |
+| Otherwise | Nothing to add |
+
+The food comes from the owner's ingredients: the one that brings the most of the macro for the fewest kcal.

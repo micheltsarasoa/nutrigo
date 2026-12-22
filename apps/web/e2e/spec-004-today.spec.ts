@@ -165,3 +165,26 @@ test("SPEC-004 AC-8 and AC-11: the week chart, and the next meal at 12:00", asyn
     page.getByRole("heading", { name: "Lunch Next meal" }),
   ).toBeVisible();
 });
+
+test("Today: copy yesterday's dinner, repeat a frequent food, follow the advice", async ({
+  page,
+  request,
+}) => {
+  await seed(request);
+  const plan = await (await request.get("/api/plans/2026-W40")).json();
+  const dinner = plan.days[2].slots.dinner[0];
+  await request.delete(`/api/plans/2026-W40/entries/${dinner.id}`);
+  await page.goto("/");
+  await expect(rings(page, 0, 950)).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: `Copy yesterday’s · 1 item, ${fr(1800)} kcal`,
+    })
+    .click();
+  await expect(rings(page, 1800, 950)).toBeVisible();
+  await page.getByTitle("Add Feast to Lunch").click();
+  await expect(rings(page, 3600, 950)).toBeVisible();
+  // 4550 kcal against 2990: the curry, the largest planned meal, has to go.
+  await expect(page.getByRole("button", { name: "Remove it" })).toBeVisible();
+  await expectNoAxeViolations(page);
+});
