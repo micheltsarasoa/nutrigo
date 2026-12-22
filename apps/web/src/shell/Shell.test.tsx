@@ -80,11 +80,11 @@ it.each([
   show({ onSettings });
   fireEvent.keyDown(document.body, key);
   const dialog = screen.getByRole("dialog", { name: "Search and commands" });
-  fireEvent.change(within(dialog).getByRole("textbox"), {
+  fireEvent.change(within(dialog).getByRole("combobox"), {
     target: { value: "number" },
   });
   fireEvent.click(
-    within(dialog).getByRole("button", { name: /Number and money format/ }),
+    within(dialog).getByRole("option", { name: /Number and money format/ }),
   );
   expect(onSettings).toHaveBeenCalledOnce();
   expect(screen.queryByRole("dialog")).toBeNull();

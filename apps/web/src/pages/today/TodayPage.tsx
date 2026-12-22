@@ -4,31 +4,35 @@ import {
   MealType,
   type Macros,
   Plan,
+  RecipeSummary,
   type Targets,
   isoWeekOf,
-  mealReference,
   nextMealId,
   slotAt,
 } from "@nutrigo/shared";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
-import { MealActionsMenu } from "../../design-system/organisms/MealActionsMenu/index.ts";
-import { RecipePicker } from "../../design-system/organisms/RecipePicker/index.ts";
 import { useNumber } from "../../locale.tsx";
+import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
-import { useFoodChoices } from "../use-food-choices.ts";
 import { type Advice, adviceFor } from "./advice.ts";
-import { addDays, fullDate } from "./dates.ts";
+import { todayCommands } from "./commands.tsx";
+import { addDays, dayName, fullDate, whose } from "./dates.ts";
 import { dayOf, type Meal, quantityOf } from "./day.ts";
 import { Diary } from "./Diary.tsx";
+import { type Draft, EntryDialog } from "./EntryDialog.tsx";
+import { foodOf, foodsOf } from "./foods.ts";
 import { Hero } from "./Hero.tsx";
 import { SideColumn } from "./SideColumn.tsx";
 import styles from "./TodayPage.module.css";
+import { Toasts } from "./Toasts.tsx";
 import { TopBar } from "./TopBar.tsx";
 import { useApi } from "./use-api.ts";
+import { useDiary } from "./use-diary.ts";
 
 const Entries = MealEntry.array();
 const Ingredients = Ingredient.array();
+const Recipes = RecipeSummary.array();
 
 export type WeekDay = { date: string; eaten: Macros; planned: Macros };
 export type DayBefore = { date: string; meals: Meal[] };
@@ -38,16 +42,29 @@ type Props = {
   targets?: Targets | null;
 };
 
+const entriesOf = (date: string, plan: Plan | null) => {
+  const slots = plan?.days.find((d) => d.date === date)?.slots;
+  return MealType.options.flatMap((slot) => slots?.[slot] ?? []);
+};
+
 /** The food diary of one day. Every figure is computed from the week's meal entries. */
 export function TodayPage({ targets = null }: Props) {
   // The browser's clock, so "today" changes at the owner's midnight.
   const now = new Date();
   const today = now.toLocaleDateString("en-CA"); // "2026-10-23"
   const time = now.toTimeString().slice(0, 5); // "16:10"
-
   const slotNow = slotAt(time);
+  const number = useNumber();
 
-  const [date, setDate] = useState(today);
+  // `way`: the diary slides in from the left (-1) or the right (1).
+  const [{ date, way }, setShown] = useState<{ date: string; way: -1 | 0 | 1 }>(
+    { date: today, way: 0 },
+  );
+  const goTo = (next: string) => {
+    if (next !== date) setShown({ date: next, way: next > date ? 1 : -1 });
+  };
+  const future = date > today;
+
   const isoWeek = isoWeekOf(date);
   const { data: plan, failed, reload } = useApi(`/api/plans/${isoWeek}`, Plan);
   // On a Monday, the day before is in another week.
@@ -61,85 +78,109 @@ export function TodayPage({ targets = null }: Props) {
     `/api/plans/frequent?date=${today}`,
     Entries,
   );
-  const { data: foods } = useApi("/api/ingredients", Ingredients);
-  const number = useNumber();
+  const { data: ingredients } = useApi("/api/ingredients", Ingredients);
+  const { data: recipes } = useApi("/api/recipes", Recipes);
+  const { foods, recent } = foodsOf(
+    ingredients ?? [],
+    recipes ?? [],
+    frequent ?? [],
+  );
+
+  const day = dayOf(entriesOf(date, plan));
+  const before = {
+    date: dayBefore,
+    meals: dayOf(
+      entriesOf(dayBefore, weekBefore === isoWeek ? plan : planBefore),
+    ).meals,
+  };
 
   const [focus, setFocus] = useState<MealType | null>(null);
-  const [adding, setAdding] = useState(false);
-  const [query, setQuery] = useState("");
-  const choices = useFoodChoices(adding, query);
-  const [editing, setEditing] = useState<MealEntry | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const diary = useDiary({ date, today, day, before }, (saved) => {
+    reload();
+    goTo(saved); // Undo goes back to the day it changes
+  });
+  const { saving, problem } = diary;
 
-  /** Sends the changes one after the other, then reloads the week. */
-  async function save(...changes: Change[]) {
-    setSaving(true);
-    setProblem(null);
-    try {
-      for (const { method, path = "/entries", body } of changes) {
-        const res = await fetch(`/api/plans/${isoWeek}${path}`, {
-          method,
-          headers: { "content-type": "application/json" },
-          body: body && JSON.stringify(body),
-        });
-        if (!res.ok) throw new Error();
-      }
-      setAdding(false);
-      setEditing(null);
-    } catch {
-      setProblem(
-        "Couldn’t save the change. Check the connection and try again.",
-      );
-    } finally {
-      setSaving(false);
-      reload();
-    }
+  function openDialog(next: Draft) {
+    diary.clearProblem();
+    setDraft(next);
   }
-  const eat = (entry: MealEntry, body?: object): Change => ({
-    method: "POST",
-    path: `/entries/${entry.id}/eaten`,
-    body,
-  });
-  const copyOf = (entry: MealEntry, date: string, slot: MealType): Change => ({
-    method: "POST",
-    body: {
-      date,
-      slot,
-      logged: true,
-      ...mealReference({ ...entry, servings: quantityOf(entry) }),
-    },
-  });
-  const copyDayBefore = (slot: MealType) =>
-    save({
-      method: "POST",
-      path: "/copy-meal",
-      body: { from: dayBefore, date, slot },
+  const edit = (entry: MealEntry) =>
+    openDialog({
+      entry,
+      slot: entry.slot,
+      food: foods.find((f) => f.key === foodOf(entry).key) ?? foodOf(entry),
+      amount: quantityOf(entry),
     });
+
   function follow(action: NonNullable<Advice["action"]>) {
-    if ("ingredientId" in action) {
-      const { ingredientId, quantity } = action;
-      void save({
-        method: "POST",
-        body: { date, slot: slotNow, logged: true, ingredientId, quantity },
-      });
-    } else if (action.servings)
-      void save({
-        method: "PATCH",
-        path: `/entries/${action.entry.id}`,
-        body: { servings: action.servings },
-      });
-    else edit(action.entry); // until step 4, deleting happens in the edit dialog
+    if ("entry" in action) {
+      const { entry, servings } = action;
+      if (servings)
+        void diary.update(entry, foodOf(entry), servings, entry.slot);
+      else void diary.remove(entry);
+      return;
+    }
+    const food = foods.find((f) => f.key === `food-${action.ingredientId}`)!;
+    void diary.add(food, action.quantity, slotNow);
   }
-  function edit(entry: MealEntry) {
-    setProblem(null);
-    setEditing(entry);
-  }
-  function openPicker() {
-    setQuery("");
-    setProblem(null);
-    setAdding(true);
-  }
+
+  // Ctrl K, / and the search button open the palette of the Shell.
+  const { setPageCommands } = useContext(PaletteContext);
+  useEffect(() => {
+    setPageCommands((query) =>
+      todayCommands(query, {
+        foods,
+        recent,
+        slot: slotNow,
+        number,
+        onAdd: diary.add,
+        onOpen: (food, amount, slot) => openDialog({ food, amount, slot }),
+        actions: [
+          {
+            label: "Add food",
+            detail: "Open the add dialog",
+            icon: "add",
+            shortcut: "N",
+            run: () => openDialog({ slot: slotNow }),
+          },
+          ...(before.meals[0]!.entries.length
+            ? [
+                {
+                  label: `Repeat ${whose(dayBefore, today)} breakfast`,
+                  detail: "Copy it into this day",
+                  icon: "repeat" as const,
+                  run: () => diary.copyDayBefore("breakfast"),
+                },
+              ]
+            : []),
+          {
+            label: "Go to today",
+            detail: fullDate(today),
+            icon: "calendar",
+            shortcut: "T",
+            run: () => goTo(today),
+          },
+          {
+            label: "Previous day",
+            detail: fullDate(dayBefore),
+            icon: "prev",
+            shortcut: "[",
+            run: () => goTo(dayBefore),
+          },
+          {
+            label: "Next day",
+            detail: fullDate(addDays(date, 1)),
+            icon: "next",
+            shortcut: "]",
+            run: () => goTo(addDays(date, 1)),
+          },
+        ],
+      }),
+    );
+    return () => setPageCommands(null);
+  });
 
   if (!plan)
     return (
@@ -162,21 +203,10 @@ export function TodayPage({ targets = null }: Props) {
       </main>
     );
 
-  const entriesOf = (wanted: string, from: Plan | null = plan) => {
-    const slots = from?.days.find((d) => d.date === wanted)?.slots;
-    return MealType.options.flatMap((slot) => slots?.[slot] ?? []);
-  };
-  const day = dayOf(entriesOf(date));
   const week = plan.days.map((d) => ({
-    ...dayOf(entriesOf(d.date)),
+    ...dayOf(entriesOf(d.date, plan)),
     date: d.date,
   }));
-  const before = {
-    date: dayBefore,
-    meals: dayOf(
-      entriesOf(dayBefore, weekBefore === isoWeek ? plan : planBefore),
-    ).meals,
-  };
   const nextId = nextMealId(day.entries, `${today}T${time}`);
 
   return (
@@ -187,7 +217,7 @@ export function TodayPage({ targets = null }: Props) {
           today={today}
           week={week}
           targets={targets}
-          onDate={setDate}
+          onDate={goTo}
         />
         <div className={styles.content}>
           <Hero
@@ -202,31 +232,35 @@ export function TodayPage({ targets = null }: Props) {
                 date,
                 today,
                 slot: slotNow,
-                foods: foods ?? [],
+                foods: ingredients ?? [],
                 number,
               })
             }
             saving={saving}
             onFollow={follow}
           />
-          {problem && !adding && !editing && <p role="alert">{problem}</p>}
+          {problem && !draft && <p role="alert">{problem}</p>}
           <div className={styles.cols}>
             <Diary
               day={day}
               before={before}
+              date={date}
               today={today}
-              saving={saving}
-              onCopyBefore={copyDayBefore}
-              future={date > today}
+              way={way}
+              future={future}
               nextMeal={day.entries.find((e) => e.id === nextId)?.slot}
+              saving={saving}
+              touched={diary.touched}
               onFocusMeal={setFocus}
-              onAdd={openPicker}
+              onAdd={(slot = slotNow) => openDialog({ slot })}
+              onCopyBefore={diary.copyDayBefore}
+              onClear={diary.clear}
               onEdit={edit}
-              onEat={(entries) => save(...entries.map((e) => eat(e)))}
-              onUneat={(e) =>
-                save({ method: "DELETE", path: `/entries/${e.id}/eaten` })
-              }
-              onDuplicate={(e) => save(copyOf(e, e.date, e.slot))}
+              onEat={diary.eat}
+              onUneat={diary.uneat}
+              onDuplicate={diary.duplicate}
+              onMove={diary.move}
+              onRemove={diary.remove}
             />
             <SideColumn
               date={date}
@@ -237,9 +271,11 @@ export function TodayPage({ targets = null }: Props) {
               slot={slotNow}
               frequent={frequent ?? []}
               saving={saving}
-              onCopyBefore={copyDayBefore}
-              onRepeat={(entry) => save(copyOf(entry, date, slotNow))}
-              onDate={setDate}
+              onCopyBefore={diary.copyDayBefore}
+              onRepeat={(entry) =>
+                diary.add(foodOf(entry), quantityOf(entry), slotNow)
+              }
+              onDate={goTo}
             />
           </div>
         </div>
@@ -247,7 +283,7 @@ export function TodayPage({ targets = null }: Props) {
           type="button"
           className={styles.fab}
           aria-keyshortcuts="N"
-          onClick={openPicker}
+          onClick={() => openDialog({ slot: slotNow })}
         >
           <Icon name="add" />
           <span className={styles.fabText} aria-hidden="true">
@@ -259,84 +295,31 @@ export function TodayPage({ targets = null }: Props) {
           </kbd>
         </button>
       </main>
-      {/* The prototype's own dialogs replace these two in step 4. */}
-      <RecipePicker
-        open={adding}
-        heading={`Add food · ${fullDate(date)}`}
-        includeFoods
-        chooseSlot
-        recipes={choices ?? []}
-        loading={choices === null}
-        query={query}
-        onQueryChange={setQuery}
-        saving={saving}
-        error={problem}
-        onClose={() => setAdding(false)}
-        onPick={(item, quantity, slot = item.mealType) =>
-          save({
-            method: "POST",
-            body: {
-              date,
-              slot,
-              logged: true,
-              ...(item.ingredient
-                ? { ingredientId: item.id, quantity }
-                : { recipeId: item.id, servings: quantity }),
-            },
-          })
-        }
-      />
-      {editing && (
-        <MealActionsMenu
-          open
-          title={editing.recipeName}
-          servings={editing.servings}
-          grams={Boolean(editing.ingredientId)}
-          halves
-          date={editing.date}
-          slot={editing.slot}
-          days={week.map((d) => ({
-            date: d.date,
-            label: fullDate(d.date).slice(0, 6),
-          }))}
-          error={problem}
+      {draft && (
+        <EntryDialog
+          draft={draft}
+          foods={foods}
+          recent={recent}
+          when={`${dayName(date, today)} · ${fullDate(date)}`}
+          day={day}
+          future={future}
+          targets={targets}
           saving={saving}
-          onClose={() => setEditing(null)}
-          onServings={(amount) =>
-            save(
-              editing.eatenAt
-                ? eat(
-                    editing,
-                    editing.ingredientId
-                      ? { quantity: amount }
-                      : { servings: amount },
-                  )
-                : {
-                    method: "PATCH",
-                    path: `/entries/${editing.id}`,
-                    body: { servings: amount },
-                  },
-            )
-          }
-          onMove={(date, slot) =>
-            save({
-              method: "PATCH",
-              path: `/entries/${editing.id}`,
-              body: { date, slot },
-            })
-          }
-          onDuplicate={(date, slot) => save(copyOf(editing, date, slot))}
-          onRemove={() =>
-            save({ method: "DELETE", path: `/entries/${editing.id}` })
-          }
+          problem={problem}
+          onClose={() => setDraft(null)}
+          onRemove={async (entry) => {
+            if (await diary.remove(entry)) setDraft(null);
+          }}
+          onSave={async (food, amount, slot) => {
+            const { entry } = draft;
+            const saved = await (entry
+              ? diary.update(entry, food, amount, slot)
+              : diary.add(food, amount, slot));
+            if (saved) setDraft(null);
+          }}
         />
       )}
+      <Toasts toasts={diary.toasts} onClose={diary.closeToast} />
     </>
   );
 }
-
-type Change = {
-  method: "POST" | "PATCH" | "DELETE";
-  path?: string;
-  body?: object;
-};

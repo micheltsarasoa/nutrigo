@@ -14,6 +14,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "../../axe.ts";
+import { Shell } from "../../shell/Shell.tsx";
 import { TodayPage } from "./TodayPage.tsx";
 
 // Today is Wed 2026-09-30 12:00, in 2026-W40.
@@ -34,6 +35,17 @@ const macrosOf = (kcal: number) => ({
   protein: kcal / 20,
   fat: kcal / 40,
 });
+
+const summaries = Object.entries(recipes).map(([id, { name, kcal }]) => ({
+  id: Number(id),
+  name,
+  mealType: "lunch",
+  rating: null,
+  photoPath: null,
+  kcalPerServing: kcal,
+  healthScore: 5,
+  totalMin: null,
+}));
 
 type Call = { method: string; url: string; body: unknown };
 
@@ -89,6 +101,7 @@ function fakeApi() {
       calls.push({ method, url, body });
       if (url.startsWith("/api/plans/frequent")) return reply(frequent);
       if (url === "/api/ingredients") return reply(foods);
+      if (url === "/api/recipes") return reply(summaries);
       if (method === "GET") {
         const isoWeek = url.split("/")[3]!;
         return reply({
@@ -106,7 +119,18 @@ function fakeApi() {
       }
       const id = Number(url.split("/")[5]);
       const e = entries.find((x) => x.id === id);
+      if (url.includes("/days/")) {
+        const date = url.split("/")[5];
+        const others = entries.filter((x) => x.date !== date);
+        entries.splice(0, entries.length, ...others, ...body);
+        return reply({});
+      }
       if (!e) return reply({}); // an added entry or a copied meal
+      if (method === "PATCH") return reply(Object.assign(e, body));
+      if (method === "DELETE" && !url.endsWith("/eaten")) {
+        entries.splice(entries.indexOf(e), 1);
+        return reply({});
+      }
       if (method === "POST") {
         e.eatenServings = body?.servings ?? e.servings;
         e.eatenAt = "2026-09-30T12:00:00Z";
@@ -123,6 +147,13 @@ function fakeApi() {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-09-30T12:00:00"));
+  HTMLElement.prototype.hidePopover = vi.fn();
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -368,6 +399,171 @@ describe("TodayPage", () => {
         body: { servings: 0.5 },
       }),
     );
+  });
+
+  const message = () => screen.getByRole("status").textContent;
+  const undo = () => click("Undo");
+
+  it("deletes after a confirmation, and Undo puts the day back", async () => {
+    const { calls } = fakeApi();
+    show();
+    await loaded();
+    click("Delete Porridge");
+    click("Cancel");
+    click("Delete Porridge");
+    click("Remove");
+    await waitFor(() =>
+      expect(message()).toContain("Removed Porridge 1 serv. from Breakfast"),
+    );
+    await screen.findByText("No breakfast logged");
+    undo();
+    await screen.findByRole("button", { name: "Mark eaten: Porridge" });
+    expect(message()).toBe("Undone");
+    const put = calls.find((c) => c.method === "PUT")!;
+    expect(put.url).toBe(`/api/plans/${WEEK}/days/${TODAY}`);
+    expect(put.body).toHaveLength(4);
+  });
+
+  it("moves an entry to another meal", async () => {
+    fakeApi();
+    show();
+    await loaded();
+    const row = screen.getByRole("button", { name: /^Porridge, .* Edit$/ });
+    // jsdom can't open a popover: find the items by their text.
+    fireEvent.click(within(row.closest("li")!).getByText("Dinner"));
+    await waitFor(() =>
+      expect(message()).toContain("Moved Porridge to Dinner"),
+    );
+    expect(
+      await within(screen.getByRole("region", { name: "Dinner" })).findByText(
+        "2 items",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("the meal menu marks all eaten and clears", async () => {
+    fakeApi();
+    show();
+    await loaded();
+    const lunch = within(
+      screen.getByRole("region", { name: "Lunch Next meal" }),
+    );
+    const item = (name: string) => lunch.getByText(name).closest("button")!;
+    expect(item("Copy yesterday’s lunch").disabled).toBe(true);
+    fireEvent.click(item("Mark all eaten"));
+    await waitFor(() =>
+      expect(message()).toContain("Marked Chicken curry 1 serv. as eaten"),
+    );
+    await waitFor(() => expect(item("Clear lunch").disabled).toBe(false));
+    fireEvent.click(item("Clear lunch"));
+    await waitFor(() => expect(message()).toContain("Cleared Lunch · 1 item"));
+    await screen.findByText("No lunch logged");
+  });
+
+  it("adds a food from the dialog: search, quantity, meal and the effect on the day", async () => {
+    const { calls } = fakeApi();
+    show();
+    await loaded();
+    click("Add food to Dinner");
+    const dialog = within(screen.getByRole("dialog", { name: "Add food" }));
+    const search = dialog.getByRole("combobox");
+    await dialog.findByRole("option", { name: /Feast/ });
+    fireEvent.change(search, { target: { value: "curr" } });
+    expect(dialog.getAllByRole("option")).toHaveLength(1);
+    fireEvent.keyDown(search, { key: "Enter" });
+    fireEvent.click(dialog.getByRole("button", { name: "More" }));
+    expect(dialog.getByText(/after saving/).textContent).toBe(
+      "Day after saving: 675 / 2990 kcal · 2315 left",
+    );
+    fireEvent.change(dialog.getByRole("spinbutton"), {
+      target: { value: "1.3" },
+    });
+    const save = dialog.getByRole<HTMLButtonElement>("button", {
+      name: "Add to Dinner",
+    });
+    expect(save.disabled).toBe(true);
+    dialog.getByText("Enter 0.5 to 20 servings, by halves.");
+    fireEvent.click(dialog.getByRole("button", { name: "2 serv." }));
+    fireEvent.click(dialog.getByRole("radio", { name: "Snacks" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Add to Snacks" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(calls).toContainEqual({
+      method: "POST",
+      url: `/api/plans/${WEEK}/entries`,
+      body: {
+        date: TODAY,
+        slot: "snack",
+        logged: true,
+        recipeId: 2,
+        servings: 2,
+      },
+    });
+    expect(message()).toContain("Added Chicken curry 2 serv. to Snacks");
+  });
+
+  it("edits the quantity and the meal of an entry", async () => {
+    const { calls } = fakeApi();
+    show();
+    await loaded();
+    const change = () => calls.filter((c) => c.method !== "GET");
+    click("Edit Porridge");
+    click("Save changes");
+    await waitFor(() => expect(message()).toBe("No changes to save"));
+    expect(change()).toEqual([]);
+    click("Edit Porridge");
+    click("Less");
+    fireEvent.click(screen.getByRole("radio", { name: "Lunch" }));
+    click("Save changes");
+    const url = `/api/plans/${WEEK}/entries/1`;
+    await waitFor(() =>
+      expect(change()).toEqual([
+        { method: "PATCH", url, body: { servings: 0.5 } },
+        { method: "PATCH", url, body: { slot: "lunch" } },
+      ]),
+    );
+  });
+
+  it("the palette adds “feast 1.5 dinner” in one go", async () => {
+    const { calls } = fakeApi();
+    render(
+      <Shell current="/" targets={TARGETS} onSettings={vi.fn()}>
+        <TodayPage targets={TARGETS} />
+      </Shell>,
+    );
+    await loaded();
+    fireEvent.keyDown(document.body, { key: "/" });
+    const search = screen.getByRole("combobox");
+    fireEvent.change(search, { target: { value: "feast 1.5 dinner" } });
+    screen.getByRole("option", { name: /Add Feast 1.5 serv. to Dinner/ });
+    fireEvent.keyDown(search, { key: "Enter" });
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: "POST",
+        url: `/api/plans/${WEEK}/entries`,
+        body: {
+          date: TODAY,
+          slot: "dinner",
+          logged: true,
+          recipeId: 5,
+          servings: 1.5,
+        },
+      }),
+    );
+  });
+
+  it("a palette opened too early shows the foods when they arrive", async () => {
+    fakeApi();
+    render(
+      <Shell current="/" targets={TARGETS} onSettings={vi.fn()}>
+        <TodayPage targets={TARGETS} />
+      </Shell>,
+    );
+    fireEvent.keyDown(document.body, { key: "/" });
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "feast" },
+    });
+    expect(screen.queryByRole("option", { name: /Feast/ })).toBeNull();
+    expect(await screen.findByRole("option", { name: /Feast/ })).toBeTruthy();
   });
 
   it("shows an error with Retry when loading fails", async () => {

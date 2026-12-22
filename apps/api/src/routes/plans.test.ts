@@ -471,6 +471,55 @@ describe("entry nutrition", () => {
   });
 });
 
+describe("PUT /api/plans/:isoWeek/days/:date", () => {
+  const DAY = "/api/plans/2026-W40/days/2026-09-28";
+  const day = async (send: ReturnType<typeof setup>["send"]) =>
+    Object.values(
+      (await json<Plan>(await send("GET", "/api/plans/2026-W40"))).days[0]!
+        .slots,
+    ).flat();
+
+  it("puts a day back as it was: same entries, order and eaten state", async () => {
+    const { send, add } = setup();
+    const at = { date: "2026-09-28", slot: "lunch" };
+    const first = await add(at);
+    await add({ ...at, recipeId: 2 });
+    await send("POST", `/api/plans/2026-W40/entries/${first.id}/eaten`, {
+      servings: 1.5,
+    });
+    const before = await day(send);
+
+    await send("DELETE", `/api/plans/2026-W40/entries/${first.id}`);
+    await add({ ...at, slot: "dinner" });
+    const res = await send("PUT", DAY, before);
+    expect(res.status).toBe(200);
+    expect(await day(send)).toEqual(before);
+  });
+
+  it("empties the day with an empty list, and leaves the other days", async () => {
+    const { send, add } = setup();
+    await add({ date: "2026-09-28" });
+    await add({ date: "2026-09-29" });
+    const res = await send("PUT", DAY, []);
+    const { days } = await json<Plan>(res);
+    expect(days.map((d) => Object.values(d.slots).flat().length)).toEqual([
+      0, 1, 0, 0, 0, 0, 0,
+    ]);
+  });
+
+  it("refuses a day outside the week, a bad body or a deleted food, and changes nothing", async () => {
+    const { send, add } = setup();
+    await add({ date: "2026-09-28" });
+    const before = await day(send);
+    const outside = "/api/plans/2026-W40/days/2026-10-05";
+    expect((await send("PUT", outside, before)).status).toBe(400);
+    expect((await send("PUT", DAY, [{ id: 1 }])).status).toBe(400);
+    const gone = [{ ...before[0], recipeId: 999 }];
+    expect((await send("PUT", DAY, gone)).status).toBe(404);
+    expect(await day(send)).toEqual(before);
+  });
+});
+
 describe("POST /api/plans/:isoWeek/copy-meal", () => {
   const copy = (
     send: ReturnType<typeof setup>["send"],

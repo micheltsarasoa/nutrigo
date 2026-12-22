@@ -2,7 +2,7 @@ import { useContext } from "react";
 import type { Targets } from "@nutrigo/shared";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
-import { OpenPalette } from "../../shell/open-palette.ts";
+import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
 import type { WeekDay } from "./TodayPage.tsx";
 import { addDays, dayName, fullDate } from "./dates.ts";
@@ -17,7 +17,7 @@ type Props = {
 };
 
 export function TopBar({ date, today, week, targets, onDate }: Props) {
-  const openPalette = useContext(OpenPalette);
+  const palette = useContext(PaletteContext);
   return (
     <header className={styles.topbar}>
       <div className={styles.datesw}>
@@ -71,7 +71,7 @@ export function TopBar({ date, today, week, targets, onDate }: Props) {
         type="button"
         className={styles.searchBtn}
         aria-haspopup="dialog"
-        onClick={openPalette}
+        onClick={palette.open}
       >
         <Icon name="search" />
         <span className={styles.searchText} aria-hidden="true">

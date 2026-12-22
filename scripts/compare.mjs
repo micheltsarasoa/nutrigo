@@ -1,5 +1,5 @@
 // Prototype next to app: one image per page and width in compare/ (git-ignored), and the
-// measured differences in the terminal. Classes match by name: `.meal__head` is `.mealHead`.
+// measured differences in the terminal. `today` also opens its dialogs. Classes match by name: `.meal__head` is `.mealHead`.
 // Differences we keep are in compare-accepted.json, by page, with the reason.
 // `npm run compare` for all pages, `npm run compare -- today plan` for some.
 /* global URL, document, getComputedStyle, Node */
@@ -20,9 +20,43 @@ const PAGES = {
 const ACCEPTED = JSON.parse(
   readFileSync(new URL("compare-accepted.json", import.meta.url), "utf8"),
 );
+/** What to open before measuring, on both sides: `today-add` is Today with this dialog. */
+const OPENED = {
+  "today-add": async (page) => {
+    // Clicks wait for the page to be ready; a key press would be lost.
+    await page
+      .getByRole("button", { name: /^Add food/ })
+      .last()
+      .click();
+    await page
+      .getByRole("option", { name: /Skyr nature/ })
+      .first()
+      .click();
+  },
+  "today-edit": (page) =>
+    page
+      .getByRole("button", { name: /^Pain complet, .*Edit$/ })
+      .first()
+      .click(),
+  "today-palette": async (page) => {
+    await page
+      .getByRole("button", { name: "Search foods and recipes" })
+      .click();
+    await page.keyboard.type("skyr 150 breakfast");
+  },
+  "today-menu": (page) =>
+    page.getByRole("button", { name: "More actions for Dinner" }).click(),
+  "today-toast": (page) =>
+    page.getByRole("button", { name: /Mark (eaten: )?Riz basmati/ }).click(),
+};
+for (const view of Object.keys(OPENED)) PAGES[view] = PAGES[view.split("-")[0]];
 const wanted = process.argv.slice(2);
-const names = wanted.length ? wanted : Object.keys(PAGES);
-const unknown = names.filter((name) => !(name in PAGES));
+const names = wanted.length
+  ? Object.keys(PAGES).filter(
+      (name) => wanted.includes(name.split("-")[0]) || wanted.includes(name),
+    )
+  : Object.keys(PAGES);
+const unknown = wanted.filter((name) => !(name in PAGES));
 if (unknown.length) throw new Error(`Unknown page: ${unknown.join(", ")}`);
 
 const server = spawn("node", ["apps/api/scripts/demo.ts"], {
@@ -49,8 +83,12 @@ try {
 
 async function compare(name, width) {
   const [left, right] = await Promise.all([
-    shoot(pathToFileURL(`design/proposals/${name}.html`).href, width),
-    shoot(`http://localhost:${PORT}${PAGES[name]}`, width),
+    shoot(
+      pathToFileURL(`design/proposals/${name.split("-")[0]}.html`).href,
+      width,
+      OPENED[name],
+    ),
+    shoot(`http://localhost:${PORT}${PAGES[name]}`, width, OPENED[name]),
   ]);
   const page = await browser.newPage({
     viewport: { width: width * 2 + 16, height: 1100 },
@@ -68,10 +106,12 @@ function differences(name, { styles: wanted }, { styles: got }) {
   const lines = [];
   const missing = [];
   const isAccepted = (cls, key) =>
-    ACCEPTED[name]?.some(
-      ({ classes, properties }) =>
-        classes.includes(cls) && properties.includes(key),
-    );
+    [ACCEPTED[name.split("-")[0]], ACCEPTED[name]]
+      .flat()
+      .some(
+        (known) =>
+          known?.classes.includes(cls) && known.properties.includes(key),
+      );
   let accepted = 0;
   for (const [cls, style] of Object.entries(wanted)) {
     if (!got[cls]) {
@@ -100,7 +140,7 @@ function differences(name, { styles: wanted }, { styles: got }) {
   ];
 }
 
-async function shoot(url, width) {
+async function shoot(url, width, open) {
   const page = await browser.newPage({
     viewport: { width, height: 1100 },
     reducedMotion: "reduce",
@@ -108,6 +148,10 @@ async function shoot(url, width) {
   });
   await page.clock.setFixedTime(new Date("2026-10-23T16:10:00"));
   await page.goto(url, { waitUntil: "networkidle" });
+  if (open) {
+    await open(page);
+    await page.waitForTimeout(500); // the save, and the last transitions
+  }
   const image = await page.screenshot();
   const styles = await page.evaluate(measure);
   await page.close();

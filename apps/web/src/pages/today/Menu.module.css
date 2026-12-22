@@ -1,0 +1,88 @@
+/* Copied from design/proposals/today.html. */
+.menu {
+  position: fixed;
+  inset: auto;
+  pointer-events: auto; /* the row's buttons have none until it is hovered */
+  margin: 6px 0;
+  border: 0;
+  color: var(--ink);
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  min-width: 224px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--elev-3);
+  animation: menuIn var(--dur-2) var(--ease-out);
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menuLabel {
+  padding: 6px 10px 4px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.menuItem svg {
+  stroke-width: 1.8;
+  width: 17px;
+  height: 17px;
+  color: var(--ink-2);
+}
+.menuItem:hover:not(:disabled),
+.menuItem:focus-visible {
+  background: var(--surface-sunken);
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--focus);
+}
+.menuItem:hover:not(:disabled) {
+  box-shadow: none;
+}
+.menuItem:disabled {
+  opacity: 0.45;
+}
+.menuItem small {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--ink-3);
+  font-size: var(--text-2xs);
+  white-space: nowrap;
+}
+.menuItem.isDanger,
+.menuItem.isDanger svg {
+  color: var(--danger-ink);
+}
+.menuDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  margin: 0 3px;
+}
+.menuSep {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 6px;
+}

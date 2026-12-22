@@ -1,0 +1,50 @@
+import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
+import ui from "../../shell/ui.module.css";
+import { Rich } from "./Rich.tsx";
+import styles from "./Toasts.module.css";
+
+export type Toast = {
+  id: number;
+  /** With **bold** parts. */
+  text: string;
+  icon: IconName;
+  undo?: () => void;
+};
+
+type Props = { toasts: Toast[]; onClose: (id: number) => void };
+
+/** Messages at the bottom. Each leaves when its bar is empty; pointing at it stops the bar. */
+export const Toasts = ({ toasts, onClose }: Props) => (
+  <div className={`${ui.page} ${styles.toasts}`} role="status">
+    {toasts.map(({ id, text, icon, undo }) => (
+      <div
+        key={id}
+        className={`${styles.toast} ${undo ? "" : styles.toastPlain}`}
+      >
+        <span className={styles.toastIc} aria-hidden="true">
+          <Icon name={icon} />
+        </span>
+        <span className={styles.toastMsg}>
+          <Rich text={text} />
+        </span>
+        {undo && (
+          <button
+            type="button"
+            className={styles.toastUndo}
+            onClick={() => {
+              onClose(id);
+              undo();
+            }}
+          >
+            Undo
+          </button>
+        )}
+        <span
+          className={styles.toastBar}
+          aria-hidden="true"
+          onAnimationEnd={() => onClose(id)}
+        />
+      </div>
+    ))}
+  </div>
+);

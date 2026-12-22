@@ -113,9 +113,8 @@ test("SPEC-004 AC-3: correct an eaten meal to 1.5 servings", async ({
   await page.getByRole("button", { name: "Mark eaten: Chicken curry" }).click();
   await expect(rings(page, 450, 1700)).toBeVisible();
   await page.getByRole("button", { name: "Edit Chicken curry" }).click();
-  await page.getByRole("button", { name: "Change servings" }).click();
-  await page.getByRole("button", { name: /^Increase/ }).click();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
   await expect(rings(page, 675, 1700)).toBeVisible();
 });
 
@@ -187,4 +186,101 @@ test("Today: copy yesterday's dinner, repeat a frequent food, follow the advice"
   // 4550 kcal against 2990: the curry, the largest planned meal, has to go.
   await expect(page.getByRole("button", { name: "Remove it" })).toBeVisible();
   await expectNoAxeViolations(page);
+});
+
+test("Today: the meal menu, move, delete, and Undo after each", async ({
+  page,
+  request,
+}) => {
+  await seed(request);
+  await page.goto("/");
+  await expect(rings(page, 0, 2150)).toBeVisible();
+  const message = page.getByRole("status");
+  const undo = page.getByRole("button", { name: "Undo" });
+
+  // The menu is placed under its button and works from the keyboard.
+  const more = page.getByRole("button", { name: "More actions for Dinner" });
+  await more.press("Enter");
+  const menu = page.getByRole("menu", { name: "More actions for Dinner" });
+  await expect(menu.getByRole("menuitem", { name: /^Add to/ })).toBeFocused();
+  const [button, box] = [await more.boundingBox(), await menu.boundingBox()];
+  expect(
+    Math.abs(button!.x + button!.width - box!.x - box!.width),
+  ).toBeLessThan(2);
+  await expectNoAxeViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(more).toBeFocused();
+
+  await more.click();
+  await menu.getByRole("menuitem", { name: /^Mark all eaten/ }).click();
+  await expect(rings(page, 1200, 950)).toBeVisible();
+  await undo.click();
+  await expect(rings(page, 0, 2150)).toBeVisible();
+  await expect(message).toContainText("Undone");
+
+  await more.click();
+  await menu.getByRole("menuitem", { name: "Clear dinner" }).click();
+  await expect(message).toContainText("Cleared Dinner · 1 item");
+  await expect(rings(page, 0, 950)).toBeVisible();
+  await undo.click();
+  await expect(rings(page, 0, 2150)).toBeVisible();
+
+  // The row's buttons show when it is hovered.
+  const apple = page.getByRole("button", { name: /^Apple, .* Edit$/ });
+  await apple.hover();
+  await page
+    .getByRole("button", { name: "Move Apple to another meal" })
+    .click();
+  await page
+    .getByRole("menu", { name: "Move to" })
+    .getByRole("menuitem", { name: "Breakfast" })
+    .click();
+  const breakfast = page.getByRole("region", { name: "Breakfast" });
+  await expect(breakfast.getByText("2 items")).toBeVisible();
+
+  await apple.hover();
+  await page.getByRole("button", { name: "Delete Apple" }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(breakfast.getByText("1 item")).toBeVisible();
+  await expect(rings(page, 0, 1950)).toBeVisible();
+  // Undo the deletion only: the apple is back in the breakfast it was moved to.
+  await undo.last().click();
+  await expect(breakfast.getByText("2 items")).toBeVisible();
+  // Each message leaves by itself.
+  await page.mouse.move(0, 0);
+  await expect(undo).toHaveCount(0, { timeout: 7000 });
+});
+
+test("Today: add from the dialog, and in one go from the palette", async ({
+  page,
+  request,
+}) => {
+  await seed(request);
+  await page.goto("/");
+  await expect(rings(page, 0, 2150)).toBeVisible();
+  await page.keyboard.press("n");
+  const dialog = page.getByRole("dialog", { name: "Add food" });
+  await expect(dialog.getByRole("option", { name: /^Rice/ })).toBeVisible();
+  await dialog.getByRole("combobox").fill("rice");
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByRole("spinbutton")).toBeFocused();
+  await page.keyboard.type("250");
+  await expect(dialog.getByText(/after saving/)).toContainText("250 / 2");
+  await expectNoAxeViolations(page);
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(rings(page, 250, 2150)).toBeVisible();
+
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("rice 150 breakfast");
+  await expect(
+    page.getByRole("option", { name: /Add Rice 150 g to Breakfast/ }),
+  ).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press("Enter");
+  await expect(rings(page, 400, 2150)).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(
+    "Added Rice 150 g to Breakfast",
+  );
 });

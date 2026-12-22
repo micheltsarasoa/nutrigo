@@ -22,7 +22,7 @@ All start with `/api`. The exact fields are in the Zod schemas of `packages/shar
 |---|---|
 | `/ingredients` | list, create, read, change, delete · `/search` and `/import` (CIQUAL, Open Food Facts) · `/:id/usage`, `/:id/replace` |
 | `/recipes` | list, create, read, change, delete · `/favourites` |
-| `/plans/:week` | read · `/entries` add, change, remove · `/entries/:id/eaten` tick, untick · `/copy-from/:otherWeek` · `/copy-meal` from another day · `/suggestions` |
+| `/plans/:week` | read · `/entries` add, change, remove · `/entries/:id/eaten` tick, untick · `/copy-from/:otherWeek` · `/copy-meal` from another day · `/days/:date` put a day back (Undo) · `/suggestions` |
 | `/plans/frequent?date=` | what was eaten most in the 4 weeks up to that date |
 | `/nutrition` | `/day/:date`, `/week/:week` |
 | `/shopping-lists/:week` | read · `/preview`, `/generate` · `/items` add, change, remove |

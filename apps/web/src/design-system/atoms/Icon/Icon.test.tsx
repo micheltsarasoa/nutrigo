@@ -18,6 +18,8 @@ const EXPECTED: IconName[] = [
   "move",
   "trash",
   "spark",
+  "minus",
+  "close",
   "repeat",
   "arrow",
   "breakfast",

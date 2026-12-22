@@ -1,5 +1,7 @@
 import { MealType, type Targets } from "@nutrigo/shared";
+import type { ReactNode } from "react";
 import { useNumber } from "../../locale.tsx";
+import { Count } from "./Count.tsx";
 import { type Day, MEAL_NAMES, percent } from "./day.ts";
 import styles from "./Hero.module.css";
 
@@ -144,6 +146,12 @@ export function Orbit({ day, date, today, targets, focus, label }: Props) {
           </g>
         )}
       </svg>
+      {/* A new key plays the ripple again. */}
+      <span
+        key={`${eaten.kcal} ${planned.kcal}`}
+        className={styles.pulse}
+        aria-hidden="true"
+      />
       <Centre
         day={day}
         date={date}
@@ -157,19 +165,28 @@ export function Orbit({ day, date, today, targets, focus, label }: Props) {
 
 type ArcProps = {
   className: string;
+  /** The middle of the drawing. */
+  centre?: number;
   radius: number;
   start: number;
   length: number;
   hatch?: string;
 };
 
-function Arc({ className, radius, start, length, hatch }: ArcProps) {
+export function Arc({
+  className,
+  centre = 150,
+  radius,
+  start,
+  length,
+  hatch,
+}: ArcProps) {
   if (length < 0.3) return null; // a round cap would still draw a dot
   return (
     <circle
       className={className}
-      cx="150"
-      cy="150"
+      cx={centre}
+      cy={centre}
       r={radius}
       pathLength={100}
       stroke={hatch && `url(#hatch-${hatch})`}
@@ -219,7 +236,7 @@ type CentreProps = Omit<Props, "targets" | "label"> & { goal: number };
 function Centre({ day, date, today, goal, focus }: CentreProps) {
   const number = useNumber();
   const { eaten, planned } = day;
-  const text = (label: string, value: string, note: string) => (
+  const text = (label: string, value: ReactNode, note: string) => (
     <div className={styles.orbitCenter} aria-hidden="true">
       <span className={styles.orbitLabel}>{label}</span>
       <span className={styles.orbitValue}>{value}</span>
@@ -234,13 +251,20 @@ function Centre({ day, date, today, goal, focus }: CentreProps) {
     const total = meal.eaten.kcal + meal.planned.kcal;
     return text(
       MEAL_NAMES[meal.slot],
-      kcal(total),
+      <Count value={total} />,
       `kcal · ${percent(total, goal)} of goal`,
     );
   }
-  if (date > today) return text("Planned", kcal(planned.kcal), ofGoal);
+  if (date > today)
+    return text("Planned", <Count value={planned.kcal} />, ofGoal);
   if (eaten.kcal > goal)
-    return text("Over goal", `+${kcal(eaten.kcal - goal)}`, "kcal over ▲");
-  if (date < today) return text("Eaten", kcal(eaten.kcal), ofGoal);
-  return text("Left", kcal(goal - eaten.kcal), ofGoal);
+    return text(
+      "Over goal",
+      <>
+        +<Count value={eaten.kcal - goal} />
+      </>,
+      "kcal over ▲",
+    );
+  if (date < today) return text("Eaten", <Count value={eaten.kcal} />, ofGoal);
+  return text("Left", <Count value={goal - eaten.kcal} />, ofGoal);
 }

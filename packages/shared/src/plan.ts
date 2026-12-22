@@ -113,6 +113,20 @@ export const MealEntry = mealSlot.extend({
 });
 export type MealEntry = z.infer<typeof MealEntry>;
 
+/** A whole day to put back, for Undo. Extra fields of a MealEntry are ignored. */
+export const DayEntries = z.array(
+  MealEntry.pick({
+    id: true,
+    slot: true,
+    position: true,
+    recipeId: true,
+    ingredientId: true,
+    servings: true,
+    eatenServings: true,
+    eatenAt: true,
+  }).refine((e) => (e.recipeId == null) !== (e.ingredientId == null)),
+);
+
 export const Plan = z.object({
   isoWeek: IsoWeek,
   days: z.array(

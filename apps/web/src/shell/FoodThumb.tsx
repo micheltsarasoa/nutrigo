@@ -2,7 +2,7 @@ import type { Category } from "@nutrigo/shared";
 import { Icon } from "../design-system/atoms/Icon/index.ts";
 import ui from "./ui.module.css";
 
-const SIZES = { md: "", sm: ui.thumbSm, xs: ui.thumbXs };
+const SIZES = { md: "", lg: ui.thumbLg, sm: ui.thumbSm, xs: ui.thumbXs };
 
 type Props = {
   /** Null for a recipe. */

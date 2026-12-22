@@ -1,4 +1,5 @@
-import type { MealEntry, MealType } from "@nutrigo/shared";
+import { type MealEntry, MealType } from "@nutrigo/shared";
+import { type CSSProperties, useState } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
@@ -13,6 +14,8 @@ import {
 } from "./day.ts";
 import { whose } from "./dates.ts";
 import styles from "./Diary.module.css";
+import { MenuButton } from "./MenuButton.tsx";
+import { Rich } from "./Rich.tsx";
 import type { DayBefore } from "./TodayPage.tsx";
 
 /** What the diary can ask the page to do. */
@@ -24,6 +27,9 @@ export type DiaryActions = {
   onUneat: (entry: MealEntry) => void;
   onEdit: (entry: MealEntry) => void;
   onDuplicate: (entry: MealEntry) => void;
+  onMove: (entry: MealEntry, slot: MealType) => void;
+  onRemove: (entry: MealEntry) => void;
+  onClear: (slot: MealType) => void;
   /** The meal under the mouse or the keyboard focus, null when leaving. */
   onFocusMeal: (slot: MealType | null) => void;
 };
@@ -34,8 +40,13 @@ type Props = DiaryActions & {
   future: boolean;
   nextMeal?: MealType;
   before: DayBefore;
+  date: string;
   today: string;
+  /** The way to slide in after a change of day; 0 on the first one. */
+  way: -1 | 0 | 1;
   saving: boolean;
+  /** How the last change touched an entry, to animate its row. */
+  touched: (id: number) => "new" | "eaten" | null;
 };
 
 export function Diary({
@@ -43,8 +54,11 @@ export function Diary({
   future,
   nextMeal,
   before,
+  date,
   today,
+  way,
   saving,
+  touched,
   ...actions
 }: Props) {
   const number = useNumber();
@@ -74,7 +88,9 @@ export function Diary({
         </button>
       </div>
       <div
-        className={styles.meals}
+        key={date}
+        className={`${styles.meals} ${way ? styles.isSliding : styles.isBoot}`}
+        style={{ "--way": way } as CSSProperties}
         onMouseLeave={() => actions.onFocusMeal(null)}
         onBlur={() => actions.onFocusMeal(null)}
       >
@@ -87,6 +103,7 @@ export function Diary({
             before={before.meals[i]!.entries}
             whose={whose(before.date, today)}
             saving={saving}
+            touched={touched}
             {...actions}
           />
         ))}
@@ -102,7 +119,15 @@ const MEAL_COLOURS: Record<MealType, string | undefined> = {
   dinner: styles.mealDinner,
 };
 
+const MEAL_DOTS: Record<MealType, string> = {
+  breakfast: "var(--kcal)",
+  lunch: "var(--carbs)",
+  snack: "var(--fat)",
+  dinner: "var(--protein)",
+};
+
 type MealCardProps = DiaryActions & {
+  touched: Props["touched"];
   meal: Meal;
   future: boolean;
   next: boolean;
@@ -119,6 +144,7 @@ function MealCard({
   before,
   whose,
   saving,
+  touched,
   ...actions
 }: MealCardProps) {
   const number = useNumber();
@@ -173,14 +199,42 @@ function MealCard({
         >
           <Icon name="add" />
         </button>
-        {/* Step 4 opens the meal's menu. */}
-        <button
-          type="button"
+        <MenuButton
           className={ui.iconBtn}
-          aria-label={`More actions for ${name}`}
+          label={`More actions for ${name}`}
+          items={[
+            {
+              label: `Add to ${name.toLowerCase()}`,
+              icon: "add",
+              run: () => actions.onAdd(slot),
+            },
+            {
+              label: `Copy ${whose} ${name.toLowerCase()}`,
+              icon: "repeat",
+              hint: before.length
+                ? `${before.length} · ${number(Math.round(sum(before).kcal))} kcal`
+                : "empty",
+              disabled: !before.length || saving,
+              run: () => actions.onCopyBefore(slot),
+            },
+            {
+              label: "Mark all eaten",
+              icon: "check",
+              hint: toEat.length ? `${toEat.length} planned` : "",
+              disabled: !toEat.length || future || saving,
+              run: () => actions.onEat(toEat),
+            },
+            {
+              label: `Clear ${name.toLowerCase()}`,
+              icon: "trash",
+              danger: true,
+              disabled: !entries.length || saving,
+              run: () => actions.onClear(slot),
+            },
+          ]}
         >
           <Icon name="more" />
-        </button>
+        </MenuButton>
       </header>
       {entries.length > 0 ? (
         <ul className={styles.entries}>
@@ -190,6 +244,7 @@ function MealCard({
               entry={entry}
               future={future}
               next={next}
+              touched={touched(entry.id)}
               {...actions}
             />
           ))}
@@ -245,50 +300,47 @@ type EntryRowProps = DiaryActions & {
   entry: MealEntry;
   future: boolean;
   next: boolean;
+  touched: "new" | "eaten" | null;
 };
 
-function EntryRow({ entry, future, next, ...actions }: EntryRowProps) {
+function EntryRow({ entry, future, next, touched, ...actions }: EntryRowProps) {
   const number = useNumber();
+  const [removing, setRemoving] = useState(false);
   const { recipeName: name, nutrition } = entry;
   const planned = !entry.eatenAt;
   const amount = quantityOf(entry);
   const quantity = quantityText(entry, amount, number);
   const kcal = number(Math.round(nutrition.kcal * amount));
-  const buttons: { icon: IconName; label: string; run: () => void }[] = [
-    {
-      icon: "edit",
-      label: `Edit ${name}`,
-      run: () => actions.onEdit(entry),
-    },
-    {
-      icon: "copy",
-      label: `Duplicate ${name}`,
-      run: () => actions.onDuplicate(entry),
-    },
-    // Until step 4, moving and deleting happen in the edit dialog.
-    {
-      icon: "move",
-      label: `Move ${name} to another meal`,
-      run: () => actions.onEdit(entry),
-    },
-    {
-      icon: "trash",
-      label: `Delete ${name}`,
-      run: () => actions.onEdit(entry),
-    },
-  ];
-  if (!planned)
-    buttons.unshift({
-      icon: "undo",
-      label: `Mark ${name} not eaten`,
-      run: () => actions.onUneat(entry),
-    });
+  const act = (icon: IconName, label: string, run: () => void) => (
+    <button
+      type="button"
+      className={`${styles.act} ${icon === "trash" ? styles.actDanger : ""}`}
+      aria-label={label}
+      title={label}
+      onClick={run}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+
+  if (removing)
+    return (
+      <li className={styles.entry}>
+        <ConfirmRemoval
+          what={`**${name}** · ${quantity} from ${MEAL_NAMES[entry.slot]}`}
+          onCancel={() => setRemoving(false)}
+          onRemove={() => actions.onRemove(entry)}
+        />
+      </li>
+    );
   return (
     <li
       className={[
         styles.entry,
         planned && styles.isPlanned,
         planned && next && styles.isNext,
+        touched === "new" && styles.isNew,
+        touched === "eaten" && !planned && styles.isEatenNow,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -329,18 +381,27 @@ function EntryRow({ entry, future, next, ...actions }: EntryRowProps) {
             </span>
           </button>
           <div className={styles.entryActs}>
-            {buttons.map(({ icon, label, run }) => (
-              <button
-                key={label}
-                type="button"
-                className={`${styles.act} ${icon === "trash" ? styles.actDanger : ""}`}
-                aria-label={label}
-                title={label}
-                onClick={run}
-              >
-                <Icon name={icon} />
-              </button>
-            ))}
+            {!planned &&
+              act("undo", `Mark ${name} not eaten`, () =>
+                actions.onUneat(entry),
+              )}
+            {act("edit", `Edit ${name}`, () => actions.onEdit(entry))}
+            {act("copy", `Duplicate ${name}`, () => actions.onDuplicate(entry))}
+            <MenuButton
+              className={styles.act}
+              label={`Move ${name} to another meal`}
+              title="Move to"
+              items={MealType.options
+                .filter((slot) => slot !== entry.slot)
+                .map((slot) => ({
+                  label: MEAL_NAMES[slot],
+                  dot: MEAL_DOTS[slot],
+                  run: () => actions.onMove(entry, slot),
+                }))}
+            >
+              <Icon name="move" />
+            </MenuButton>
+            {act("trash", `Delete ${name}`, () => setRemoving(true))}
           </div>
         </div>
         {planned && (
@@ -361,6 +422,49 @@ function EntryRow({ entry, future, next, ...actions }: EntryRowProps) {
     </li>
   );
 }
+
+type ConfirmRemovalProps = {
+  /** With **bold** parts. */
+  what: string;
+  onCancel: () => void;
+  onRemove: () => void;
+};
+
+const ConfirmRemoval = ({ what, onCancel, onRemove }: ConfirmRemovalProps) => (
+  <div
+    className={styles.entryConfirm}
+    role="group"
+    aria-label="Confirm removal"
+    onKeyDown={(event) => event.key === "Escape" && onCancel()}
+  >
+    <Icon name="trash" />
+    <span>
+      Remove <Rich text={what} />?
+    </span>
+    <button
+      type="button"
+      className={`${ui.btn} ${ui.btnSm} ${ui.btnGhost}`}
+      onClick={onCancel}
+    >
+      Cancel
+    </button>
+    <button
+      type="button"
+      autoFocus
+      className={`${ui.btn} ${ui.btnSm} ${ui.btnDanger}`}
+      onClick={(event) => {
+        // The row goes away: the keyboard stays in the meal.
+        event.currentTarget
+          .closest("section")
+          ?.querySelector<HTMLElement>("header button")
+          ?.focus();
+        onRemove();
+      }}
+    >
+      Remove
+    </button>
+  </div>
+);
 
 const Grams = ({ style, value }: { style?: string; value: number }) => (
   <span className={`${styles.mm} ${style}`}>

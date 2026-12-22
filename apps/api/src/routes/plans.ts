@@ -1,6 +1,7 @@
 import {
   CopyMealInput,
   CopyMode,
+  DayEntries,
   EatenInput,
   IsoWeek,
   MealEntryInput,
@@ -361,6 +362,45 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
           place(current.id, date, slot, body.data.position);
       });
       return c.json(one(current.id));
+    })
+    .put("/:isoWeek/days/:date", async (c) => {
+      const isoWeek = weekParam(c);
+      if (!isoWeek) return badWeek(c);
+      const date = c.req.param("date");
+      if (!weekDays(isoWeek).includes(date))
+        return bad(c, "date", "Date is outside the week");
+      const body = await parseBody(c, DayEntries);
+      if ("error" in body) return body.error;
+      const day = body.data;
+      const exist = (table: typeof recipe | typeof ingredient, ids: number[]) =>
+        db
+          .select({ id: table.id })
+          .from(table)
+          .where(inArray(table.id, ids))
+          .all().length === new Set(ids).size;
+      if (
+        !exist(
+          recipe,
+          day.flatMap((e) => e.recipeId ?? []),
+        ) ||
+        !exist(
+          ingredient,
+          day.flatMap((e) => e.ingredientId ?? []),
+        )
+      )
+        return notFound(c, "Food");
+      db.transaction((tx) => {
+        const ids = day.map((e) => e.id);
+        tx.delete(mealEntry)
+          .where(or(eq(mealEntry.date, date), inArray(mealEntry.id, ids)))
+          .run();
+        if (!day.length) return;
+        tx.insert(planWeek).values({ isoWeek }).onConflictDoNothing().run();
+        tx.insert(mealEntry)
+          .values(day.map((e) => ({ ...e, isoWeek, date })))
+          .run();
+      });
+      return c.json(plan(isoWeek));
     })
     .post("/:isoWeek/copy-meal", async (c) => {
       const isoWeek = weekParam(c);

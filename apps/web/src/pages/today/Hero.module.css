@@ -371,6 +371,7 @@
   height: 18px;
 }
 .insightText {
+  animation: fadeUp var(--dur-4) var(--ease-out);
   flex: 1;
   min-width: 0;
   font-size: var(--text-sm);
@@ -432,6 +433,43 @@
   }
   .insightBtn {
     margin-left: 44px;
+  }
+}
+.pulse {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 2px solid var(--hero-kcal);
+  opacity: 0;
+  pointer-events: none;
+  animation: pulse 900ms var(--ease-out);
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+/* The rings and bars fill up when they appear. */
+@starting-style {
+  .oSeg,
+  .oPlan,
+  .oArc {
+    stroke-dasharray: 0 100 !important;
+  }
+  .macroFill,
+  .macroPlan {
+    width: 0 !important;
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 @keyframes spin {

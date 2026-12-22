@@ -72,9 +72,100 @@
       "classes": ["oSegDinner"]
     },
     {
-      "reason": "Animations: step 4",
+      "reason": "The browser plays the opening animation, without a class",
       "properties": ["missing"],
-      "classes": ["isBoot", "isFresh"]
+      "classes": ["isBoot", "isFresh", "isReady", "isReady svg"]
+    }
+  ],
+  "today-add": [
+    {
+      "reason": "Recipes are counted in servings, foods show their source, and names differ",
+      "properties": ["width", "height", "background", "color", "shadow"],
+      "classes": [
+        "src",
+        "resPortion",
+        "resBody",
+        "resName",
+        "resMeta",
+        "res",
+        "qchips"
+      ]
+    },
+    {
+      "reason": "Same look: the meal is named snack, and breakfast is the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg"]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "shadow", "background"],
+      "classes": ["isActive"]
+    }
+  ],
+  "today-edit": [
+    {
+      "reason": "Recipes are counted in servings, foods show their source, and names differ",
+      "properties": ["width", "height", "background", "color", "shadow"],
+      "classes": [
+        "src",
+        "resPortion",
+        "resBody",
+        "resName",
+        "resMeta",
+        "res",
+        "qchips"
+      ]
+    },
+    {
+      "reason": "Same look: the meal is named snack, and breakfast is the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg"]
+    }
+  ],
+  "today-palette": [
+    {
+      "reason": "Recipes are counted in servings, foods show their source, and names differ",
+      "properties": ["width", "height", "background", "color", "shadow"],
+      "classes": [
+        "src",
+        "resPortion",
+        "resBody",
+        "resName",
+        "resMeta",
+        "res",
+        "qchips"
+      ]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "shadow", "background"],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "The demo has a recipe with skyr too, so the list is longer",
+      "properties": ["height"],
+      "classes": ["palette", "palList"]
+    }
+  ],
+  "today-menu": [
+    {
+      "reason": "The meal stays lit in the rings while its menu is open",
+      "properties": ["opacity", "width"],
+      "classes": [
+        "oPlan",
+        "oSeg",
+        "oSegBreakfast",
+        "oSegLunch",
+        "orbitLabel",
+        "orbitSub"
+      ]
+    }
+  ],
+  "today-toast": [
+    {
+      "reason": "The diary's summary counts other entries",
+      "properties": ["width"],
+      "classes": ["sectionTitle", "sectionSub"]
     }
   ]
 }

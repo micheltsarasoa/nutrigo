@@ -20,7 +20,7 @@ The owner decides twice: after step 1 (scope) and after step 2 (look). Work stop
 2. A difference we want to keep goes in `scripts/compare-accepted.json`, with its reason.
 3. Show the owner the image once, when 0 differences are open.
 
-It measures the first visible element of each class: size, spacing, colours, font, icon. It doesn't see positions, hover, closed dialogs or the dark theme.
+It measures the first visible element of each class: size, spacing, colours, font, icon. To measure a dialog or a menu, add how to open it to `OPENED` in `scripts/compare.mjs`. It doesn't see positions, hover or the dark theme.
 
 ## Components
 

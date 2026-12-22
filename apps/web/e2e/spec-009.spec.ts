@@ -35,7 +35,7 @@ test("SPEC-009 AC-1: the six desktop pages are reachable by keyboard at 1440 px"
   await page.keyboard.press("Control+k");
   const command = page.getByRole("dialog", { name: "Search and commands" });
   await expect(command).toBeVisible();
-  await command.getByRole("textbox").fill("Ingredients");
+  await command.getByRole("combobox").fill("Ingredients");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/ingredients$/);
   const nav = page.getByRole("navigation", { name: "Main" });
@@ -89,17 +89,19 @@ test("SPEC-009 AC-2 and AC-4: review a CIQUAL food before saving and log its qua
     await page.keyboard.press("n");
     const pick = page.getByRole("dialog", { name: /Add food/ });
     await pick
-      .getByRole("searchbox", { name: "Search foods and recipes" })
+      .getByRole("combobox", { name: "Search foods and recipes" })
       .fill(unique);
-    await pick.getByRole("button", { name: new RegExp(unique) }).click();
-    await pick.getByRole("spinbutton", { name: "Quantity" }).fill("150");
+    await pick.getByRole("option", { name: new RegExp(unique) }).click();
+    await pick
+      .getByRole("spinbutton", { name: "Quantity in grams" })
+      .fill("150");
     const added = page.waitForResponse(
       (response) =>
         response.url().endsWith("/entries") &&
         response.request().method() === "POST" &&
         response.status() === 201,
     );
-    await pick.getByRole("button", { name: "Add", exact: true }).click();
+    await pick.getByRole("button", { name: /^Add to/ }).click();
     const entry = await (await added).json();
     expect(entry).toMatchObject({
       date: day,

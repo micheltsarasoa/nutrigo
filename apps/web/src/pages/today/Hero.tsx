@@ -2,9 +2,11 @@ import type { MealType, Targets } from "@nutrigo/shared";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import type { Advice } from "./advice.ts";
+import { Count } from "./Count.tsx";
 import { type Day, headline, percent } from "./day.ts";
 import styles from "./Hero.module.css";
 import { Orbit } from "./Orbit.tsx";
+import { Rich } from "./Rich.tsx";
 
 type Props = {
   day: Day;
@@ -65,7 +67,7 @@ export function Hero({ day, date, today, targets, focus, ...tip }: Props) {
                 {label}
               </dt>
               <dd>
-                <b>{kcal === undefined ? "–" : number(Math.round(kcal))}</b>
+                <b>{kcal === undefined ? "–" : <Count value={kcal} />}</b>
                 <span>kcal</span>
               </dd>
             </div>
@@ -145,7 +147,10 @@ function MacroBar({
         <span className={styles.macroPct}>{goal && percent(shown, goal)}</span>
       </div>
       <div className={styles.macroVal}>
-        <b>{shown}</b> {goal != null && `/ ${goal} `}g
+        <b>
+          <Count value={shown} />
+        </b>{" "}
+        {goal != null && `/ ${goal} `}g
       </div>
       <div className={styles.macroBar} aria-hidden="true">
         <span
@@ -171,11 +176,8 @@ function Insight({ advice, saving, onFollow }: InsightProps) {
       <span className={styles.insightIc} aria-hidden="true">
         <Icon name="spark" />
       </span>
-      <p className={styles.insightText}>
-        {/* Every second part was between ** and **. */}
-        {text
-          .split("**")
-          .map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}
+      <p key={text} className={styles.insightText}>
+        <Rich text={text} />
       </p>
       {action && (
         <button

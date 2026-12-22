@@ -1,9 +1,17 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { Targets } from "@nutrigo/shared";
-import { SearchPicker } from "../design-system/organisms/SearchPicker/SearchPicker.tsx";
+import type { IconName } from "../design-system/atoms/Icon/index.ts";
 import { navigate } from "../router.ts";
+import { useTheme } from "../theme.ts";
+import { fold } from "./fold.ts";
 import { NAV } from "./nav.ts";
-import { OpenPalette } from "./open-palette.ts";
+import { Palette } from "./Palette.tsx";
+import {
+  type Command,
+  type PageCommands,
+  PaletteContext,
+} from "./palette-commands.ts";
+import { PaletteIcon } from "./PaletteIcon.tsx";
 import { Sidebar } from "./Sidebar.tsx";
 import { useShortcuts } from "./use-shortcuts.ts";
 import styles from "./Shell.module.css";
@@ -18,57 +26,68 @@ type Props = {
 
 /** What every page shares: the sidebar, the keyboard shortcuts and the command palette. */
 export function Shell({ current, targets, onSettings, children }: Props) {
-  const [query, setQuery] = useState<string | null>(null); // null: palette closed
-  const openPalette = () => setQuery("");
-  useShortcuts(openPalette);
-
-  const open = (href: string) => () => navigate(href);
-  const commands = [
-    ...NAV.map(({ href, label }) => ({
-      id: href,
-      label,
-      detail: "Open page",
-      run: open(href),
-    })),
-    { id: "new-recipe", label: "New recipe", run: open("/recipes/new") },
-    {
-      id: "new-ingredient",
-      label: "New ingredient",
-      run: open("/ingredients/new"),
-    },
-    {
-      id: "import",
-      label: "Import an ingredient",
-      run: open("/ingredients/new#import"),
-    },
-    { id: "format", label: "Number and money format", run: onSettings },
-  ];
-  const wanted = query?.trim().toLowerCase() ?? "";
-  const found = commands.filter(({ label }) =>
-    label.toLowerCase().includes(wanted),
+  const [searching, setSearching] = useState(false);
+  const [pageCommands, setPageCommands] = useState<PageCommands | null>(null);
+  const palette = useMemo(
+    () => ({
+      open: () => setSearching(true),
+      setPageCommands: (commands: PageCommands | null) =>
+        setPageCommands(() => commands), // a function in a state needs this wrapper
+    }),
+    [],
   );
+  useShortcuts(palette.open);
+  const { setTheme } = useTheme();
+
+  const command = (
+    label: string,
+    detail: string,
+    icon: IconName,
+    run: () => void,
+  ) => ({ label, detail, icon, run });
+  const open = (href: string) => () => navigate(href);
+  const everywhere = [
+    ...NAV.map(({ href, label, icon }) =>
+      command(label, "Open page", icon, open(href)),
+    ),
+    command("New recipe", "", "add", open("/recipes/new")),
+    command("New ingredient", "", "add", open("/ingredients/new")),
+    command(
+      "Import an ingredient",
+      "",
+      "search",
+      open("/ingredients/new#import"),
+    ),
+    command("Number and money format", "", "sliders", onSettings),
+    command("Switch theme", "Light / dark", "moon", () => {
+      const { theme } = document.documentElement.dataset;
+      const dark =
+        theme === "dark" ||
+        (theme !== "light" &&
+          matchMedia("(prefers-color-scheme: dark)").matches);
+      setTheme(dark ? "light" : "dark");
+    }),
+  ];
+  const commands = (query: string): Command[] => [
+    ...(pageCommands?.(query) ?? []),
+    ...everywhere
+      .filter(({ label }) => fold(label).includes(fold(query)))
+      .map(({ icon, ...rest }) => ({
+        ...rest,
+        id: rest.label,
+        group: "NutriGo",
+        mark: <PaletteIcon name={icon} />,
+      })),
+  ];
 
   return (
     <div className={styles.shell} data-design="proposal">
-      <Sidebar current={current} targets={targets} onSearch={openPalette} />
+      <Sidebar current={current} targets={targets} onSearch={palette.open} />
       <div className={styles.page}>
-        <OpenPalette value={openPalette}>{children}</OpenPalette>
+        <PaletteContext value={palette}>{children}</PaletteContext>
       </div>
-      {query !== null && (
-        <SearchPicker
-          title="Search and commands"
-          query={query}
-          onQuery={setQuery}
-          items={found.map((command) => ({
-            ...command,
-            run: () => {
-              setQuery(null);
-              command.run();
-            },
-          }))}
-          status={found.length ? undefined : "No matching commands."}
-          onClose={() => setQuery(null)}
-        />
+      {searching && (
+        <Palette commands={commands} onClose={() => setSearching(false)} />
       )}
     </div>
   );

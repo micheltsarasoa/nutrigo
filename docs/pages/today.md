@@ -7,8 +7,8 @@ Prototype: [`today.html`](../../design/proposals/today.html). Code: `apps/web/sr
 | 1 Scope | Approved on 22 Dec 2026, as advised below |
 | 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | Done |
-| 4 Interactions | **Next**: 3 and 26 (food search in the palette), 14 (move, delete), 15, 24, 25, 27, animations |
-| 5 Lock | To do: screenshot baselines |
+| 4 Interactions | Done |
+| 5 Lock | **Next**: screenshot baselines, dark theme |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
@@ -77,6 +77,22 @@ Prototype: [`today.html`](../../design/proposals/today.html). Code: `apps/web/sr
 - Done: macros and food category on each plan entry (4, 7, 9, 11, 12).
 - Done: copy one meal from another day in a single write (15, 21).
 - Done: most used foods of the last 4 weeks (22).
+- Done: put a whole day back in a single write (27).
+
+## How Undo works
+
+Before a change, the page keeps the day's entries. Undo sends them back with `PUT /api/plans/:week/days/:date`, so one route undoes every action. Undoing an older message also undoes what came after it, like the prototype.
+
+## What the palette reads
+
+`skyr 150 breakfast`, in any order, in English or French (`petit-déj`, `goûter`). Grams for a food, servings for a recipe. No quantity: the dialog opens. No meal: the meal of this hour.
+
+## Differences from the prototype
+
+- Recipes are counted in servings, so their quick buttons are 0.5, 1, 1.5 and 2.
+- The dialogs open with an animation but close at once.
+- Rows don't glide to their new place after a move.
+- Later: drag and drop, swipe.
 
 ## How the advice line picks a food
 
