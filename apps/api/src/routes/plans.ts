@@ -1,4 +1,5 @@
 import {
+  CopyMealInput,
   CopyMode,
   EatenInput,
   IsoWeek,
@@ -8,6 +9,7 @@ import {
   IsoDate,
   apiError,
   copyWeek,
+  mealReference,
   nutritionPerGram,
   suggestMeals,
   weekDays,
@@ -20,9 +22,11 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lte,
   max,
   ne,
   or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 import { Hono, type Context } from "hono";
@@ -89,6 +93,24 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
         category: food?.category ?? null,
       };
     });
+  };
+  // The API refuses to plan an archived recipe, so it never offers or copies one.
+  const available = or(
+    isNotNull(mealEntry.ingredientId),
+    inArray(
+      mealEntry.recipeId,
+      db
+        .select({ id: recipe.id })
+        .from(recipe)
+        .where(isNull(recipe.archivedAt)),
+    ),
+  );
+  /** Food logged for today or a past day is eaten; on a day to come it stays planned. */
+  const eatenAtFor = (date: string) => {
+    const at = now();
+    return date <= at.toLocaleDateString("en-CA")
+      ? at.toISOString()
+      : undefined;
   };
   const inWeek = (id: number | null, isoWeek: string) =>
     entries(and(eq(mealEntry.id, id ?? 0), eq(mealEntry.isoWeek, isoWeek))!)[0];
@@ -177,6 +199,25 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       .get().id;
   };
 
+  /** What was eaten in the 28 days up to `date`, most used first. Each food is its latest entry. */
+  function frequent(date: string) {
+    const uses = Map.groupBy(
+      entries(
+        and(
+          isNotNull(mealEntry.eatenAt),
+          lte(mealEntry.date, date),
+          sql`${mealEntry.date} > date(${date}, '-28 days')`,
+          available,
+        )!,
+      ).sort((a, b) => b.date.localeCompare(a.date)),
+      (e) =>
+        e.ingredientId ? `food ${e.ingredientId}` : `recipe ${e.recipeId}`,
+    );
+    return [...uses.values()]
+      .sort((a, b) => b.length - a.length)
+      .map(([latest]) => latest!);
+  }
+
   function suggestions(isoWeek: string) {
     const goal = db.select().from(targets).where(eq(targets.id, 1)).get();
     if (!goal) return [];
@@ -248,6 +289,12 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
         return c.json(plan(isoWeek));
       });
     })
+    .get("/frequent", (c) => {
+      const date = IsoDate.safeParse(c.req.query("date"));
+      return date.success
+        ? c.json(frequent(date.data))
+        : bad(c, "date", "Invalid date");
+    })
     .get("/:isoWeek", (c) => {
       const isoWeek = weekParam(c);
       return isoWeek ? c.json(plan(isoWeek)) : badWeek(c);
@@ -277,11 +324,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
           .get()
       )
         return notFound(c, "Recipe");
-      const at = now();
-      const eatenAt =
-        logged && date <= at.toLocaleDateString("en-CA")
-          ? at.toISOString()
-          : undefined;
+      const eatenAt = logged ? eatenAtFor(date) : undefined;
       const id = db.transaction((tx) =>
         append(tx, { ...body.data, isoWeek, eatenAt }),
       );
@@ -319,6 +362,33 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       });
       return c.json(one(current.id));
     })
+    .post("/:isoWeek/copy-meal", async (c) => {
+      const isoWeek = weekParam(c);
+      if (!isoWeek) return badWeek(c);
+      const body = await parseBody(c, CopyMealInput);
+      if ("error" in body) return body.error;
+      const { from, date, slot } = body.data;
+      if (!weekDays(isoWeek).includes(date))
+        return bad(c, "date", "Date is outside the week");
+      const meal = entries(
+        and(eq(mealEntry.date, from), eq(mealEntry.slot, slot), available)!,
+      );
+      if (!meal.length) return notFound(c, "Meal");
+      db.transaction((tx) => {
+        for (const entry of meal)
+          append(tx, {
+            isoWeek,
+            date,
+            slot,
+            eatenAt: eatenAtFor(date),
+            ...mealReference({
+              ...entry,
+              servings: entry.eatenServings ?? entry.servings,
+            }),
+          });
+      });
+      return c.json(plan(isoWeek));
+    })
     .post("/:isoWeek/copy-from/:otherWeek", async (c) => {
       const to = weekParam(c);
       const from = IsoWeek.safeParse(c.req.param("otherWeek"));
@@ -326,21 +396,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       const body = await parseBody(c, z.object({ mode: CopyMode }));
       if ("error" in body) return body.error;
       if (from.data === to) return bad(c, "otherWeek", "Pick another week");
-      const source = entries(
-        and(
-          eq(mealEntry.isoWeek, from.data),
-          or(
-            isNotNull(mealEntry.ingredientId),
-            inArray(
-              mealEntry.recipeId,
-              db
-                .select({ id: recipe.id })
-                .from(recipe)
-                .where(isNull(recipe.archivedAt)),
-            ),
-          ),
-        )!,
-      );
+      const source = entries(and(eq(mealEntry.isoWeek, from.data), available)!);
       if (!source.length) return notFound(c, "Source week");
       const target = entries(eq(mealEntry.isoWeek, to));
       const { remove, add } = copyWeek(

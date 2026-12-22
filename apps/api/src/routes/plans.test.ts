@@ -1,3 +1,4 @@
+import { isoWeekOf } from "@nutrigo/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.ts";
 import { ingredient, recipe, recipeIngredient } from "../db/schema.ts";
@@ -467,5 +468,125 @@ describe("entry nutrition", () => {
       nutrition: { kcal: 2, carbs: 0.4, protein: 0.08, fat: 0.02 },
       category: "grains",
     });
+  });
+});
+
+describe("POST /api/plans/:isoWeek/copy-meal", () => {
+  const copy = (
+    send: ReturnType<typeof setup>["send"],
+    body: object,
+    week = "2026-W40",
+  ) => send("POST", `/api/plans/${week}/copy-meal`, body);
+
+  it("copies one meal as it was eaten, across weeks, and marks it eaten", async () => {
+    const { send, add } = setup();
+    // Sunday of the week before.
+    const from = "2026-09-27";
+    const sunday = "/api/plans/2026-W39/entries";
+    const bowl = await json<Entry>(
+      await send("POST", sunday, {
+        date: from,
+        slot: "lunch",
+        recipeId: 1,
+        servings: 1,
+      }),
+    );
+    await send("POST", `${sunday}/${bowl.id}/eaten`, { servings: 1.5 });
+    await send("POST", sunday, {
+      date: from,
+      slot: "lunch",
+      ingredientId: 1,
+      quantity: 80,
+    });
+    await send("POST", sunday, {
+      date: from,
+      slot: "dinner",
+      recipeId: 2,
+      servings: 1,
+    });
+    await add({ date: "2026-09-28" });
+
+    const res = await copy(send, { from, date: "2026-09-28", slot: "lunch" });
+    expect(res.status).toBe(200);
+    const lunch = (await json<Plan>(res)).days[0]!.slots.lunch!;
+    expect(
+      lunch.map((e) => [e.recipeName, e.servings, e.eatenServings, e.position]),
+    ).toEqual([
+      ["Bowl", 1, null, 0],
+      ["Bowl", 1.5, 1.5, 1],
+      ["Rice", 80, 80, 2],
+    ]);
+  });
+
+  it("leaves the copy planned on a day to come", async () => {
+    const { send, add } = setup();
+    await add();
+    const res = await copy(send, {
+      from: "2026-09-30",
+      date: "2026-10-01",
+      slot: "lunch",
+    });
+    const copied = (await json<Plan>(res)).days[3]!.slots.lunch!;
+    expect(copied.map((e) => e.eatenAt)).toEqual([null]);
+  });
+
+  it("refuses a day outside the week, and an empty or archived meal", async () => {
+    const { db, send, add } = setup();
+    await add();
+    const from = "2026-09-30";
+    const outside = { from, date: "2026-10-05", slot: "lunch" };
+    expect((await copy(send, outside)).status).toBe(400);
+    const empty = { from, date: "2026-10-01", slot: "dinner" };
+    expect((await copy(send, empty)).status).toBe(404);
+    db.update(recipe).set({ archivedAt: "x" }).run();
+    const archived = { from, date: "2026-10-01", slot: "lunch" };
+    expect((await copy(send, archived)).status).toBe(404);
+  });
+});
+
+describe("GET /api/plans/frequent", () => {
+  it("lists what was eaten in the last 4 weeks, most used first, as last eaten", async () => {
+    const { db, send } = setup();
+    const eat = (date: string, food: object) =>
+      send("POST", `/api/plans/${isoWeekOf(date)}/entries`, {
+        date,
+        slot: "lunch",
+        logged: true,
+        ...food,
+      });
+    const rice = (quantity: number) => ({ ingredientId: 1, quantity });
+    const bowl = { recipeId: 1, servings: 1 };
+    const soup = { recipeId: 2, servings: 1 };
+    // 28 days back from 30 Sep: 3 Sep counts, 2 Sep doesn't.
+    for (const date of ["2026-08-31", "2026-09-01", "2026-09-02"])
+      await eat(date, bowl);
+    await eat("2026-09-03", bowl);
+    await eat("2026-09-29", rice(120));
+    await eat("2026-09-10", rice(80));
+    await eat("2026-09-11", soup);
+    await send("POST", "/api/plans/2026-W40/entries", {
+      date: "2026-09-30",
+      slot: "dinner",
+      ...bowl,
+    }); // planned only
+
+    const frequent = async () =>
+      (
+        await json<Entry[]>(
+          await send("GET", "/api/plans/frequent?date=2026-09-30"),
+        )
+      ).map((e) => [e.recipeName, e.servings]);
+    expect(await frequent()).toEqual([
+      ["Rice", 120],
+      ["Soup", 1],
+      ["Bowl", 1],
+    ]);
+    db.update(recipe).set({ archivedAt: "x" }).run();
+    expect(await frequent()).toEqual([["Rice", 120]]);
+  });
+
+  it("refuses a bad date", async () => {
+    const { send } = setup();
+    expect((await send("GET", "/api/plans/frequent?date=x")).status).toBe(400);
   });
 });

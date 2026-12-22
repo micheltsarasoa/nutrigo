@@ -127,6 +127,9 @@ export type Plan = z.infer<typeof Plan>;
 export const CopyMode = z.enum(["replace", "merge"]);
 export type CopyMode = z.infer<typeof CopyMode>;
 
+/** Copies the meal `slot` of the day `from` to the day `date`. */
+export const CopyMealInput = mealSlot.extend({ from: IsoDate });
+
 export const plannedKcal = (
   entries: { servings: number; kcalPerServing: number }[],
 ) => entries.reduce((sum, e) => sum + e.servings * e.kcalPerServing, 0);
