@@ -4,6 +4,7 @@ import { useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
 import { weekday } from "../shared/dates.ts";
 import { plural } from "../shared/plural.ts";
+import banner from "../shared/Banner.module.css";
 import styles from "./Banners.module.css";
 import { dayStatus, type WeekDay } from "./week.ts";
 
@@ -24,7 +25,7 @@ export const ClearWeek = ({
   onClear,
 }: ClearProps) => (
   <div
-    className={`${styles.banner} ${styles.bannerDanger}`}
+    className={`${banner.banner} ${styles.bannerDanger}`}
     role="alertdialog"
     aria-labelledby="clear-question"
     onKeyDown={(event) => event.key === "Escape" && onKeep()}
@@ -34,7 +35,7 @@ export const ClearWeek = ({
       Remove the <b>{plural(planned, "planned meal")}</b> of Week {weekNumber}?
       Eaten meals stay in your history.
     </p>
-    <div className={styles.bannerActs}>
+    <div className={banner.bannerActs}>
       <button
         type="button"
         className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm}`}
@@ -82,7 +83,7 @@ export const EmptyWeek = ({ weekNumber, onCopy, onDraft }: EmptyProps) => (
         drawer.
       </p>
     </div>
-    <div className={styles.bannerActs}>
+    <div className={banner.bannerActs}>
       <button
         type="button"
         className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm}`}

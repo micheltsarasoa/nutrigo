@@ -3,7 +3,7 @@ import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { shortDate } from "../shared/dates.ts";
 import { MEAL_NAMES } from "../shared/day.ts";
-import { DishDrawing } from "./DishDrawing.tsx";
+import { DishDrawing } from "../shared/DishDrawing.tsx";
 import styles from "./MealCard.module.css";
 
 type Props = {

@@ -150,11 +150,9 @@ test("SPEC-005 AC-1, AC-3, AC-4: merged quantity, priced estimate, excluded item
   await seedPreviousList(request, oats.id);
   await page.clock.setFixedTime(new Date("2026-10-07T12:00:00Z"));
   await generate(page);
-  await expect(
-    page.getByRole("spinbutton", { name: "Quantity of Oats" }),
-  ).toHaveText("180");
+  await expect(page.getByText("180 g", { exact: true })).toBeVisible();
   await expect(page.getByText(/~1,20\s€/).first()).toBeVisible();
-  await expect(page.getByText("Estimate excludes 1 item")).toBeVisible();
+  await expect(page.getByText("estimate excludes 1 item")).toBeVisible();
   await expectNoAxeViolations(page);
   await expect(page).toHaveScreenshot("groceries-1280.png", { fullPage: true });
 });
@@ -361,7 +359,7 @@ test("SPEC-005 AC-11: the phone list is grouped, has progress and a sticky Add i
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(new Date("2026-10-07T12:00:00Z"));
   await page.goto(`/groceries/${W}`);
-  await expect(page.getByRole("button", { name: "This week" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /switch week/ })).toBeVisible();
   await expectNoHorizontalScroll(page);
   const progress = page.getByRole("progressbar", { name: "Shopping progress" });
   await expect(progress).toHaveAttribute("aria-valuenow", "0");
@@ -374,7 +372,8 @@ test("SPEC-005 AC-11: the phone list is grouped, has progress and a sticky Add i
   );
   const add = page.getByRole("button", { name: "Add item" });
   await expect(add).toBeVisible();
-  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  // It follows the list; the spending insights come after.
+  await page.getByRole("checkbox").last().scrollIntoViewIfNeeded();
   await expect(add).toBeInViewport();
   await expectNoAxeViolations(page);
   await expect(page).toHaveScreenshot("groceries-390.png", { fullPage: true });

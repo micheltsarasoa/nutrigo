@@ -5,7 +5,7 @@ import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
 import { quantityOf, quantityText } from "../shared/day.ts";
 import { type Menu, MenuButton } from "../shared/MenuButton.tsx";
-import { DishDrawing } from "./DishDrawing.tsx";
+import { DishDrawing } from "../shared/DishDrawing.tsx";
 import { MEAL_DRAG } from "./drag.ts";
 import styles from "./MealCard.module.css";
 

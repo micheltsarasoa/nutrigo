@@ -1,0 +1,34 @@
+/* A message across the page, with its buttons. Copied from design/proposals/. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--r-lg);
+  font-size: var(--text-sm);
+  animation: fadeUp var(--dur-3) var(--ease-out);
+}
+.banner > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.banner p {
+  flex: 1;
+  min-width: 200px;
+}
+.bannerActs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+:where(.banner) :where(svg[stroke]) {
+  stroke-width: 1.8;
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

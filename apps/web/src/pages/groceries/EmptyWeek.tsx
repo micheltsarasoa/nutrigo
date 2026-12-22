@@ -1,0 +1,115 @@
+import { type GroceryPreview, weekDays } from "@nutrigo/shared";
+import type { ReactNode } from "react";
+import { Icon } from "../../design-system/atoms/Icon/index.ts";
+import ui from "../../shell/ui.module.css";
+import { weekNumberOf, weekRange } from "../shared/dates.ts";
+import hero from "../shared/hero.module.css";
+import { plural } from "../shared/plural.ts";
+import styles from "./EmptyWeek.module.css";
+import { useAmounts } from "./use-amounts.ts";
+
+type Props = {
+  isoWeek: string;
+  /** What the list would hold. Null without a planned meal. */
+  preview: GroceryPreview | null;
+  saving: boolean;
+  onGenerate: () => void;
+  onPlan: () => void;
+};
+
+/** A week without a list: generate it, or plan some meals first. */
+export function EmptyWeek({
+  isoWeek,
+  preview,
+  saving,
+  onGenerate,
+  onPlan,
+}: Props) {
+  const { money } = useAmounts();
+  const openPlan = (
+    <button
+      type="button"
+      className={`${ui.btn} ${ui.btnGhost}`}
+      onClick={onPlan}
+    >
+      <Icon name="plan" />
+      Open the meal plan
+    </button>
+  );
+  return (
+    <section className={styles.gem} aria-labelledby="empty-title">
+      <Drawing ready={preview !== null} />
+      <div className={styles.gemTxt}>
+        <p className={`${hero.eyebrow} ${styles.eyebrow}`}>
+          Week {weekNumberOf(isoWeek)} · {weekRange(weekDays(isoWeek))}
+          {preview && " · plan ready"}
+        </p>
+        {preview ? (
+          <>
+            <h2 id="empty-title">This plan has no list yet</h2>
+            <p>
+              {plural(preview.meals, "meal")} planned. Generating merges every
+              recipe’s ingredients per item, rounds each up to whole packs and
+              prices it.
+            </p>
+            <dl className={styles.gemKpis}>
+              <Figure label="Items">{preview.items.length}</Figure>
+              <Figure label="Estimate">~{money(preview.estimatedCents)}</Figure>
+            </dl>
+            <div className={styles.gemActs}>
+              <button
+                type="button"
+                className={`${ui.btn} ${ui.btnPrimary}`}
+                disabled={saving}
+                onClick={onGenerate}
+              >
+                <Icon name="spark" />
+                Generate list
+              </button>
+              {openPlan}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 id="empty-title">
+              No meals planned for week {weekNumberOf(isoWeek)} yet
+            </h2>
+            <p>The list is built from the plan. Plan the week first.</p>
+            <div className={styles.gemActs}>{openPlan}</div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const Figure = (props: { label: string; children: ReactNode }) => (
+  <div>
+    <dt>{props.label}</dt>
+    <dd>{props.children}</dd>
+  </div>
+);
+
+const Drawing = ({ ready }: { ready: boolean }) => (
+  <svg className={styles.gemArt} viewBox="0 0 160 120" aria-hidden="true">
+    <ellipse className={styles.a} cx="80" cy="80" rx="62" ry="30" />
+    <rect className={styles.b} x="34" y="22" width="76" height="72" rx="10" />
+    <path className={styles.b} d="M34 40h76M52 14v14M92 14v14" />
+    {ready ? (
+      <>
+        <path className={styles.b} d="M50 58h20M50 72h30" />
+        <path className={styles.c} d="m86 62 6 6 12-14" />
+      </>
+    ) : (
+      <path
+        className={styles.b}
+        d="M50 58h8M66 58h8M82 58h8M50 72h8M66 72h8"
+        strokeDasharray="2 4"
+      />
+    )}
+    <path
+      className={styles.b}
+      d="M104 70h34l-4 22a5 5 0 0 1-5 4h-16a5 5 0 0 1-5-4zM112 70l6-10M130 70l-6-10"
+    />
+  </svg>
+);

@@ -1,0 +1,481 @@
+/* Copied from design/proposals/groceries.html. */
+.ghero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: var(--space-4) var(--space-8);
+  align-items: stretch;
+  padding: 22px 26px 22px 22px;
+  border-radius: var(--r-3xl);
+  color: var(--hero-ink);
+  background: radial-gradient(
+    120% 140% at 12% 8%,
+    var(--hero-bg-1) 0%,
+    var(--hero-bg-2) 68%
+  );
+  box-shadow: var(--elev-hero);
+  --focus: var(--hero-kcal);
+}
+.ghero .kpi {
+  padding: 2px 12px;
+}
+.ghero .kpi:first-child {
+  padding-left: 0;
+}
+.ghero .kpi dd b {
+  font-size: var(--text-xl);
+}
+@media (width <= 640px) {
+  .ghero {
+    padding: 18px 16px;
+    border-radius: var(--r-2xl);
+  }
+}
+.ghero .heroAura {
+  left: auto;
+  right: -160px;
+  top: -40%;
+  margin-top: 0;
+  opacity: 0.4;
+}
+.rcwrap {
+  display: grid;
+  place-items: start center;
+  min-width: 0;
+  padding: 4px 0 10px;
+  perspective: 900px;
+}
+.rheroBody {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+.receipt {
+  width: 100%;
+  max-width: 276px;
+}
+.rcPaper {
+  position: relative;
+  padding: 18px 18px 26px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font:
+    500 11.5px/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.01em;
+  transform: rotate(-1.6deg);
+  transform-origin: 50% 0;
+  box-shadow: var(--paper-shadow);
+  -webkit-mask: conic-gradient(
+      from -45deg at bottom,
+      transparent,
+      var(--paper-ink) 1deg 89deg,
+      transparent 90deg
+    )
+    50% / 14px 100%;
+  mask: conic-gradient(
+      from -45deg at bottom,
+      transparent,
+      var(--paper-ink) 1deg 89deg,
+      transparent 90deg
+    )
+    50% / 14px 100%;
+}
+.rcPaper {
+  animation: printIn 1100ms var(--ease-out) both;
+}
+.rcBrand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  font:
+    700 13px/1.1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.18em;
+}
+.rcBrand svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.rcBrand .t {
+  fill: var(--paper-ink);
+}
+.rcBrand .r {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.rcBrand .d {
+  fill: var(--paper);
+}
+.rcBrand small {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--paper-ink-2);
+}
+.rcMeta {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--paper-ink-2);
+}
+.rcDash {
+  margin: 9px 0;
+  border-top: 1.5px dashed var(--paper-line);
+}
+.rcRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.rcRow span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rcRow span em {
+  font-style: normal;
+  color: var(--paper-ink-2);
+  font-size: 10px;
+  margin-left: 2px;
+}
+.rcRow i {
+  flex: 1;
+  min-width: 8px;
+  border-bottom: 1.5px dotted var(--paper-line);
+  transform: translateY(-3px);
+}
+.rcRow b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rcTot {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.rcTot b {
+  font-weight: 800;
+}
+.rcLeft {
+  color: var(--paper-ink-2);
+}
+.rcSmall {
+  margin-top: 8px;
+  font-size: 9.5px;
+  color: var(--paper-ink-2);
+  text-align: center;
+}
+.rcBar {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 10px;
+  fill: var(--paper-ink);
+}
+.rcThanks {
+  margin-top: 5px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.rcStamp {
+  position: absolute;
+  right: 16px;
+  top: 44%;
+  padding: 4px 12px;
+  border: 3px solid var(--stamp);
+  border-radius: 8px;
+  color: var(--stamp);
+  font:
+    800 22px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.2em;
+  transform: rotate(-14deg);
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+  animation: stamp 520ms var(--ease-spring) both;
+}
+.basket {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.bkRing {
+  position: relative;
+  width: 84px;
+  height: 84px;
+}
+.bkRing svg {
+  width: 84px;
+  height: 84px;
+  transform: rotate(-90deg);
+}
+.bkRing circle {
+  fill: none;
+  stroke-width: 8;
+}
+.bkArc {
+  stroke: var(--hero-kcal);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--dur-4) var(--ease-out);
+}
+.bkRing > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  line-height: 1;
+}
+.bkRing b {
+  font: 700 var(--text-2xl)/1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.bkRing small {
+  font-size: var(--text-2xs);
+  color: var(--hero-ink-2);
+  margin-top: 3px;
+}
+.bkBody {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.bkLbls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+}
+.bkLbls span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.bkLbls b {
+  color: var(--hero-ink);
+  font-weight: 600;
+}
+.bkEst {
+  margin-left: auto;
+}
+.bkBar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: var(--r-pill);
+  background: var(--hero-track);
+}
+.bkBar i {
+  display: block;
+  height: 100%;
+  transition: width var(--dur-4) var(--ease-out);
+}
+.bkBar i:first-child {
+  border-radius: var(--r-pill) 0 0 var(--r-pill);
+}
+.bkBar i.paid {
+  background: var(--hero-kcal);
+}
+.bkBar i.left {
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--hero-kcal) 0 2px,
+    var(--hero-hatch) 2px 6px
+  );
+}
+.bkMark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--hero-ink);
+}
+.bkNote {
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+}
+.bkNote b {
+  color: var(--hero-ink);
+  font-weight: 600;
+}
+.sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hero-kcal);
+  flex: none;
+}
+.swPaid,
+.swLeft {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+  background: var(--viz-spend);
+}
+.ghero .swPaid {
+  background: var(--hero-kcal);
+}
+.ghero .swLeft {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--hero-kcal) 0 2px,
+    var(--hero-hatch) 2px 5px
+  );
+}
+.kd {
+  display: block;
+  font-size: var(--text-2xs);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--hero-ink-2);
+}
+.ghero .kpi dd span {
+  margin-left: 4px;
+}
+.catmix {
+  display: grid;
+  gap: 8px;
+}
+.catmixH {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+}
+.catmixH b {
+  color: var(--hero-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mixbar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--hero-track);
+}
+.mixbar button {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  background: var(--vc);
+  transition:
+    flex-grow var(--dur-4) var(--ease-out),
+    opacity var(--dur-2);
+}
+.mixbar button:hover {
+  opacity: 0.8;
+}
+.mixbar.hasPick button:not([aria-pressed="true"]) {
+  opacity: 0.28;
+}
+.catleg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-2xs);
+  color: var(--hero-ink-2);
+}
+.catleg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.catleg i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--vc);
+}
+.catleg b {
+  color: var(--hero-ink);
+  font-weight: 600;
+}
+.ghero .insight {
+  margin-top: auto;
+}
+@media (width <= 1340px) {
+  .ghero {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: var(--space-4) var(--space-6);
+  }
+  .receipt {
+    max-width: 240px;
+  }
+}
+@media (width <= 900px) {
+  .ghero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rcwrap {
+    display: none;
+  }
+}
+@media (width <= 640px) {
+  .ghero .kpi:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .basket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bkEst {
+    margin-left: 0;
+  }
+}
+@keyframes printIn {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: rotate(-1.6deg) translateY(-18px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: rotate(-1.6deg);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.8);
+  }
+  to {
+    opacity: 0.85;
+    transform: rotate(-14deg) scale(1);
+  }
+}
+.oTrk {
+  stroke: var(--hero-track);
+}

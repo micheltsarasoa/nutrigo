@@ -1,11 +1,11 @@
 # Groceries
 
-Prototype: [`groceries.html`](../../design/proposals/groceries.html). Code: `apps/web/src/pages/groceries/`, created at step 2. Method: [how-we-work.md](../how-we-work.md).
+Prototype: [`groceries.html`](../../design/proposals/groceries.html). Code: `apps/web/src/pages/groceries/`. Method: [how-we-work.md](../how-we-work.md).
 
 | Step | Status |
 |---|---|
-| 1 Scope | Waiting for the owner |
-| 2 Look | To do |
+| 1 Scope | Approved on 22 Dec 2026, as advised below |
+| 2 Look | **Waiting for the owner.** 0 open differences |
 | 3 Data | To do |
 | 4 Interactions | To do |
 | 5 Lock | To do |
@@ -13,6 +13,8 @@ Prototype: [`groceries.html`](../../design/proposals/groceries.html). Code: `app
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
 ## Decisions
+
+The owner took the five advices on 22 Dec 2026.
 
 | # | Question | Advice |
 |---|---|---|
@@ -105,3 +107,16 @@ Prototype: [`groceries.html`](../../design/proposals/groceries.html). Code: `app
 |---|---|---|
 | A | A list for "from today" only, chosen in Meal plan | Keep. The page says it in the line under the title |
 | B | Loading and error messages, with "Try again" | Keep |
+
+## Left by step 2
+
+- `demo.ts` holds what the API doesn't give yet: second names, kcal, packs, recipes per item, notes, the advice, the meals that changed, and the eight weeks of spending. Step 3 deletes it.
+- The insights are on the page, but the old page `/groceries/:week/insights` stays until they show real data. Step 3.
+- These buttons do nothing yet: Select, the row menu, "Needed for", "Add price" and the advice's button. Step 4.
+- `OldForms.tsx` holds the add form, the copied text and the phone and store list of before. Step 4 replaces them.
+- `/` opens the palette, not the search field. The charts show nothing on hover. Step 4.
+
+## Differences with the prototype
+
+- Pieces are always "pieces", never "eggs".
+- The receipt doesn't say which device built the list.

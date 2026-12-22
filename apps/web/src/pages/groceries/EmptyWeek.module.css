@@ -1,0 +1,97 @@
+/* Copied from design/proposals/groceries.html. */
+.gem {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding: 28px 32px;
+  border-radius: var(--r-3xl);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+  animation: fadeUp var(--dur-4) var(--ease-out);
+}
+.gemArt {
+  width: 200px;
+  height: 150px;
+  flex: none;
+}
+.gemArt .a {
+  fill: var(--kcal-soft);
+}
+.gemArt .b {
+  fill: none;
+  stroke: var(--kcal-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gemArt .c {
+  fill: none;
+  stroke: var(--kcal-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gemTxt {
+  flex: 1;
+  min-width: 260px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.gemTxt .eyebrow {
+  color: var(--ink-3);
+}
+.gem h2 {
+  font: 700 var(--text-3xl)/1.1 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.gem p {
+  max-width: 60ch;
+  color: var(--ink-2);
+}
+.gemKpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  gap: 0 28px;
+}
+.gemKpis dt {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.gemKpis dd {
+  font: 700 var(--text-xl)/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.gemKpis small {
+  font-size: var(--text-2xs);
+  color: var(--ink-3);
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (width <= 640px) {
+  .gem {
+    padding: 20px;
+  }
+  .gemArt {
+    width: 140px;
+    height: 105px;
+  }
+  .gem h2 {
+    font-size: var(--text-2xl);
+  }
+  .gemKpis {
+    grid-template-columns: repeat(2, minmax(0, auto));
+    row-gap: 8px;
+  }
+}
+.gemActs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

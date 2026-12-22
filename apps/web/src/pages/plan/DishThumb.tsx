@@ -2,7 +2,7 @@ import type { MealType } from "@nutrigo/shared";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import { isRecipe, type Food } from "../shared/foods.ts";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
-import { DishDrawing } from "./DishDrawing.tsx";
+import { DishDrawing } from "../shared/DishDrawing.tsx";
 import styles from "./DishThumb.module.css";
 
 type Props = {

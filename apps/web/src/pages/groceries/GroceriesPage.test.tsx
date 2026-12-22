@@ -1,9 +1,9 @@
 import type { ShoppingItem, ShoppingList } from "@nutrigo/shared";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { axeViolations } from "../axe.ts";
-import { LocaleProvider } from "../locale.tsx";
-import { createSyncQueue, memoryStore } from "../sync-queue.ts";
+import { axeViolations } from "../../axe.ts";
+import { LocaleProvider } from "../../locale.tsx";
+import { createSyncQueue, memoryStore } from "../../sync-queue.ts";
 import { GroceriesPage } from "./GroceriesPage.tsx";
 
 const item = (over: Partial<ShoppingItem>): ShoppingItem => ({
@@ -79,15 +79,16 @@ describe("GroceriesPage", () => {
     page();
     expect(await screen.findByLabelText("Mark Oats as bought")).toBeTruthy();
     expect(screen.getByLabelText("Mark Carrots as bought")).toBeTruthy();
-    expect(screen.getByText("~€2.10")).toBeTruthy();
-    expect(screen.getByText("Estimate excludes 1 item")).toBeTruthy();
+    expect(screen.getByText("~2.10")).toBeTruthy();
+    expect(screen.getByText("estimate excludes 1 item")).toBeTruthy();
   });
 
   it("writes money in the saved locale (C-1)", async () => {
     withList();
     page(true, "fr-FR");
     expect(await screen.findByLabelText("Mark Oats as bought")).toBeTruthy();
-    expect(screen.getByText(/~2,10\s€/)).toBeTruthy();
+    expect(screen.getByText("~2,10")).toBeTruthy();
+    expect(screen.getAllByText(/~2,10\s€/).length).toBeGreaterThan(0);
   });
 
   it("compares the estimate with last week and says so", async () => {
@@ -95,8 +96,8 @@ describe("GroceriesPage", () => {
     routes["GET /api/shopping-lists/2026-W39"] = () =>
       json({ ...list([item({ estCostCents: 100 })]), isoWeek: "2026-W39" });
     page();
-    expect(await screen.findByText(/\+€1\.10 vs last week/)).toBeTruthy();
-    expect(screen.getByText(/\+2 vs last week/)).toBeTruthy();
+    expect(await screen.findByText("▲ €1.10 vs W39")).toBeTruthy();
+    expect(screen.getByText("▲ 2 vs W39")).toBeTruthy();
   });
 
   it("shows the phone list below the desktop breakpoint", async () => {
@@ -109,10 +110,16 @@ describe("GroceriesPage", () => {
   });
 
   it("generates a list when the week has a plan but no list", async () => {
-    routes[`GET /api/plans/2026-W40`] = () =>
+    routes[`GET ${W}/preview`] = () =>
       json({
-        isoWeek: "2026-W40",
-        days: [{ date: "2026-09-28", slots: { dinner: [{ id: 1 }] } }],
+        mode: "create",
+        scope: "week",
+        items: ITEMS.map((i) => ({ ...i, atHome: false })),
+        meals: 4,
+        added: 3,
+        changed: 0,
+        removed: 0,
+        estimatedCents: 210,
       });
     routes[`POST ${W}/generate`] = () => json(list(ITEMS));
     page();
@@ -126,11 +133,11 @@ describe("GroceriesPage", () => {
   });
 
   it("sends the owner to the meal plan when there is no plan", async () => {
-    routes[`GET /api/plans/2026-W40`] = () =>
-      json({ isoWeek: "2026-W40", days: [{ date: "2026-09-28", slots: {} }] });
     page();
-    expect(await screen.findByText("No plan for week 40")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Go to meal plan" }));
+    expect(
+      await screen.findByText("No meals planned for week 40 yet"),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open the meal plan" }));
     expect(location.pathname).toBe("/plan/2026-W40");
   });
 
@@ -180,7 +187,9 @@ describe("GroceriesPage", () => {
       json({
         mode: "regenerate",
         scope: "week",
+        meals: 0,
         added: 0,
+        changed: 0,
         removed: 0,
         estimatedCents: 120,
         items: [],

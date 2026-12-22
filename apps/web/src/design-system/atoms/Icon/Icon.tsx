@@ -309,6 +309,66 @@ const ICONS = {
   ],
   merge: [1.8, <path d="M6 4v5a5 5 0 0 0 5 5h7M15 11l3 3-3 3M6 20v-4" />],
   drop: [1.8, <path d="M12 4v11M7 10l5 5 5-5M4.5 19.5h15" />],
+  // Groceries, from design/proposals/groceries.html.
+  store: [
+    1.8,
+    <>
+      <path d="M4 9.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V9.5" />
+      <path d="M3 9.5 5 4h14l2 5.5a2.5 2.5 0 0 1-4.5 1.3 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 9.5z" />
+      <path d="M10 20.5v-5h4v5" />
+    </>,
+  ],
+  home: [
+    1.8,
+    <>
+      <path d="M4 11 12 4.5l8 6.5" />
+      <path d="M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1V9.5" />
+    </>,
+  ],
+  alert: [
+    1.8,
+    <>
+      <path d="M12 4 2.8 19.5h18.4z" />
+      <path d="M12 10v4.5" />
+      <circle cx="12" cy="17" r=".6" fill="currentColor" />
+    </>,
+  ],
+  select: [
+    1.8,
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="4.5" />
+      <path d="m8.5 12.2 2.4 2.4 4.6-5" />
+    </>,
+  ],
+  sort: [
+    1.8,
+    <>
+      <path d="M7 4.5v15M3.8 16.3 7 19.5l3.2-3.2M13.5 6.5h7M13.5 11.5h5M13.5 16.5h3" />
+    </>,
+  ],
+  scale: [
+    1.8,
+    <>
+      <path d="M4.5 8.5h15l-1.3 10a2 2 0 0 1-2 1.7H7.8a2 2 0 0 1-2-1.7z" />
+      <path d="M9 8.5a3 3 0 0 1 6 0M12 13v3" />
+    </>,
+  ],
+  chart: [
+    1.8,
+    <>
+      <path d="M4 20h16" />
+      <rect x="6" y="11" width="3" height="6.5" rx="1" />
+      <rect x="11" y="6.5" width="3" height="11" rx="1" />
+      <rect x="16" y="9" width="3" height="8.5" rx="1" />
+    </>,
+  ],
+  table: [
+    1.8,
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M3.5 9.5h17M3.5 14.5h17M10 9.5v10" />
+    </>,
+  ],
 } satisfies Record<string, [number, ReactNode]>;
 
 export type IconName = keyof typeof ICONS;

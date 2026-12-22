@@ -350,5 +350,56 @@
       "properties": ["height"],
       "classes": ["gcats", "gnote"]
     }
+  ],
+  "groceries": [
+    {
+      "reason": "Owner's decision: no Offline switch, so the search field is wider",
+      "properties": ["missing", "width"],
+      "classes": ["nettog", "nettog svg", "field", "lsearch", "tbActs"]
+    },
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "The first element with this name is another one here: the receipt's logo, a price gap in the list",
+      "properties": ["width", "height", "color", "font"],
+      "classes": ["t", "r", "up", "down"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "rhero",
+        "gkpis",
+        "tcard",
+        "pk",
+        "isManual",
+        "kAll",
+        "kVeggies svg",
+        "kFruits svg",
+        "kGrains svg",
+        "kProtein svg",
+        "kDairy svg",
+        "kOthers svg"
+      ]
+    },
+    {
+      "reason": "The browser plays the opening animation, without a class that comes and goes",
+      "properties": ["missing"],
+      "classes": ["isFresh", "isBoot"]
+    }
   ]
 }

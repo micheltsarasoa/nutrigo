@@ -115,7 +115,14 @@ const OPENED = {
       .click();
     await page.keyboard.type("dahl");
   },
+  "groceries-list": (page) => scrollTo(page, "Shopping list"),
+  "groceries-insights": (page) => scrollTo(page, "Spending insights"),
 };
+function scrollTo(page, name) {
+  return page
+    .getByRole("heading", { name })
+    .evaluate((heading) => heading.scrollIntoView());
+}
 for (const view of Object.keys(OPENED)) PAGES[view] = PAGES[view.split("-")[0]];
 const wanted = process.argv.slice(2);
 const names = wanted.length
@@ -231,10 +238,8 @@ async function shoot(url, width, colorScheme, open) {
   });
   await page.clock.setFixedTime(new Date("2026-10-23T16:10:00"));
   await page.goto(url, { waitUntil: "networkidle" });
-  if (open) {
-    await open(page);
-    await page.waitForTimeout(500); // the save, and the last transitions
-  }
+  if (open) await open(page);
+  await page.waitForTimeout(500); // the save, and the last transitions
   const image = await page.screenshot();
   const styles = await page.evaluate(measure);
   await page.close();

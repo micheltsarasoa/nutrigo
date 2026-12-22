@@ -1,7 +1,10 @@
 import { Targets } from "@nutrigo/shared";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { SettingsDialog } from "./design-system/organisms/SettingsDialog/index.ts";
-import { GroceriesPage } from "./pages/GroceriesPage.tsx";
+import {
+  CurrentGroceries,
+  GroceriesPage,
+} from "./pages/groceries/GroceriesPage.tsx";
 import { GroceryInsightsPage } from "./pages/GroceryInsightsPage.tsx";
 import { IngredientsPage } from "./pages/IngredientsPage.tsx";
 import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
@@ -73,9 +76,12 @@ const ROUTES: Route[] = [
   {
     path: /^\/groceries(?:\/(\d{4}-W\d{2}))?$/,
     nav: "/groceries",
-    page: (week, { wide }) => (
-      <GroceriesPage key={week} isoWeek={week} wide={wide} />
-    ),
+    page: (week, { wide }) =>
+      week ? (
+        <GroceriesPage key={week} isoWeek={week} wide={wide} />
+      ) : (
+        <CurrentGroceries />
+      ),
   },
   {
     path: /^\/targets$/,

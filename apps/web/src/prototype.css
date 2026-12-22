@@ -211,6 +211,32 @@
   --cell-past: var(--n-50);
   --ghost-line: var(--green-600);
   --dock-h: 212px;
+
+  /* charts, the receipt and the grocery table (groceries.html) */
+  --viz-grains: #4f8a12;
+  --viz-veggies: #e0a100;
+  --viz-protein: #e4632a;
+  --viz-fruits: #b23a8a;
+  --viz-dairy: #4c7fc0;
+  --viz-others: #8e9180;
+  --viz-spend: var(--green-600);
+  --viz-spend-soft: rgb(108 147 24 / 0.14);
+  --viz-over: var(--orange-300);
+  --viz-under: var(--green-500);
+  --chart-grid: var(--n-150);
+  --chart-axis: var(--n-400);
+  --paper: #fffdf5;
+  --paper-ink: #2a2d22;
+  --paper-ink-2: #6b6e5e;
+  --paper-line: #cfcbb8;
+  --stamp: #c2402f;
+  --paper-shadow:
+    0 22px 40px -18px rgb(0 0 0 / 0.55), 0 2px 0 rgb(0 0 0 / 0.05);
+  --hero-hatch: rgb(201 236 120 / 0.18);
+  --row-done: rgb(194 230 110 / 0.07);
+  --row-sel: rgb(108 147 24 / 0.07);
+  --row-sel-line: var(--green-600);
+  --th-bg: rgb(251 251 247 / 0.94);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -292,6 +318,27 @@
     --cell-today: rgb(194 230 110 / 0.07);
     --cell-past: #0f120b;
     --ghost-line: #cdeb86;
+    --viz-grains: #4a8a18;
+    --viz-veggies: #d6a01c;
+    --viz-protein: #cc4e1c;
+    --viz-fruits: #c2468e;
+    --viz-dairy: #4f86d0;
+    --viz-others: #6e7166;
+    --viz-spend: #9ccb45;
+    --viz-spend-soft: rgb(156 203 69 / 0.16);
+    --viz-over: #ff9b5c;
+    --viz-under: #8dc22c;
+    --chart-grid: #252b1d;
+    --chart-axis: #727a66;
+    --paper: #e9e5d3;
+    --paper-ink: #24271d;
+    --paper-ink-2: #5e6152;
+    --paper-line: #b9b49e;
+    --stamp: #b23a2a;
+    --row-done: rgb(194 230 110 / 0.04);
+    --row-sel: rgb(205 235 134 / 0.06);
+    --row-sel-line: #cdeb86;
+    --th-bg: rgb(21 25 16 / 0.94);
     color-scheme: dark;
   }
 }
@@ -374,6 +421,27 @@
   --cell-today: rgb(194 230 110 / 0.07);
   --cell-past: #0f120b;
   --ghost-line: #cdeb86;
+  --viz-grains: #4a8a18;
+  --viz-veggies: #d6a01c;
+  --viz-protein: #cc4e1c;
+  --viz-fruits: #c2468e;
+  --viz-dairy: #4f86d0;
+  --viz-others: #6e7166;
+  --viz-spend: #9ccb45;
+  --viz-spend-soft: rgb(156 203 69 / 0.16);
+  --viz-over: #ff9b5c;
+  --viz-under: #8dc22c;
+  --chart-grid: #252b1d;
+  --chart-axis: #727a66;
+  --paper: #e9e5d3;
+  --paper-ink: #24271d;
+  --paper-ink-2: #5e6152;
+  --paper-line: #b9b49e;
+  --stamp: #b23a2a;
+  --row-done: rgb(194 230 110 / 0.04);
+  --row-sel: rgb(205 235 134 / 0.06);
+  --row-sel-line: #cdeb86;
+  --th-bg: rgb(21 25 16 / 0.94);
   color-scheme: dark;
 }
 
@@ -393,6 +461,16 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* On a green card, the charts use the same colours in both themes. */
+[data-surface="hero"] {
+  --viz-grains: #4a8a18;
+  --viz-veggies: #d6a01c;
+  --viz-protein: #cc4e1c;
+  --viz-fruits: #c2468e;
+  --viz-dairy: #4f86d0;
+  --viz-others: #8a8d80;
 }
 
 /* A green card (<section data-surface="hero">) has its own colours: dark by default, light in the light theme. */

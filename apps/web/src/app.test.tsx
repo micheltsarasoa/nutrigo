@@ -22,7 +22,6 @@ describe("App", () => {
   it.each([
     ["/", "Today"],
     ["/recipes", "Recipes"],
-    ["/groceries", "Groceries"],
     ["/groceries/2026-W40", "Groceries"],
     ["/targets", "Targets & settings", "Settings"],
   ])(
@@ -55,7 +54,9 @@ describe("App", () => {
   );
 
   it.each([false, true])("has no axe violations (wide: %s)", async (wide) => {
-    const { container } = render(<App path="/groceries" wide={wide} />);
+    const { container } = render(
+      <App path="/groceries/2026-W40" wide={wide} />,
+    );
     expect(await axeViolations(container)).toEqual([]);
   });
 

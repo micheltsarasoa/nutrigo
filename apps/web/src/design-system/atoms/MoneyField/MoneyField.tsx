@@ -1,5 +1,6 @@
 import { useState, type InputHTMLAttributes } from "react";
 import { Field } from "../Field/index.ts";
+import { parseMoney } from "./parse-money.ts";
 
 type Locale = "fr-FR" | "en-IE";
 type Props = {
@@ -21,14 +22,6 @@ const show = (cents: number | null, locale: Locale) =>
         useGrouping: false,
       }).format(cents / 100);
 
-// Digits with at most two decimals, a comma or a dot; parsed as text so 1,15 is exactly 115.
-function parse(text: string) {
-  const t = text.trim();
-  if (!t) return null;
-  const m = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(t);
-  return m ? Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0")) : NaN;
-}
-
 // Derived (SPEC-005 §4): a Field with a € suffix that talks in integer cents.
 export function MoneyField({
   value,
@@ -38,7 +31,7 @@ export function MoneyField({
   ...rest
 }: Props) {
   const [text, setText] = useState(show(value, locale));
-  const parsed = parse(text);
+  const parsed = parseMoney(text);
   // A value changed from outside replaces the text; typing keeps it as typed.
   if (!Number.isNaN(parsed) && parsed !== value) setText(show(value, locale));
   return (
@@ -53,7 +46,7 @@ export function MoneyField({
       }
       onChange={(e) => {
         setText(e.target.value);
-        const cents = parse(e.target.value);
+        const cents = parseMoney(e.target.value);
         if (!Number.isNaN(cents)) onChange(cents);
       }}
       onBlur={() => !Number.isNaN(parsed) && setText(show(parsed, locale))}

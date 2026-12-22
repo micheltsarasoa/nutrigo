@@ -1,5 +1,5 @@
 import { type ReactNode, useContext } from "react";
-import { Icon } from "../../design-system/atoms/Icon/index.ts";
+import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
 import styles from "./TopBar.module.css";
@@ -66,8 +66,10 @@ export const TodayButton = (props: TodayButtonProps) => (
   />
 );
 
+type SearchButtonProps = { label: string; icon?: IconName };
+
 /** Looks like a search field, and opens the command palette. */
-export function SearchButton({ label }: { label: string }) {
+export function SearchButton({ label, icon = "search" }: SearchButtonProps) {
   const palette = useContext(PaletteContext);
   return (
     <button
@@ -76,7 +78,7 @@ export function SearchButton({ label }: { label: string }) {
       aria-haspopup="dialog"
       onClick={palette.open}
     >
-      <Icon name="search" />
+      <Icon name={icon} />
       <span className={styles.searchText} aria-hidden="true">
         {label}
       </span>

@@ -7,7 +7,7 @@ import ui from "../../shell/ui.module.css";
 import { MEAL_NAMES } from "../shared/day.ts";
 import { Marked } from "../shared/Marked.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
-import { DishDrawing } from "./DishDrawing.tsx";
+import { DishDrawing } from "../shared/DishDrawing.tsx";
 import { RECIPE_DRAG } from "./drag.ts";
 import styles from "./RecipeDrawer.module.css";
 
