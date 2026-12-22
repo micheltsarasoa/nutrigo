@@ -60,7 +60,7 @@ it("logs food in grams and includes a future ingredient in the shopping list", a
   });
 });
 
-it("previews a local suggestion and rejects a stale confirmation", async () => {
+it("suggests a recipe for an empty slot, until something is planned there", async () => {
   const app = createApp({
     db: freshDb(),
     version: "test",
@@ -93,12 +93,8 @@ it("previews a local suggestion and rejects a stale confirmation", async () => {
     ingredients: [{ ingredientId: food.id, quantity: 300, unit: "g" }],
   });
   const path = "/api/plans/2026-W40/suggestions";
-  const first = (await (await send("GET", path)).json()) as {
-    date: string;
-    slot: string;
-  }[];
+  const first = (await (await send("GET", path)).json()) as object[];
   expect(first).toMatchObject([{ date: "2026-10-04", slot: "dinner" }]);
-  expect((await send("POST", path, first)).status).toBe(200);
-  expect((await send("POST", path, first)).status).toBe(409);
+  await send("POST", "/api/plans/changes", { put: first, remove: [] });
   expect(await (await send("GET", path)).json()).toEqual([]);
 });

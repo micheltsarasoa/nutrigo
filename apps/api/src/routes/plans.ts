@@ -1,16 +1,13 @@
 import {
   CopyMealInput,
-  CopyMode,
   DayEntries,
   EatenInput,
   IsoWeek,
   MealEntryInput,
   MealEntryPatch,
-  MealType,
   PlanChange,
   IsoDate,
   apiError,
-  copyWeek,
   isoWeekOf,
   mealReference,
   nutritionPerGram,
@@ -33,7 +30,6 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { Hono, type Context } from "hono";
-import { z } from "zod";
 import type { Db } from "../db/client.ts";
 import {
   ingredient,
@@ -254,39 +250,10 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
     );
   }
 
-  const SuggestionInput = z.object({
-    date: IsoDate,
-    slot: MealType,
-    recipeId: z.number().int().positive(),
-    servings: z.number().positive(),
-  });
   return new Hono()
     .get("/:isoWeek/suggestions", (c) => {
       const isoWeek = weekParam(c);
       return isoWeek ? c.json(suggestions(isoWeek)) : badWeek(c);
-    })
-    .post("/:isoWeek/suggestions", async (c) => {
-      const isoWeek = weekParam(c);
-      if (!isoWeek) return badWeek(c);
-      const input = await parseBody(c, z.array(SuggestionInput).min(1).max(28));
-      if ("error" in input) return input.error;
-      const key = ({
-        date,
-        slot,
-        recipeId,
-        servings,
-      }: z.infer<typeof SuggestionInput>) =>
-        `${date}/${slot}/${recipeId}/${servings}`;
-      return db.transaction((tx) => {
-        const proposed = new Set(suggestions(isoWeek).map(key));
-        if (!input.data.every((entry) => proposed.delete(key(entry))))
-          return c.json(
-            apiError("CONFLICT", "The plan changed. Refresh suggested meals."),
-            409,
-          );
-        for (const entry of input.data) append(tx, { ...entry, isoWeek });
-        return c.json(plan(isoWeek));
-      });
     })
     .post("/changes", async (c) => {
       const body = await parseBody(c, PlanChange);
@@ -453,29 +420,6 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
           });
       });
       return c.json(plan(isoWeek));
-    })
-    .post("/:isoWeek/copy-from/:otherWeek", async (c) => {
-      const to = weekParam(c);
-      const from = IsoWeek.safeParse(c.req.param("otherWeek"));
-      if (!to || !from.success) return badWeek(c);
-      const body = await parseBody(c, z.object({ mode: CopyMode }));
-      if ("error" in body) return body.error;
-      if (from.data === to) return bad(c, "otherWeek", "Pick another week");
-      const source = entries(and(eq(mealEntry.isoWeek, from.data), available)!);
-      if (!source.length) return notFound(c, "Source week");
-      const target = entries(eq(mealEntry.isoWeek, to));
-      const { remove, add } = copyWeek(
-        source,
-        from.data,
-        to,
-        target,
-        body.data.mode,
-      );
-      db.transaction((tx) => {
-        tx.delete(mealEntry).where(inArray(mealEntry.id, remove)).run();
-        for (const entry of add) append(tx, { ...entry, isoWeek: to });
-      });
-      return c.json(plan(to));
     })
     .post("/:isoWeek/entries/:id/eaten", async (c) => {
       const isoWeek = weekParam(c);

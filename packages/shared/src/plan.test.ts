@@ -3,13 +3,11 @@ import {
   IsoDate,
   IsoWeek,
   MealEntryInput,
-  copyWeek,
   isoWeekOf,
   plannedKcal,
   weekDays,
   weekLabel,
 } from "./plan.ts";
-import type { MealType } from "./recipes.ts";
 
 describe("isoWeekOf", () => {
   it("SPEC-003 AC-1: Wed 2026-09-30 is in 2026-W40", () => {
@@ -121,63 +119,5 @@ describe("plannedKcal", () => {
 
   it("is 0 for an empty slot", () => {
     expect(plannedKcal([])).toBe(0);
-  });
-});
-
-describe("copyWeek", () => {
-  const entry = (id: number, date: string, slot: MealType = "lunch") => ({
-    id,
-    date,
-    slot,
-    recipeId: id * 10,
-    servings: 2,
-  });
-  const source = [entry(1, "2026-09-28"), entry(2, "2026-10-02", "dinner")];
-
-  it("SPEC-003 AC-7: keeps the weekday and the slot", () => {
-    expect(copyWeek(source, "2026-W40", "2026-W41", [], "merge")).toEqual({
-      remove: [],
-      add: [
-        { date: "2026-10-05", slot: "lunch", recipeId: 10, servings: 2 },
-        { date: "2026-10-09", slot: "dinner", recipeId: 20, servings: 2 },
-      ],
-    });
-  });
-
-  it("merge keeps what the target week has", () => {
-    const target = [entry(9, "2026-10-05")];
-    const { remove, add } = copyWeek(
-      source,
-      "2026-W40",
-      "2026-W41",
-      target,
-      "merge",
-    );
-    expect(remove).toEqual([]);
-    expect(add).toHaveLength(2);
-  });
-
-  it("replace removes every entry of the target week first", () => {
-    const target = [entry(9, "2026-10-05"), entry(8, "2026-10-06")];
-    const { remove, add } = copyWeek(
-      source,
-      "2026-W40",
-      "2026-W41",
-      target,
-      "replace",
-    );
-    expect(remove).toEqual([9, 8]);
-    expect(add).toHaveLength(2);
-  });
-
-  it("works across the year boundary", () => {
-    const { add } = copyWeek(
-      [entry(1, "2026-12-31")],
-      "2026-W53",
-      "2027-W01",
-      [],
-      "merge",
-    );
-    expect(add[0]?.date).toBe("2027-01-07");
   });
 });

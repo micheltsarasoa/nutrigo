@@ -8,7 +8,7 @@ Prototype: [`plan.html`](../../design/proposals/plan.html). Code: `apps/web/src/
 | 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | Done |
 | 4 Interactions | Done |
-| 5 Lock | To do |
+| 5 Lock | Done: 8 views captured in both themes, axe on each. The owner accepts it last |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
@@ -135,7 +135,3 @@ flowchart LR
 | Advice line | [`advice.ts`](../../apps/web/src/pages/plan/advice.ts), the first rule that applies |
 
 One advice differs from the prototype: it says "Balanced week" even when past days missed the goal. The app lists those days: "**4 of 7 days on target.** Under: Tue, Sat."
-
-## To clean up in step 5
-
-`POST /plans/:week/suggestions` and `/copy-from/:otherWeek` have no caller left: `/plans/changes` does both.

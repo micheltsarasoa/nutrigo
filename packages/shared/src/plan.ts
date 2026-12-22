@@ -160,9 +160,6 @@ export const Plan = z.object({
 });
 export type Plan = z.infer<typeof Plan>;
 
-export const CopyMode = z.enum(["replace", "merge"]);
-export type CopyMode = z.infer<typeof CopyMode>;
-
 /** Copies the meal `slot` of the day `from` to the day `date`. */
 export const CopyMealInput = mealSlot.extend({ from: IsoDate });
 
@@ -170,37 +167,10 @@ export const plannedKcal = (
   entries: { servings: number; kcalPerServing: number }[],
 ) => entries.reduce((sum, e) => sum + e.servings * e.kcalPerServing, 0);
 
-type Planned = z.infer<typeof mealSlot> & {
-  id: number;
-  recipeId: number | null;
-  ingredientId?: number | null;
-  servings: number;
-};
-
 export function mealReference(
-  e: Pick<Planned, "recipeId" | "ingredientId" | "servings">,
+  e: Pick<MealEntry, "recipeId" | "ingredientId" | "servings">,
 ) {
   return e.ingredientId
     ? { ingredientId: e.ingredientId, quantity: e.servings }
     : { recipeId: e.recipeId!, servings: e.servings };
-}
-
-// Pure plan of a copy: which target entries to delete and which to create. The
-// caller runs it in one transaction. Merge adds to what the target already has.
-export function copyWeek(
-  from: Planned[],
-  fromWeek: string,
-  toWeek: string,
-  target: Planned[],
-  mode: CopyMode,
-) {
-  const shift = mondayOf(toWeek) - mondayOf(fromWeek);
-  return {
-    remove: mode === "replace" ? target.map((e) => e.id) : [],
-    add: from.map((entry) => ({
-      date: fmt(utc(entry.date) + shift),
-      slot: entry.slot,
-      ...mealReference(entry),
-    })),
-  };
 }

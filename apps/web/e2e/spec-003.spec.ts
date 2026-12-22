@@ -6,6 +6,9 @@ import {
 } from "@playwright/test";
 import { expectNoAxeViolations } from "./helpers.ts";
 
+// While a menu slides in, Playwright scrolls the page to retry its click, and misses.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 // Runs on the desktop project, against its API server and SQLite file. The clock is
 // fixed at Wed 2026-09-30, in 2026-W40 (SPEC-003 AC-1). Plan entries first: a recipe
 // can't be deleted while it is planned (AC-12), and an ingredient while a recipe uses it.

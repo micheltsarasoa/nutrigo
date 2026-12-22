@@ -79,11 +79,10 @@ sequenceDiagram
 | PATCH | `/api/plans/:isoWeek/entries/:id` | `{ date?, slot?, servings?, position? }` | `MealEntry` | 400, 404 |
 | DELETE | `/api/plans/:isoWeek/entries/:id` | n/a | 204 | 404 |
 | DELETE | `/api/recipes/:id[?unplan=true]` (SPEC-002, extended here) | n/a | 204 | 404, **409 without `unplan` when meals not yet eaten exist: `{ plannedMeals: [{ date, slot }], eatenCount }`** (AC-12, ADR-0017) |
-| POST | `/api/plans/:isoWeek/copy-from/:otherWeek` | `{ mode: "replace" \| "merge" }` | `Plan` | 400, 404 |
 
 With `unplan=true` the API deletes the recipe's meals not yet eaten, then the recipe, in one transaction. If eaten meals remain, it archives the recipe (`archived_at`) instead, so the diary keeps it (ADR-0017).
 
-Moving a meal to another week uses DELETE + POST. Duplicating uses a POST with the same data.
+Every action of the Meal plan page (move, duplicate, copy a week) goes through `POST /api/plans/changes`: see [plan.md](../pages/plan.md#how-a-change-is-saved).
 
 ## 6. Data
 The tables `plan_week` and `meal_entry` are defined in `data-model.md`. A `plan_week` row is created lazily on the first entry.
@@ -95,7 +94,6 @@ The tables `plan_week` and `meal_entry` are defined in `data-model.md`. A `plan_
 | `weekDays(isoWeek)` | 7 dates Mon → Sun | 2026-W40 → 2026-09-28 … 2026-10-04 |
 | `weekLabel(isoWeek)` | "Sep 28 – Oct 4, 2026"; months shown on both sides when they differ | n/a |
 | `plannedKcal(entries)` | Σ recipe kcal/serving × servings | n/a |
-| `copyWeek(from, to, mode)` | Keep the weekday offset and slot; `replace` deletes the target's entries first (one transaction) | n/a |
 
 ## 8. Out of scope
 Drag and drop (a later improvement; actions menu for now), eaten check-off (SPEC-004), nutrition totals and targets (SPEC-004), AI suggestions (SPEC-006).
@@ -103,8 +101,8 @@ Drag and drop (a later improvement; actions menu for now), eaten check-off (SPEC
 ## 9. Test plan
 | Layer | What |
 |---|---|
-| Unit | ISO week functions around year boundaries (2026 has a W53 because it starts on a Thursday; 2026-12-31 → 2026-W53; 2027-W01), DST changes, `copyWeek` |
-| Integration | All routes; copy replace vs merge; date outside the week → 400 |
+| Unit | ISO week functions around year boundaries (2026 has a W53 because it starts on a Thursday; 2026-12-31 → 2026-W53; 2027-W01), DST changes |
+| Integration | All routes; date outside the week → 400 |
 | Component | All components above, with mobile and desktop playground frames |
 | E2E | AC-1 … AC-12, with the clock fixed at 2026-09-30 |
 
