@@ -7,7 +7,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | # | Step | Prototype | Status |
 |---|---|---|---|
 | 0 | Base: demo data, comparison, sidebar | shared by all pages | **Done** |
-| 1 | Today | `today.html` | **Step 5 of 5**: [baselines](pages/today.md) next |
+| 1 | Today | `today.html` | **Step 5 of 5**: [the owner uses the page](pages/today.md) |
 | 2 | Meal plan | `plan.html` | To do |
 | 3 | Groceries | `groceries.html` | To do |
 | 4 | Recipes | `recipes.html` | To do |
@@ -22,7 +22,7 @@ The order follows daily use: Today, Meal plan and Groceries first. The API alrea
 | Tool | Use |
 |---|---|
 | `npm run demo` | The app with the prototype's data, on http://localhost:3000. Your own data is untouched |
-| `npm run compare` | Prototype (left) and app (right), one image per page in `compare/`, plus the measured differences in the terminal |
+| `npm run compare` | Prototype (left) and app (right), one image per page, width and theme in `compare/`, plus the measured differences in the terminal |
 | `src/shell/` | The sidebar. Same look as the prototype, but it lists only the shortcuts that work today |
 | `src/prototype.css` | The prototype's variables, so its CSS can be copied as is |
 

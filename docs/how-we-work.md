@@ -20,7 +20,7 @@ The owner decides twice: after step 1 (scope) and after step 2 (look). Work stop
 2. A difference we want to keep goes in `scripts/compare-accepted.json`, with its reason.
 3. Show the owner the image once, when 0 differences are open.
 
-It measures the first visible element of each class: size, spacing, colours, font, icon. To measure a dialog or a menu, add how to open it to `OPENED` in `scripts/compare.mjs`. It doesn't see positions, hover or the dark theme.
+It measures the first visible element of each class: size, spacing, colours, font, icon. To measure a dialog or a menu, add how to open it to `OPENED` in `scripts/compare.mjs`. If the view saves something, add it to `SAVES` too. It measures the light theme at 1280 and 1440 px, and the dark theme at 1440 px. It doesn't see positions or hover.
 
 ## Components
 
@@ -45,7 +45,7 @@ It measures the first visible element of each class: size, spacing, colours, fon
 
 Coverage floors are in `vitest.config.js`. External services are always mocked. Never skip a test to get green.
 
-**Baselines** are Linux renders. Add a shared component's slug to `APPROVED` in `apps/web/e2e/playground.spec.ts`, run `npm run build`, then in `apps/web`: `CI=1 npx playwright test <file> --update-snapshots=missing`. Check the images by eye before committing.
+**Baselines** are Linux renders. Add a page's views to `VIEWS` in `apps/web/e2e/pages.spec.ts`, or a shared component's slug to `APPROVED` in `playground.spec.ts`. Run `npm run build`, then in `apps/web`: `CI=1 npx playwright test <file> --update-snapshots=missing`. Check the images by eye before committing.
 
 ## Git and issues
 

@@ -284,3 +284,21 @@ test("Today: add from the dialog, and in one go from the palette", async ({
     "Added Rice 150 g to Breakfast",
   );
 });
+
+test("Today: duplicate a row, and move between days", async ({
+  page,
+  request,
+}) => {
+  await seed(request);
+  await page.goto("/");
+  await expect(rings(page, 0, 2150)).toBeVisible();
+  await page.getByRole("button", { name: /^Apple, .* Edit$/ }).hover();
+  await page.getByRole("button", { name: "Duplicate Apple" }).click();
+  // The copy counts as eaten, like the prototype.
+  await expect(rings(page, 200, 2150)).toBeVisible();
+
+  await page.getByRole("button", { name: "Previous day" }).click();
+  await expect(rings(page, 1800, 0)).toBeVisible();
+  await page.getByRole("button", { name: "Back to today" }).click();
+  await expect(rings(page, 200, 2150)).toBeVisible();
+});

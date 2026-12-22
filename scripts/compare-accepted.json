@@ -72,8 +72,8 @@
       "classes": ["oSegDinner"]
     },
     {
-      "reason": "The browser plays the opening animation, without a class",
-      "properties": ["missing"],
+      "reason": "The browser plays the opening animation, without a class that comes and goes",
+      "properties": ["missing", "width", "height", "padding"],
       "classes": ["isBoot", "isFresh", "isReady", "isReady svg"]
     }
   ],

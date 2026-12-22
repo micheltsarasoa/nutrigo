@@ -1,4 +1,4 @@
-// Prototype next to app: one image per page and width in compare/ (git-ignored), and the
+// Prototype next to app: one image per page, width and theme in compare/ (git-ignored), and the
 // measured differences in the terminal. `today` also opens its dialogs. Classes match by name: `.meal__head` is `.mealHead`.
 // Differences we keep are in compare-accepted.json, by page, with the reason.
 // `npm run compare` for all pages, `npm run compare -- today plan` for some.
@@ -8,7 +8,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
-const PORT = "4180";
+/** One server each, so a view that saves something can't change another image. */
+const SIZES = [
+  { width: 1280, theme: "light", port: 4180 },
+  { width: 1440, theme: "light", port: 4181 },
+  { width: 1440, theme: "dark", port: 4182 },
+];
+/** Views that save something: they run last. */
+const SAVES = ["today-toast"];
 const PAGES = {
   today: "/",
   plan: "/plan/2026-W43",
@@ -70,36 +77,51 @@ const names = wanted.length
 const unknown = wanted.filter((name) => !(name in PAGES));
 if (unknown.length) throw new Error(`Unknown page: ${unknown.join(", ")}`);
 
-const server = spawn("node", ["apps/api/scripts/demo.ts"], {
-  env: { ...process.env, PORT },
-  stdio: ["ignore", "pipe", "inherit"],
-});
+const servers = SIZES.map(({ port }) =>
+  spawn("node", ["apps/api/scripts/demo.ts"], {
+    env: { ...process.env, PORT: String(port) },
+    stdio: ["ignore", "pipe", "inherit"],
+  }),
+);
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH, // unset: Playwright's own browser
 });
 
 try {
-  await new Promise((ready, reject) => {
-    server.stdout.once("data", ready);
-    server.once("exit", () => reject(new Error("The demo server stopped")));
-  });
-  mkdirSync("compare", { recursive: true });
   await Promise.all(
-    names.flatMap((name) => [1280, 1440].map((width) => compare(name, width))),
+    servers.map(
+      (server) =>
+        new Promise((ready, reject) => {
+          server.stdout.once("data", ready);
+          server.once("exit", () =>
+            reject(new Error("The demo server stopped")),
+          );
+        }),
+    ),
   );
+  mkdirSync("compare", { recursive: true });
+  await compareAll(names.filter((name) => !SAVES.includes(name)));
+  await compareAll(names.filter((name) => SAVES.includes(name)));
 } finally {
   await browser.close();
-  server.kill();
+  for (const server of servers) server.kill();
 }
 
-async function compare(name, width) {
+function compareAll(names) {
+  return Promise.all(
+    names.flatMap((name) => SIZES.map((size) => compare(name, size))),
+  );
+}
+
+async function compare(name, { width, theme, port }) {
   const [left, right] = await Promise.all([
     shoot(
       pathToFileURL(`design/proposals/${name.split("-")[0]}.html`).href,
       width,
+      theme,
       OPENED[name],
     ),
-    shoot(`http://localhost:${PORT}${PAGES[name]}`, width, OPENED[name]),
+    shoot(`http://localhost:${port}${PAGES[name]}`, width, theme, OPENED[name]),
   ]);
   const page = await browser.newPage({
     viewport: { width: width * 2 + 16, height: 1100 },
@@ -108,7 +130,7 @@ async function compare(name, width) {
     `<body style="margin:0;display:flex;gap:16px;background:red">
       <img src="${left.image}"><img src="${right.image}">`,
   );
-  const file = `compare/${name}-${width}.png`;
+  const file = `compare/${name}-${width}${theme === "dark" ? "-dark" : ""}.png`;
   writeFileSync(file, await page.screenshot());
   console.log([file, ...differences(name, left, right)].join("\n"));
 }
@@ -151,10 +173,11 @@ function differences(name, { styles: wanted }, { styles: got }) {
   ];
 }
 
-async function shoot(url, width, open) {
+async function shoot(url, width, colorScheme, open) {
   const page = await browser.newPage({
     viewport: { width, height: 1100 },
     reducedMotion: "reduce",
+    colorScheme,
     serviceWorkers: "block",
   });
   await page.clock.setFixedTime(new Date("2026-10-23T16:10:00"));
