@@ -3,6 +3,8 @@ import {
   expectNoAxeViolations,
   expectNoHorizontalScroll,
   expectTapTargets,
+  holdStill,
+  SMOOTHING,
 } from "./helpers.ts";
 
 // SPEC-005 AC-1 to AC-11 on the desktop project (its own API server and SQLite file). The pages
@@ -142,6 +144,19 @@ const generate = async (page: import("@playwright/test").Page) => {
   await expect(page.getByLabel("Mark Oats as bought")).toBeVisible();
 };
 
+/** They show the weeks left by the other tests. The demo's captures have them (pages.spec.ts). */
+const hideInsights = (page: import("@playwright/test").Page) =>
+  page.addStyleTag({
+    content: "[aria-labelledby=insights-title] { display: none; }",
+  });
+
+/** The server's clock is the real one: these two texts change at each run. */
+async function hideBuildTimes(page: import("@playwright/test").Page) {
+  for (const text of [/^Built from the week/, /BUILT .* \d\d:\d\d/i])
+    for (const found of await page.getByText(text).all())
+      await found.evaluate((node) => (node.style.visibility = "hidden"));
+}
+
 test("SPEC-005 AC-1, AC-3, AC-4: merged quantity, priced estimate, excluded items", async ({
   page,
   request,
@@ -154,7 +169,19 @@ test("SPEC-005 AC-1, AC-3, AC-4: merged quantity, priced estimate, excluded item
   await expect(page.getByText(/~1,20\s€/).first()).toBeVisible();
   await expect(page.getByText("estimate excludes 1 item")).toBeVisible();
   await expectNoAxeViolations(page);
-  await expect(page).toHaveScreenshot("groceries-1280.png", { fullPage: true });
+  // Without the message, and the "New" of a list that was there before.
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Spending insights" }),
+  ).toBeVisible();
+  await page.mouse.move(0, 0); // or a row lights up
+  await holdStill(page);
+  await hideInsights(page);
+  await hideBuildTimes(page);
+  await expect(page).toHaveScreenshot("groceries-1280.png", {
+    fullPage: true,
+    ...SMOOTHING,
+  });
 });
 
 test("SPEC-005 AC-5: regenerate keeps ticks and manual items", async ({
@@ -165,23 +192,20 @@ test("SPEC-005 AC-5: regenerate keeps ticks and manual items", async ({
   await generate(page);
   await page.getByLabel("Mark Oats as bought").click();
   await page.getByRole("button", { name: "Add item" }).click();
-  await page.getByLabel("Name").fill("Tape");
-  await page.getByRole("button", { name: "Save item" }).click();
-  await expect(page.getByText("Tape")).toBeVisible();
+  await page.getByRole("textbox", { name: "Item" }).fill("Tape");
+  await page.getByRole("button", { name: "Add to list" }).click();
+  await expect(page.getByLabel("Mark Tape as bought")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Review changes" }),
   ).toHaveCount(0);
   await recipe(request, "Muesli", [[oats.id, 20]], "2026-10-01");
   await page.reload();
   await page.getByRole("button", { name: "Review changes" }).click();
-  await expect(page.getByText(/1 updated/)).toBeVisible();
+  await expect(page.getByText("1 quantities change")).toBeVisible();
   await page.getByRole("button", { name: "Update the list" }).click();
-  await expect(page.getByRole("textbox", { name: "List preview" })).toHaveCount(
-    0,
-  );
   await expect(page.getByText("200 g")).toBeVisible();
   await expect(page.getByLabel("Mark Oats as not bought")).toBeVisible();
-  await expect(page.getByText("Tape")).toBeVisible();
+  await expect(page.getByLabel("Mark Tape as bought")).toBeVisible();
 });
 
 test("SPEC-005 AC-9: the actual price is kept", async ({ page, request }) => {
@@ -210,8 +234,8 @@ test("SPEC-005 AC-6, AC-7: offline changes show at once and sync when back onlin
   await page.getByLabel("Mark Oats as bought").click();
   await page.getByLabel("Mark Rice as bought").click();
   await page.getByRole("button", { name: "Add item" }).click();
-  await page.getByLabel("Name").fill("Tape");
-  await page.getByRole("button", { name: "Save item" }).click();
+  await page.getByRole("textbox", { name: "Item" }).fill("Tape");
+  await page.getByRole("button", { name: "Add to list" }).click();
   await expect(page.getByText("Offline · 3 changes pending")).toBeVisible();
   await expect(page.getByLabel("Mark Oats as not bought")).toBeVisible();
 
@@ -223,7 +247,7 @@ test("SPEC-005 AC-6, AC-7: offline changes show at once and sync when back onlin
       ),
     )
     .toContain("Tape");
-  await expect(page.getByRole("status")).toBeHidden();
+  await expect(page.getByText(/changes? pending$/)).toHaveCount(0);
   const list = await (await request.get(LIST)).json();
   const bought = list.items.filter(
     (i: { purchasedAt: string | null }) => i.purchasedAt,
@@ -254,9 +278,9 @@ test("the 390 px list restores unsent changes after the page is closed offline",
   await context.setOffline(true);
   await page.getByRole("button", { name: "Add item" }).click();
   await page
-    .getByRole("textbox", { name: "Name" })
+    .getByRole("textbox", { name: "Item" })
     .fill("Offline paper towels");
-  await page.getByRole("button", { name: "Save item" }).click();
+  await page.getByRole("button", { name: "Add to list" }).click();
   await expect(
     page.getByRole("checkbox", { name: "Mark Offline paper towels as bought" }),
   ).toBeVisible();
@@ -304,7 +328,7 @@ test("SPEC-005 AC-8: the latest edit wins after an offline conflict", async ({
     ],
   });
   await context.setOffline(false);
-  await expect(page.getByRole("status")).toBeHidden();
+  await expect(page.getByText(/changes? pending$/)).toHaveCount(0);
   const after = await (await request.get(LIST)).json();
   const item = after.items.find((i: { label: string }) => i.label === "Oats");
   expect(item.purchasedAt).toBeNull();
@@ -379,13 +403,149 @@ test("SPEC-005 AC-11: the phone list is grouped, has progress and a sticky Add i
   await page.getByRole("checkbox").last().scrollIntoViewIfNeeded();
   await expect(add).toBeInViewport();
   await expectNoAxeViolations(page);
-  await expect(page).toHaveScreenshot("groceries-390.png", { fullPage: true });
+  await holdStill(page);
+  await hideInsights(page);
+  await hideBuildTimes(page);
+  await expect(page).toHaveScreenshot("groceries-390.png", {
+    fullPage: true,
+    ...SMOOTHING,
+  });
 
-  await page.getByRole("button", { name: "Store mode" }).click();
   await page.getByRole("searchbox", { name: "Search groceries" }).fill("rIc");
   await expect(page.getByLabel("Mark Rice as bought")).toBeVisible();
   await expect(page.getByLabel("Mark Oats as bought")).toHaveCount(0);
+  await page.getByLabel("Mark Rice as bought").scrollIntoViewIfNeeded();
   await expect(add).toBeInViewport();
+
+  await page.getByRole("button", { name: "Store mode" }).click();
+  await expectNoHorizontalScroll(page);
+  await page.getByRole("checkbox", { name: /^Oats/ }).click();
+  await page.getByRole("button", { name: /^Same as estimate/ }).click();
+  await page.getByRole("button", { name: "Leave store mode" }).click();
+  await expect(progress).toHaveAttribute("aria-valuenow", "1");
+});
+
+test("Groceries: an own quantity, its Undo, and its way back to the plan", async ({
+  page,
+  request,
+}) => {
+  await seed(request);
+  await generate(page);
+  const oats = async () => {
+    const { items } = await (await request.get(LIST)).json();
+    return items.find((i: { label: string }) => i.label === "Oats").quantity;
+  };
+  await page.getByRole("button", { name: "More Oats" }).click();
+  await expect(page.getByText("+10 g on top of the plan")).toBeVisible();
+  await expect.poll(oats).toBe(190);
+  await page.getByRole("button", { name: "Actions for Oats" }).click();
+  await page.getByRole("menuitem", { name: /Back to the plan/ }).click();
+  await expect.poll(oats).toBe(180);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(oats).toBe(190);
+});
+
+test("Groceries: a pack's price, from the list", async ({ page, request }) => {
+  await seed(request);
+  await generate(page);
+  await page.getByRole("button", { name: "Add price for Rice" }).click();
+  await page.getByLabel("Price of a pack").fill("2,50");
+  await page.getByLabel("Pack size").fill("1000");
+  await page.getByRole("button", { name: "Save price" }).click();
+  await expect(page.getByText(/^Price saved for Rice/)).toBeVisible();
+  const foods = await (await request.get("/api/ingredients")).json();
+  expect(foods.find((f: { name: string }) => f.name === "Rice")).toMatchObject({
+    priceCents: 250,
+    pricePackQty: 1000,
+  });
+});
+
+test("Groceries: add, edit and delete an item of your own, from the keyboard", async ({
+  page,
+  request,
+}) => {
+  await seed(request);
+  await generate(page);
+  const own = async () => {
+    const { items } = await (await request.get(LIST)).json();
+    return items.find((i: { clientId?: string }) => i.clientId);
+  };
+  await page.keyboard.press("a");
+  await page.getByRole("textbox", { name: "Item" }).fill("Kitchen paper");
+  await page.getByLabel("Unit").selectOption("pack");
+  await page.getByRole("dialog").getByLabel("Price").fill("2,89");
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(own)
+    .toMatchObject({ label: "Kitchen paper", unit: "pack", estCostCents: 289 });
+  const row = page.getByRole("row", { name: /Kitchen paper/ });
+  await expect(row).toBeFocused();
+  await page.keyboard.press("e");
+  await page.getByRole("textbox", { name: "Note" }).fill("The big one");
+  await page.keyboard.press("Enter");
+  await expect.poll(own).toMatchObject({ note: "The big one" });
+  await row.focus();
+  await page.keyboard.press("Delete");
+  await expect.poll(own).toMatchObject({ removed: true });
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(page.getByLabel("Mark Kitchen paper as bought")).toBeVisible();
+});
+
+test("Groceries: several rows at once", async ({ page, request }) => {
+  await seed(request);
+  await generate(page);
+  await page.getByRole("button", { name: "Select", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Select every row shown" }).check();
+  await page.getByRole("button", { name: "Mark purchased" }).click();
+  await expect(page.getByLabel("Mark Oats as not bought")).toBeVisible();
+  await expect(page.getByLabel("Mark Rice as not bought")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: "Selection" })).toHaveCount(0);
+});
+
+test("Groceries: store mode, to the end of the shopping", async ({
+  page,
+  request,
+}) => {
+  await seed(request);
+  await generate(page);
+  await page.keyboard.press("s");
+  await expect(page.getByRole("checkbox", { name: /^Oats/ })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(page.getByLabel(/^What did you pay for/)).toBeFocused();
+  await page.keyboard.type("1,10");
+  await page.keyboard.press("Enter");
+  await page.getByRole("checkbox", { name: /^Rice/ }).press("Space");
+  await expect(page.getByLabel(/^What did you pay for/)).toBeFocused();
+  await page.keyboard.press("Escape"); // no price
+  await expect(
+    page.getByRole("heading", { name: "Basket complete" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Back to the list" }).click();
+  await expect(
+    page.getByRole("heading", { name: /All 2 items/ }),
+  ).toBeVisible();
+  const list = await (await request.get(LIST)).json();
+  expect(list.actualCents).toBe(110);
+});
+
+test("Groceries: add from the palette, and copy as text", async ({
+  page,
+  request,
+  context,
+}) => {
+  await seed(request);
+  await generate(page);
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("pain");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Mark Pain as bought")).toBeVisible();
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy list" }).click();
+  await page.getByRole("menuitem", { name: /left to buy/ }).click();
+  await expect(page.getByText("Copied what’s left")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("☐ Oats · 180 g (1 pack of 500 g)");
 });
 
 test("PRD C-1: the saved locale writes the grocery amounts", async ({

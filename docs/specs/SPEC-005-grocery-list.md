@@ -75,8 +75,9 @@ sequenceDiagram
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
 | POST | `/api/shopping-lists/:isoWeek/generate` | `{ mode: "create" \| "regenerate" }` | `ShoppingList` | 404 (no plan), 409 (exists and mode = create) |
+| GET | `/api/shopping-lists` | n/a | `[{ isoWeek, toBuy, bought }]` | n/a |
 | GET | `/api/shopping-lists/:isoWeek` | n/a | `ShoppingList` with items and totals | 404 |
-| POST | `/api/shopping-lists/:isoWeek/items` | `{ label, quantity?, unit?, category }` | 201 item | 400 |
+| POST | `/api/shopping-lists/:isoWeek/items` | `{ label, quantity?, unit?, category, note?, estCostCents? }` | 201 item | 400 |
 | PATCH | `/api/shopping-lists/:isoWeek/items` | `[{ id, patch: { purchased?, actualCostCents?, quantity?, atHome?, removed? }, updatedAt }]` | resolved items | 400 |
 | DELETE | `/api/shopping-lists/:isoWeek/items/:id` | n/a | 204 | 404 |
 | GET | `/api/spending?weeks=8` | n/a | `[{ isoWeek, estimate, paid, unpaid, estimateOfPaid, kcal, protein, byCategory, inProgress }]` | n/a |

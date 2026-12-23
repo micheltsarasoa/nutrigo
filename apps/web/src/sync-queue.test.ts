@@ -101,6 +101,23 @@ describe("sync queue", () => {
     expect(await q.pending()).toBe(0);
   });
 
+  it("sends a change made on the temporary id after the item was created", async () => {
+    const q = createSyncQueue(memoryStore(), send);
+    await q.enqueue({
+      kind: "add",
+      isoWeek: "2026-W40",
+      tempId: -5,
+      input: { label: "Tape", category: "others" },
+      updatedAt: "2026-10-01T10:00:00.000Z",
+    });
+    reply = ({ method }) => json(method === "POST" ? { id: 9 } : []);
+    await q.flush();
+    await q.enqueue(patch(-5)); // the page doesn't know the new id yet
+    expect(await q.forWeek("2026-W40")).toMatchObject([{ id: 9 }]);
+    await q.flush();
+    expect(calls.at(-1)!.body).toMatchObject([{ id: 9 }]);
+  });
+
   it("does not create an item twice when the patch batch fails after the add", async () => {
     const q = createSyncQueue(memoryStore(), send);
     await q.enqueue({

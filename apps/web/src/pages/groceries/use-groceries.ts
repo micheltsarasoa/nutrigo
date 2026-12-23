@@ -35,6 +35,9 @@ const defaultQueue = createSyncQueue(
 
 export type Connection = "idle" | "offline" | "syncing" | "error";
 
+export type Change = { item: ShoppingItem; patch: ItemPatch };
+export type Groceries = ReturnType<typeof useGroceries>;
+
 type View =
   | { status: "loading" }
   | { status: "error" }
@@ -52,6 +55,8 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState(0);
+  /** The items with a change that waits on the device. */
+  const [waitingIds, setWaitingIds] = useState<ReadonlySet<number>>(new Set());
   /** How many times changes reached the server. */
   const [saves, setSaves] = useState(0);
   const [connection, setConnection] = useState<Connection>(
@@ -95,10 +100,28 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
         : v,
     );
 
+  /** Reads the list again, and shows the changes that still wait on top of it. */
+  async function refresh() {
+    const res = await fetch(listUrl(isoWeek)).catch(() => null);
+    if (!res?.ok) return;
+    const list = (await res.json()) as ShoppingList;
+    const waiting = await queue.forWeek(isoWeek);
+    setView({ status: "ready", list: withChanges(list, waiting) });
+  }
+
+  async function countWaiting() {
+    const count = await queue.pending();
+    const ops = count ? await queue.forWeek(isoWeek) : [];
+    setPending(count);
+    setWaitingIds(
+      new Set(ops.map((op) => (op.kind === "add" ? op.tempId : op.id))),
+    );
+    return count;
+  }
+
   /** Sends what is queued. Quiet when there is nothing to send. */
   async function sync() {
-    const waiting = await queue.pending();
-    setPending(waiting);
+    const waiting = await countWaiting();
     if (waiting === 0)
       return setConnection(navigator.onLine ? "idle" : "offline");
     if (!navigator.onLine) {
@@ -106,21 +129,22 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
       return setConnection("offline");
     }
     setConnection("syncing");
-    const done = await queue.flush();
-    setPending(await queue.pending());
+    let added = 0;
+    let done: Awaited<ReturnType<SyncQueue["flush"]>>;
+    // A change made during the sending goes in the next one.
+    do {
+      done = await queue.flush();
+      if (done.ok) added += done.added;
+    } while ((await countWaiting()) > 0 && done.ok);
     if (!done.ok) {
       stale.current = true;
       return setConnection(navigator.onLine ? "error" : "offline");
     }
     setConnection("idle");
     setSaves((n) => n + 1);
-    if (stale.current || done.added > 0) {
+    if (stale.current || added > 0) {
       stale.current = false;
-      const res = await fetch(listUrl(isoWeek)).catch(() => null);
-      if (!res?.ok) return;
-      const { items } = (await res.json()) as ShoppingList;
-      const added = await queue.forWeek(isoWeek);
-      setItems(() => withPendingItems(items, added));
+      await refresh();
     }
   }
   const syncNow = useRef(sync);
@@ -148,13 +172,20 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
       for (const op of ops) await queue.enqueue(op);
       setProblem(null);
       setItems((items) => withPendingItems(items, ops));
-      await sync();
+      void sync();
       return true;
     } catch {
       setProblem(SAVE_ERROR);
       return false;
     }
   }
+  // An item just added gets its number from the server: a window opened before still has the old one.
+  const latest = useRef<ShoppingItem[]>([]);
+  latest.current = (view.status === "ready" && view.list?.items) || [];
+  const idOf = ({ id, clientId }: ShoppingItem) =>
+    latest.current.find((item) => clientId && item.clientId === clientId)?.id ??
+    id;
+
   // Each change is newer than the one before, even in the same millisecond.
   const lastChangeAt = useRef(0);
   const timestamp = () => {
@@ -168,31 +199,38 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
     problem,
     saving,
     pending,
+    waitingIds,
+    refresh,
     saves,
     connection,
     sync,
     reload: () => setAttempt((n) => n + 1),
-    change: (items: ShoppingItem[], patch: ItemPatch) =>
+    change: (changes: Change[]) =>
       apply(
-        items.map(({ id }) => ({
+        changes.map(({ item, patch }) => ({
           kind: "patch",
           isoWeek,
-          id,
+          id: idOf(item),
           patch,
           updatedAt: timestamp(),
         })),
       ),
-    add: (input: ShoppingItemInput) =>
-      apply([
+    /** Gives the item's client id, or null when the device couldn't keep it. */
+    add: async (input: ShoppingItemInput) => {
+      const tempId = -(crypto.getRandomValues(new Uint32Array(1))[0]! + 1);
+      const clientId = crypto.randomUUID();
+      const kept = await apply([
         {
           kind: "add",
           isoWeek,
-          tempId: -(crypto.getRandomValues(new Uint32Array(1))[0]! + 1),
-          input: { ...input, clientId: crypto.randomUUID() },
+          tempId,
+          input: { ...input, clientId },
           updatedAt: timestamp(),
         },
-      ]),
-    /** Builds the list from the plan, or brings it up to date. */
+      ]);
+      return kept ? clientId : null;
+    },
+    /** Builds the list from the plan, or brings it up to date. Gives it, or null when it failed. */
     generate: async (mode: "create" | "regenerate") => {
       setSaving(true);
       setProblem(null);
@@ -201,11 +239,12 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
           mode,
         });
         if (!res.ok) throw new Error();
-        setView({ status: "ready", list: (await res.json()) as ShoppingList });
-        return true;
+        const list = (await res.json()) as ShoppingList;
+        setView({ status: "ready", list });
+        return list;
       } catch {
         setProblem(SAVE_ERROR);
-        return false;
+        return null;
       } finally {
         setSaving(false);
       }

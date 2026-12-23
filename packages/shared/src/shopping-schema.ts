@@ -146,6 +146,14 @@ export const GroceryPreview = z.object({
 });
 export type GroceryPreview = z.infer<typeof GroceryPreview>;
 
+/** GET /shopping-lists: how far each week's shopping is. */
+export const ListProgress = z.object({
+  isoWeek: z.string(),
+  toBuy: z.number(),
+  bought: z.number(),
+});
+export type ListProgress = z.infer<typeof ListProgress>;
+
 /** GET /spending: one week of groceries. Money is in cents. */
 export const SpendWeek = z.object({
   isoWeek: z.string(),

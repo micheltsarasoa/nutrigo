@@ -401,5 +401,72 @@
       "properties": ["missing"],
       "classes": ["isFresh", "isBoot"]
     }
+  ],
+  "groceries-regen": [
+    {
+      "reason": "The list says at once what the plan needs no more; the prototype waits for the update",
+      "properties": ["width", "color", "font"],
+      "classes": ["pill", "pillOrph"]
+    },
+    {
+      "reason": "Names without a style",
+      "properties": ["missing"],
+      "classes": ["rgb", "eq"]
+    }
+  ],
+  "groceries-meals": [
+    {
+      "reason": "The first element with this meal colour is another one here: a picture in the table",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "background",
+        "radius",
+        "shadow"
+      ],
+      "classes": ["mSnacks"]
+    }
+  ],
+  "groceries-select": [
+    {
+      "reason": "Shown while the cursor is in the row: the prototype loses it when it draws the table again",
+      "properties": ["opacity"],
+      "classes": ["rowmore"]
+    }
+  ],
+  "groceries-store": [
+    {
+      "reason": "Owner’s decision: no Offline switch",
+      "properties": ["missing", "height"],
+      "classes": ["nettogDark", "nettogDark svg", "stFoot"]
+    }
+  ],
+  "groceries-pay": [
+    {
+      "reason": "Owner’s decision: no Offline switch",
+      "properties": ["missing", "height"],
+      "classes": ["nettogDark", "nettogDark svg", "stFoot"]
+    },
+    {
+      "reason": "Behind the window, the page follows the tick at once",
+      "properties": ["width", "height"],
+      "classes": [
+        "left",
+        "insight",
+        "insightText",
+        "insightBtn",
+        "resline",
+        "reslineK"
+      ]
+    }
+  ],
+  "groceries-palette": [
+    {
+      "reason": "The first element with this name is another one here: the first option",
+      "properties": ["width", "height", "padding", "shadow"],
+      "classes": ["isActive"]
+    }
   ]
 }

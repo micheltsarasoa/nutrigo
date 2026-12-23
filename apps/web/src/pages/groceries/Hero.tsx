@@ -11,7 +11,7 @@ import { percent } from "../shared/day.ts";
 import hero from "../shared/hero.module.css";
 import { plural } from "../shared/plural.ts";
 import { Rich } from "../shared/Rich.tsx";
-import { adviceFor } from "./advice.ts";
+import { type Advice, adviceFor } from "./advice.ts";
 import styles from "./Hero.module.css";
 import type { Totals } from "./list.ts";
 import { Receipt } from "./Receipt.tsx";
@@ -26,6 +26,7 @@ type Props = {
   thisWeek: string;
   category: Category | null;
   onCategory: (category: Category | null) => void;
+  onAdvice: (action: Advice["action"]) => void;
 };
 
 /** The green card: the receipt, the basket and where the money goes. */
@@ -37,6 +38,7 @@ export function Hero({
   thisWeek,
   category,
   onCategory,
+  onAdvice,
 }: Props) {
   const { isoWeek } = list;
   const isPast = isoWeek < thisWeek;
@@ -81,7 +83,11 @@ export function Hero({
           <p className={hero.insightText}>
             <Rich text={advice.text} />
           </p>
-          <button type="button" className={hero.insightBtn}>
+          <button
+            type="button"
+            className={hero.insightBtn}
+            onClick={() => onAdvice(advice.action)}
+          >
             {advice.label}
           </button>
         </div>

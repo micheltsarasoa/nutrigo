@@ -73,7 +73,9 @@ export function adviceFor(
     }
   }
   return {
-    text: `Estimates ran ${signedPercent(gap)} against what you paid.`,
+    text: totals.estimateOfPaid
+      ? `Estimates ran ${signedPercent(gap)} against what you paid.`
+      : "No price paid on this list, so nothing to compare with the estimate.",
     ...insights,
   };
 }

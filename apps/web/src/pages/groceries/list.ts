@@ -47,6 +47,9 @@ export const ownChangeOf = ({ quantity, planQuantity }: ShoppingItem) =>
     ? 0
     : Math.round((quantity - planQuantity) * 10) / 10;
 
+/** Stays the same when an item of your own gets its number from the server. */
+export const keyOf = (item: ShoppingItem) => item.clientId ?? String(item.id);
+
 export type Status = "pending" | "bought" | "home";
 export const statusOf = (item: ShoppingItem): Status =>
   item.atHome ? "home" : item.purchasedAt ? "bought" : "pending";

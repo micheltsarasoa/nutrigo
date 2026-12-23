@@ -6,8 +6,8 @@ const shown = (button: HTMLButtonElement) =>
   button.getClientRects().length > 0;
 
 /**
- * Pressing a key clicks the page's button that declares it in aria-keyshortcuts.
- * Ctrl K (or Cmd K) and / open the command palette.
+ * Pressing a key clicks the page's button or switch that declares it in aria-keyshortcuts.
+ * Ctrl K (or Cmd K) and / open the command palette, unless the page has its own field for /.
  */
 export function useShortcuts(openPalette: () => void) {
   useEffect(() => {
@@ -26,13 +26,21 @@ export function useShortcuts(openPalette: () => void) {
 
       if (command ? key === "k" : key === "/") {
         event.preventDefault();
-        openPalette();
+        const field =
+          !command &&
+          document.querySelector<HTMLInputElement>(
+            'main input[aria-keyshortcuts="/"]',
+          );
+        if (field) {
+          field.focus();
+          field.select();
+        } else openPalette();
         return;
       }
 
       const shortcut = `${event.metaKey ? "meta+" : ""}${event.ctrlKey ? "control+" : ""}${key}`;
       const buttons = document.querySelectorAll<HTMLButtonElement>(
-        "main button[aria-keyshortcuts]",
+        "main button[aria-keyshortcuts], main input[role=switch][aria-keyshortcuts]",
       );
       const button = [...buttons].find(
         (b) =>

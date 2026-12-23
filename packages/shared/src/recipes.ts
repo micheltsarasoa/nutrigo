@@ -104,6 +104,7 @@ export const IngredientPatch = IngredientBase.partial().refine(
 );
 export type IngredientPatch = z.infer<typeof IngredientPatch>;
 export const Ingredient = IngredientBase.extend({
+  secondName: z.string().nullish(),
   recipeUses: z.number().int().nonnegative().optional(),
   id: z.number().int(),
   source: Source,

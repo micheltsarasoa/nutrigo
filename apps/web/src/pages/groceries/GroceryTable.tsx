@@ -1,11 +1,12 @@
-import type { Category, ItemPatch, ShoppingItem } from "@nutrigo/shared";
-import { Fragment } from "react";
+import type { Category, ShoppingItem } from "@nutrigo/shared";
+import { Fragment, type KeyboardEvent, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import { plural } from "../shared/plural.ts";
 import { ItemRow } from "./ItemRow.tsx";
 import styles from "./List.module.css";
-import type { Totals } from "./list.ts";
+import { keyOf, type Totals } from "./list.ts";
+import { askPrice, type RowHandlers } from "./row-menu.ts";
 import { useAmounts } from "./use-amounts.ts";
 
 type Props = {
@@ -16,8 +17,22 @@ type Props = {
   /** A heading before each category. */
   byAisle: boolean;
   word: string;
-  onChange: (items: ShoppingItem[], patch: ItemPatch) => void;
+  /** The keys of the selected rows. Null when the rows can't be selected. */
+  selected: ReadonlySet<string> | null;
+  onSelect: (keys: string[]) => void;
+  /** The row that waits for its price. */
+  payingKey: string | null;
+  onPaid: () => void;
+  waitingIds: ReadonlySet<number>;
+  /** The rows to point at, and the ones the last update added. */
+  newKeys: ReadonlySet<string>;
+  addedKeys: ReadonlySet<string>;
+  handlers: RowHandlers;
   onClearFilters: () => void;
+  /** Adds the searched word to the list. */
+  onAddWord: () => void;
+  /** ↑ on the first row. */
+  onLeaveTop: () => void;
 };
 
 export function GroceryTable({
@@ -25,22 +40,87 @@ export function GroceryTable({
   totals,
   byAisle,
   word,
-  onChange,
+  selected,
+  onSelect,
+  payingKey,
+  onPaid,
+  waitingIds,
+  newKeys,
+  addedKeys,
+  handlers,
   onClearFilters,
+  onAddWord,
+  onLeaveTop,
 }: Props) {
+  const { actions } = handlers;
+  const [lastKey, setLastKey] = useState<string | null>(null);
+  const keys = items.map(keyOf);
+  const currentKey = lastKey && keys.includes(lastKey) ? lastKey : keys[0];
+  const toggle = (key: string) => {
+    const next = new Set(selected);
+    if (!next.delete(key)) next.add(key);
+    onSelect([...next]);
+  };
+  const hasAll = selected !== null && keys.every((key) => selected.has(key));
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    const row = event.target as HTMLElement;
+    const at = keys.findIndex((key) => row.id === `item-${key}`);
+    // Not on a row, but in one of its fields.
+    if (at < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+    const item = items[at]!;
+    const isOwn = item.ingredientId === null;
+    const go = (to: number) => () => focusRow(keys[to]);
+    const run: Record<string, () => void> = {
+      ArrowDown: go(at + 1),
+      ArrowUp: at ? go(at - 1) : onLeaveTop,
+      Home: go(0),
+      End: go(items.length - 1),
+      " ": () =>
+        selected
+          ? toggle(keyOf(item))
+          : !item.atHome && void actions.tick(item),
+      p: () => askPrice(item),
+      Enter: () => askPrice(item),
+      "+": () => void actions.step(item, 1),
+      "=": () => void actions.step(item, 1),
+      "-": () => void actions.step(item, -1),
+      e: () => (isOwn ? handlers.onEdit(item) : handlers.onPrice(item)),
+      Delete: () => {
+        if (!isOwn && !item.noLongerInPlan) return;
+        focusRow(keys[at + 1] ?? keys[at - 1]);
+        void actions.remove([item]);
+      },
+    };
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (!run[key]) return;
+    event.preventDefault();
+    run[key]();
+  }
   const tickAll = (category: Category) =>
-    onChange(
-      items.filter(
-        (item) =>
-          item.category === category && !item.atHome && !item.purchasedAt,
-      ),
-      { purchased: true },
-    );
+    void actions.tickMany(items.filter((item) => item.category === category));
   return (
     <div className={styles.gcard}>
-      <table className={styles.gtable} aria-label="Shopping list">
+      <table
+        className={`${styles.gtable} ${selected ? styles.isSel : ""}`}
+        aria-label="Shopping list"
+      >
         <thead>
           <tr>
+            {selected && (
+              <th className={styles.cSel}>
+                <input
+                  type="checkbox"
+                  className={styles.cbx}
+                  aria-label="Select every row shown"
+                  checked={hasAll}
+                  ref={(node) => {
+                    if (node) node.indeterminate = !hasAll && selected.size > 0;
+                  }}
+                  onChange={() => onSelect(hasAll ? [] : keys)}
+                />
+              </th>
+            )}
             <th className={styles.cTick}>
               <span className={ui.srOnly}>Purchased</span>
             </th>
@@ -60,12 +140,19 @@ export function GroceryTable({
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody
+          onKeyDown={onKeyDown}
+          onFocus={(event) => {
+            const row = event.target.closest("tr");
+            if (row) setLastKey(row.id.replace("item-", ""));
+          }}
+        >
           {items.map((item, i) => (
-            <Fragment key={item.id}>
+            <Fragment key={keyOf(item)}>
               {byAisle && item.category !== items[i - 1]?.category && (
                 <AisleHead
                   category={item.category}
+                  columns={selected ? 10 : 9}
                   totals={totals}
                   onTickAll={() => tickAll(item.category)}
                 />
@@ -74,7 +161,15 @@ export function GroceryTable({
                 item={item}
                 position={i}
                 word={word}
-                onChange={(patch) => onChange([item], patch)}
+                isSelected={selected && selected.has(keyOf(item))}
+                onSelect={() => toggle(keyOf(item))}
+                isPaying={keyOf(item) === payingKey}
+                onPaid={onPaid}
+                isWaiting={waitingIds.has(item.id)}
+                isNew={newKeys.has(keyOf(item))}
+                isAdded={addedKeys.has(keyOf(item))}
+                isCurrent={keyOf(item) === currentKey}
+                handlers={handlers}
               />
             </Fragment>
           ))}
@@ -96,6 +191,16 @@ export function GroceryTable({
             >
               Show every item
             </button>
+            {word && (
+              <button
+                type="button"
+                className={`${ui.btn} ${ui.btnPrimary}`}
+                onClick={onAddWord}
+              >
+                <Icon name="add" />
+                Add “{word}”
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -104,20 +209,32 @@ export function GroceryTable({
   );
 }
 
+/** Puts the focus on a row: now, or once a new row is on the page. */
+export function focusRow(key: string | undefined) {
+  const focus = () => {
+    const row = document.getElementById(`item-${key}`);
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: "nearest" });
+    return row;
+  };
+  if (!focus()) requestAnimationFrame(focus);
+}
+
 type AisleHeadProps = {
   category: Category;
+  columns: number;
   totals: Totals;
   onTickAll: () => void;
 };
 
-function AisleHead({ category, totals, onTickAll }: AisleHeadProps) {
+function AisleHead({ category, columns, totals, onTickAll }: AisleHeadProps) {
   const { money } = useAmounts();
   const aisle = totals.aisles.find(({ key }) => key === category);
   if (!aisle) return null; // everything in it is at home
   const { count, bought } = aisle;
   return (
     <tr className={`${styles.ghead} ${aisle.colour}`}>
-      <td colSpan={9}>
+      <td colSpan={columns}>
         <div className={styles.gh}>
           <span className={styles.ghChip}>
             <Icon name={`food-${category}`} />

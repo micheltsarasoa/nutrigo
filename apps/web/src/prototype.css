@@ -225,6 +225,7 @@
   --viz-under: var(--green-500);
   --chart-grid: var(--n-150);
   --chart-axis: var(--n-400);
+  --paying-glow: rgb(194 230 110 / 0.35);
   --paper: #fffdf5;
   --paper-ink: #2a2d22;
   --paper-ink-2: #6b6e5e;

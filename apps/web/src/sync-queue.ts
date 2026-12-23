@@ -127,6 +127,11 @@ export function withPendingItems(items: ShoppingItem[], ops: QueueOp[]) {
 }
 
 export function createSyncQueue(store: QueueStore, send: Send) {
+  /** The number the server gave to each item added here, by its temporary id. */
+  const sentIds = new Map<number, number>();
+  /** A change can still name the temporary id: the page learns the number a little later. */
+  const withRealId = <Op extends QueueOp>(op: Op): Op =>
+    op.kind === "patch" ? { ...op, id: sentIds.get(op.id) ?? op.id } : op;
   async function flushWeek(isoWeek: string, ops: StoredOp[]) {
     let added = 0;
     for (const op of ops) {
@@ -142,6 +147,7 @@ export function createSyncQueue(store: QueueStore, send: Send) {
       if (res.status === 404) return { dropped: true, added };
       if (!res.ok) throw new Error(String(res.status));
       const { id } = (await res.json()) as { id: number };
+      sentIds.set(op.tempId, id);
       // Later changes to this item now point at the real id; the add is done.
       for (const o of await store.all())
         if (o.kind === "patch" && o.isoWeek === isoWeek && o.id === op.tempId)
@@ -157,7 +163,9 @@ export function createSyncQueue(store: QueueStore, send: Send) {
       const res = await send(
         "PATCH",
         url(isoWeek),
-        patches.map(({ id, patch, updatedAt }) => ({ id, patch, updatedAt })),
+        patches
+          .map(withRealId)
+          .map(({ id, patch, updatedAt }) => ({ id, patch, updatedAt })),
       );
       if (res.status !== 404 && !res.ok) throw new Error(String(res.status));
       await store.remove(patches.map((p) => p.seq));
@@ -185,7 +193,9 @@ export function createSyncQueue(store: QueueStore, send: Send) {
     enqueue: (op: QueueOp) => store.add(op),
     pending: async () => (await store.all()).length,
     forWeek: async (isoWeek: string) =>
-      (await store.all()).filter((op) => op.isoWeek === isoWeek),
+      (await store.all())
+        .filter((op) => op.isoWeek === isoWeek)
+        .map(withRealId),
     flush: () =>
       (running ??= flush().finally(() => {
         running = undefined;

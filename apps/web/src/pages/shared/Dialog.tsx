@@ -14,6 +14,8 @@ type Props = {
   problem?: string | null;
   /** On the left of the buttons. */
   footStart?: ReactNode;
+  /** Just before the buttons. */
+  footEnd?: ReactNode;
   onSubmit: () => void;
   onClose: () => void;
   /** The Esc key. Closes unless given. */
@@ -30,6 +32,7 @@ export function Dialog({
   action,
   problem,
   footStart,
+  footEnd,
   onSubmit,
   onClose,
   onEscape = onClose,
@@ -102,6 +105,7 @@ export function Dialog({
           )}
           {footStart}
           <span className={styles.spacer} />
+          {footEnd}
           <button
             type="button"
             className={`${ui.btn} ${ui.btnGhost}`}

@@ -26,6 +26,7 @@ All start with `/api`. The exact fields are in the Zod schemas of `packages/shar
 | `/plans/:week` | read · `/entries` add, change, remove · `/entries/:id/eaten` tick, untick · `/copy-meal` from another day · `/days/:date` put a day back (Undo) · `/suggestions` for the empty meals, read only |
 | `/plans/frequent?date=` | what was eaten most in the 4 weeks up to that date |
 | `/nutrition` | `/day/:date`, `/week/:week` |
+| `/shopping-lists` | the progress of each week |
 | `/shopping-lists/:week` | read · `/preview`, `/generate` · `/items` add, change, remove |
 | `/spending` | the last 8 weeks: paid, estimated, by category |
 | `/targets` | read, save · `/history`, restore a version |

@@ -26,10 +26,19 @@ type Props = {
   items: ShoppingItem[];
   isoWeek: string;
   onCategory: (category: Category) => void;
+  onItem: (item: ShoppingItem) => void;
+  onWeek: (isoWeek: string) => void;
 };
 
 /** What the groceries cost: five cards, each as a chart or a table. */
-export const Insights = ({ weeks, items, isoWeek, onCategory }: Props) => (
+export const Insights = ({
+  weeks,
+  items,
+  isoWeek,
+  onCategory,
+  onItem,
+  onWeek,
+}: Props) => (
   <section className={styles.ins} aria-labelledby="insights-title">
     <div className={ui.sectionHead}>
       <div>
@@ -43,10 +52,10 @@ export const Insights = ({ weeks, items, isoWeek, onCategory }: Props) => (
       </div>
     </div>
     <div className={styles.insgrid}>
-      <WeeklySpend weeks={weeks} isoWeek={isoWeek} />
+      <WeeklySpend weeks={weeks} isoWeek={isoWeek} onWeek={onWeek} />
       <ByCategory weeks={weeks} onCategory={onCategory} />
       <Accuracy weeks={weeks} />
-      <Biggest items={items} isoWeek={isoWeek} />
+      <Biggest items={items} isoWeek={isoWeek} onItem={onItem} />
       <FoodCost weeks={weeks} />
     </div>
   </section>
@@ -145,9 +154,13 @@ const Note = (props: { icon: IconName; children: ReactNode }) => (
   </p>
 );
 
-type WeeklySpendProps = { weeks: SpendWeek[]; isoWeek: string };
+type WeeklySpendProps = {
+  weeks: SpendWeek[];
+  isoWeek: string;
+  onWeek: (isoWeek: string) => void;
+};
 
-function WeeklySpend({ weeks, isoWeek }: WeeklySpendProps) {
+function WeeklySpend({ weeks, isoWeek, onWeek }: WeeklySpendProps) {
   const { money, roundMoney, signedMoney } = useAmounts();
   const average = mean(weeks.filter((w) => !w.inProgress).map(spent));
   const last = weeks.at(-1)!;
@@ -199,7 +212,12 @@ function WeeklySpend({ weeks, isoWeek }: WeeklySpendProps) {
           {weeks.length}-week average · {roundMoney(average)}
         </span>
       </div>
-      <SpendColumns weeks={weeks} average={average} isoWeek={isoWeek} />
+      <SpendColumns
+        weeks={weeks}
+        average={average}
+        isoWeek={isoWeek}
+        onWeek={onWeek}
+      />
     </Card>
   );
 }
@@ -214,6 +232,13 @@ const DONUT = 2 * Math.PI * 70;
 function ByCategory({ weeks, onCategory }: ByCategoryProps) {
   const { money, roundMoney } = useAmounts();
   const [period, setPeriod] = useState<"week" | "all">("week");
+  /** Pointed at, in the ring or in the list. */
+  const [pointed, setPointed] = useState<Category | null>(null);
+  const point = (key: Category) => ({
+    onPointerEnter: () => setPointed(key),
+    onPointerLeave: () => setPointed(null),
+  });
+  const isPointed = (key: Category) => (pointed === key ? styles.isHl : "");
   const last = weeks.at(-1)!;
   const counted = period === "week" ? [last] : weeks;
   let end = 0;
@@ -259,13 +284,14 @@ function ByCategory({ weeks, onCategory }: ByCategoryProps) {
         ]),
       }}
     >
-      <div className={styles.dnut}>
+      <div className={`${styles.dnut} ${pointed ? styles.hasHl : ""}`}>
         <div className={styles.dnutSvg}>
           <svg viewBox="0 0 180 180" role="img" aria-label="Spend by category">
             {slices.map(({ key, colour, cents, start }) => (
               <circle
                 key={key}
-                className={`${styles.dseg} ${colour}`}
+                className={`${styles.dseg} ${colour} ${isPointed(key)}`}
+                {...point(key)}
                 cx="90"
                 cy="90"
                 r="70"
@@ -286,7 +312,8 @@ function ByCategory({ weeks, onCategory }: ByCategoryProps) {
             <li key={key}>
               <button
                 type="button"
-                className={colour}
+                className={`${colour} ${isPointed(key)}`}
+                {...point(key)}
                 onClick={() => onCategory(key)}
               >
                 <i />
@@ -374,10 +401,8 @@ function Accuracy({ weeks }: { weeks: SpendWeek[] }) {
 function Biggest({
   items,
   isoWeek,
-}: {
-  items: ShoppingItem[];
-  isoWeek: string;
-}) {
+  onItem,
+}: Pick<Props, "items" | "isoWeek" | "onItem">) {
   const { money } = useAmounts();
   const toBuy = items.filter((item) => !item.atHome);
   const biggest = toBuy
@@ -413,7 +438,12 @@ function Biggest({
     >
       <div className={styles.hbars}>
         {biggest.map(({ item, cents, isPaid, unused }) => (
-          <div key={item.id} className={styles.hb}>
+          <button
+            key={item.id}
+            type="button"
+            className={styles.hb}
+            onClick={() => onItem(item)}
+          >
             <span className={styles.hbN}>
               {item.ingredientId !== null && (
                 <FoodThumb category={item.category} size="xs" />
@@ -431,7 +461,7 @@ function Biggest({
               {!isPaid && "~"}
               {money(cents)}
             </b>
-          </div>
+          </button>
         ))}
       </div>
       <Note icon="scale">
@@ -463,12 +493,14 @@ function FoodCost({ weeks }: { weeks: SpendWeek[] }) {
       <div className={styles.lcs}>
         <LineChart
           label="Per 1 000 kcal"
-          names={weeks.map(nameOf)}
+          unit="per 1 000 kcal"
+          weeks={weeks}
           values={weeks.map(costPer1000Kcal)}
         />
         <LineChart
           label="Per 100 g protein"
-          names={weeks.map(nameOf)}
+          unit="per 100 g protein"
+          weeks={weeks}
           values={weeks.map(costPer100gProtein)}
         />
       </div>

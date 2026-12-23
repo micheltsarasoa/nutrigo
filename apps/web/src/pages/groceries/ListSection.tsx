@@ -1,4 +1,4 @@
-import type { ItemPatch, ShoppingItem, ShoppingList } from "@nutrigo/shared";
+import type { ShoppingItem, ShoppingList } from "@nutrigo/shared";
 import { type ReactNode, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
@@ -7,17 +7,21 @@ import { MenuButton } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
 import { builtAt } from "./built-at.ts";
 import { CATEGORIES } from "./categories.ts";
+import { BulkBar } from "./BulkBar.tsx";
 import { GroceryTable } from "./GroceryTable.tsx";
 import styles from "./List.module.css";
 import {
   type Filters,
   filterItems,
+  keyOf,
   type Sort,
   sortItems,
   SORTS,
   statusOf,
   type Totals,
 } from "./list.ts";
+import { askPrice } from "./row-menu.ts";
+import type { GroceryActions } from "./use-grocery-actions.ts";
 
 type Props = {
   list: ShoppingList;
@@ -25,7 +29,22 @@ type Props = {
   totals: Totals;
   filters: Filters;
   onFilters: (change: Partial<Filters>) => void;
-  onChange: (items: ShoppingItem[], patch: ItemPatch) => void;
+  sort: Sort;
+  onSort: (sort: Sort) => void;
+  /** The keys of the selected rows. Null when the rows can't be selected. */
+  selected: ReadonlySet<string> | null;
+  onSelected: (keys: ReadonlySet<string> | null) => void;
+  waitingIds: ReadonlySet<number>;
+  /** The rows to point at, and the ones the last update added. */
+  newKeys: ReadonlySet<string>;
+  addedKeys: ReadonlySet<string>;
+  actions: GroceryActions;
+  onEdit: (item: ShoppingItem) => void;
+  onPrice: (item: ShoppingItem) => void;
+  /** Adds the searched word to the list. */
+  onAddWord: () => void;
+  /** ↑ on the first row. */
+  onLeaveTop: () => void;
   /** Copy list and Regenerate. */
   children: ReactNode;
 };
@@ -37,13 +56,42 @@ export function ListSection({
   totals,
   filters,
   onFilters,
-  onChange,
+  sort,
+  onSort,
+  selected,
+  onSelected,
+  waitingIds,
+  newKeys,
+  addedKeys,
+  actions,
+  onEdit,
+  onPrice,
+  onAddWord,
+  onLeaveTop,
   children,
 }: Props) {
-  const [sort, setSort] = useState<Sort>("aisle");
+  /** Just ticked: it stays in place until its price is typed or skipped. */
+  const [payingKey, setPayingKey] = useState<string | null>(null);
   const { query, category, hideDone } = filters;
   const found = filterItems(items, { ...filters, category: null });
-  const shown = sortItems(filterItems(items, filters), sort);
+  const inPlace = items.map((item) =>
+    keyOf(item) === payingKey ? { ...item, purchasedAt: null } : item,
+  );
+  const byKey = new Map(items.map((item) => [keyOf(item), item]));
+  const shown = sortItems(filterItems(inPlace, filters), sort).map((item) =>
+    byKey.get(keyOf(item))!,
+  );
+  const chosen = shown.filter((item) => selected?.has(keyOf(item)));
+
+  function onTick(item: ShoppingItem) {
+    const asks = !item.purchasedAt && item.actualCostCents === null;
+    setPayingKey(asks ? keyOf(item) : null);
+    void actions.tick(item);
+    if (asks) askPrice(item);
+  }
+  // Later, so a click elsewhere lands before the rows move.
+  const onPaid = () => setTimeout(() => setPayingKey(null), 200);
+
   const built = builtAt(list.generatedAt);
   const tabs = [
     { key: null, name: "All" },
@@ -96,11 +144,17 @@ export function ListSection({
             type="checkbox"
             role="switch"
             checked={hideDone}
+            aria-keyshortcuts="H"
             onChange={(event) => onFilters({ hideDone: event.target.checked })}
           />
           <span>Hide purchased</span>
         </label>
-        <button type="button" className={styles.fchip}>
+        <button
+          type="button"
+          className={styles.fchip}
+          aria-pressed={selected !== null}
+          onClick={() => onSelected(selected ? null : new Set())}
+        >
           <Icon name="select" />
           Select
         </button>
@@ -111,7 +165,7 @@ export function ListSection({
           items={Object.entries(SORTS).map(([key, label]) => ({
             label,
             icon: key === sort ? "check" : "sort",
-            run: () => setSort(key as Sort),
+            run: () => onSort(key as Sort),
           }))}
         >
           <Icon name="sort" />
@@ -144,9 +198,31 @@ export function ListSection({
         totals={totals}
         byAisle={sort === "aisle"}
         word={query.trim().split(/\s+/)[0]!}
-        onChange={onChange}
+        selected={selected}
+        onSelect={(keys) => onSelected(new Set(keys))}
+        payingKey={payingKey}
+        onPaid={onPaid}
+        waitingIds={waitingIds}
+        newKeys={newKeys}
+        addedKeys={addedKeys}
+        handlers={{ actions, onTick, onEdit, onPrice }}
         onClearFilters={clearFilters}
+        onAddWord={onAddWord}
+        onLeaveTop={onLeaveTop}
       />
+      {chosen.length > 0 && (
+        <BulkBar
+          selected={chosen}
+          hasAll={chosen.length === shown.length}
+          onSelectAll={() =>
+            onSelected(
+              new Set(chosen.length === shown.length ? [] : shown.map(keyOf)),
+            )
+          }
+          onClose={() => onSelected(null)}
+          actions={actions}
+        />
+      )}
     </section>
   );
 }

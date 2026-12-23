@@ -47,6 +47,14 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 
 beforeEach(() => {
+  // jsdom has no dialog and no scrolling.
+  Element.prototype.scrollIntoView = () => {};
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
   calls = [];
   routes = {};
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
@@ -194,11 +202,12 @@ describe("GroceriesPage", () => {
       )[0]!.patch,
     ).toEqual({
       actualCostCents: 300,
+      purchased: true,
     });
   });
 
   it("regenerates the list", async () => {
-    withList();
+    routes[`GET ${W}`] = () => json({ ...list(ITEMS), isStale: true });
     routes[`GET ${W}/preview`] = () =>
       json({
         mode: "regenerate",
@@ -213,9 +222,8 @@ describe("GroceriesPage", () => {
     routes[`POST ${W}/generate`] = () => json(list(ITEMS));
     page();
     fireEvent.click(await screen.findByRole("button", { name: "Regenerate" }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Update the list" }),
-    );
+    await screen.findByText(/stay as they are/);
+    fireEvent.click(screen.getByRole("button", { name: "Update the list" }));
     await waitFor(() =>
       expect(calls.find((c) => c.url === `${W}/generate`)?.body).toEqual({
         mode: "regenerate",
@@ -237,10 +245,10 @@ describe("GroceriesPage", () => {
     };
     page();
     fireEvent.click(await screen.findByRole("button", { name: "Add item" }));
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText("Item"), {
       target: { value: "Bin bags" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to list" }));
     expect(
       await screen.findByLabelText("Mark Bin bags as bought"),
     ).toBeTruthy();
@@ -264,6 +272,144 @@ describe("GroceriesPage", () => {
     const { container } = page();
     await screen.findByLabelText("Mark Oats as bought");
     expect(await axeViolations(container)).toEqual([]);
+  });
+});
+
+describe("what the owner does to the list", () => {
+  /** Applies what is sent, like the API. */
+  const patches = () =>
+    calls
+      .filter((c) => c.method === "PATCH")
+      .flatMap((c) => c.body as { id: number; patch: unknown }[]);
+  const open = async (items = ITEMS) => {
+    withList(items);
+    routes[`PATCH ${W}/items`] = () => json([]);
+    page();
+    return screen.findByLabelText("Mark Carrots as bought");
+  };
+  const row = (name: string) =>
+    screen.getByLabelText(`Actions for ${name}`).closest("tr")!;
+
+  it("undoes a tick from its message", async () => {
+    fireEvent.click(await open());
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(patches()).toHaveLength(2));
+    expect(patches()[1]).toMatchObject({
+      id: 2,
+      patch: { purchased: false, actualCostCents: null },
+    });
+    expect(await screen.findByText("Undone")).toBeTruthy();
+  });
+
+  it("puts the cursor in the price after a tick", async () => {
+    fireEvent.click(await open());
+    expect(document.activeElement).toBe(
+      screen.getByLabelText("Actual price of Carrots"),
+    );
+  });
+
+  it("works from the keyboard on a row", async () => {
+    await open();
+    fireEvent.keyDown(row("Carrots"), { key: "+" });
+    await waitFor(() =>
+      expect(patches()[0]).toMatchObject({ patch: { quantity: 190 } }),
+    );
+    fireEvent.keyDown(row("Carrots"), { key: "p" });
+    expect(document.activeElement).toBe(
+      screen.getByLabelText("Actual price of Carrots"),
+    );
+    fireEvent.keyDown(row("Kitchen paper"), { key: "Delete" });
+    expect(await screen.findByText("Kitchen paper", { selector: "b" }));
+    await waitFor(() =>
+      expect(patches().at(-1)).toMatchObject({
+        id: 3,
+        patch: { removed: true },
+      }),
+    );
+    // A planned item would come back: Del does nothing.
+    fireEvent.keyDown(row("Oats"), { key: "Delete" });
+    expect(patches()).toHaveLength(2);
+  });
+
+  it("marks the selected rows at home, except the owner's own", async () => {
+    await open();
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    fireEvent.click(screen.getByLabelText("Select every row shown"));
+    fireEvent.click(screen.getByRole("button", { name: "At home" }));
+    await waitFor(() => expect(patches()).toHaveLength(2));
+    expect(
+      patches()
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual([1, 2]);
+  });
+
+  it("asks for the price of an own item", async () => {
+    await open();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add price for Kitchen paper" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save price" }));
+    expect(screen.getByText("Enter a price like 1,39.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Price"), {
+      target: { value: "2,89" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save price" }));
+    await waitFor(() =>
+      expect(patches()[0]).toMatchObject({ patch: { estCostCents: 289 } }),
+    );
+  });
+
+  it("edits an item whose number changed since its window opened", async () => {
+    await open();
+    const tape = item({
+      id: 9,
+      label: "Tape",
+      ingredientId: null,
+      estCostCents: null,
+    });
+    let answer = () => {};
+    const sent = new Promise<void>((resolve) => (answer = resolve));
+    const fetchNow = fetch;
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (init?.method === "POST") await sent; // a slow network
+      return fetchNow(url, init);
+    });
+    routes[`POST ${W}/items`] = ({ body }) => {
+      const { clientId } = body as { clientId: string };
+      withList([...ITEMS, { ...tape, clientId }]);
+      return json({ ...tape, clientId }, 201);
+    };
+    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.change(screen.getByLabelText("Item"), {
+      target: { value: "Tape" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add to list" }));
+    await screen.findByLabelText("Mark Tape as bought");
+    fireEvent.keyDown(row("Tape"), { key: "e" });
+    answer();
+    await waitFor(() =>
+      expect(calls.filter((c) => c.url === W)).toHaveLength(2),
+    );
+    fireEvent.change(await screen.findByLabelText("Note (optional)"), {
+      target: { value: "Wide" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(patches()).toMatchObject([{ id: 9, patch: { note: "Wide" } }]),
+    );
+  });
+
+  it("shops in store mode, and asks for each price", async () => {
+    await open([ITEMS[1]!]);
+    fireEvent.click(screen.getByRole("button", { name: /^Store mode/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Carrots/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Same as estimate/ }),
+    );
+    expect(await screen.findByText("Basket complete")).toBeTruthy();
+    await waitFor(() => expect(patches()).toHaveLength(2));
+    expect(patches()[1]).toMatchObject({ patch: { actualCostCents: 90 } });
   });
 });
 
@@ -291,12 +437,12 @@ describe("GroceriesPage offline", () => {
     fireEvent.click(await screen.findByLabelText("Mark Oats as bought"));
     fireEvent.click(screen.getByLabelText("Mark Carrots as bought"));
     fireEvent.click(screen.getByRole("button", { name: "Add item" }));
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText("Item"), {
       target: { value: "Tape" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to list" }));
     expect(await screen.findByText("Offline · 3 changes pending")).toBeTruthy();
-    expect(screen.getByText("Tape")).toBeTruthy();
+    expect(screen.getByLabelText("Mark Tape as bought")).toBeTruthy();
     expect(screen.getByLabelText("Mark Oats as not bought")).toBeTruthy();
     expect(calls.filter((c) => c.method !== "GET")).toEqual([]);
   });
@@ -312,7 +458,7 @@ describe("GroceriesPage offline", () => {
     await screen.findByText("Offline · 1 change pending");
     net.mockReturnValue(true);
     dispatchEvent(new Event("online"));
-    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/pending$/)).toBeNull());
     const patch = calls.find((c) => c.method === "PATCH");
     expect(patch?.body).toMatchObject([{ id: 1, patch: { purchased: true } }]);
   });

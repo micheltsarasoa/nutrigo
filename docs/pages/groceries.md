@@ -7,8 +7,8 @@ Prototype: [`groceries.html`](../../design/proposals/groceries.html). Code: `app
 | 1 Scope | Approved on 22 Dec 2026, as advised below |
 | 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
-| 4 Interactions | In progress |
-| 5 Lock | To do |
+| 4 Interactions | Done on 23 Dec 2026 |
+| 5 Lock | Done on 23 Dec 2026, waits for the owner |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
@@ -108,13 +108,38 @@ The owner took the five advices on 22 Dec 2026.
 | A | A list for "from today" only, chosen in Meal plan | Keep. The page says it in the line under the title |
 | B | Loading and error messages, with "Try again" | Keep |
 
-## Left by step 2
+## How a change is saved
 
-- These buttons do nothing yet: Select, the row menu, "Needed for", "Add price" and the advice's button. Step 4.
-- `OldForms.tsx` holds the add form, the copied text and the phone and store list of before. Step 4 replaces them.
-- `/` opens the palette, not the search field. The charts show nothing on hover. Step 4.
+The list works without a network. Every action is a patch on some items ([`use-grocery-actions.ts`](../../apps/web/src/pages/groceries/use-grocery-actions.ts)). **Undo sends the opposite patch.**
+
+```mermaid
+flowchart LR
+    action["Tick, price, menu, key"] --> queue["Queue on the device"]
+    queue --> page["The page shows it at once"]
+    queue -- "when the network allows" --> api["PATCH …/items"]
+    api --> newest["The newest change wins"]
+```
+
+A deleted item is only hidden. The next Regenerate removes it for good.
+
+## Where the figures come from
+
+| Block | Source |
+|---|---|
+| Packs, kcal, "≈ 3 pieces", left over | Computed in the page from the item's ingredient (`food`), so they follow each click |
+| Estimate | Stored. It follows the price and the quantity this week and after. Past weeks don't move |
+| "+70 g on top of the plan" | `quantity` − `planQuantity` |
+| "Needed for" and "The plan changed" | A copy of the planned meals, saved with the list |
+| Advice line | [`advice.ts`](../../apps/web/src/pages/groceries/advice.ts), the first rule that applies |
+| Insights | `GET /api/spending`, the last 8 weeks up to this one |
+| Second names ("blueberries") | `ingredient.second_name`. Only the demo has some: the Ingredients page will let you type them |
 
 ## Differences with the prototype
 
 - Pieces are always "pieces", never "eggs".
 - The receipt doesn't say which device built the list.
+- "No longer in plan" shows as soon as the plan changes, not after the update.
+- Generate and Regenerate have no Undo. Regenerate shows every change first.
+- No window with all the shortcuts, no confetti, and no "cheapest protein" sentence. Rows don't glide to their new place.
+- A price for a pack needs the network. Everything else in the list works offline.
+- Below 1200 px, the list is still the phone list of before. Store mode is the new one.

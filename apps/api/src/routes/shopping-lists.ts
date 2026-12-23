@@ -14,10 +14,11 @@ import {
   type GroceryPreview,
   type ItemFood,
   type ListItem,
+  type ListProgress,
   type ShoppingItem,
   type ShoppingList,
 } from "@nutrigo/shared";
-import { and, asc, eq, gte, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNull } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import type { Db } from "../db/client.ts";
 import {
@@ -227,6 +228,27 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
   }
 
   return new Hono()
+    .get("/", (c) => {
+      const lists = db
+        .select({
+          isoWeek: shoppingList.isoWeek,
+          toBuy: count(shoppingItem.id),
+          bought: count(shoppingItem.purchasedAt),
+        })
+        .from(shoppingList)
+        .leftJoin(
+          shoppingItem,
+          and(
+            eq(shoppingItem.listId, shoppingList.id),
+            eq(shoppingItem.atHome, false),
+            eq(shoppingItem.removed, false),
+          ),
+        )
+        .groupBy(shoppingList.isoWeek)
+        .orderBy(asc(shoppingList.isoWeek))
+        .all();
+      return c.json(lists satisfies ListProgress[]);
+    })
     .get("/:isoWeek/preview", (c) => {
       const isoWeek = weekParam(c);
       if (!isoWeek) return badWeek(c);

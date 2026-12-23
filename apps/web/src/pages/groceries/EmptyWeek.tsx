@@ -17,6 +17,8 @@ type Props = {
   saving: boolean;
   onGenerate: () => void;
   onPlan: () => void;
+  /** Starts from this week's meals. Undefined on this week. */
+  onCopyPlan?: () => void;
 };
 
 /** A week without a list: generate it, or plan some meals first. */
@@ -26,6 +28,7 @@ export function EmptyWeek({
   saving,
   onGenerate,
   onPlan,
+  onCopyPlan,
 }: Props) {
   const { money, number } = useAmounts();
   // A new item has no id yet: the totals don't need it.
@@ -98,8 +101,26 @@ export function EmptyWeek({
             <h2 id="empty-title">
               No meals planned for week {weekNumberOf(isoWeek)} yet
             </h2>
-            <p>The list is built from the plan. Plan the week first.</p>
-            <div className={styles.gemActs}>{openPlan}</div>
+            <p>
+              The list is built from the plan. Plan the week first
+              {onCopyPlan &&
+                ", or start from this week’s meals and adjust later"}
+              .
+            </p>
+            <div className={styles.gemActs}>
+              {openPlan}
+              {onCopyPlan && (
+                <button
+                  type="button"
+                  className={`${ui.btn} ${ui.btnPrimary}`}
+                  disabled={saving}
+                  onClick={onCopyPlan}
+                >
+                  <Icon name="copy" />
+                  Copy this week’s plan
+                </button>
+              )}
+            </div>
           </>
         )}
       </div>

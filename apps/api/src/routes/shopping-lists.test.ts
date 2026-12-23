@@ -232,6 +232,27 @@ describe("GET", () => {
   });
 });
 
+describe("GET / (every week's progress)", () => {
+  it("counts what is bought, without what is at home or removed", async () => {
+    const { send, generate } = setup();
+    const progress = async () =>
+      (await send("GET", "/api/shopping-lists")).json();
+    expect(await progress()).toEqual([]);
+    const { items } = await json<List>(await generate());
+    expect(await progress()).toEqual([
+      { isoWeek: "2026-W40", toBuy: 2, bought: 0 },
+    ]);
+    const updatedAt = "2099-01-01T00:00:00Z";
+    await send("PATCH", `${W}/items`, [
+      { id: items[0]!.id, patch: { purchased: true }, updatedAt },
+      { id: items[1]!.id, patch: { atHome: true }, updatedAt },
+    ]);
+    expect(await progress()).toEqual([
+      { isoWeek: "2026-W40", toBuy: 1, bought: 1 },
+    ]);
+  });
+});
+
 describe("POST /items", () => {
   it("201 adds a manual item without ingredient or cost", async () => {
     const { send, generate, list } = setup();

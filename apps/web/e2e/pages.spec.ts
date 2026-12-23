@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { DEMO } from "../playwright.config.ts";
-import { expectNoAxeViolations } from "./helpers.ts";
+import { expectNoAxeViolations, holdStill, SMOOTHING } from "./helpers.ts";
 
 // Screenshot baselines and axe on the finished pages, with the demo data, in both themes.
 // These views only read: a save would change the next screenshot.
@@ -93,7 +93,59 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
       page.getByRole("option", { name: /Dahl/ }).first(),
     ).toBeVisible();
   },
+  groceries: async (page) => {
+    await page.goto(`${DEMO}/groceries/2026-W43`);
+    await expect(
+      page.getByRole("heading", { name: "Spending insights" }),
+    ).toBeVisible();
+    await holdStill(page);
+  },
+  "groceries-list": async (page) => {
+    await VIEWS.groceries!(page);
+    await scrollTo(page, "Shopping list");
+  },
+  "groceries-insights": async (page) => {
+    await VIEWS.groceries!(page);
+    await scrollTo(page, "Spending insights");
+  },
+  "groceries-add": async (page) => {
+    await VIEWS.groceries!(page);
+    await page.keyboard.press("a");
+    await page.getByRole("textbox", { name: "Item" }).fill("lait");
+  },
+  "groceries-regen": async (page) => {
+    await VIEWS.groceries!(page);
+    await page.keyboard.press("r");
+    await expect(page.getByText(/stay as they are/)).toBeVisible();
+  },
+  "groceries-meals": async (page) => {
+    await VIEWS["groceries-list"]!(page);
+    await page.getByRole("button", { name: "Actions for Myrtilles" }).click();
+    await page.getByRole("menuitem", { name: "Planned meals" }).click();
+  },
+  "groceries-select": async (page) => {
+    await VIEWS["groceries-list"]!(page);
+    await page.getByRole("button", { name: "Select", exact: true }).click();
+    await page.getByRole("checkbox", { name: "Select Courgette" }).check();
+    await page.mouse.move(0, 0);
+  },
+  "groceries-store": async (page) => {
+    await VIEWS.groceries!(page);
+    await page.keyboard.press("s");
+  },
+  "groceries-palette": async (page) => {
+    await VIEWS.groceries!(page);
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox").fill("lait");
+    await expect(
+      page.getByRole("option", { name: /Add “lait”/ }),
+    ).toBeVisible();
+  },
 };
+const scrollTo = (page: Page, name: string) =>
+  page
+    .getByRole("heading", { name })
+    .evaluate((heading) => heading.scrollIntoView());
 
 for (const colorScheme of ["light", "dark"] as const) {
   for (const [name, open] of Object.entries(VIEWS)) {
@@ -102,7 +154,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       await page.clock.setFixedTime(new Date("2026-10-23T16:10:00"));
       await open(page);
-      await expect(page).toHaveScreenshot(`${name}-${colorScheme}.png`);
+      await expect(page).toHaveScreenshot(
+        `${name}-${colorScheme}.png`,
+        name.startsWith("groceries") ? SMOOTHING : {},
+      );
       await expectNoAxeViolations(page);
     });
   }

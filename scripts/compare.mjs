@@ -15,7 +15,7 @@ const SIZES = [
   { width: 1440, theme: "dark", port: 4182 },
 ];
 /** Views that save something: they run last. */
-const SAVES = ["today-toast"];
+const SAVES = ["today-toast", "groceries-pay"];
 const PAGES = {
   today: "/",
   plan: "/plan/2026-W43",
@@ -117,7 +117,55 @@ const OPENED = {
   },
   "groceries-list": (page) => scrollTo(page, "Shopping list"),
   "groceries-insights": (page) => scrollTo(page, "Spending insights"),
+  "groceries-add": async (page) => {
+    await page
+      .getByRole("button", { name: /^Add item/ })
+      .first()
+      .click();
+    await page.getByRole("textbox", { name: "Item" }).fill("lait");
+  },
+  "groceries-price": async (page) => {
+    await openRowMenu(page, "Myrtilles");
+    await page.getByRole("menuitem", { name: /^Price per pack/ }).click();
+  },
+  "groceries-regen": async (page) => {
+    await page.getByRole("button", { name: /^Review changes/ }).click();
+    await page.mouse.move(0, 0);
+  },
+  "groceries-menu": (page) => openRowMenu(page, "Myrtilles"),
+  "groceries-meals": async (page) => {
+    await openRowMenu(page, "Myrtilles");
+    await page.getByRole("menuitem", { name: "Planned meals" }).click();
+  },
+  "groceries-select": async (page) => {
+    await scrollTo(page, "Shopping list");
+    await page.getByRole("button", { name: "Select", exact: true }).click();
+    await page
+      .getByRole("checkbox", { name: /^Select/ })
+      .nth(1)
+      .click();
+  },
+  "groceries-store": async (page) => {
+    await page.getByRole("button", { name: /^Store mode/ }).click();
+    await page
+      .getByRole("checkbox", { name: /^Myrtilles/ })
+      .scrollIntoViewIfNeeded();
+  },
+  "groceries-palette": async (page) => {
+    await page.getByRole("button", { name: /^Commands/ }).click();
+    await page.keyboard.type("lait");
+  },
+  "groceries-pay": async (page) => {
+    await page.getByRole("button", { name: /^Store mode/ }).click();
+    await page.getByRole("checkbox", { name: /^Myrtilles/ }).click();
+  },
 };
+async function openRowMenu(page, item) {
+  const button = page.getByRole("button", { name: `Actions for ${item}` });
+  await button.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(300); // scrolling closes the prototype's menu
+  await button.click({ force: true });
+}
 function scrollTo(page, name) {
   return page
     .getByRole("heading", { name })
@@ -239,7 +287,16 @@ async function shoot(url, width, colorScheme, open) {
   await page.clock.setFixedTime(new Date("2026-10-23T16:10:00"));
   await page.goto(url, { waitUntil: "networkidle" });
   if (open) await open(page);
-  await page.waitForTimeout(500); // the save, and the last transitions
+  await page.waitForTimeout(500); // the save
+  // The opening animations, even on a busy computer. Not the messages: they last longer.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(({ effect }) => effect.getComputedTiming().endTime < 3000)
+        .map((animation) => animation.finished),
+    ).then(() => {}),
+  );
   const image = await page.screenshot();
   const styles = await page.evaluate(measure);
   await page.close();

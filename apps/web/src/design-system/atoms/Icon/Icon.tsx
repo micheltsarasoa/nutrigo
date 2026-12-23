@@ -310,6 +310,49 @@ const ICONS = {
   merge: [1.8, <path d="M6 4v5a5 5 0 0 0 5 5h7M15 11l3 3-3 3M6 20v-4" />],
   drop: [1.8, <path d="M12 4v11M7 10l5 5 5-5M4.5 19.5h15" />],
   // Groceries, from design/proposals/groceries.html.
+  euro: [
+    1.8,
+    <>
+      <path d="M17.5 6.6a6.5 6.5 0 1 0 0 10.8" />
+      <path d="M4.5 10.5h9M4.5 13.5h9" />
+    </>,
+  ],
+  cloud: [
+    1.8,
+    <>
+      <path d="M7 18.5h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 18.5z" />
+    </>,
+  ],
+  scissors: [
+    1.8,
+    <>
+      <circle cx="6.5" cy="7" r="2.6" />
+      <circle cx="6.5" cy="17" r="2.6" />
+      <path d="M8.6 8.6 20 18M8.6 15.4 20 6" />
+    </>,
+  ],
+  receipt: [
+    1.8,
+    <>
+      <path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z" />
+      <path d="M9 8h6M9 11.5h6M9 15h3.5" />
+    </>,
+  ],
+  list: [
+    1.8,
+    <>
+      <path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20" />
+      <rect x="3.5" y="5" width="3" height="3" rx="1" />
+      <rect x="3.5" y="10.5" width="3" height="3" rx="1" />
+      <rect x="3.5" y="16" width="3" height="3" rx="1" />
+    </>,
+  ],
+  blank: [
+    1.8,
+    <>
+      <rect x="4.5" y="4.5" width="15" height="15" rx="4" />
+    </>,
+  ],
   store: [
     1.8,
     <>

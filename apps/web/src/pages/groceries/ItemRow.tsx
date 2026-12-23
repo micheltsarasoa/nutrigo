@@ -1,4 +1,4 @@
-import type { ItemPatch, ShoppingItem } from "@nutrigo/shared";
+import type { ShoppingItem } from "@nutrigo/shared";
 import type { CSSProperties } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
@@ -7,47 +7,95 @@ import { percent } from "../shared/day.ts";
 import { DishDrawing } from "../shared/DishDrawing.tsx";
 import { Marked } from "../shared/Marked.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
+import { MenuButton } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
 import { categoryInfo } from "./categories.ts";
 import styles from "./List.module.css";
 import {
   kcalOf,
+  keyOf,
   nextQuantity,
   ownChangeOf,
   packsOf,
   piecesOf,
-  type Status,
   statusOf,
 } from "./list.ts";
+import { STATUS } from "./status.ts";
+import { MealsPop } from "./MealsPop.tsx";
 import { PriceInput } from "./PriceInput.tsx";
+import { type RowHandlers, rowMenu } from "./row-menu.ts";
 import { useAmounts } from "./use-amounts.ts";
-
-const STATUS: Record<Status, { label: string; icon: IconName; row: string }> = {
-  pending: { label: "Pending", icon: "time", row: styles.stPending! },
-  bought: { label: "Purchased", icon: "check", row: styles.stBought! },
-  home: { label: "At home", icon: "home", row: styles.stHome! },
-};
 
 type Props = {
   item: ShoppingItem;
+  /** Null when the rows can't be selected. */
+  isSelected: boolean | null;
+  onSelect: () => void;
+  /** Waits for its price: the cursor is in the field. */
+  isPaying: boolean;
+  onPaid: () => void;
+  /** A change waits on the device. */
+  isWaiting: boolean;
+  /** Was just added or changed. */
+  isNew: boolean;
+  /** Was added by the last update from the plan. */
+  isAdded: boolean;
+  /** The Tab key stops on this row. */
+  isCurrent: boolean;
   /** Its place in the list: the rows appear one after the other. */
   position: number;
   /** The searched word, in green in the name. */
   word: string;
-  onChange: (patch: ItemPatch) => void;
+  handlers: RowHandlers;
 };
 
-export function ItemRow({ item, position, word, onChange }: Props) {
-  const { number, signedMoney } = useAmounts();
+export function ItemRow({
+  item,
+  isSelected,
+  onSelect,
+  isPaying,
+  onPaid,
+  isWaiting,
+  isNew,
+  isAdded,
+  isCurrent,
+  position,
+  word,
+  handlers,
+}: Props) {
+  const amounts = useAmounts();
+  const { number, signedMoney } = amounts;
+  const { actions, onTick, onPrice } = handlers;
   const { label, estCostCents: estimate, actualCostCents: paid } = item;
   const kcal = kcalOf(item);
   const status = STATUS[statusOf(item)];
   const gap = paid !== null && estimate !== null ? paid - estimate : 0;
   return (
     <tr
-      className={`${styles.grow} ${status.row}`}
+      id={`item-${keyOf(item)}`}
+      tabIndex={isCurrent ? 0 : -1}
+      className={[
+        styles.grow,
+        status.row,
+        isSelected && styles.isSel,
+        isPaying && styles.isPaying,
+        isNew && styles.isNew,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={{ "--i": position } as CSSProperties}
     >
+      {isSelected !== null && (
+        <td className={styles.cSel}>
+          <input
+            type="checkbox"
+            className={styles.cbx}
+            aria-label={`Select ${label}`}
+            checked={isSelected}
+            onChange={onSelect}
+          />
+        </td>
+      )}
       <td className={styles.cTick}>
         <input
           type="checkbox"
@@ -55,14 +103,14 @@ export function ItemRow({ item, position, word, onChange }: Props) {
           aria-label={`Mark ${label} as ${item.purchasedAt ? "not bought" : "bought"}`}
           checked={item.purchasedAt !== null}
           disabled={item.atHome}
-          onChange={(event) => onChange({ purchased: event.target.checked })}
+          onChange={() => onTick(item)}
         />
       </td>
       <td className={styles.cName}>
-        <Name item={item} word={word} />
+        <Name item={item} word={word} isAdded={isAdded} />
       </td>
       <td className={styles.cQty}>
-        <Quantity item={item} onChange={(quantity) => onChange({ quantity })} />
+        <Quantity item={item} onStep={(way) => void actions.step(item, way)} />
       </td>
       <td className={styles.cFor}>
         <NeededFor item={item} />
@@ -71,7 +119,7 @@ export function ItemRow({ item, position, word, onChange }: Props) {
         {kcal === null ? <Nothing /> : number(kcal)}
       </td>
       <td className={styles.cEst}>
-        <Estimate item={item} />
+        <Estimate item={item} onPrice={() => onPrice(item)} />
       </td>
       <td className={styles.cPaid}>
         {item.atHome ? (
@@ -80,9 +128,11 @@ export function ItemRow({ item, position, word, onChange }: Props) {
           <>
             <PriceInput
               label={`Actual price of ${label}`}
+              id={`paid-${keyOf(item)}`}
               value={paid}
               estimate={estimate}
-              onChange={(actualCostCents) => onChange({ actualCostCents })}
+              onChange={(cents) => void actions.pay(item, cents)}
+              onLeave={onPaid}
             />
             {gap !== 0 && (
               <small
@@ -99,16 +149,25 @@ export function ItemRow({ item, position, word, onChange }: Props) {
           <Icon name={status.icon} />
           {status.label}
         </span>
+        {isWaiting && (
+          <span
+            className={styles.syncdot}
+            title="Saved on this device, waiting to sync"
+          >
+            <Icon name="cloud" />
+            <span className={ui.srOnly}>Waiting to sync</span>
+          </span>
+        )}
       </td>
       <td className={styles.cAct}>
-        <button
-          type="button"
+        <MenuButton
           className={`${ui.iconBtn} ${styles.rowmore}`}
-          aria-label={`Actions for ${label}`}
-          aria-haspopup="menu"
+          label={`Actions for ${label}`}
+          title={label}
+          items={rowMenu(item, handlers, amounts)}
         >
           <Icon name="more" />
-        </button>
+        </MenuButton>
       </td>
     </tr>
   );
@@ -116,7 +175,9 @@ export function ItemRow({ item, position, word, onChange }: Props) {
 
 const Nothing = () => <span className={styles.mutedCell}>—</span>;
 
-function Name({ item, word }: { item: ShoppingItem; word: string }) {
+type NameProps = { item: ShoppingItem; word: string; isAdded: boolean };
+
+function Name({ item, word, isAdded }: NameProps) {
   const { label, category, ingredientId, noLongerInPlan } = item;
   const isOwn = ingredientId === null;
   const { signed } = useAmounts();
@@ -138,6 +199,9 @@ function Name({ item, word }: { item: ShoppingItem; word: string }) {
           </span>
           {isOwn && (
             <span className={`${ui.src} ${styles.srcMan}`}>MANUAL</span>
+          )}
+          {isAdded && (
+            <span className={`${ui.pill} ${styles.pillNew}`}>New</span>
           )}
           {noLongerInPlan && (
             <span className={`${ui.pill} ${styles.pillOrph}`}>
@@ -162,28 +226,25 @@ function Name({ item, word }: { item: ShoppingItem; word: string }) {
 
 type QuantityProps = {
   item: ShoppingItem;
-  onChange: (quantity: number) => void;
+  onStep: (way: 1 | -1) => void;
 };
 
-function Quantity({ item, onChange }: QuantityProps) {
+function Quantity({ item, onStep }: QuantityProps) {
   const text = useAmounts();
   const { label, quantity, unit } = item;
   const pieces = piecesOf(item);
   if (quantity === null) return <Nothing />;
-  const step = (way: 1 | -1, name: string, icon: IconName) => {
-    const next = nextQuantity(quantity, unit, way);
-    return (
-      <button
-        type="button"
-        className={styles.qbtn}
-        aria-label={`${name} ${label}`}
-        disabled={next === null}
-        onClick={() => next && onChange(next)}
-      >
-        <Icon name={icon} />
-      </button>
-    );
-  };
+  const step = (way: 1 | -1, name: string, icon: IconName) => (
+    <button
+      type="button"
+      className={styles.qbtn}
+      aria-label={`${name} ${label}`}
+      disabled={nextQuantity(quantity, unit, way) === null}
+      onClick={() => onStep(way)}
+    >
+      <Icon name={icon} />
+    </button>
+  );
   return (
     <div className={styles.qty}>
       <div className={styles.qstep}>
@@ -221,7 +282,7 @@ function NeededFor({ item }: { item: ShoppingItem }) {
   ];
   const isAlone = meals.some(({ recipe }) => !recipe);
   return (
-    <button type="button" className={styles.used} aria-haspopup="dialog">
+    <MealsPop item={item} className={styles.used}>
       <span className={styles.stk} aria-hidden="true">
         {recipes.slice(0, 3).map(({ id, drawing, mealType }) => (
           <span key={id} className={MEAL_COLOUR[mealType]}>
@@ -238,11 +299,13 @@ function NeededFor({ item }: { item: ShoppingItem }) {
       {recipes.length
         ? `${plural(recipes.length, "recipe")}${isAlone ? " +1" : ""}`
         : plural(meals.length, "meal")}
-    </button>
+    </MealsPop>
   );
 }
 
-function Estimate({ item }: { item: ShoppingItem }) {
+type EstimateProps = { item: ShoppingItem; onPrice: () => void };
+
+function Estimate({ item, onPrice }: EstimateProps) {
   const { money, quantity } = useAmounts();
   const { estCostCents: cents, atHome, ingredientId } = item;
   if (cents === null)
@@ -253,6 +316,7 @@ function Estimate({ item }: { item: ShoppingItem }) {
           type="button"
           className={`${styles.linkSm} ${styles.addprice}`}
           aria-label={`Add price for ${item.label}`}
+          onClick={onPrice}
         >
           Add price
         </button>
