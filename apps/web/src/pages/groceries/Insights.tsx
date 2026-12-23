@@ -6,7 +6,7 @@ import ui from "../../shell/ui.module.css";
 import { weekNumberOf } from "../shared/dates.ts";
 import { percent } from "../shared/day.ts";
 import { plural } from "../shared/plural.ts";
-import { CATEGORIES } from "./categories.ts";
+import { CATEGORIES } from "../shared/categories.ts";
 import { LineChart, SpendColumns } from "./charts.tsx";
 import styles from "./Insights.module.css";
 import { costOf, packsOf } from "./list.ts";

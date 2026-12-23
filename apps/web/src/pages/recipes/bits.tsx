@@ -1,15 +1,10 @@
 import type { Macros, MealType } from "@nutrigo/shared";
 import type { CSSProperties } from "react";
-import { energySplit, MEAL_NAMES } from "../shared/day.ts";
+import { MEAL_NAMES } from "../shared/day.ts";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
+import { MACROS } from "../shared/SplitBar.tsx";
 import styles from "./bits.module.css";
-import { useGrams } from "./use-grams.ts";
-
-export const MACROS = [
-  { key: "carbs", name: "Carbs", letter: "C", className: styles.c },
-  { key: "protein", name: "Protein", letter: "P", className: styles.p },
-  { key: "fat", name: "Fat", letter: "F", className: styles.f },
-] as const;
+import { useGrams } from "../shared/use-grams.ts";
 
 type RingProps = { score: number; className?: string };
 
@@ -23,18 +18,6 @@ export const HealthRing = ({ score, className = "" }: RingProps) => (
     <b>{score}</b>
   </span>
 );
-
-/** Where the energy comes from: a bar in three colours. */
-export function SplitBar({ nutrition }: { nutrition: Macros }) {
-  const split = energySplit(nutrition);
-  return (
-    <span className={styles.split} aria-hidden="true">
-      {MACROS.map(({ key, className }) => (
-        <i key={key} className={className} style={{ flex: split[key] * 100 }} />
-      ))}
-    </span>
-  );
-}
 
 /** "C 47 g · P 24 g · F 4 g" */
 export function MacroLine({ nutrition }: { nutrition: Macros }) {

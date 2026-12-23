@@ -203,7 +203,35 @@ const OPENED = {
     await page.getByRole("button", { name: /^Commands/ }).click();
     await page.keyboard.type("lentil");
   },
+  "ingredients-table": (page) => scrollToTable(page),
+  "ingredients-compact": async (page) => {
+    await page.getByRole("button", { name: /^Compact/ }).click();
+    await page.mouse.move(0, 0); // or a row lights up
+    await scrollToTable(page);
+  },
+  "ingredients-empty": async (page) => {
+    await page.getByRole("searchbox").fill("pizza");
+    await scrollToTable(page);
+  },
+  "ingredients-select": async (page) => {
+    await scrollToTable(page);
+    for (const name of [/ Avocat$/, / Baguette tradition$/, / Amandes$/])
+      await page.getByRole("checkbox", { name }).click();
+    await page.mouse.move(0, 0);
+  },
+  "ingredients-open": (page) => openFood(page, "lentil"),
+  "ingredients-check": (page) => openFood(page, "vin rouge"),
 };
+async function openFood(page, name) {
+  await page.getByRole("searchbox").fill(name);
+  await page.keyboard.press("Enter");
+}
+function scrollToTable(page) {
+  return page
+    .getByRole("button", { name: /^Sort/ })
+    .last()
+    .evaluate((button) => button.scrollIntoView());
+}
 async function cardKey(page, key) {
   await page
     .getByRole("button", { name: /^Dahl de lentilles corail\./ })

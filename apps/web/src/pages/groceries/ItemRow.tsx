@@ -9,7 +9,7 @@ import { Marked } from "../shared/Marked.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
 import { MenuButton } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
-import { categoryInfo } from "./categories.ts";
+import { categoryInfo } from "../shared/categories.ts";
 import styles from "./List.module.css";
 import {
   kcalOf,

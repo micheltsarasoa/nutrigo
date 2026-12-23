@@ -611,5 +611,70 @@
       "properties": ["width", "height", "padding", "background"],
       "classes": ["isActive"]
     }
+  ],
+  "ingredients": [
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "The app lists the ingredients by name, so the first dot and the first name of the triangle are others",
+      "properties": ["width", "height", "opacity"],
+      "classes": ["d", "tnDot", "tnLead", "tnName", "isSel"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "tnDots",
+        "kAll",
+        "hideSug",
+        "hideNa",
+        "cK",
+        "cC",
+        "cP",
+        "cF",
+        "cFib",
+        "cEur",
+        "cEurp",
+        "cUsed",
+        "dnTrk",
+        "kGrains svg",
+        "kVeggies svg",
+        "kProtein svg",
+        "kFruits svg",
+        "kDairy svg",
+        "kOthers svg"
+      ]
+    },
+    {
+      "reason": "“code 9310”, not the table’s own word “alim_code”",
+      "properties": ["width"],
+      "classes": ["srcbig"]
+    },
+    {
+      "reason": "No arc for a macro at 0",
+      "properties": ["missing"],
+      "classes": ["rF", "dnF"]
+    },
+    {
+      "reason": "“selected”, as on the other pages, not “ticked”",
+      "properties": ["width"],
+      "classes": ["bulkbar", "bulkbarN"]
+    }
   ]
 }

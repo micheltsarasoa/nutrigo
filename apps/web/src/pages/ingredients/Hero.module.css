@@ -1,0 +1,112 @@
+/* Copied from design/proposals/ingredients.html. */
+section.ihero {
+  grid-template-columns: minmax(0, 1.06fr) minmax(340px, 1fr);
+}
+.boards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.board {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.boardH {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+  padding: 0 2px 2px;
+}
+.boardH b {
+  font-weight: 600;
+  color: var(--hero-ink);
+}
+.brow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  padding: 5px 8px 5px 5px;
+  border-radius: var(--r-md);
+  background: var(--hero-glass);
+  box-shadow: inset 0 0 0 1px var(--hero-line);
+  color: var(--hero-ink);
+  text-align: left;
+  transition:
+    background var(--dur-2),
+    transform var(--dur-2) var(--ease-out);
+}
+.brow:hover,
+.brow.isHl {
+  background: var(--hero-line);
+  transform: translateX(2px);
+}
+.brow > :first-child {
+  grid-row: span 2;
+}
+.brow b {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brow em {
+  font-style: normal;
+  font: 600 var(--text-xs)/1 var(--font-display);
+  color: var(--hero-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.brow s {
+  grid-column: 2 / 4;
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hero-track);
+  text-decoration: none;
+  overflow: hidden;
+}
+.brow s i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--c, var(--hero-kcal));
+}
+@media (width <= 1340px) {
+  section.ihero {
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 1fr);
+    gap: var(--space-4) var(--space-6);
+  }
+}
+@media (width <= 1180px) {
+  section.ihero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width <= 900px) {
+  .boards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.upnEmpty {
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--hero-glass);
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+  text-align: center;
+}
+.swKcal {
+  background: var(--hero-kcal);
+}
+.swCarbs {
+  background: var(--carbs);
+}

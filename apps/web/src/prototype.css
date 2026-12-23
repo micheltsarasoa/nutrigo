@@ -248,6 +248,18 @@
   --map-sweet-line: rgb(194 230 110 / 0.45);
   --sheet-w: 960px;
   --hs-track: var(--n-150);
+  /* Ingredients: the macro triangle, its table and its panel */
+  --tern-grains: #c9ec78;
+  --tern-veggies: #ffca65;
+  --tern-protein: #ffa257;
+  --tern-fruits: #ff8a7a;
+  --tern-dairy: #f1e4c8;
+  --tern-others: #b4b7a8;
+  --row-hl: rgb(194 230 110 / 0.2);
+  --heat-1: rgb(142 188 46 / 0.22);
+  --heat-2: rgb(142 188 46 / 0.11);
+  --heat-4: rgb(255 162 87 / 0.16);
+  --ing-sheet-w: 840px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -350,6 +362,10 @@
     --row-sel: rgb(205 235 134 / 0.06);
     --row-sel-line: #cdeb86;
     --th-bg: rgb(21 25 16 / 0.94);
+    --row-hl: rgb(194 230 110 / 0.1);
+    --heat-1: rgb(194 230 110 / 0.17);
+    --heat-2: rgb(194 230 110 / 0.08);
+    --heat-4: rgb(255 162 87 / 0.12);
     color-scheme: dark;
     --heart: #ff7a7f;
     --heart-soft: #3a1a1b;
@@ -458,6 +474,10 @@
   --row-sel: rgb(205 235 134 / 0.06);
   --row-sel-line: #cdeb86;
   --th-bg: rgb(21 25 16 / 0.94);
+  --row-hl: rgb(194 230 110 / 0.1);
+  --heat-1: rgb(194 230 110 / 0.17);
+  --heat-2: rgb(194 230 110 / 0.08);
+  --heat-4: rgb(255 162 87 / 0.12);
   color-scheme: dark;
   --heart: #ff7a7f;
   --heart-soft: #3a1a1b;

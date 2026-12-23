@@ -33,26 +33,6 @@
     var(--hs-track) 0
   );
 }
-.split {
-  display: flex;
-  gap: 2px;
-  height: 6px;
-}
-.split i {
-  display: block;
-  height: 100%;
-  border-radius: var(--r-pill);
-  min-width: 3px;
-}
-.split .c {
-  background: var(--carbs);
-}
-.split .p {
-  background: var(--protein);
-}
-.split .f {
-  background: var(--fat);
-}
 .macs {
   display: flex;
   flex-wrap: wrap;

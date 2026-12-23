@@ -498,6 +498,46 @@ const ICONS = {
       <path d="M4 5.6 5.6 4.5V9M3.8 14c.5-1.1 2.8-1 2.8.4 0 1.2-2.8 1.5-2.8 3.3h2.9" />
     </>,
   ],
+  // Ingredients, from design/proposals/ingredients.html.
+  import: [
+    1.8,
+    <path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4 15.5v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2" />,
+  ],
+  barcode: [
+    1.8,
+    <path d="M3.5 6.5v11M6.5 6.5v11M9.5 6.5v11M13 6.5v11M15.5 6.5v11M18 6.5v11M20.5 6.5v11" />,
+  ],
+  compare: [
+    1.8,
+    <>
+      <rect x="3.5" y="4" width="7" height="16" rx="2" />
+      <rect x="13.5" y="4" width="7" height="16" rx="2" />
+      <path d="M6 15.5h2M6 12h2M16 15.5h2M16 9h2" />
+    </>,
+  ],
+  columns: [
+    1.8,
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+      <path d="M9.5 4.5v15M14.5 4.5v15" />
+    </>,
+  ],
+  rows: [1.8, <path d="M4 5.5h16M4 9.8h16M4 14.2h16M4 18.5h16" />],
+  "large-rows": [
+    1.8,
+    <>
+      <rect x="4" y="4.5" width="16" height="6.5" rx="2" />
+      <rect x="4" y="13" width="16" height="6.5" rx="2" />
+    </>,
+  ],
+  database: [
+    1.8,
+    <>
+      <ellipse cx="12" cy="6" rx="7.5" ry="2.8" />
+      <path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8" />
+    </>,
+  ],
+  swap: [1.8, <path d="M7 4 4 7l3 3M4 7h13M17 14l3 3-3 3M20 17H7" />],
 } satisfies Record<string, [number, ReactNode]>;
 
 export type IconName = keyof typeof ICONS;

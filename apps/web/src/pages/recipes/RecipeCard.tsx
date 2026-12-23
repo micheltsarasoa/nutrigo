@@ -7,7 +7,8 @@ import { DishDrawing } from "../shared/DishDrawing.tsx";
 import { Marked } from "../shared/Marked.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
 import { MenuButton, type MenuItem } from "../shared/MenuButton.tsx";
-import { HealthRing, MacroLine, MealTags, SplitBar } from "./bits.tsx";
+import { SplitBar } from "../shared/SplitBar.tsx";
+import { HealthRing, MacroLine, MealTags } from "./bits.tsx";
 import bits from "./bits.module.css";
 import {
   ago,

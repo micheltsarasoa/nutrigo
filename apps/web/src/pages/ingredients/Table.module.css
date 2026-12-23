@@ -1,0 +1,518 @@
+/* Copied from design/proposals/ingredients.html. */
+.ltoolsSp {
+  flex: 1;
+}
+.colbtn[aria-expanded="true"] {
+  background: var(--surface-sunken);
+}
+.fchip .n {
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  display: inline-grid;
+  place-items: center;
+  font-size: 10px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.fchip[aria-pressed="true"] .n {
+  background: var(--ink-2);
+  color: var(--surface);
+}
+.fchipWarn svg {
+  color: var(--carbs-ink);
+}
+.fchipWarn[aria-pressed="true"] svg {
+  color: inherit;
+}
+
+.tcard {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--r-2xl);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+  overflow: auto;
+  max-height: min(820px, calc(100dvh - 128px));
+  overscroll-behavior: contain;
+  scroll-padding: 52px 0 8px 300px;
+  scrollbar-width: thin;
+}
+.itable {
+  --row-h: 54px;
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm);
+}
+.itable th,
+.itable td {
+  padding: 0 10px;
+  text-align: right;
+  white-space: nowrap;
+  background: var(--surface);
+  transition: background var(--dur-2);
+}
+.itable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: 48px;
+  background: var(--th-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  vertical-align: middle;
+}
+.itable thead th.cSel,
+.itable thead th.cName {
+  z-index: 5;
+}
+.th {
+  display: inline-grid;
+  justify-items: end;
+  gap: 1px;
+  padding: 5px 6px;
+  margin: 0 -6px;
+  border-radius: 7px;
+  line-height: 1.15;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+.th small {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink-3);
+}
+button.th:hover {
+  color: var(--ink);
+  background: var(--surface-sunken);
+}
+th[aria-sort="ascending"] .th,
+th[aria-sort="descending"] .th {
+  color: var(--kcal-ink);
+}
+.th .lab {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.th svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.6;
+}
+.itable .cSel {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 44px;
+  padding: 0 4px 0 14px;
+  text-align: left;
+}
+.itable .cName {
+  position: sticky;
+  left: 44px;
+  z-index: 2;
+  text-align: left;
+  width: 30%;
+  min-width: 210px;
+  max-width: 320px;
+  padding-left: 6px;
+}
+.itable th.cName .th,
+.itable th.cCat .th {
+  justify-items: start;
+}
+.itable .cCat {
+  text-align: left;
+  width: 1%;
+}
+.itable .cAct {
+  width: 48px;
+  padding: 0 10px 0 2px;
+}
+.itable tbody td {
+  height: var(--row-h);
+  border-bottom: 1px solid var(--line);
+}
+.itable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.row {
+  cursor: default;
+  outline: none;
+}
+.row:hover td {
+  background: var(--surface-hover);
+}
+.row.isHl td {
+  background: var(--row-hl);
+}
+.row.isSel td {
+  background: var(--row-sel);
+}
+.row.isSel td.cSel {
+  box-shadow: inset 3px 0 0 var(--row-sel-line);
+}
+.row:focus-visible td {
+  background: var(--surface-hover);
+  box-shadow:
+    inset 0 2px 0 var(--focus),
+    inset 0 -2px 0 var(--focus);
+}
+.row:focus-visible td.cSel {
+  box-shadow:
+    inset 2px 0 0 var(--focus),
+    inset 0 2px 0 var(--focus),
+    inset 0 -2px 0 var(--focus);
+}
+.row:focus-visible td.cAct {
+  box-shadow:
+    inset -2px 0 0 var(--focus),
+    inset 0 2px 0 var(--focus),
+    inset 0 -2px 0 var(--focus);
+}
+.row.isNew td {
+  animation: rowFlash 1800ms var(--ease-out);
+}
+@keyframes rowFlash {
+  0%,
+  30% {
+    background: var(--kcal-soft);
+  }
+  100% {
+    background: var(--surface);
+  }
+}
+.row td {
+  animation: fadeIn 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i), 14) * 22ms + 120ms);
+}
+.cbx {
+  appearance: none;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.6px var(--line-strong);
+  transition:
+    background var(--dur-2),
+    box-shadow var(--dur-2);
+}
+.cbx::after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border: solid var(--surface);
+  border-width: 0 0 2.4px 2.4px;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform var(--dur-3) var(--ease-spring);
+}
+.cbx:hover {
+  box-shadow: inset 0 0 0 1.6px var(--ink-3);
+}
+.cbx:checked,
+.cbx:indeterminate {
+  background: var(--row-sel-line);
+  box-shadow: none;
+}
+.cbx:checked::after {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+.cbx:indeterminate::after {
+  width: 10px;
+  height: 0;
+  border-width: 0 0 2.4px 0;
+  transform: none;
+}
+.nm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.nm > span:last-child {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.nm b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.nm b > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nm b > span:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.nm small {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nm mark {
+  background: var(--kcal-soft);
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.cv {
+  display: inline-grid;
+  justify-items: end;
+  gap: 5px;
+  min-width: 56px;
+  vertical-align: middle;
+}
+.cv > span {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.cv > span small {
+  color: var(--ink-3);
+  font-size: var(--text-2xs);
+  margin-left: 2px;
+}
+.cv.k > span {
+  font: 700 var(--text-md)/1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.cv .split {
+  width: 100%;
+  min-width: 56px;
+  height: 4px;
+}
+.kflag {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--carbs-soft);
+  color: var(--carbs-ink);
+  vertical-align: 1px;
+}
+.kflag svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.4;
+}
+.mutedCell {
+  color: var(--ink-3);
+}
+td.heat1 {
+  background: var(--heat-1);
+}
+td.heat2 {
+  background: var(--heat-2);
+}
+td.heat4 {
+  background: var(--heat-4);
+}
+.row:hover td.heat1,
+.row:hover td.heat2,
+.row:hover td.heat4 {
+  background: var(--surface-hover);
+}
+.used {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px 0 4px;
+  border-radius: var(--r-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow var(--dur-2);
+}
+.used:hover {
+  box-shadow: inset 0 0 0 1px var(--kcal-ink);
+}
+.used .stk {
+  display: flex;
+}
+.used .stk span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--m-soft);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.used .stk span + span {
+  margin-left: -8px;
+}
+.used .stk svg {
+  width: 18px;
+  height: 18px;
+}
+.usedNone {
+  padding: 0 9px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.rowmore {
+  opacity: 0.35;
+  transition: opacity var(--dur-2);
+}
+.row:hover .rowmore,
+.row:focus-within .rowmore,
+.row:focus-visible .rowmore,
+.rowmore[aria-expanded="true"] {
+  opacity: 1;
+}
+td[data-edit] {
+  cursor: cell;
+}
+td[data-edit]:hover .cv > span {
+  text-decoration: underline dotted var(--ink-3);
+  text-underline-offset: 4px;
+}
+.cedit {
+  width: 70px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--focus),
+    var(--elev-2);
+  text-align: right;
+  font: 600 var(--text-sm)/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  outline: none;
+}
+.cedit[aria-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--danger),
+    var(--elev-2);
+}
+td.isFlash {
+  animation: cellFlash 1400ms var(--ease-out);
+}
+@keyframes cellFlash {
+  0%,
+  25% {
+    background: var(--kcal-soft);
+  }
+  100% {
+    background: var(--surface);
+  }
+}
+.itable.isCompact {
+  --row-h: 38px;
+}
+.itable.isCompact .nm small,
+.itable.isCompact .cv > :nth-child(2) {
+  display: none;
+}
+.itable.isCompact .nm > :first-child {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+.itable.isCompact .nm > :first-child svg {
+  width: 13px;
+  height: 13px;
+}
+.itable.isCompact .cCat > span {
+  height: 22px;
+  padding: 0 8px;
+  font-size: var(--text-2xs);
+}
+.itable.isCompact .used {
+  height: 22px;
+}
+.itable.isCompact .used .stk {
+  display: none;
+}
+.itable.isCompact .used {
+  padding-left: 9px;
+}
+.tfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  position: sticky;
+  left: 0;
+}
+.tfoot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tfoot i.h1,
+.tfoot i.h4 {
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+}
+.tfoot i.h1 {
+  background: var(--heat-1);
+}
+.tfoot i.h4 {
+  background: var(--heat-4);
+}
+.tempty {
+  padding: 8px;
+}
+.tempty > div {
+  border-radius: var(--r-2xl);
+  background: var(--surface);
+}
+.nm b > :nth-child(2) {
+  flex: none;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: none) {
+  .rowmore {
+    opacity: 1;
+  }
+}

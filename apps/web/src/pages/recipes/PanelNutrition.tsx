@@ -4,19 +4,18 @@ import {
   type RecipeDetail,
   type Targets,
 } from "@nutrigo/shared";
-import { type CSSProperties, useState } from "react";
+import { useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
-import { useNumber } from "../../locale.tsx";
-import { Arc } from "../shared/Arc.tsx";
 import { Count } from "../shared/Count.tsx";
-import { energySplit, percent } from "../shared/day.ts";
 import form from "../shared/Dialog.module.css";
+import nutrition from "../shared/Nutrition.module.css";
+import { Donut, GoalBars } from "../shared/Nutrition.tsx";
+import panel from "../shared/Panel.module.css";
+import { Section } from "../shared/Panel.tsx";
 import { plural } from "../shared/plural.ts";
-import { HealthRing, MACROS } from "./bits.tsx";
+import { HealthRing } from "./bits.tsx";
 import styles from "./PanelNutrition.module.css";
-import panel from "./RecipePanel.module.css";
-import { Section } from "./Section.tsx";
-import { useGrams } from "./use-grams.ts";
+import { useGrams } from "../shared/use-grams.ts";
 
 type Props = {
   recipe: RecipeDetail;
@@ -39,20 +38,20 @@ export function PanelNutrition({
   return (
     <aside className={panel.shSide} aria-label="Nutrition">
       <section
-        className={styles.nutri}
+        className={nutrition.nutri}
         data-surface="hero"
         aria-labelledby="nutrition-title"
       >
-        <div className={`${panel.secH} ${styles.secH}`}>
+        <div className={`${panel.secH} ${nutrition.secH}`}>
           <h3 id="nutrition-title">Nutrition</h3>
-          <span className={styles.nutriBasis}>
+          <span className={nutrition.nutriBasis}>
             {isWhole
               ? `whole batch · ${plural(servings, "serving")}`
               : `per serving · makes ${recipe.servings}`}
           </span>
         </div>
         <div
-          className={`${form.seg} ${styles.seg}`}
+          className={`${form.seg} ${nutrition.seg}`}
           role="group"
           aria-label="Nutrition basis"
         >
@@ -67,9 +66,25 @@ export function PanelNutrition({
             </button>
           ))}
         </div>
-        <Donut shown={shown} />
+        <Donut
+          nutrition={shown}
+          middle={<Count value={shown.kcal} />}
+          unit="kcal"
+          note={(share) => ` · ${share}`}
+        />
       </section>
-      {targets && <Goals shown={shown} isWhole={isWhole} targets={targets} />}
+      {targets && (
+        <Section
+          title="Of your daily goal"
+          side={
+            <small className={panel.muted}>
+              {isWhole ? "whole batch" : "one serving"}
+            </small>
+          }
+        >
+          <GoalBars nutrition={shown} targets={targets} hasGoal />
+        </Section>
+      )}
       <Facts
         shown={shown}
         basis={isWhole ? plural(servings, "serving") : "per serving"}
@@ -86,118 +101,6 @@ const times = (n: Nutrition, by: number) =>
   Object.fromEntries(
     Object.entries(n).map(([key, value]) => [key, value * by]),
   ) as Nutrition;
-
-/** Between two parts of the ring, in %. */
-const GAP = 1.2;
-const RING = { carbs: styles.dnC, protein: styles.dnP, fat: styles.dnF };
-
-function Donut({ shown }: { shown: Nutrition }) {
-  const grams = useGrams();
-  const split = energySplit(shown);
-  const start = {
-    carbs: 0,
-    protein: split.carbs * 100,
-    fat: (split.carbs + split.protein) * 100,
-  };
-  return (
-    <div className={styles.donut}>
-      <div className={styles.donutSvg}>
-        <svg viewBox="0 0 132 132" aria-hidden="true">
-          <circle className={styles.oTrk} cx="66" cy="66" r="56" />
-          {MACROS.map(({ key }) => (
-            <Arc
-              key={key}
-              className={RING[key]!}
-              centre={66}
-              radius={56}
-              start={start[key]}
-              length={split[key] * 100 - GAP}
-            />
-          ))}
-        </svg>
-        <div className={styles.donutMid}>
-          <b>
-            <Count value={shown.kcal} />
-          </b>
-          <small>kcal</small>
-        </div>
-      </div>
-      <div className={styles.nleg}>
-        {MACROS.map(({ key, name }) => (
-          <div
-            key={key}
-            style={
-              {
-                "--c": key === "fat" ? "var(--hero-fat)" : `var(--${key})`,
-              } as CSSProperties
-            }
-          >
-            <i />
-            <span>
-              {name}
-              <em> · {percent(split[key], 1)}</em>
-            </span>
-            <b>{grams(shown[key])} g</b>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const GOALS = [
-  { key: "kcal", name: "Energy", unit: "kcal" },
-  { key: "carbs", name: "Carbs", unit: "g" },
-  { key: "protein", name: "Protein", unit: "g" },
-  { key: "fat", name: "Fat", unit: "g" },
-] as const;
-
-type GoalsProps = { shown: Nutrition; isWhole: boolean; targets: Targets };
-
-function Goals({ shown, isWhole, targets }: GoalsProps) {
-  const number = useNumber();
-  const grams = useGrams();
-  return (
-    <Section
-      title="Of your daily goal"
-      side={
-        <small className={panel.muted}>
-          {isWhole ? "whole batch" : "one serving"}
-        </small>
-      }
-    >
-      <div className={styles.gbars}>
-        {GOALS.map(({ key, name, unit }) => {
-          const goal = targets[key];
-          if (!goal) return null;
-          return (
-            <div
-              key={key}
-              className={`${styles.gbar} ${shown[key] > goal * 1.05 ? styles.isOver : ""}`}
-              style={{ "--c": `var(--${key})` } as CSSProperties}
-            >
-              <div className={styles.gbarTop}>
-                <span>
-                  {name}{" "}
-                  <b>
-                    {grams(shown[key])} {unit}
-                  </b>{" "}
-                  of {number(goal)}
-                </span>
-                <em>{percent(shown[key], goal)}</em>
-              </div>
-              <i>
-                <s
-                  style={{ width: percent(Math.min(shown[key], goal), goal) }}
-                />
-              </i>
-            </div>
-          );
-        })}
-      </div>
-    </Section>
-  );
-}
 
 const FACTS = [
   { key: "kcal", name: "Energy", unit: "kcal" },
@@ -216,9 +119,9 @@ function Facts({ shown, basis }: { shown: Nutrition; basis: string }) {
       title="Nutrition facts"
       side={<small className={panel.muted}>{basis}</small>}
     >
-      <dl className={styles.facts}>
+      <dl className={nutrition.facts}>
         {FACTS.map(({ key, name, unit, ...fact }) => (
-          <div key={key} className={"isPart" in fact ? styles.sub : ""}>
+          <div key={key} className={"isPart" in fact ? nutrition.sub : ""}>
             <dt>{name}</dt>
             <dd>
               <b>

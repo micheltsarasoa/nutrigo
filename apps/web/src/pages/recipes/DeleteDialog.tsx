@@ -7,7 +7,7 @@ import form from "../shared/Dialog.module.css";
 import { DishTile } from "../shared/DishThumb.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
 import { plural } from "../shared/plural.ts";
-import panel from "./RecipePanel.module.css";
+import panel from "../shared/Panel.module.css";
 import styles from "./Dialogs.module.css";
 import { type LibraryRecipe, when } from "./library.ts";
 

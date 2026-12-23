@@ -4,7 +4,7 @@ import { Button } from "../../design-system/atoms/Button/index.ts";
 import { MoneyField } from "../../design-system/atoms/MoneyField/index.ts";
 import { GroceryList } from "../../design-system/organisms/GroceryList/index.ts";
 import { useLocale } from "../../locale.tsx";
-import { categoryInfo } from "./categories.ts";
+import { categoryInfo } from "../shared/categories.ts";
 import { keyOf } from "./list.ts";
 import type { GroceryActions } from "./use-grocery-actions.ts";
 import styles from "./PhoneList.module.css";

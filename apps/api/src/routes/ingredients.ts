@@ -3,6 +3,7 @@ import {
   IngredientImportInput,
   IngredientInput,
   IngredientPatch,
+  type IngredientUsage,
   isoWeekOf,
   toGrams,
   type NutritionSource,
@@ -58,6 +59,7 @@ export function ingredientRoutes(db: Db, now: () => Date = () => new Date()) {
       .select({
         id: recipe.id,
         name: recipe.name,
+        servings: recipe.servings,
         line: recipeIngredient,
       })
       .from(recipeIngredient)
@@ -141,16 +143,19 @@ export function ingredientRoutes(db: Db, now: () => Date = () => new Date()) {
     })
     .get("/:id/usage", (c) => {
       const id = idParam(c);
-      if (
-        !id ||
-        !db
-          .select({ id: ingredient.id })
-          .from(ingredient)
-          .where(eq(ingredient.id, id))
-          .get()
-      )
-        return notFound(c, "Ingredient");
-      return c.json(activeRecipes(id).map(({ id, name }) => ({ id, name })));
+      const food =
+        id && db.select().from(ingredient).where(eq(ingredient.id, id)).get();
+      if (!food) return notFound(c, "Ingredient");
+      return c.json(
+        activeRecipes(food.id).map(
+          ({ id, name, servings, line }): IngredientUsage => ({
+            id,
+            name,
+            grams: toGrams(line.quantity, line.unit, food),
+            servings,
+          }),
+        ),
+      );
     })
     .post("/:id/replace", async (c) => {
       const id = idParam(c);

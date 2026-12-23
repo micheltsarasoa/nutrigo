@@ -22,6 +22,7 @@ import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
 import { addDays, weekNumberOf } from "../shared/dates.ts";
 import type { MenuItem } from "../shared/MenuButton.tsx";
+import tools from "../shared/ListTools.module.css";
 import { plural } from "../shared/plural.ts";
 import { Toasts } from "../shared/Toasts.tsx";
 import bar from "../shared/TopBar.module.css";
@@ -33,6 +34,7 @@ import {
   TopBar,
 } from "../shared/TopBar.tsx";
 import { useApi } from "../shared/use-api.ts";
+import { useStored } from "../shared/use-stored.ts";
 import { AddToPlan } from "./AddToPlan.tsx";
 import type { Advice } from "./advice.ts";
 import { BulkBar } from "./BulkBar.tsx";
@@ -54,9 +56,8 @@ import {
 } from "./library.ts";
 import { RecipeCard } from "./RecipeCard.tsx";
 import { RecipePanel } from "./RecipePanel.tsx";
-import styles from "./RecipesPage.module.css";
+import styles from "../shared/Page.module.css";
 import { useRecipeActions } from "./use-recipe-actions.ts";
-import { useView } from "./use-view.ts";
 
 const Recipes = z.array(RecipeSummary);
 const Ingredients = z.array(Ingredient);
@@ -86,7 +87,8 @@ export function RecipesPage({ id, isEditing = false, targets }: Props) {
   const changeFilters = (change: Partial<Filters>) =>
     setFilters((old) => ({ ...old, ...change }));
   const [sort, setSort] = useState<Sort>("name");
-  const [isList, setList] = useView();
+  const [view, setView] = useStored("nutrigo.recipes.view", "grid");
+  const isList = view === "list";
   /** Null when the cards can't be selected. */
   const [selected, setSelected] = useState<ReadonlySet<number> | null>(null);
   const lastSelected = useRef<number | null>(null);
@@ -315,7 +317,7 @@ export function RecipesPage({ id, isEditing = false, targets }: Props) {
   }
 
   function changeView(list: boolean) {
-    setList(list);
+    setView(list ? "list" : "grid");
     actions.say(
       `${list ? "List" : "Grid"} view, remembered on this device`,
       list ? "list" : "grid",
@@ -392,7 +394,7 @@ export function RecipesPage({ id, isEditing = false, targets }: Props) {
           />
           <div className={`${bar.tbActs} ${styles.tbActs}`}>
             <SearchButton label="Commands" icon="spark" />
-            <div className={styles.vseg} role="group" aria-label="Layout">
+            <div className={tools.vseg} role="group" aria-label="Layout">
               {views.map(({ label, icon, list }) => (
                 <button
                   key={label}

@@ -41,9 +41,11 @@ test("SPEC-002 AC-1: adding Oats through the form shows it in the list", async (
   page,
 }) => {
   await page.goto("/ingredients");
-  await expect(page.getByText("No ingredients yet")).toBeVisible();
+  await expect(
+    page.getByText("No ingredients yet", { exact: true }),
+  ).toBeVisible();
 
-  await page.getByRole("button", { name: "Add ingredient" }).click();
+  await page.getByRole("button", { name: "New ingredient" }).first().click();
   await expect(page).toHaveURL(/\/ingredients\/new$/);
 
   await page.getByRole("textbox", { name: "Name" }).fill("Oats");
@@ -103,7 +105,7 @@ test("SPEC-002 AC-9: an ingredient used by a recipe can't be deleted", async ({
   });
   expect(recipeRes.ok()).toBe(true);
 
-  await page.goto(`/ingredients/${created.id}`);
+  await page.goto(`/ingredients/${created.id}/edit`);
   await page.getByRole("button", { name: "Delete" }).click();
   await page
     .getByRole("dialog")
@@ -127,20 +129,24 @@ test("SPEC-002 AC-10 (ingredient screens): no horizontal scroll, 44 px tap targe
     await request.post("/api/ingredients", { data: oatsBody })
   ).json();
 
-  for (const path of [
-    "/ingredients",
-    "/ingredients/new",
-    `/ingredients/${created.id}`,
-  ]) {
+  for (const path of ["/ingredients/new", `/ingredients/${created.id}/edit`]) {
     await page.goto(path);
     await expectNoHorizontalScroll(page);
-
     const targets = page.locator("main a:visible, main button:visible");
     expect(await targets.count()).toBeGreaterThan(0);
     await expectTapTargets(page, targets);
-
     await expectNoAxeViolations(page);
   }
+
+  // Below 1200 px the table and its panel only have to hold (ADR-0013).
+  await page.goto("/ingredients");
+  await expect(page.getByRole("table")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+  await page.goto(`/ingredients/${created.id}`);
+  await expect(page.getByRole("dialog", { name: "Oats" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
 });
 
 const ingredient = (
@@ -291,9 +297,6 @@ const seedLibrary = async (request: APIRequestContext) => {
 
 const cards = (page: Page) =>
   page.getByRole("list", { name: "Recipes" }).getByRole("listitem");
-// The ingredient tabs hide the native radio under its label: click the label.
-const pick = (page: Page, name: string) =>
-  page.getByRole("radio", { name }).locator("..").click();
 
 test('SPEC-002 AC-4: searching "chick" shows only the names containing it, in any case', async ({
   page,
@@ -664,23 +667,23 @@ test("SPEC-002 AC-11 to AC-14: the ingredient table is by name, and search, a ca
     const res = await request.post("/api/ingredients", { data: body });
     expect(res.ok()).toBe(true);
   }
-  const names = page.getByRole("rowheader");
+  const rows = page.locator("tbody").getByRole("row");
   const search = page.getByRole("searchbox", { name: "Search ingredients" });
 
   await page.goto("/ingredients");
-  await expect(names).toHaveText(["Egg", "Oat milk", "Oats"]);
+  await expect(rows).toHaveText([/^Egg/, /^Oat milk/, /^Oats/]);
 
   await search.fill("OAT");
-  await expect(names).toHaveText(["Oat milk", "Oats"]);
+  await expect(rows).toHaveText([/^Oat milk/, /^Oats/]);
   await search.fill("pizza");
-  await expect(page.getByText("No ingredients match")).toBeVisible();
+  await expect(page.getByText("No ingredients match “pizza”")).toBeVisible();
   await search.fill("");
 
-  await pick(page, "Grains 1");
-  await expect(names).toHaveText(["Oats"]);
-  await pick(page, "All 3");
-  await expect(names).toHaveCount(3);
+  await page.getByRole("button", { name: "Grains 1" }).click();
+  await expect(rows).toHaveText([/^Oats/]);
+  await page.getByRole("button", { name: "All 3" }).click();
+  await expect(rows).toHaveCount(3);
 
-  await page.getByRole("combobox", { name: "Sort by" }).selectOption("kcal");
-  await expect(names).toHaveText(["Oats", "Egg", "Oat milk"]);
+  await page.getByRole("button", { name: /^Energy/ }).click();
+  await expect(rows).toHaveText([/^Oats/, /^Egg/, /^Oat milk/]);
 });

@@ -91,6 +91,14 @@ const EXPECTED: IconName[] = [
   "grip",
   "open",
   "directions",
+  "import",
+  "barcode",
+  "compare",
+  "columns",
+  "rows",
+  "large-rows",
+  "database",
+  "swap",
 ];
 
 describe("Icon", () => {

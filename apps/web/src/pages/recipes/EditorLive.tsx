@@ -13,12 +13,13 @@ import { DishDrawing } from "../shared/DishDrawing.tsx";
 import hero from "../shared/hero.module.css";
 import { plural } from "../shared/plural.ts";
 import { Orbit } from "../shared/Preview.tsx";
-import { HealthRing, MACROS } from "./bits.tsx";
+import { MACROS } from "../shared/SplitBar.tsx";
+import { HealthRing } from "./bits.tsx";
 import { type Draft, numberOf, nutritionOf, servingsOf } from "./draft.ts";
 import styles from "./Editor.module.css";
 import { duration } from "./library.ts";
 import { Rules, verdict } from "./PanelNutrition.tsx";
-import { useGrams } from "./use-grams.ts";
+import { useGrams } from "../shared/use-grams.ts";
 
 type Props = {
   draft: Draft;

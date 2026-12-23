@@ -7,7 +7,7 @@ import {
   type Unit,
 } from "@nutrigo/shared";
 import { fold } from "../../shell/fold.ts";
-import { CATEGORIES, categoryInfo } from "./categories.ts";
+import { CATEGORIES, categoryInfo } from "../shared/categories.ts";
 
 /** Null for the owner's own items: they have no ingredient. */
 function weightOf({ food, quantity, unit }: ShoppingItem) {

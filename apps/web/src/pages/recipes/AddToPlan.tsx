@@ -25,7 +25,7 @@ import { Preview } from "../shared/Preview.tsx";
 import { TARGET_ZONE, weekOf } from "../shared/week.ts";
 import type { Spot } from "./api.ts";
 import styles from "./Dialogs.module.css";
-import { useGrams } from "./use-grams.ts";
+import { useGrams } from "../shared/use-grams.ts";
 
 type Props = {
   recipe: RecipeSummary;

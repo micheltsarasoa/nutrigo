@@ -108,9 +108,20 @@ export const Ingredient = IngredientBase.extend({
   recipeUses: z.number().int().nonnegative().optional(),
   id: z.number().int(),
   source: Source,
+  /** Its code in the source: a CIQUAL code or a barcode. */
+  externalId: z.string().nullish(),
   updatedAt: z.string(),
 });
 export type Ingredient = z.infer<typeof Ingredient>;
+
+/** GET /api/ingredients/:id/usage: a recipe that uses it, and how much of it. */
+export const IngredientUsage = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  grams: z.number(),
+  servings: z.number(),
+});
+export type IngredientUsage = z.infer<typeof IngredientUsage>;
 
 const RecipeIngredientInput = z.object({
   ingredientId: z.number().int().positive(),

@@ -55,7 +55,7 @@ export function MacroMap({
   }
   return (
     <div className={styles.map}>
-      <div className={styles.mapHead}>
+      <div className={hero.mapHead}>
         <p className={hero.eyebrow}>Macro map · kcal vs protein per serving</p>
         <div
           className={styles.mlegend}

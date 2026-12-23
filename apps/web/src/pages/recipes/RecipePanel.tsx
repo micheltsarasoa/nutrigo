@@ -5,8 +5,8 @@ import {
   type Targets,
   toGrams,
 } from "@nutrigo/shared";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
+import { type ReactNode, useState } from "react";
+import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
 import { percent, MEAL_NAMES } from "../shared/day.ts";
@@ -14,6 +14,8 @@ import form from "../shared/Dialog.module.css";
 import { DishDrawing } from "../shared/DishDrawing.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
 import { MenuButton, type MenuItem } from "../shared/MenuButton.tsx";
+import panel from "../shared/Panel.module.css";
+import { BarIcon, Fact, Panel, Section } from "../shared/Panel.tsx";
 import { plural } from "../shared/plural.ts";
 import { MealTags } from "./bits.tsx";
 import bits from "./bits.module.css";
@@ -29,8 +31,7 @@ import {
 } from "./library.ts";
 import { PanelNutrition } from "./PanelNutrition.tsx";
 import styles from "./RecipePanel.module.css";
-import { Section } from "./Section.tsx";
-import { useGrams } from "./use-grams.ts";
+import { useGrams } from "../shared/use-grams.ts";
 
 type Props = {
   /** Null while it loads. */
@@ -63,120 +64,65 @@ type Props = {
   children: ReactNode;
 };
 
-/** `#sheet` of the prototype: a recipe, over the library. Open while it is rendered. */
+/** A recipe, over the library. */
 export function RecipePanel(props: Props) {
-  const { recipe, own, place, onMove, onClose } = props;
-  const dialog = useRef<HTMLDialogElement>(null);
-  // A layout effect: see Dialog.
-  useLayoutEffect(() => {
-    const node = dialog.current!;
-    node.showModal();
-    return () => node.close();
-  }, []);
-  const alone = !place || place.of < 2;
-  const favourite = own?.favourite ?? false;
+  const { recipe, own } = props;
   const canChange = recipe !== null && !recipe.archivedAt;
   return (
-    <dialog
-      ref={dialog}
-      className={`${ui.page} ${styles.sheet}`}
-      aria-label={recipe?.name ?? "Recipe"}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onMouseDown={(event) => event.target === dialog.current && onClose()}
-    >
-      <div className={styles.sh}>
-        <div className={styles.shBar}>
-          <BarIcon
-            label="Previous recipe"
-            icon="prev"
-            aria-keyshortcuts="ArrowLeft"
-            disabled={alone}
-            onClick={() => onMove(-1)}
-          />
-          <BarIcon
-            label="Next recipe"
-            icon="next"
-            aria-keyshortcuts="ArrowRight"
-            disabled={alone}
-            onClick={() => onMove(1)}
-          />
-          {place && (
-            <span className={styles.shPos}>
-              {place.at} / {place.of}
-            </span>
-          )}
-          <span className={styles.shCrumb}>
-            Recipes{props.isFiltered && " · filtered"}
-            {own &&
-              ` › ${own.mealTypes.map((meal) => MEAL_NAMES[meal]).join(", ")}`}
-          </span>
-          {canChange && (
-            <>
-              <BarIcon
-                label="Favourite"
-                icon="heart"
-                aria-pressed={favourite}
-                aria-keyshortcuts="F"
-                onClick={props.onFavourite}
-              />
-              <BarIcon
-                label="Edit recipe"
-                icon="edit"
-                aria-keyshortcuts="E"
-                onClick={props.onEdit}
-              />
-              <MenuButton
-                className={ui.iconBtn}
-                label="More actions"
-                title={recipe.name}
-                items={props.menu}
-              >
-                <Icon name="more" />
-              </MenuButton>
-            </>
-          )}
-          <BarIcon label="Close" icon="close" onClick={onClose} />
-        </div>
-        <div className={styles.shScroll}>
-          {recipe ? (
-            <Body
-              key={`${recipe.id}-${recipe.servings}`}
-              {...props}
-              recipe={recipe}
+    <Panel
+      thing="recipe"
+      name={recipe?.name}
+      place={props.place}
+      crumb={
+        <>
+          Recipes{props.isFiltered && " · filtered"}
+          {own &&
+            ` › ${own.mealTypes.map((meal) => MEAL_NAMES[meal]).join(", ")}`}
+        </>
+      }
+      actions={
+        canChange && (
+          <>
+            <BarIcon
+              label="Favourite"
+              icon="heart"
+              aria-pressed={own?.favourite ?? false}
+              aria-keyshortcuts="F"
+              onClick={props.onFavourite}
             />
-          ) : (
-            <div className={styles.shMessage}>{props.message}</div>
-          )}
-        </div>
-      </div>
-      {props.children}
-    </dialog>
+            <BarIcon
+              label="Edit recipe"
+              icon="edit"
+              aria-keyshortcuts="E"
+              onClick={props.onEdit}
+            />
+            <MenuButton
+              className={ui.iconBtn}
+              label="More actions"
+              title={recipe.name}
+              items={props.menu}
+            >
+              <Icon name="more" />
+            </MenuButton>
+          </>
+        )
+      }
+      toasts={props.children}
+      onMove={props.onMove}
+      onClose={props.onClose}
+    >
+      {recipe ? (
+        <Body
+          key={`${recipe.id}-${recipe.servings}`}
+          {...props}
+          recipe={recipe}
+        />
+      ) : (
+        <div className={panel.shMessage}>{props.message}</div>
+      )}
+    </Panel>
   );
 }
-
-type BarIconProps = {
-  label: string;
-  icon: IconName;
-  disabled?: boolean;
-  "aria-pressed"?: boolean;
-  "aria-keyshortcuts"?: string;
-  onClick: () => void;
-};
-
-const BarIcon = ({ label, icon, ...button }: BarIconProps) => (
-  <button
-    type="button"
-    className={`${ui.iconBtn} ${styles.iconBtn}`}
-    aria-label={label}
-    title={label}
-    {...button}
-  >
-    <Icon name={icon} />
-  </button>
-);
 
 type BodyProps = Props & { recipe: RecipeDetail };
 
@@ -188,8 +134,8 @@ function Body({ recipe, own, today, foods, targets, ...on }: BodyProps) {
       <Head recipe={recipe} own={own} today={today} {...on} />
       <Facts recipe={recipe} />
       {own && own.uses.length > 0 && <ThisWeek own={own} today={today} />}
-      <div className={styles.shGrid}>
-        <div className={styles.shMain}>
+      <div className={panel.shGrid}>
+        <div className={panel.shMain}>
           <Ingredients
             recipe={recipe}
             lines={lines}
@@ -213,14 +159,14 @@ function Body({ recipe, own, today, foods, targets, ...on }: BodyProps) {
                   ))}
                 </div>
               ) : (
-                <p className={styles.muted}>Nothing special.</p>
+                <p className={panel.muted}>Nothing special.</p>
               )}
             </Section>
             <Section title="Notes">
               {recipe.notes ? (
                 <p className={styles.notes}>{recipe.notes}</p>
               ) : (
-                <p className={styles.muted}>No notes yet.</p>
+                <p className={panel.muted}>No notes yet.</p>
               )}
             </Section>
           </div>
@@ -245,7 +191,7 @@ function Head({ recipe, own, today, ...on }: HeadProps) {
   const cookedToday = cooked === today;
   const has = (tag: keyof typeof TAGS) => own !== null && TAGS[tag].has(own);
   return (
-    <section className={`${styles.shHero} ${MEAL_COLOUR[meals[0]!]}`}>
+    <section className={`${panel.shHero} ${MEAL_COLOUR[meals[0]!]}`}>
       <div className={styles.shArtwrap}>
         <span className={styles.shRing} aria-hidden="true" />
         <span className={styles.shArt}>
@@ -256,8 +202,8 @@ function Head({ recipe, own, today, ...on }: HeadProps) {
           )}
         </span>
       </div>
-      <div className={styles.shHead}>
-        <div className={styles.shPills}>
+      <div className={panel.shHead}>
+        <div className={panel.shPills}>
           <MealTags meals={meals} />
           {has("protein") && <Pill colour="mDinner">High protein</Pill>}
           {has("veggie") && <Pill colour="mBreakfast">Veggie</Pill>}
@@ -268,9 +214,9 @@ function Head({ recipe, own, today, ...on }: HeadProps) {
             </span>
           )}
         </div>
-        <h2 className={styles.shTitle}>{recipe.name}</h2>
+        <h2 className={panel.shTitle}>{recipe.name}</h2>
         {recipe.description && (
-          <p className={styles.shDesc}>{recipe.description}</p>
+          <p className={panel.shDesc}>{recipe.description}</p>
         )}
         {recipe.archivedAt ? (
           <p>This recipe is archived and remains in your diary.</p>
@@ -285,7 +231,7 @@ function Head({ recipe, own, today, ...on }: HeadProps) {
                 · {cooked ? `Cooked ${ago(cooked, today)}` : "Not cooked yet"}
               </small>
             </div>
-            <div className={styles.shActs}>
+            <div className={panel.shActs}>
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnPrimary}`}
@@ -382,7 +328,7 @@ function Facts({ recipe }: { recipe: RecipeDetail }) {
       duration(minutes)
     );
   return (
-    <dl className={styles.metas}>
+    <dl className={panel.metas}>
       <Fact icon="clock" name="Prep">
         {time(prepMin)}
       </Fact>
@@ -405,17 +351,6 @@ function Facts({ recipe }: { recipe: RecipeDetail }) {
     </dl>
   );
 }
-
-type FactProps = { icon: IconName; name: string; children: ReactNode };
-const Fact = ({ icon, name, children }: FactProps) => (
-  <div className={styles.meta}>
-    <dt>
-      <Icon name={icon} />
-      {name}
-    </dt>
-    <dd>{children}</dd>
-  </div>
-);
 
 const times = (n: number) => (n === 1 ? "once" : `${n} times`);
 
@@ -641,7 +576,7 @@ function Directions({ steps, done, onDone }: DirectionsProps) {
           </ol>
         </>
       ) : (
-        <p className={styles.muted}>
+        <p className={panel.muted}>
           No steps yet. Edit the recipe to add them.
         </p>
       )}

@@ -3,23 +3,11 @@ div.ltools {
   position: sticky;
   top: 76px;
 }
-.fchips {
-  display: flex;
-  flex-wrap: wrap;
-  overflow: visible;
-  min-width: 0;
-  gap: 4px;
-}
 .fchipFav[aria-pressed="false"] svg {
   color: var(--heart);
 }
 .fchipFav[aria-pressed="true"] svg {
   fill: currentColor;
-}
-.ltoolsEnd {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 .lib {
   display: grid;
@@ -38,7 +26,6 @@ div.ltools {
     top: 0;
   }
 }
-
 .lempty {
   border-radius: var(--r-2xl);
   background: var(--surface);

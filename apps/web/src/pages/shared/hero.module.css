@@ -153,3 +153,100 @@
     transform: rotate(360deg);
   }
 }
+/* The large card of Recipes and Ingredients: a drawing, then the figures. */
+/* Copied from design/proposals/recipes.html. */
+.rhero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(330px, 1fr);
+  gap: var(--space-4) var(--space-8);
+  align-items: stretch;
+  padding: 20px 24px 20px 22px;
+  border-radius: var(--r-3xl);
+  color: var(--hero-ink);
+  background: radial-gradient(
+    120% 140% at 12% 8%,
+    var(--hero-bg-1) 0%,
+    var(--hero-bg-2) 68%
+  );
+  box-shadow: var(--elev-hero);
+  --focus: var(--hero-kcal);
+}
+.rhero .heroAura {
+  left: auto;
+  right: -140px;
+  top: -30%;
+  margin-top: 0;
+  opacity: 0.42;
+}
+.rheroBody {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+.rhero .kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rhero .kpi {
+  padding: 2px 12px;
+}
+.rhero .kpi:first-child {
+  padding-left: 0;
+}
+.rhero .kpi dd b {
+  font-size: var(--text-xl);
+}
+.rhero .kpi dd small {
+  display: block;
+  font-size: var(--text-2xs);
+  color: var(--hero-ink-2);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rhero .insight {
+  margin-top: auto;
+}
+@media (width <= 1340px) {
+  .rhero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr);
+    gap: var(--space-4) var(--space-6);
+  }
+}
+@media (width <= 1180px) {
+  .rhero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width <= 640px) {
+  .rhero {
+    padding: 18px 16px;
+    border-radius: var(--r-2xl);
+  }
+  .rhero .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+  .rhero .kpi:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+.sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--protein);
+  flex: none;
+}
+.mapHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}

@@ -87,7 +87,7 @@ export function Library({
             </button>
           ))}
         </div>
-        <div className={styles.fchips} role="group" aria-label="Filters">
+        <div className={tools.fchips} role="group" aria-label="Filters">
           {(Object.keys(TAGS) as TagKey[]).map((tag) => (
             <button
               key={tag}
@@ -117,7 +117,7 @@ export function Library({
             </button>
           )}
         </p>
-        <div className={styles.ltoolsEnd}>
+        <div className={tools.ltoolsEnd}>
           <MenuButton
             className={tools.sortbtn}
             label={`Sort: ${SORTS[sort].short}`}

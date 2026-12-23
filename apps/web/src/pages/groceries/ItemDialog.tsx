@@ -11,7 +11,7 @@ import { fold } from "../../shell/fold.ts";
 import ui from "../../shell/ui.module.css";
 import dialog from "../shared/Dialog.module.css";
 import { Dialog } from "../shared/Dialog.tsx";
-import { CATEGORIES, categoryInfo } from "./categories.ts";
+import { CATEGORIES, categoryInfo } from "../shared/categories.ts";
 import styles from "./Dialogs.module.css";
 import { parseNumber, TextField } from "./Fields.tsx";
 import { guessCategory, startsLike } from "./match.ts";

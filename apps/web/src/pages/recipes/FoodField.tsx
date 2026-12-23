@@ -8,7 +8,7 @@ import form from "../shared/Dialog.module.css";
 import { Marked } from "../shared/Marked.tsx";
 import { plural } from "../shared/plural.ts";
 import styles from "./Editor.module.css";
-import { useGrams } from "./use-grams.ts";
+import { useGrams } from "../shared/use-grams.ts";
 
 type Props = {
   id: string;

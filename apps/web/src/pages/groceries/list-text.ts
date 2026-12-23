@@ -1,6 +1,6 @@
 import type { ShoppingItem } from "@nutrigo/shared";
 import { plural } from "../shared/plural.ts";
-import { CATEGORIES } from "./categories.ts";
+import { CATEGORIES } from "../shared/categories.ts";
 import { packsOf, sortItems, totalsOf } from "./list.ts";
 import type { Amounts } from "./use-amounts.ts";
 

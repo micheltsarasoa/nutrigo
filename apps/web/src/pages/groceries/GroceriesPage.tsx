@@ -58,10 +58,10 @@ import { PhoneList } from "./PhoneList.tsx";
 import { PriceDialog } from "./PriceDialog.tsx";
 import { RegenerateDialog } from "./RegenerateDialog.tsx";
 import { StoreMode } from "./StoreMode.tsx";
+import { useStored } from "../shared/use-stored.ts";
 import { useAmounts } from "./use-amounts.ts";
 import { useGroceries } from "./use-groceries.ts";
 import { useGroceryActions } from "./use-grocery-actions.ts";
-import { useHideDone } from "./use-hide-done.ts";
 
 const SpendWeeks = z.array(SpendWeek);
 const AllProgress = z.array(ListProgress);
@@ -117,12 +117,13 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | null>(null);
-  const [hideDone, setHideDone] = useHideDone();
+  const [hides, setHides] = useStored("nutrigo-groceries-hide", "false");
+  const hideDone = hides === "true";
   const filters = { query, category, hideDone };
   function changeFilters(change: Partial<Filters>) {
     if (change.query !== undefined) setQuery(change.query);
     if (change.category !== undefined) setCategory(change.category);
-    if (change.hideDone !== undefined) setHideDone(change.hideDone);
+    if (change.hideDone !== undefined) setHides(String(change.hideDone));
   }
   const [sort, setSort] = useState<Sort>("aisle");
   const [selected, setSelected] = useState<ReadonlySet<string> | null>(null);
@@ -303,7 +304,7 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
           detail: "In the list",
           icon: "check",
           shortcut: "H",
-          run: () => setHideDone(!hideDone),
+          run: () => setHides(String(!hideDone)),
         },
         {
           label: selected ? "Stop selecting" : "Select items",

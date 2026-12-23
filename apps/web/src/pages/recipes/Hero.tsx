@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { navigate } from "../../router.ts";
@@ -7,6 +7,7 @@ import { Count } from "../shared/Count.tsx";
 import { percent } from "../shared/day.ts";
 import { DishDrawing } from "../shared/DishDrawing.tsx";
 import hero from "../shared/hero.module.css";
+import { Kpi } from "../shared/Kpi.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
 import { plural } from "../shared/plural.ts";
 import { Rich } from "../shared/Rich.tsx";
@@ -38,16 +39,13 @@ export function Hero({
   const advice = libraryAdvice(recipes);
   return (
     <section
-      className={styles.rhero}
+      className={hero.rhero}
       data-surface="hero"
       aria-labelledby="hero-title"
     >
-      <div
-        className={`${hero.heroAura} ${styles.heroAura}`}
-        aria-hidden="true"
-      />
+      <div className={hero.heroAura} aria-hidden="true" />
       <MacroMap recipes={recipes} targets={targets} {...map} />
-      <div className={styles.rheroBody}>
+      <div className={hero.rheroBody}>
         <div>
           <p className={hero.eyebrow}>Your library · Week {weekNumber}</p>
           <h2 className={hero.heroTitle} id="hero-title">
@@ -56,7 +54,7 @@ export function Hero({
               : "An empty shelf, for now"}
           </h2>
         </div>
-        <dl className={`${hero.kpis} ${styles.kpis}`}>
+        <dl className={hero.kpis}>
           <Kpi
             label="Recipes"
             note={plural(
@@ -82,7 +80,7 @@ export function Hero({
           <Kpi
             label={
               <>
-                <i className={styles.sw} />
+                <i className={hero.sw} />
                 High protein
               </>
             }
@@ -134,7 +132,7 @@ export function Hero({
             )}
           </div>
         </div>
-        <div className={`${hero.insight} ${styles.insight}`}>
+        <div className={hero.insight}>
           <span className={hero.insightIc} aria-hidden="true">
             <Icon name="spark" />
           </span>
@@ -153,21 +151,3 @@ export function Hero({
     </section>
   );
 }
-
-type KpiProps = {
-  label: ReactNode;
-  unit?: string;
-  note: string;
-  children: ReactNode;
-};
-
-const Kpi = ({ label, unit, note, children }: KpiProps) => (
-  <div className={`${hero.kpi} ${styles.kpi}`}>
-    <dt>{label}</dt>
-    <dd>
-      <b>{children}</b>
-      {unit && <span>{unit}</span>}
-      <small>{note}</small>
-    </dd>
-  </div>
-);

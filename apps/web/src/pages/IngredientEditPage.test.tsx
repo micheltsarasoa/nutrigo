@@ -20,7 +20,7 @@ import {
   vi,
 } from "vitest";
 import { axeViolations } from "../axe.ts";
-import { IngredientsPage } from "./IngredientsPage.tsx";
+import { IngredientEditPage } from "./IngredientEditPage.tsx";
 
 // jsdom has no modal dialogs: open/close by the attribute and fire the native
 // "close" event on close(), the way app.test.tsx stubs it.
@@ -72,48 +72,6 @@ const oatsIngredient: Ingredient = {
   source: "manual",
   updatedAt: "2026-01-01T00:00:00.000Z",
 };
-const eggIngredient: Ingredient = {
-  name: "Egg",
-  category: "protein",
-  kcal100g: 143.4,
-  carbs100g: 0.7,
-  protein100g: 12.6,
-  fat100g: 9.5,
-  fibre100g: null,
-  sugars100g: null,
-  sodiumMg100g: null,
-  defaultUnit: "piece",
-  gramsPerUnit: 60,
-  id: 7,
-  source: "off",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-};
-
-const branIngredient: Ingredient = {
-  ...oatsIngredient,
-  id: 43,
-  name: "Oat bran",
-  kcal100g: 246,
-  protein100g: 17.3,
-};
-
-// The names in the table, in row order, and the cells of one ingredient's row.
-const rowNames = () =>
-  within(screen.getByRole("table"))
-    .getAllByRole("link")
-    .map((a) => a.textContent);
-const findIngredient = async (name: string) =>
-  within(
-    await screen.findByRole("table", {
-      name: "Ingredients, nutrition per 100 g",
-    }),
-  ).findByRole("link", { name });
-
-const cells = (link: HTMLElement) =>
-  within(link.closest("tr")!)
-    .getAllByRole("cell")
-    .map((td) => td.textContent);
-
 const heading = () =>
   within(screen.getByRole("main")).getByRole("heading", { level: 1 });
 const box = (name: string) => screen.getByRole("textbox", { name });
@@ -140,204 +98,10 @@ const fillOats = () => {
   type(number("Fat"), "7");
 };
 
-describe("IngredientsPage /ingredients (list)", () => {
-  it("shows the heading and Add ingredient button while the ingredients load", () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => new Promise(() => {})),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    expect(heading().textContent).toBe("Ingredients");
-    expect(screen.getByRole("button", { name: "Add ingredient" })).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toBe("Loading ingredients…");
-  });
-
-  it("shows a load error with Retry, which reloads", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockImplementationOnce(() => Promise.reject(new Error("offline")))
-      .mockImplementationOnce(() => Promise.resolve(jsonResponse([])));
-    vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients" />);
-
-    const alert = await screen.findByRole("alert");
-    expect(
-      within(alert).getByText(
-        "Couldn't load your ingredients. Check the connection and try again.",
-      ),
-    ).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    await screen.findByText("No ingredients yet");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("shows an empty state with nothing to load", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.resolve(jsonResponse([]))),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    expect(await screen.findByText("No ingredients yet")).toBeTruthy();
-  });
-
-  it("AC-11: lists every ingredient by name as a linked row of category and nutrition per 100 g", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve(jsonResponse([oatsIngredient, eggIngredient])),
-      ),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-
-    const eggLink = await findIngredient("Egg");
-    expect(eggLink.getAttribute("href")).toBe("/ingredients/7");
-    // Oats came first from the API, but the list is by name.
-    expect(rowNames()).toEqual(["Egg", "Oats"]);
-    // 143.4 kcal rounds to 143; macros keep one decimal.
-    expect(cells(eggLink)).toEqual(["Protein", "143", "0.7", "12.6", "9.5"]);
-    const oatsLink = await findIngredient("Oats");
-    expect(oatsLink.getAttribute("href")).toBe("/ingredients/42");
-    expect(cells(oatsLink)).toEqual(["Grains", "389", "66.0", "17.0", "7.0"]);
-    expect(screen.getByText("2 ingredients · values per 100 g")).toBeTruthy();
-  });
-
-  it("AC-15: shows the source chip of an imported ingredient, not of a manual one", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve(jsonResponse([eggIngredient, oatsIngredient])),
-      ),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    await findIngredient("Oats");
-    expect(screen.getByText("Open Food Facts")).toBeTruthy();
-    expect(screen.queryByText("Manual")).toBeNull();
-  });
-
-  it("AC-12: search narrows the rows by name, ignoring case, and says when nothing matches", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          jsonResponse([eggIngredient, oatsIngredient, branIngredient]),
-        ),
-      ),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    await findIngredient("Oats");
-
-    type(screen.getByRole("searchbox", { name: "Search ingredients" }), "OAT");
-    expect(rowNames()).toEqual(["Oat bran", "Oats"]);
-
-    type(
-      screen.getByRole("searchbox", { name: "Search ingredients" }),
-      "pizza",
-    );
-    expect(screen.getByText("No ingredients match")).toBeTruthy();
-    expect(screen.queryByRole("table")).toBeNull();
-  });
-
-  it("AC-13: a category tab shows only that category, every tab counts its ingredients, All restores", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          jsonResponse([eggIngredient, oatsIngredient, branIngredient]),
-        ),
-      ),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    await findIngredient("Oats");
-    expect(screen.getByRole("radio", { name: "All 3" })).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "Dairy 0" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("radio", { name: "Grains 2" }));
-    expect(rowNames()).toEqual(["Oat bran", "Oats"]);
-    // The counts don't follow the filter.
-    expect(screen.getByRole("radio", { name: "Protein 1" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("radio", { name: "Dairy 0" }));
-    expect(screen.getByText("No ingredients match")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("radio", { name: "All 3" }));
-    expect(rowNames()).toEqual(["Egg", "Oat bran", "Oats"]);
-  });
-
-  it("AC-14: sorts by name A to Z, or by calories or protein, highest first", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          jsonResponse([eggIngredient, oatsIngredient, branIngredient]),
-        ),
-      ),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    await findIngredient("Oats");
-    expect(rowNames()).toEqual(["Egg", "Oat bran", "Oats"]);
-
-    type(select("Sort by"), "kcal");
-    expect(rowNames()).toEqual(["Oats", "Oat bran", "Egg"]);
-
-    type(select("Sort by"), "protein");
-    expect(rowNames()).toEqual(["Oat bran", "Oats", "Egg"]);
-
-    type(select("Sort by"), "name");
-    expect(rowNames()).toEqual(["Egg", "Oat bran", "Oats"]);
-  });
-
-  it("names the other three sources", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          jsonResponse([
-            { ...oatsIngredient, id: 1, source: "ciqual" },
-            {
-              ...oatsIngredient,
-              id: 2,
-              name: "Oat bran",
-              source: "ai_estimate",
-            },
-          ]),
-        ),
-      ),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    await findIngredient("Oats");
-    expect(screen.getByText("Ciqual")).toBeTruthy();
-    expect(screen.getByText("AI estimate")).toBeTruthy();
-  });
-
-  it("Add ingredient navigates to /ingredients/new", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.resolve(jsonResponse([]))),
-    );
-    render(<IngredientsPage path="/ingredients" />);
-    await screen.findByText("No ingredients yet");
-    fireEvent.click(screen.getByRole("button", { name: "Add ingredient" }));
-    expect(location.pathname).toBe("/ingredients/new");
-  });
-
-  it("has no axe violations, populated", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve(jsonResponse([eggIngredient, oatsIngredient])),
-      ),
-    );
-    const { container } = render(<IngredientsPage path="/ingredients" />);
-    await findIngredient("Oats");
-    expect(await axeViolations(container)).toEqual([]);
-  });
-});
-
-describe("IngredientsPage /ingredients/new", () => {
+describe("IngredientEditPage /ingredients/new", () => {
   it("wraps a fresh IngredientEditor in a main landmark", () => {
     vi.stubGlobal("fetch", vi.fn());
-    render(<IngredientsPage path="/ingredients/new" />);
+    render(<IngredientEditPage id={null} />);
     expect(heading().textContent).toBe("New ingredient");
   });
 
@@ -346,7 +110,7 @@ describe("IngredientsPage /ingredients/new", () => {
       Promise.resolve(jsonResponse(oatsIngredient, 201)),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/new" />);
+    render(<IngredientEditPage id={null} />);
 
     fillOats();
     clickSave();
@@ -371,7 +135,7 @@ describe("IngredientsPage /ingredients/new", () => {
     });
     const fetchMock = vi.fn(() => pending);
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/new" />);
+    render(<IngredientEditPage id={null} />);
 
     fillOats();
     const save = screen.getByRole("button", { name: "Save" });
@@ -398,7 +162,7 @@ describe("IngredientsPage /ingredients/new", () => {
       ),
     );
     history.replaceState(null, "", "/ingredients/new");
-    render(<IngredientsPage path="/ingredients/new" />);
+    render(<IngredientEditPage id={null} />);
 
     fillOats();
     clickSave();
@@ -416,7 +180,7 @@ describe("IngredientsPage /ingredients/new", () => {
       "fetch",
       vi.fn(() => Promise.resolve(jsonResponse(null, 500))),
     );
-    render(<IngredientsPage path="/ingredients/new" />);
+    render(<IngredientEditPage id={null} />);
 
     fillOats();
     clickSave();
@@ -431,7 +195,7 @@ describe("IngredientsPage /ingredients/new", () => {
       "fetch",
       vi.fn(() => Promise.reject(new Error("offline"))),
     );
-    render(<IngredientsPage path="/ingredients/new" />);
+    render(<IngredientEditPage id={null} />);
 
     fillOats();
     clickSave();
@@ -443,25 +207,25 @@ describe("IngredientsPage /ingredients/new", () => {
 
   it("Cancel goes back to the list", () => {
     vi.stubGlobal("fetch", vi.fn());
-    render(<IngredientsPage path="/ingredients/new" />);
+    render(<IngredientEditPage id={null} />);
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(location.pathname).toBe("/ingredients");
   });
 
   it("has no axe violations", async () => {
     vi.stubGlobal("fetch", vi.fn());
-    const { container } = render(<IngredientsPage path="/ingredients/new" />);
+    const { container } = render(<IngredientEditPage id={null} />);
     expect(await axeViolations(container)).toEqual([]);
   });
 });
 
-describe("IngredientsPage /ingredients/:id (edit)", () => {
+describe("IngredientEditPage /ingredients/:id (edit)", () => {
   it("shows a loading state while the ingredient loads", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => new Promise(() => {})),
     );
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     expect(screen.getByRole("status").textContent).toBe(
       "Loading the ingredient…",
     );
@@ -476,7 +240,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       ),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
 
     expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
     expect(heading().textContent).toBe("Edit ingredient");
@@ -502,7 +266,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
         ),
       ),
     );
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
 
     expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
     expect(heading().textContent).toBe("Ingredient not found");
@@ -518,7 +282,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
         Promise.resolve(jsonResponse(oatsIngredient)),
       );
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
 
     const alert = await screen.findByRole("alert");
     expect(
@@ -539,7 +303,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       ),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
 
     type(box("Name"), "Rolled oats");
@@ -563,7 +327,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       ),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
 
     clickSave();
@@ -582,7 +346,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       ),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
 
     confirmDelete();
@@ -609,7 +373,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     history.replaceState(null, "", "/ingredients/42");
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
 
     confirmDelete();
@@ -635,7 +399,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       ),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
 
     confirmDelete();
@@ -665,7 +429,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       });
     });
     vi.stubGlobal("fetch", fetchMock);
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
 
     confirmDelete();
@@ -683,7 +447,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       "fetch",
       vi.fn(() => Promise.resolve(jsonResponse(oatsIngredient))),
     );
-    render(<IngredientsPage path="/ingredients/42" />);
+    render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(location.pathname).toBe("/ingredients");
@@ -694,7 +458,7 @@ describe("IngredientsPage /ingredients/:id (edit)", () => {
       "fetch",
       vi.fn(() => Promise.resolve(jsonResponse(oatsIngredient))),
     );
-    const { container } = render(<IngredientsPage path="/ingredients/42" />);
+    const { container } = render(<IngredientEditPage id={42} />);
     await screen.findByRole("heading", { level: 1 });
     expect(await axeViolations(container)).toEqual([]);
   });

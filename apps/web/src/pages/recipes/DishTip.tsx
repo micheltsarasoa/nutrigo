@@ -11,7 +11,7 @@ import { percent } from "../shared/day.ts";
 import tip from "../shared/Tip.module.css";
 import { TipMacros } from "../shared/Tip.tsx";
 import { proteinShare } from "./library.ts";
-import { useGrams } from "./use-grams.ts";
+import { useGrams } from "../shared/use-grams.ts";
 
 type Props = {
   recipe: RecipeSummary;

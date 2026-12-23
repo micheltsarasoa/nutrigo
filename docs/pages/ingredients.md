@@ -1,11 +1,11 @@
 # Ingredients
 
-Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code today: `apps/web/src/pages/IngredientsPage.tsx`. Method: [how-we-work.md](../how-we-work.md).
+Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code: `apps/web/src/pages/ingredients/`. Method: [how-we-work.md](../how-we-work.md).
 
 | Step | Status |
 |---|---|
-| 1 Scope | Waiting for the owner |
-| 2 Look | To do |
+| 1 Scope | Approved on 23 Dec 2026, as advised below |
+| 2 Look | Waiting for the owner |
 | 3 Data | To do |
 | 4 Interactions | To do |
 | 5 Lock | To do |
@@ -13,6 +13,8 @@ Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code t
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
 ## Decisions
+
+The owner took the five advices on 23 Dec 2026.
 
 | # | Question | Advice |
 |---|---|---|
@@ -103,3 +105,13 @@ Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code t
 | A | Loading and error messages, with "Try again" | Keep |
 | B | A source can be turned off in the settings; a message when Open Food Facts doesn't answer | Keep, in the import dialog |
 | C | "Delete refused 409" in the prototype's text | Drop the code: say it in plain words |
+
+## Differences with the prototype
+
+- The triangle names the ingredients used in the most recipes, when two names don't touch. The prototype picks seven by hand.
+- "Selected", not "ticked", as on the other pages.
+- Below 1200 px the page holds, without a layout of its own (ADR-0013).
+
+## Until step 4
+
+The dialogs of blocks 35 to 45 are not built. "Edit", "New ingredient" and "Import" open the old editor. "Compare" shows the old comparison under the table. The other actions say "Not ready yet".

@@ -164,6 +164,8 @@ test("SPEC-005 AC-1, AC-3, AC-4: merged quantity, priced estimate, excluded item
   page,
   request,
 }) => {
+  // Another test may have saved targets: the sidebar shows them.
+  await page.route("**/api/targets", (route) => route.fulfill({ json: null }));
   const { oats } = await seed(request);
   await seedPreviousList(request, oats.id);
   await page.clock.setFixedTime(new Date("2026-10-07T12:00:00Z"));

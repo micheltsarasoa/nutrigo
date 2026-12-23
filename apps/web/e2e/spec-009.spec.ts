@@ -60,7 +60,7 @@ test("SPEC-009 AC-2 and AC-4: review a CIQUAL food before saving and log its qua
   const unique = `Ciqual test courgette ${Date.now()}`;
   try {
     await page.goto("/ingredients");
-    await page.getByRole("button", { name: "Import ingredient" }).click();
+    await page.getByRole("button", { name: "Import" }).first().click();
     const dialog = page.getByRole("dialog", { name: "Import an ingredient" });
     await dialog
       .getByRole("textbox", { name: "Food name or barcode" })
@@ -142,22 +142,18 @@ test("SPEC-009 AC-3: edit a nutrient and compare ingredients from the desktop ta
     }
 
     await page.goto("/ingredients");
+    const oats = page.getByRole("row", { name: /Comparison oats/ });
+    await oats.getByText("389", { exact: true }).dblclick();
     await page
-      .getByRole("button", { name: /Edit kcal for Comparison oats/ })
-      .click();
-    await page
-      .getByRole("textbox", { name: "kcal for Comparison oats" })
+      .getByRole("textbox", { name: "Energy of Comparison oats" })
       .fill("380");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: /Edit kcal for Comparison oats · 380/ }),
-    ).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(oats.getByText("380", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Select to compare" }).click();
     for (const name of names) {
-      await page.getByRole("checkbox", { name: `Compare ${name}` }).check();
+      await page.getByRole("checkbox", { name: `Select ${name}` }).check();
     }
-    await page.getByRole("button", { name: "Compare selected" }).click();
+    await page.getByRole("button", { name: "Compare 2" }).click();
     const table = page.getByRole("table", {
       name: "Ingredient comparison per 100 g",
     });

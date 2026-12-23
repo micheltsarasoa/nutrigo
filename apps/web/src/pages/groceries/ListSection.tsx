@@ -7,7 +7,7 @@ import tools from "../shared/ListTools.module.css";
 import { MenuButton } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
 import { builtAt } from "./built-at.ts";
-import { CATEGORIES } from "./categories.ts";
+import { CATEGORIES } from "../shared/categories.ts";
 import { BulkBar } from "./BulkBar.tsx";
 import { GroceryTable } from "./GroceryTable.tsx";
 import styles from "./List.module.css";

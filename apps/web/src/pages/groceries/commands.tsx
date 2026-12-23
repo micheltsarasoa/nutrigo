@@ -6,7 +6,7 @@ import { PaletteIcon } from "../../shell/PaletteIcon.tsx";
 import ui from "../../shell/ui.module.css";
 import { type Action, actionCommands } from "../shared/food-commands.tsx";
 import { Marked } from "../shared/Marked.tsx";
-import { categoryInfo } from "./categories.ts";
+import { categoryInfo } from "../shared/categories.ts";
 import { filterItems, keyOf, statusOf } from "./list.ts";
 import { guessCategory } from "./match.ts";
 import { STATUS } from "./status.ts";

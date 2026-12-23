@@ -223,7 +223,7 @@ it("previews and merges a replacement with an existing recipe line", async () =>
   );
   const group = `/api/ingredients/${from.id}`;
   expect(await (await send("GET", `${group}/usage`)).json()).toEqual([
-    { id: dish.id, name: "Porridge" },
+    { id: dish.id, name: "Porridge", grams: 50, servings: 1 },
   ]);
   expect(
     (await send("POST", `${group}/replace`, { ingredientId: from.id })).status,

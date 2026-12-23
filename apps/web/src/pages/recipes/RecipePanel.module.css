@@ -1,107 +1,3 @@
-/* Copied from design/proposals/recipes.html. */
-.sheet {
-  box-sizing: border-box;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 16px max(16px) 16px max(16px);
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  overflow: hidden;
-}
-.sheet[open] {
-  display: flex;
-  justify-content: flex-end;
-}
-.sheet::backdrop {
-  background: var(--scrim);
-  backdrop-filter: blur(3px);
-}
-.sheet[open]::backdrop {
-  animation: fadeIn var(--dur-3) var(--ease-out);
-}
-.sh {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: min(var(--sheet-w), 100%);
-  height: 100%;
-  min-height: 0;
-  border-radius: var(--r-3xl);
-  background: var(--surface);
-  box-shadow: var(--elev-4);
-  overflow: hidden;
-}
-.shBar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-.shPos {
-  padding: 0 6px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.shCrumb {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--text-xs);
-  color: var(--ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.shBar .iconBtn[aria-pressed="true"] {
-  color: var(--heart);
-}
-.shBar .iconBtn[aria-pressed="true"] svg {
-  fill: currentColor;
-}
-.shScroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-}
-.shHero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: 212px minmax(0, 1fr);
-  gap: 28px;
-  align-items: center;
-  padding: 26px 30px 22px;
-  overflow: hidden;
-  background:
-    radial-gradient(90% 120% at 0% 0%, var(--m-soft), transparent 70%),
-    var(--surface);
-}
-.shHero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.55;
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent 0 11px,
-    var(--glass-line) 11px 12px
-  );
-  mask-image: linear-gradient(90deg, var(--ink), transparent 60%);
-}
 .shArtwrap {
   position: relative;
   width: 212px;
@@ -133,34 +29,6 @@
   z-index: 5;
   pointer-events: none;
   transform-origin: 0 0;
-}
-.shHead {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-}
-.shPills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.shTitle {
-  font: 700 var(--text-3xl)/1.08 var(--font-display);
-  letter-spacing: var(--tracking-display);
-  text-wrap: balance;
-  outline: none;
-  overflow-wrap: anywhere;
-}
-.shDesc {
-  font-size: var(--text-md);
-  color: var(--ink-2);
-  max-width: 56ch;
-}
-.shActs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
 }
 .stars {
   display: inline-flex;
@@ -222,53 +90,6 @@
   flex-wrap: wrap;
   gap: 4px 10px;
 }
-.metas {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 0 30px;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.meta {
-  display: grid;
-  gap: 2px;
-  padding: 0 14px;
-  min-width: 0;
-}
-.meta + .meta {
-  border-left: 1px solid var(--line);
-}
-.meta:first-child {
-  padding-left: 0;
-}
-.meta dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.meta dt svg {
-  width: 14px;
-  height: 14px;
-}
-.meta dd {
-  font: 600 var(--text-lg)/1.25 var(--font-display);
-  letter-spacing: var(--tracking-tight);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.meta dd small {
-  font: 500 var(--text-xs) var(--font-ui);
-  color: var(--ink-2);
-  letter-spacing: 0;
-}
 .shPlan {
   display: flex;
   align-items: center;
@@ -318,50 +139,6 @@
 .uchip.isEaten {
   opacity: 0.6;
   box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-.shGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 316px;
-  gap: 22px;
-  padding: 20px 30px 36px;
-  align-items: start;
-}
-.shMain {
-  display: grid;
-  gap: 18px;
-  min-width: 0;
-}
-.shSide {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-.cardSec {
-  padding: 16px 18px;
-  border-radius: var(--r-xl);
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--line);
-  min-width: 0;
-}
-.secH {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-.secH h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font: 700 var(--text-lg)/1.2 var(--font-display);
-  letter-spacing: var(--tracking-tight);
-}
-.secH h3 small {
-  font: 600 var(--text-xs) var(--font-ui);
-  color: var(--ink-3);
-  letter-spacing: 0;
 }
 .servbox {
   display: flex;
@@ -610,10 +387,6 @@
   color: var(--ink-2);
   white-space: pre-line;
 }
-.muted {
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-}
 .shSwap {
   animation: swapIn var(--dur-4) var(--ease-out);
 }
@@ -640,17 +413,7 @@
     transform: none;
   }
 }
-
-@media (width <= 1180px) {
-  .shGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (width <= 900px) {
-  .shHero {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-  }
   .shArtwrap {
     width: 160px;
     height: 160px;
@@ -659,41 +422,13 @@
     width: 148px;
     height: 148px;
   }
-  .metas {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 12px;
-  }
-  .meta:nth-child(4) {
-    border-left: 0;
-    padding-left: 0;
-  }
 }
 @media (width <= 640px) {
-  .sheet {
-    padding: 8px;
-  }
-  .shHero {
-    padding: 18px 16px;
-  }
-  .metas {
-    margin: 0 16px;
-  }
   .shPlan {
     margin: 12px 16px 0;
   }
-  .shGrid {
-    padding: 16px 16px 28px;
-  }
   .shTwo {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .shTitle {
-    font-size: var(--text-2xl);
-  }
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
   }
 }
 @keyframes spin {
@@ -706,9 +441,6 @@
   height: 196px;
   border-radius: 50%;
   object-fit: cover;
-}
-.shMessage {
-  padding: 48px 30px;
 }
 .isFavourite {
   background: var(--heart-soft);
