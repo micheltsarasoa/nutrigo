@@ -1241,6 +1241,7 @@ textarea.inp{height:auto;min-height:64px;padding:10px 12px;resize:vertical;line-
   --elev-hero:0 0 0 1px rgb(22 25 18 / .06), 0 1px 2px rgb(22 25 18 / .05), 0 8px 24px -8px rgb(22 25 18 / .14);
 }
 }
+@media(max-width:430px){.sidebar{gap:4px}.nav__link{width:40px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1249,6 +1250,7 @@ textarea.inp{height:auto;min-height:64px;padding:10px 12px;resize:vertical;line-
     <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></symbol>
     <symbol id="i-recipes" viewBox="0 0 24 24"><path d="M5 5.5A2 2 0 0 1 7 3.5h11.5v14H7a2 2 0 0 0-2 2z"/><path d="M5 19.5a2 2 0 0 0 2 2h11.5v-4"/><path d="M9 8h6M9 11h4"/></symbol>
     <symbol id="i-ingredients" viewBox="0 0 24 24"><path d="M5 19c0-8.3 5.2-14 14-14 0 9-5.8 14-14 14z"/><path d="M5 19l7.5-7.5"/></symbol>
+    <symbol id="i-fridge" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M5 10h14M8.5 6v1.5m0 6V16M8 21.5v1m8-1v1"/></symbol>
     <symbol id="i-groceries" viewBox="0 0 24 24"><path d="M3.5 9h17l-1.7 9.3a2 2 0 0 1-2 1.7H7.2a2 2 0 0 1-2-1.7z"/><path d="M8.5 9 11 4M15.5 9 13 4M9.5 13v3M14.5 13v3"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -1328,12 +1330,13 @@ textarea.inp{height:auto;min-height:64px;padding:10px 12px;resize:vertical;line-
       <span class="brand__word">Nutri<span>Go</span></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a class="nav__link" href="#today" data-today><svg class="ic"><use href="#i-today"/></svg><span>Today</span></a>
-      <a class="nav__link" href="#plan" data-plan><svg class="ic"><use href="#i-plan"/></svg><span>Meal plan</span></a>
-      <a class="nav__link is-active" href="#recipes" aria-current="page"><svg class="ic"><use href="#i-recipes"/></svg><span>Recipes</span></a>
-      <a class="nav__link" href="#ingredients" data-soon><svg class="ic"><use href="#i-ingredients"/></svg><span>Ingredients</span></a>
-      <a class="nav__link" href="#groceries" data-soon><svg class="ic"><use href="#i-groceries"/></svg><span>Groceries</span></a>
-      <a class="nav__link" href="#settings" data-soon><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
+      <a class="nav__link" href="#today" data-today aria-label="Today"><svg class="ic"><use href="#i-today"/></svg><span>Today</span></a>
+      <a class="nav__link" href="#plan" data-plan aria-label="Meal plan"><svg class="ic"><use href="#i-plan"/></svg><span>Meal plan</span></a>
+      <a class="nav__link is-active" href="#recipes" aria-current="page" aria-label="Recipes"><svg class="ic"><use href="#i-recipes"/></svg><span>Recipes</span></a>
+      <a class="nav__link" href="#ingredients" data-soon aria-label="Ingredients"><svg class="ic"><use href="#i-ingredients"/></svg><span>Ingredients</span></a>
+      <a class="nav__link" href="#fridge" data-fridge aria-label="Fridge"><svg class="ic"><use href="#i-fridge"/></svg><span>Fridge</span></a>
+      <a class="nav__link" href="#groceries" data-soon aria-label="Groceries"><svg class="ic"><use href="#i-groceries"/></svg><span>Groceries</span></a>
+      <a class="nav__link" href="#settings" data-soon aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
     </nav>
     <div class="sidebar__spacer"></div>
     <section class="goal" aria-label="Daily targets">
@@ -1761,33 +1764,8 @@ textarea.inp{height:auto;min-height:64px;padding:10px 12px;resize:vertical;line-
   </div>
 </dialog>
 
-<script>
-(() => {
-'use strict';
-
-/* ---------- helpers (same as Today) ---------- */
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-const reduced = () => mqReduce.matches;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nfInt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
-const fmt = n => nfInt.format(Math.round(n)).replace(/[  \s]/g, ' ');
-const fmtG = n => (n > 0 && n < 1) ? '<1' : fmt(n);
-const pct = x => Math.round(x * 100) + '%';
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
-const fq = n => (n % 1 ? n.toFixed(1) : String(n));
-const eurNum = c => (c / 100).toFixed(2).replace('.', ',');
-const eur = c => eurNum(c) + ' €';
-const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-const store = {
-  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked: fine */ } }
-};
-const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
-
-/* ---------- dates (UTC, ISO strings; weeks start Monday) ---------- */
+<script>// NutriGo · catalogue, recipes, demo clock and meal plan from the original proposals.
+window.NutriSeed = (() => {
 const TODAY = '2026-10-23';
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -1892,7 +1870,6 @@ const FOODS = [
   ['mozzarella', 'Mozzarella', 'mozzarella cheese', 'dairy', 250, 1, 18, 19, 0, 1, 400, 60, 199, 125]
 ].map(([id, name, alias, cat, k, c, p, f, fib, sug, na, portion, cents, pack, pc]) => ({ id, name, alias, cat, k, c, p, f, fib, sug, na, portion, cents, pack, pc: pc || 0 }));
 const FOOD = Object.fromEntries(FOODS.map(f => [f.id, f]));
-FOODS.forEach(f => { f.key = fold(f.name + ' ' + f.alias); f.nameKey = fold(f.name); });
 const MEATS = new Set(['poulet', 'saumon', 'boeuf', 'jambon', 'thon', 'cabillaud', 'lardons']);
 const CAT_NAME = { veggies: 'Veggies', fruits: 'Fruits', protein: 'Protein', dairy: 'Dairy', grains: 'Grains', others: 'Others' };
 
@@ -1987,8 +1964,26 @@ function seedRecipes() {
     };
   });
 }
-
-/* the plan of Week 43, identical to the Meal plan proposal (recipes in servings, ingredients in grams) */
+const CATS = ['grains', 'veggies', 'protein', 'fruits', 'dairy', 'others'];
+const LIQ = { lait: 1.03, huile: 0.92, vin: 0.99, soja: 1.15, coco: 0.97 }; // ml, grams per ml
+const ean13 = b => { const s = b.split('').reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0); return b + ((10 - s % 10) % 10); };
+const SRC = {
+  avoine: ['ciqual', '9310'], lentilles: ['ciqual', '20587'], riz: ['ciqual', '9104'], pdt: ['ciqual', '4003'], epinards: ['ciqual', '20061'],
+  banane: ['ciqual', '13005'], saumon: ['ciqual', '26036'], quinoa: ['ciqual', '9341'], patate: ['ciqual', '4101'], poischiches: ['ciqual', '20532'],
+  skyr: ['off', ean13('376013000412')], tofu: ['off', ean13('376008210107')], coco: ['off', ean13('871020500930')], chocolat: ['off', ean13('376014900251')],
+  gingembre: ['ai_estimate', null], dattes: ['ai_estimate', null]
+};
+const SRC_NAME = { manual: 'Added by hand', ciqual: 'CIQUAL', off: 'Open Food Facts', ai_estimate: 'AI estimate' };
+const UNIT_NAME = { g: 'grams', ml: 'millilitres', piece: 'pieces' };
+let fidN = 1;
+function mkFood(f, i) {
+  const liq = LIQ[f.id], [src, ext] = SRC[f.id] || ['manual', null], egg = f.id === 'oeuf';
+  return { id: f.id, name: f.name, alias: f.alias, cat: f.cat, k: f.k, c: f.c, p: f.p, f: f.f, fib: f.fib, sug: f.sug, na: f.na,
+    unit: f.pc ? 'piece' : liq ? 'ml' : 'g', gpu: f.pc || liq || null, portion: f.portion,
+    cents: f.cents, pack: egg ? 6 : f.pack, packU: egg ? 'piece' : liq ? 'ml' : 'g', src, ext, upd: addDays('2026-09-26', (i * 7) % 27) };
+}
+let uid = 1;
+const mk = (date, slot, ref, qty, eaten) => ({ id: 'e' + (uid++), date, slot, ref, qty, eaten: !!eaten });
 const W43 = [
   { breakfast: [['r-oats', 1]], lunch: [['r-dahl', 1.5], ['riz', 120]], snacks: [['r-grecbanane', 1]], dinner: [['r-poulet', 1], ['r-soupe', 1]] },
   { breakfast: [['r-skyr', 1], ['pain', 60]], lunch: [['r-nicoise', 1], ['baguette', 60]], snacks: [['r-pommeamandes', 1]], dinner: [['r-pates', 1]] },
@@ -1998,14 +1993,239 @@ const W43 = [
   { breakfast: [['r-omelette', 1], ['pain', 60]], lunch: [['r-curry', 1]], snacks: [], dinner: [['r-gratin', 1], ['r-ratatouille', 1]] },
   { breakfast: [], lunch: [['r-poulet', 1.5], ['r-ratatouille', 1]], snacks: [['r-bowl', 1]], dinner: [['r-soupe', 1], ['r-quiche', 1]] }
 ];
-let uid = 1;
-const mk = (date, slot, ref, qty, eaten) => ({ id: 'e' + (uid++), date, slot, ref, qty, eaten: !!eaten });
-function seedPlan() {
+const FILL = { 4: { snacks: [['r-energy', 1.5]] }, 5: { snacks: [['r-pommeamandes', 1]], dinner: [['r-poulet', 1]] }, 6: { breakfast: [['r-oats', 1]] } };
+function seed() {
   const out = [];
   weekDays(THIS_MON).forEach((d, i) => MEALS.forEach(m => W43[i][m.id].forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, d < TODAY || (d === TODAY && m.id !== 'dinner' && m.id !== 'snacks'))))));
+  for (let w = 1; w <= 3; w++) { // three past weeks, fully eaten: the W43 days, rotated and completed
+    weekDays(addDays(THIS_MON, -7 * w)).forEach((d, i) => {
+      const src = (i + w * 3) % 7, tpl = W43[src];
+      MEALS.forEach(m => ((FILL[src] && FILL[src][m.id]) || tpl[m.id]).forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, true))));
+    });
+  }
   return out;
 }
 
+return {foods:FOODS.map(mkFood), recipes:seedRecipes(), entries:seed(), TODAY, THIS_MON, addDays, mondayOf, isoWeek, weekLabel, relWeek, fmtShort, CAT_NAME, MEAL};
+})();
+</script>
+<script>// Shared state for all NutriGo screens. Weights are stored in grams and prices in cents.
+window.Kitchen = (() => {
+  const {foods, recipes, entries, TODAY, THIS_MON, addDays, mondayOf} = NutriSeed;
+  const prefix = 'nutrigo:kitchen:1:';
+  let host=null;
+  try { if(window !== parent && parent.nutriRoute)host=parent; } catch {}
+  const fallback = host ? (host.nutriCache ||= {}) : {};
+  function read(key, def) {
+    try { return JSON.parse(localStorage.getItem(prefix + key) || 'null') ?? def; }
+    catch { return fallback[key] ?? def; }
+  }
+  function save(key, val) {
+    const raw = JSON.stringify(val);
+    try { if (localStorage.getItem(prefix + key) !== raw) localStorage.setItem(prefix + key, raw); }
+    catch { fallback[key] = JSON.parse(raw); }
+  }
+  const go = page => {
+    if (host) host.nutriRoute(page);
+    else location.href = page + '.html';
+  };
+  const index = a => Object.fromEntries(a.map(x => [x.id,x]));
+  const catalog = read('foods',foods), library = read('recipes',recipes);
+  const F = index(catalog), R = index(library);
+  const plan = () => read('entries', entries).filter(e=>F[e.ref] || R[e.ref]);
+  const unitG = (f, u=f.unit) => u === 'g' ? 1 : (f.gpu || 1);
+  const packG = f => (f.pack || 0) * unitG(f, f.packU || 'g');
+  const packs = (f, g) => packG(f) ? Math.ceil(g / packG(f) - 1e-9) : 0;
+  const cost = (f,g) => g <= 0 ? 0 : f.cents == null || !packG(f) ? null : packs(f,g)*f.cents;
+  const place = f => ['grains','others'].includes(f.cat) || ['ail','oignon','patate','pdt','banane','thon'].includes(f.id) ? 'Pantry' : 'Fridge';
+  const sample = {
+    Fridge:{tomates:3,oeuf:4,carottes:3,champignons:50,beurre:120,lait:500,skyr:450,creme:150,comte:85,courgette:2,chevre:100,grec:120,poireau:250,pomme:3,haricots:200,poivron:1},
+    Freezer:{saumon:140,poulet:200,myrtilles:150,pain:200},
+    Pantry:{avoine:450,huile:330,ail:6,miel:120,riz:90,amandes:60,farine:500,soja:120,pdt:4,oignon:2}
+  };
+  const initial = {};
+  for (const [loc, vals] of Object.entries(sample)) for(const [id,q] of Object.entries(vals)) {
+    if(F[id]) initial[id] = {[loc]:q*unitG(F[id])};
+  }
+  if(!read("stock",null))save("stock",initial);
+  const stock = () => read('stock', structuredClone(initial));
+  const sum = a => a.reduce((s,n)=>s+n,0);
+  // One optional use-by date per ingredient and place. A date disappears with the last of its stock.
+  const sampleDates={creme:-1,champignons:1,lait:2,haricots:3,skyr:5,chevre:6,grec:10,comte:20,beurre:30,poulet:60,farine:150};
+  if(!read('dates',null))save('dates',Object.fromEntries(Object.entries(sampleDates).filter(([id])=>initial[id]).map(([id,n])=>[id,{[Object.keys(initial[id])[0]]:addDays(TODAY,n)}])));
+  function dates(s=stock()) {
+    const out={};
+    for(const [id,bin] of Object.entries(read('dates',{})))for(const [loc,d] of Object.entries(bin))
+      if(d && s[id]?.[loc]>0)(out[id] ||= {})[loc]=d;
+    return out;
+  }
+  const earliest=(a,b)=>!a?b:!b?a:a<b?a:b;
+  // Stock added to a place that already holds some keeps the earlier of the two dates.
+  function put(s,d,id,loc,g,date) {
+    const bin=s[id] ||= {}, day=d[id] ||= {};
+    day[loc]=earliest(bin[loc]>0?day[loc]:null,date||null);
+    bin[loc]=(bin[loc]||0)+g;
+  }
+  const soonest=(d,id)=>Object.values(d[id]||{}).reduce(earliest,null);
+  const subtract=()=>read('subtract',true);
+  const fulls=mon=>read('full',{})[mon]||[];
+  const snap=()=>({stock:stock(),dates:dates(),subtract:subtract(),full:read('full',{})});
+  const restore=o=>{for(const k of ['stock','dates','subtract','full'])save(k,o[k]);};
+  const count = (s,id) => sum(Object.values(s[id]||{}));
+  const parts = e => R[e.ref] ? R[e.ref].ing.map(i=>[i.f,i.g*e.qty/R[e.ref].serv]) : [[e.ref,e.qty]];
+  const clean = g => Math.abs(g) < 1e-7 ? 0 : g;
+
+  // A meal is debited once. Record actual amounts withdrawn per location for undo.
+  function setPlan(next) {
+    const before = index(plan()), after = index(next), s=stock(), d=dates(s), journal=read('withdrawals',{});
+    const same=(a,b)=>a?.eaten && b?.eaten && a.ref===b.ref && a.qty===b.qty;
+    let changed=false;
+    for(const id in journal) {
+      if(same(before[id],after[id])) continue;
+      for(const [f,loc,g,day] of journal[id])put(s,d,f,loc,g,day);
+      delete journal[id]; changed=true;
+    }
+    for(const e of next) {
+      if(!e.eaten || same(before[e.id],e)) continue;
+      const used=journal[e.id]=[];
+      for(const [id,qty] of parts(e)) {
+        let left=qty;
+        for(const loc of ['Fridge','Pantry','Freezer'].sort((a,b)=>(d[id]?.[a]||'9').localeCompare(d[id]?.[b]||'9'))) {
+          const g=Math.min(s[id]?.[loc]||0,left);
+          if(g>0){ s[id][loc]=clean(s[id][loc]-g); left-=g; used.push([id,loc,g,d[id]?.[loc]||null]); }
+        }
+      }
+      changed=true;
+    }
+    if(changed){save('stock',s);save('dates',d);save('withdrawals',journal);}
+    save('entries',next);
+  }
+  function scope(mon) { return mon===THIS_MON ? read('scope','week') : 'week'; }
+  const week=()=>read('week',THIS_MON);
+  function range(mon,mode=scope(mon),all=plan()) {
+    return all.filter(e=>e.date>=mon && e.date<addDays(mon,7) && (mode==='week'||(!e.eaten && e.date>=TODAY)));
+  }
+  function budget(list,s=stock()) {
+    const rows = new Map(), meals = [];
+    // Count eaten servings as already supplied, never charge them to today's stock again.
+    const ordered=[...list].sort((a,b)=>a.date.localeCompare(b.date) ||
+      ['breakfast','lunch','snacks','dinner'].indexOf(a.slot)-['breakfast','lunch','snacks','dinner'].indexOf(b.slot));
+    for (const e of ordered) {
+      const breakdown=[];
+      for(const [id,g] of parts(e)){
+        const f=F[id]; if(!f) continue;
+        if(!rows.has(id)) rows.set(id,{f,need:0,used:0,have:count(s,id),src:[]});
+        const r=rows.get(id);
+        const available=e.eaten?g:Math.max(0,r.have-(r.need-r.used));
+        const short=clean(Math.max(0,g-available));
+        breakdown.push({f,g,short});
+        r.need+=g;
+        if(e.eaten)r.used+=g;
+        r.src.push({id:e.id,date:e.date,slot:e.slot,ref:e.ref,serv:e.qty,q:g,unit:'g',eaten:e.eaten,short});
+      }
+      meals.push({e,breakdown,missing:breakdown.filter(b=>b.short>0).length});
+    }
+    const all=[...rows.values()], full=list.length?fulls(mondayOf(list[0].date)):[], sub=subtract();
+    for(const r of all){
+      // short is what the stock lacks; g is what to buy, which can ignore the stock (Q269).
+      r.short=clean(Math.max(0,r.need-r.used-r.have));
+      r.whole=!sub||full.includes(r.f.id);
+      r.g=r.whole?clean(Math.max(0,r.need-r.used)):r.short;
+      r.packs=packs(r.f,r.g);
+      r.cents=cost(r.f,r.g);
+      r.full=cost(r.f,r.need-r.used);
+    }
+    const items=all.filter(r=>r.g>0);
+    const total=sum(items.map(r=>r.cents||0)), gross=sum(all.map(r=>r.full||0));
+    return {all,items,meals,total,gross,saved:gross-total,missing:items.filter(i=>i.cents===null)};
+  }
+  function dish(r) {
+    const ing=r.ing.map(i=>[i.f,i.g/r.serv]), portion=sum(ing.map(x=>x[1]))||1;
+    const n=Object.fromEntries(['k','c','p','f'].map(k=>[k,sum(ing.map(([id,g])=>(F[id]?.[k]||0)*g/100))]));
+    const min=(r.prep||0)+(r.cook||0);
+    return {...r,...n,min,portion,ing,type:'recipe',src:'Recipe',cat:F[ing[0]?.[0]]?.cat||'others',hp:n.p*4/n.k>=0.25,quick:min<20,
+      veg:!ing.some(([id])=>['poulet','saumon','boeuf','jambon','thon','cabillaud','lardons'].includes(id))};
+  }
+  const nextId=(list,prefix)=>1+Math.max(0,...list.map(x=>x.id.startsWith(prefix)?Number(x.id.slice(prefix.length))||0:0));
+  return {dates,put,soonest,subtract,fulls,snap,restore,TODAY,read,save,go,index,catalog,library,F,R,plan,setPlan,stock,count,place,unitG,packG,packs,cost,scope,week,range,budget,dish,nextId};
+})();
+</script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- helpers (same as Today) ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => mqReduce.matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nfInt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const fmt = n => nfInt.format(Math.round(n)).replace(/[  \s]/g, ' ');
+const fmtG = n => (n > 0 && n < 1) ? '<1' : fmt(n);
+const pct = x => Math.round(x * 100) + '%';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+const fq = n => (n % 1 ? n.toFixed(1) : String(n));
+const eurNum = c => (c / 100).toFixed(2).replace('.', ',');
+const eur = c => eurNum(c) + ' €';
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked: fine */ } }
+};
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
+
+/* ---------- dates (UTC, ISO strings; weeks start Monday) ---------- */
+const TODAY = '2026-10-23';
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toIso = dt => dt.toISOString().slice(0, 10);
+const addDays = (iso, n) => { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
+const dow = iso => (toDate(iso).getUTCDay() + 6) % 7;
+const mondayOf = iso => addDays(iso, -dow(iso));
+const dnum = iso => toDate(iso).getUTCDate();
+const fmtDate = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fmtShort = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const dayNum = iso => Math.round(toDate(iso).getTime() / 864e5);
+const weekDays = mon => Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+const THIS_MON = mondayOf(TODAY);
+function isoWeek(iso) { // ISO 8601: the week belongs to the year of its Thursday
+  const t = toDate(iso).getTime(), thu = t + (3 - dow(iso)) * 864e5, y = new Date(thu).getUTCFullYear();
+  return Math.floor((thu - Date.UTC(y, 0, 1)) / 864e5 / 7) + 1;
+}
+function weekLabel(mon) {
+  const a = toDate(mon), b = toDate(addDays(mon, 6));
+  const [ad, am, ay, bd, bm, by] = [a.getUTCDate(), MON[a.getUTCMonth()], a.getUTCFullYear(), b.getUTCDate(), MON[b.getUTCMonth()], b.getUTCFullYear()];
+  if (ay !== by) return `${ad} ${am} ${ay} – ${bd} ${bm} ${by}`;
+  if (am !== bm) return `${ad} ${am} – ${bd} ${bm} ${by}`;
+  return `${ad}–${bd} ${bm} ${by}`;
+}
+function relWeek(mon) {
+  const n = Math.round((dayNum(mon) - dayNum(THIS_MON)) / 7);
+  return n === 0 ? 'This week' : n === -1 ? 'Last week' : n === 1 ? 'Next week' : n < 0 ? `${-n} weeks ago` : `In ${n} weeks`;
+}
+const dayWord = iso => iso === TODAY ? 'Today' : iso === addDays(TODAY, 1) ? 'Tomorrow' : iso === addDays(TODAY, -1) ? 'Yesterday' : DOW_LONG[dow(iso)];
+
+/* ---------- data: goals + ingredient catalogue (CIQUAL-like, per 100 g; fibre and sugars in g, sodium in mg; price per pack in cents; pc = grams per piece) ---------- */
+const GOAL = { k: 2200, c: 240, p: 160, f: 75 };
+const MEALS = [{ id: 'breakfast', name: 'Breakfast' }, { id: 'lunch', name: 'Lunch' }, { id: 'snacks', name: 'Snacks' }, { id: 'dinner', name: 'Dinner' }];
+const MEAL = Object.fromEntries(MEALS.map(m => [m.id, m]));
+const MEAL_DOT = { breakfast: '--kcal', lunch: '--carbs', snacks: '--fat', dinner: '--protein' };
+const SLOT_I = { breakfast: 0, lunch: 1, snacks: 2, dinner: 3 };
+const NK = ['k', 'c', 'p', 'f', 'fib', 'sug', 'na'];
+const FOODS = Kitchen.catalog.map(f=>({...f,pc:f.unit==='piece'?f.gpu:null}));
+const FOOD = Object.fromEntries(FOODS.map(f => [f.id, f]));
+FOODS.forEach(f => { f.key = fold(f.name + ' ' + f.alias); f.nameKey = fold(f.name); });
+const MEATS = new Set(['poulet', 'saumon', 'boeuf', 'jambon', 'thon', 'cabillaud', 'lardons']);
+const CAT_NAME = { veggies: 'Veggies', fruits: 'Fruits', protein: 'Protein', dairy: 'Dairy', grains: 'Grains', others: 'Others' };
+
+/* recipes: whole-recipe grams (SPEC-002: nutrition = Σ grams × per-100 g ÷ 100 ÷ servings), titled steps, tools, notes.
+   Names, dishes and colours match the Meal plan recipe drawer. */
+let ridN = Kitchen.nextId(Kitchen.library,'r-new');
+const seedRecipes=()=>structuredClone(Kitchen.library);
 /* ---------- inline SVG dishes (colours are tokens) ---------- */
 const F = v => `style="fill:var(${v})"`;
 const S = (v, w = 2) => `style="fill:none;stroke:var(${v});stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"`;
@@ -2141,7 +2361,7 @@ const DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
 /* ---------- state ---------- */
 const state = {
-  recipes: seedRecipes(), plan: seedPlan(),
+  recipes: seedRecipes(), plan: Kitchen.plan(),
   q: '', meal: 'all', tags: { hp: false, quick: false, veg: false, fav: false, week: false }, sort: 'name',
   view: store.get('nutrigo-recipes-view') === 'list' ? 'list' : 'grid', select: false, sel: new Set(), anchor: null, done: {}
 };
@@ -2595,7 +2815,11 @@ function toast(html, o = {}) {
 const snapshot = () => JSON.stringify({ r: state.recipes, p: state.plan });
 function restore(s) { const o = JSON.parse(s); state.recipes = o.r; state.plan = o.p; infoCache.clear(); }
 function pruneSel() { [...state.sel].forEach(id => { if (!byId(id)) state.sel.delete(id); }); }
+let uid=Kitchen.nextId(state.plan,'e');
+const mk=(date,slot,ref,qty,eaten)=>({id:'e'+(uid++),date,slot,ref,qty,eaten:!!eaten});
 function renderAll() {
+  Kitchen.save('recipes',state.recipes);
+  Kitchen.save('entries',state.plan);
   renderLibrary({ flip: true });
   renderMap();
   renderHero();
@@ -3074,7 +3298,7 @@ $('#plan-form').addEventListener('submit', e => {
   if (!plValid(v)) { plQty.focus(); updatePlanPreview(); return; }
   const p = { ...pd }, r = byId(p.id), entry = mk(p.date, p.slot, p.id, v, p.date < TODAY);
   closeDlg(planEl);
-  commit(() => state.plan.push(entry), `Added <b>${esc(r.name)}</b> to ${esc(whenTxt(entry))}${p.wk ? ' (next week)' : ''}${v !== 1 ? ` · ${fq(v)} servings` : ''}`, { icon: 'i-plus', action: { label: 'See plan', run: () => toast('See the Meal plan proposal', { icon: 'i-plan' }) } });
+  commit(() => state.plan.push(entry), `Added <b>${esc(r.name)}</b> to ${esc(whenTxt(entry))}${p.wk ? ' (next week)' : ''}${v !== 1 ? ` · ${fq(v)} servings` : ''}`, { icon: 'i-plus', action: { label: 'See plan', run: () => {Kitchen.save('week',mondayOf(entry.date));Kitchen.go('plan')} } });
 });
 planEl.addEventListener('close', () => { pd = null; });
 
@@ -3685,8 +3909,8 @@ function openKeys() { if (keysEl.open) return; openModal(keysEl); animateIn(keys
 const searchIn = $('#lib-search');
 const themeCompact = window.matchMedia('(max-width:900px)');
 $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(themeCompact.matches ? (effectiveDark() ? 'light' : 'dark') : b.dataset.themeSet)));
-$$('.nav__link:not(.is-active)').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.href = a.getAttribute('href').slice(1) + '.html'; }));
-$$('.goal__head .link-sm').forEach(b => b.addEventListener('click', () => { location.href = 'settings.html'; }));
+$$('.nav__link:not(.is-active)').forEach(a => a.addEventListener('click', e => { e.preventDefault(); Kitchen.go(a.getAttribute('href').slice(1)); }));
+$$('.goal__head .link-sm').forEach(b => b.addEventListener('click', () => { Kitchen.go('settings'); }));
 $('.nav__link.is-active').addEventListener('click', e => e.preventDefault());
 $('.brand').addEventListener('click', e => { e.preventDefault(); mainEl.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); });
 $('#open-palette').addEventListener('click', openPalette);
