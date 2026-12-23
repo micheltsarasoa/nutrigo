@@ -100,7 +100,7 @@ it("saves a food added to the stock, and Undo saves what was there", async () =>
   const form = within(screen.getByRole("dialog", { name: "Riz" }));
   fireEvent.click(form.getByRole("button", { name: "Add to stock" }));
 
-  await button("Edit Riz");
+  await button(/^Edit Riz/);
   const added = { ingredientId: 2, place: "pantry", grams: 500, useBy: null };
   expect(changes).toEqual([{ ingredientIds: [2], stock: [added] }]);
   fireEvent.click(await button("Undo"));
@@ -110,7 +110,7 @@ it("saves a food added to the stock, and Undo saves what was there", async () =>
 
 it("keeps the exact amount of a field that was not touched", async () => {
   show();
-  fireEvent.click(await button("Edit Skyr"));
+  fireEvent.click(await button(/^Edit Skyr/));
   expect(field("Amount in Fridge")).toHaveProperty("value", "450");
   fireEvent.change(field("Amount in Freezer"), { target: { value: "200" } });
   fireEvent.click(await button("Save changes"));
@@ -123,7 +123,7 @@ it("keeps the exact amount of a field that was not touched", async () => {
 
 it("refuses a wrong amount, and a date without an amount", async () => {
   show();
-  fireEvent.click(await button("Edit Skyr"));
+  fireEvent.click(await button(/^Edit Skyr/));
   const save = await button("Save changes");
   fireEvent.change(field("Amount in Fridge"), { target: { value: "-3" } });
   fireEvent.click(save);
@@ -138,7 +138,7 @@ it("refuses a wrong amount, and a date without an amount", async () => {
 
 it("keeps the window open when the save fails", async () => {
   show();
-  fireEvent.click(await button("Edit Skyr"));
+  fireEvent.click(await button(/^Edit Skyr/));
   isDown = true;
   fireEvent.click(await button("Remove"));
   await screen.findByText(/^Couldn’t save/);
@@ -155,15 +155,15 @@ it("opens on the amount of the food Ingredients asked for, once", async () => {
 
 it("reads the stock again when the page comes back to the front", async () => {
   show();
-  await button("Edit Skyr");
+  await button(/^Edit Skyr/);
   // The phone added some rice.
   const rice = { ingredientId: 2, place: "pantry", grams: 500 } as const;
   server = { ...server, stock: [...server.stock, { ...rice, useBy: null }] };
   document.dispatchEvent(new Event("visibilitychange"));
-  await button("Edit Riz");
+  await button(/^Edit Riz/);
   // Without network, what was read stays.
   isDown = true;
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   document.dispatchEvent(new Event("visibilitychange"));
-  await button("Edit Riz");
+  await button(/^Edit Riz/);
 });

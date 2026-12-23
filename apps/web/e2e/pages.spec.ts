@@ -136,6 +136,20 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
     await VIEWS.groceries!(page);
     await page.keyboard.press("s");
   },
+  "groceries-choose": async (page) => {
+    await VIEWS.groceries!(page);
+    await page.getByRole("button", { name: "Choose per food" }).click();
+  },
+  "groceries-put": async (page) => {
+    // The tick stays on this page: the demo must not change.
+    await page.route("**/api/shopping-lists/*/items**", (route) =>
+      route.abort(),
+    );
+    await VIEWS["groceries-list"]!(page);
+    await page.getByLabel("Mark Riz basmati cuit as bought").click();
+    await page.getByRole("button", { name: "Finish shop (1)" }).click();
+    await expect(page.getByRole("dialog", { name: "Put away" })).toBeVisible();
+  },
   "groceries-palette": async (page) => {
     await VIEWS.groceries!(page);
     await page.keyboard.press("Control+k");
@@ -302,6 +316,47 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
     await page.locator("[role=radiogroup] label").first().click();
     await page.mouse.move(0, 0);
   },
+  fridge: async (page) => {
+    await page.goto(`${DEMO}/fridge/2026-W43`);
+    await expect(
+      page.getByRole("button", { name: /^Edit Skyr/ }),
+    ).toBeVisible();
+    await holdStill(page);
+  },
+  "fridge-meals": async (page) => {
+    await VIEWS.fridge!(page);
+    await page
+      .locator("#meals-title")
+      .evaluate((heading) => heading.scrollIntoView());
+  },
+  "fridge-buy": async (page) => {
+    await VIEWS.fridge!(page);
+    await page.getByRole("button", { name: /^To buy/ }).click();
+  },
+  "fridge-add": async (page) => {
+    await VIEWS.fridge!(page);
+    await page.keyboard.press("a");
+    await page
+      .getByRole("searchbox", { name: "Find an ingredient" })
+      .fill("lentilles corail");
+    await page.keyboard.press("Enter");
+    await page.getByRole("textbox", { name: "Amount" }).fill("500");
+  },
+  "fridge-edit": async (page) => {
+    await VIEWS.fridge!(page);
+    await page.getByRole("button", { name: /^Edit Skyr/ }).click();
+  },
+  "fridge-meal": async (page) => {
+    await VIEWS.fridge!(page);
+    await page
+      .getByRole("button", { name: /^Curry de pois chiches/ })
+      .first()
+      .click();
+  },
+  "fridge-budget": async (page) => {
+    await VIEWS.fridge!(page);
+    await page.getByRole("button", { name: /^Whole plan/ }).click();
+  },
   settings: async (page) => {
     // The size of the database and the date of the build change.
     await page.route("**/api/settings/diagnostics", async (route) => {
@@ -414,7 +469,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await open(page);
       await expect(page).toHaveScreenshot(
         `${name}-${colorScheme}.png`,
-        /^(groceries|recipes|ingredients|settings)/.test(name) ? SMOOTHING : {},
+        /^(fridge|groceries|recipes|ingredients|settings)/.test(name)
+          ? SMOOTHING
+          : {},
       );
       await expectNoAxeViolations(page);
     });

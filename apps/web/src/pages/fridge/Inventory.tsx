@@ -185,6 +185,7 @@ function FoodRow({ row, isBuying, place, today, onOpen }: RowProps) {
   const here = place
     ? stock.find((item) => item.place === place)!.grams
     : inStock;
+  const category = categoryInfo(food.category).name;
   return (
     <div
       className={styles.rowitem}
@@ -197,13 +198,12 @@ function FoodRow({ row, isBuying, place, today, onOpen }: RowProps) {
       <button
         type="button"
         className={styles.rowname}
-        aria-label={`${isBuying ? "Update stock for" : "Edit"} ${food.name}`}
+        aria-label={`${isBuying ? "Update stock for" : "Edit"} ${food.name}, ${category}`}
         onClick={onOpen}
       >
         <FoodThumb category={food.category} />
         <span>
-          <b>{food.name}</b>
-          <small>{categoryInfo(food.category).name}</small>
+          <b>{food.name}</b> <small>{category}</small>
         </span>
       </button>
       <span className={styles.loc}>
