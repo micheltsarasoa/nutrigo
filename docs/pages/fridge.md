@@ -1,11 +1,11 @@
 # Fridge
 
-Prototype: `fridge.html` in the [NutriGo · Proposals](https://claude.ai/artifact/G71SrVwTPBcML8qnERvWs3) artifact, 22 Dec 2026 version. Not in `design/proposals/` yet, see D1. Code: `apps/web/src/pages/fridge/`. Method: [how-we-work.md](../how-we-work.md).
+Prototype: [`fridge.html`](../../design/proposals/fridge.html), 22 Dec 2026. Code: `apps/web/src/pages/fridge/`. Method: [how-we-work.md](../how-we-work.md).
 
 | Step | Status |
 |---|---|
-| 1 Scope | Waiting for the owner |
-| 2 Look | |
+| 1 Scope | Approved on 23 Dec 2026, as advised below |
+| 2 Look | In progress |
 | 3 Data | |
 | 4 Interactions | |
 | 5 Lock | |
@@ -14,9 +14,11 @@ Prototype: `fridge.html` in the [NutriGo · Proposals](https://claude.ai/artifac
 
 ## Decisions
 
+The owner took the four advices on 23 Dec 2026.
+
 | # | Question | Advice |
 |---|---|---|
-| D1 | `design/proposals/` holds the 3 Dec files. The 22 Dec artifact adds `fridge.html` and changes the six others: Fridge link, stock, and one shared set of demo foods | Copy the seven files. On the six accepted pages, port only what is about the Fridge (blocks 27 to 38). List any other difference for the owner instead of porting it |
+| D1 | `design/proposals/` held the 3 Dec files. The 22 Dec artifact adds `fridge.html` and changes the six others: Fridge link, stock, and one shared set of demo foods | Copy the seven files. On the six accepted pages, port only what is about the Fridge (blocks 27 to 38). List any other difference for the owner instead of porting it |
 | D2 | Groceries D2 says: what was at home on the last list starts at home on the next one. With a real stock, the two rules contradict each other | The stock replaces that rule. "At home" on a row adds its quantity to the Fridge, as in the prototype. Lists already made don't change |
 | D3 | "Put away" and the stock need the server. The grocery list works offline | Ticking stays offline. "Put away" waits for the network and says so |
 | D4 | The stock starts empty, and some meals are already ticked as eaten | Those meals take nothing out. Only meals ticked after the update do |

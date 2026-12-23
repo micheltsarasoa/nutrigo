@@ -30,7 +30,7 @@ const show = (props: Partial<Parameters<typeof Shell>[0]> = {}) =>
 it("marks the current page and lists its shortcuts", () => {
   show({ current: "/groceries" });
   const nav = screen.getByRole("navigation", { name: "Main" });
-  expect(within(nav).getAllByRole("link")).toHaveLength(6);
+  expect(within(nav).getAllByRole("link")).toHaveLength(7);
   expect(
     screen.getByRole("link", { current: "page" }).getAttribute("href"),
   ).toBe("/groceries");

@@ -4,13 +4,13 @@ import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import { percent } from "../shared/day.ts";
-import { DishDrawing } from "../shared/DishDrawing.tsx";
 import { Marked } from "../shared/Marked.tsx";
-import { MEAL_COLOUR } from "../shared/meal-colour.ts";
+import { Arrow, MealsPop, UsesSummary } from "../shared/MealsPop.tsx";
 import { MenuButton } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
 import { categoryInfo } from "../shared/categories.ts";
 import styles from "./List.module.css";
+import { packText } from "./list-text.ts";
 import {
   kcalOf,
   keyOf,
@@ -21,7 +21,6 @@ import {
   statusOf,
 } from "./list.ts";
 import { STATUS } from "./status.ts";
-import { MealsPop } from "./MealsPop.tsx";
 import { PriceInput } from "./PriceInput.tsx";
 import { type RowHandlers, rowMenu } from "./row-menu.ts";
 import { useAmounts } from "./use-amounts.ts";
@@ -258,6 +257,7 @@ function Quantity({ item, onStep }: QuantityProps) {
 }
 
 function NeededFor({ item }: { item: ShoppingItem }) {
+  const text = useAmounts();
   const { ingredientId, noLongerInPlan, category } = item;
   if (ingredientId === null)
     return (
@@ -273,32 +273,40 @@ function NeededFor({ item }: { item: ShoppingItem }) {
         Not planned now
       </span>
     );
-  const meals = item.meals ?? [];
-  if (!meals.length) return <Nothing />;
-  const recipes = [
-    ...new Map(
-      meals.flatMap(({ recipe }) => (recipe ? [[recipe.id, recipe]] : [])),
-    ).values(),
-  ];
-  const isAlone = meals.some(({ recipe }) => !recipe);
+  const { label, quantity, unit, planQuantity, estCostCents, meals } = item;
+  if (!meals?.length) return <Nothing />;
+  const own = ownChangeOf(item);
   return (
-    <MealsPop item={item} className={styles.used}>
-      <span className={styles.stk} aria-hidden="true">
-        {recipes.slice(0, 3).map(({ id, drawing, mealType }) => (
-          <span key={id} className={MEAL_COLOUR[mealType]}>
-            <DishDrawing drawing={drawing} meal={mealType} />
-          </span>
-        ))}
-        {!recipes.length && (
-          <span className={MEAL_COLOUR.lunch}>
-            <FoodThumb category={category} size="xs" />
-          </span>
-        )}
-      </span>
-      <span className={styles.forW}>for </span>
-      {recipes.length
-        ? `${plural(recipes.length, "recipe")}${isAlone ? " +1" : ""}`
-        : plural(meals.length, "meal")}
+    <MealsPop
+      id={keyOf(item)}
+      className={styles.used}
+      food={{ label, category }}
+      summary={`${text.quantity(quantity!, unit)} for ${plural(meals.length, "planned meal")}`}
+      uses={meals.map((meal) => ({
+        ...meal,
+        servings:
+          meal.recipe &&
+          `${text.number(meal.servings)} of ${plural(meal.recipe.servings, "serving")}`,
+        amount: text.quantity(meal.quantity, meal.unit),
+      }))}
+      foot={
+        <>
+          <span>Σ merged</span>
+          <b>{text.quantity(planQuantity ?? quantity!, unit)}</b>
+          {own !== 0 && (
+            <span>
+              {text.signed(own)} {unit} yours
+            </span>
+          )}
+          <Arrow />
+          <b>{packText(item, text) ?? "No price per pack"}</b>
+          {estCostCents !== null && <b>~{text.money(estCostCents)}</b>}
+        </>
+      }
+    >
+      <UsesSummary uses={meals} category={category} className={styles.stk}>
+        <span className={styles.forW}>for </span>
+      </UsesSummary>
     </MealsPop>
   );
 }

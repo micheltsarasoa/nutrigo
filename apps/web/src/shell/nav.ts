@@ -53,6 +53,16 @@ export const NAV: readonly NavItem[] = [
     ],
   },
   {
+    href: "/fridge",
+    label: "Fridge",
+    icon: "fridge",
+    shortcuts: [
+      { keys: ["/"], label: "Search ingredients" },
+      { keys: ["A"], label: "Add to stock" },
+      { keys: ["[", "]"], label: "Change week" },
+    ],
+  },
+  {
     href: "/groceries",
     label: "Groceries",
     icon: "groceries",

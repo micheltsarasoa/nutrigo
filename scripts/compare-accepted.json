@@ -948,5 +948,36 @@
       "properties": ["height"],
       "classes": ["imGrid", "imk"]
     }
+  ],
+  "fridge": [
+    {
+      "reason": "The sidebar shows Ctrl K and writes [ and ] apart, as on every page",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color", "font"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "main",
+        "inventory",
+        "demand",
+        "useLabel",
+        "noUse",
+        "meals"
+      ]
+    }
   ]
 }

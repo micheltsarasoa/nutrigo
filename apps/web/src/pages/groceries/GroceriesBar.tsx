@@ -1,13 +1,7 @@
-import { isoWeekOf, weekDays } from "@nutrigo/shared";
+import { weekDays } from "@nutrigo/shared";
 import type { RefObject } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
-import ui from "../../shell/ui.module.css";
-import {
-  addDays,
-  relativeWeek,
-  weekNumberOf,
-  weekRange,
-} from "../shared/dates.ts";
+import { relativeWeek, weekNumberOf, weekRange } from "../shared/dates.ts";
 import { MenuButton, type MenuItem } from "../shared/MenuButton.tsx";
 import bar from "../shared/TopBar.module.css";
 import {
@@ -16,6 +10,7 @@ import {
   SearchButton,
   SearchField,
   TopBar,
+  WeekSwitch,
 } from "../shared/TopBar.tsx";
 import styles from "./GroceriesPage.module.css";
 
@@ -53,7 +48,6 @@ export function GroceriesBar({
 }: Props) {
   const days = weekDays(isoWeek);
   const weekName = `Week ${weekNumberOf(isoWeek)}`;
-  const weekAt = (n: number) => isoWeekOf(addDays(days[0]!, 7 * n));
 
   return (
     <TopBar>
@@ -61,36 +55,18 @@ export function GroceriesBar({
         {weekName} · {relativeWeek(days[0]!, weekDays(thisWeek)[0]!)}
         {detail && ` · ${detail}`}
       </PageTitle>
-      <div className={styles.wksw} role="group" aria-label="Week">
-        <button
-          type="button"
-          className={ui.iconBtn}
-          aria-label="Previous week"
-          aria-keyshortcuts="["
-          onClick={() => onWeek(weekAt(-1))}
-        >
-          <Icon name="prev" />
-        </button>
+      <WeekSwitch isoWeek={isoWeek} onWeek={onWeek}>
         <MenuButton
-          className={styles.wkbtn}
+          className={bar.wkbtn}
           label={`W${weekNumberOf(isoWeek)} ${weekRange(days)}: switch week`}
           title="Switch week"
           items={weeks}
         >
           <b>W{weekNumberOf(isoWeek)}</b>{" "}
-          <span>{weekRange(days).slice(0, -5)}</span>
+          <span className={styles.wkRange}>{weekRange(days).slice(0, -5)}</span>
           <Icon name="chevron" />
         </MenuButton>
-        <button
-          type="button"
-          className={ui.iconBtn}
-          aria-label="Next week"
-          aria-keyshortcuts="]"
-          onClick={() => onWeek(weekAt(1))}
-        >
-          <Icon name="next" />
-        </button>
-      </div>
+      </WeekSwitch>
       <SearchField
         ref={search}
         label="Search groceries"

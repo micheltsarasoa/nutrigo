@@ -1,28 +1,40 @@
-import type { ShoppingItem } from "@nutrigo/shared";
+import type { Category, ItemMeal } from "@nutrigo/shared";
 import { type ReactNode, useId, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
-import { weekday } from "../shared/dates.ts";
-import { MEAL_NAMES } from "../shared/day.ts";
-import { DishDrawing } from "../shared/DishDrawing.tsx";
-import { MEAL_COLOUR } from "../shared/meal-colour.ts";
-import { plural } from "../shared/plural.ts";
-import { packText } from "./list-text.ts";
-import { keyOf, ownChangeOf } from "./list.ts";
+import { weekday } from "./dates.ts";
+import { MEAL_NAMES } from "./day.ts";
+import { DishDrawing } from "./DishDrawing.tsx";
+import { MEAL_COLOUR } from "./meal-colour.ts";
 import styles from "./MealsPop.module.css";
-import { useAmounts } from "./use-amounts.ts";
+import { plural } from "./plural.ts";
+
+/** A planned meal that needs the food. */
+export type Use = Pick<ItemMeal, "date" | "slot" | "recipe"> & {
+  /** "2 servings". Null without a recipe. */
+  servings: string | null;
+  /** "150 g" of the food. */
+  amount: string;
+};
 
 type Props = {
-  item: ShoppingItem;
+  id: string | number;
+  food: { label: string; category: Category };
+  /** Under the food's name. */
+  summary: string;
+  uses: Use[];
+  /** The bottom line. */
+  foot: ReactNode;
   className: string | undefined;
+  label?: string;
   /** The button's text. */
   children: ReactNode;
 };
 
-/** A button that shows the planned meals behind an item. The browser places and closes it (popover). */
-export function MealsPop({ item, className, children }: Props) {
-  const id = `meals-${keyOf(item)}`;
+/** A button that shows the planned meals behind a food. The browser places and closes it (popover). */
+export function MealsPop({ className, label, children, ...content }: Props) {
+  const id = `meals-${content.id}`;
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -30,6 +42,7 @@ export function MealsPop({ item, className, children }: Props) {
         type="button"
         id={`${id}-button`}
         className={className}
+        aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
         popoverTarget={id}
@@ -40,40 +53,31 @@ export function MealsPop({ item, className, children }: Props) {
         id={id}
         popover="auto"
         role="dialog"
-        aria-label={`Planned meals with ${item.label}`}
+        aria-label={`Planned meals with ${content.food.label}`}
         className={`${ui.page} ${styles.pop}`}
         onToggle={(event) => setOpen(event.newState === "open")}
       >
-        {open && <Meals item={item} closes={id} />}
+        {open && <Meals {...content} closes={id} />}
       </div>
     </>
   );
 }
 
-function Meals({ item, closes }: { item: ShoppingItem; closes: string }) {
-  const text = useAmounts();
-  const { money, quantity, signed } = text;
+type MealsProps = Pick<Props, "food" | "summary" | "uses" | "foot"> & {
+  closes: string;
+};
+
+function Meals({ food, summary, uses, foot, closes }: MealsProps) {
+  const { label, category } = food;
   const titleId = useId();
   const today = new Date().toLocaleDateString("en-CA");
-  const {
-    label,
-    category,
-    unit,
-    estCostCents,
-    planQuantity,
-    meals = [],
-  } = item;
-  const own = ownChangeOf(item);
   return (
     <>
       <div className={styles.popH}>
         <FoodThumb category={category} size="sm" />
         <div>
           <b id={titleId}>{label}</b>
-          <small>
-            {quantity(item.quantity!, unit)} for{" "}
-            {plural(meals.length, "planned meal")}
-          </small>
+          <small>{summary}</small>
         </div>
         <button
           type="button"
@@ -87,7 +91,7 @@ function Meals({ item, closes }: { item: ShoppingItem; closes: string }) {
         </button>
       </div>
       <ul className={styles.popL} aria-labelledby={titleId}>
-        {meals.map(({ date, slot, recipe, servings, ...need }, i) => (
+        {uses.map(({ date, slot, recipe, servings, amount }, i) => (
           <li
             key={i}
             className={`${MEAL_COLOUR[slot]} ${date < today ? styles.isPast : ""}`}
@@ -109,26 +113,60 @@ function Meals({ item, closes }: { item: ShoppingItem; closes: string }) {
               <b>{recipe?.name ?? label}</b>
               <small>
                 {MEAL_NAMES[slot]}
-                {recipe &&
-                  ` · ${text.number(servings)} of ${plural(recipe.servings, "serving")}`}
+                {recipe && ` · ${servings}`}
               </small>
             </span>
-            <em>{quantity(need.quantity, need.unit)}</em>
+            <em>{amount}</em>
           </li>
         ))}
       </ul>
-      <div className={styles.popF}>
-        <span>Σ merged</span>
-        <b>{quantity(planQuantity ?? item.quantity!, unit)}</b>
-        {own !== 0 && (
-          <span>
-            {signed(own)} {unit} yours
+      <div className={styles.popF}>{foot}</div>
+    </>
+  );
+}
+
+/** The arrow of the bottom line. */
+export const Arrow = () => <span className={styles.popArrow}>→</span>;
+
+type SummaryProps = {
+  uses: Pick<ItemMeal, "recipe">[];
+  category: Category;
+  /** Around the drawings. */
+  className: string | undefined;
+  children?: ReactNode;
+};
+
+/** The button's text: up to three recipes drawn, then "3 recipes +1" or "2 meals". */
+export function UsesSummary({
+  uses,
+  category,
+  className,
+  children,
+}: SummaryProps) {
+  const recipes = [
+    ...new Map(
+      uses.flatMap(({ recipe }) => (recipe ? [[recipe.id, recipe]] : [])),
+    ).values(),
+  ];
+  const isAlone = uses.some(({ recipe }) => !recipe);
+  return (
+    <>
+      <span className={className} aria-hidden="true">
+        {recipes.slice(0, 3).map(({ id, drawing, mealType }) => (
+          <span key={id} className={MEAL_COLOUR[mealType]}>
+            <DishDrawing drawing={drawing} meal={mealType} />
+          </span>
+        ))}
+        {!recipes.length && (
+          <span className={MEAL_COLOUR.lunch}>
+            <FoodThumb category={category} size="xs" />
           </span>
         )}
-        <span className={styles.popArrow}>→</span>
-        <b>{packText(item, text) ?? "No price per pack"}</b>
-        {estCostCents !== null && <b>~{money(estCostCents)}</b>}
-      </div>
+      </span>
+      {children}
+      {recipes.length
+        ? `${plural(recipes.length, "recipe")}${isAlone ? " +1" : ""}`
+        : plural(uses.length, "meal")}
     </>
   );
 }

@@ -4,6 +4,7 @@ import {
   CurrentGroceries,
   GroceriesPage,
 } from "./pages/groceries/GroceriesPage.tsx";
+import { FridgePage } from "./pages/fridge/FridgePage.tsx";
 import { IngredientsPage } from "./pages/ingredients/IngredientsPage.tsx";
 import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
 import { RecipesPage } from "./pages/recipes/RecipesPage.tsx";
@@ -76,6 +77,11 @@ const ROUTES: Route[] = [
         targets={targets}
       />
     ),
+  },
+  {
+    path: /^\/fridge(?:\/(\d{4}-W\d{2}))?$/,
+    nav: "/fridge",
+    page: (week) => <FridgePage isoWeek={week} />,
   },
   {
     path: /^\/groceries(?:\/(\d{4}-W\d{2}))?$/,

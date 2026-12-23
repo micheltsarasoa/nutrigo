@@ -23,6 +23,7 @@ const PAGES = {
   recipes: "/recipes",
   ingredients: "/ingredients",
   settings: "/targets",
+  fridge: "/fridge/2026-W43",
 };
 const ACCEPTED = JSON.parse(
   readFileSync(new URL("compare-accepted.json", import.meta.url), "utf8"),
@@ -259,6 +260,45 @@ const OPENED = {
   "ingredients-palette": async (page) => {
     await page.getByRole("button", { name: /^Commands/ }).click();
     await page.keyboard.type("lentil");
+  },
+  "fridge-buy": (page) => page.getByRole("button", { name: /^To buy/ }).click(),
+  "fridge-covered": (page) =>
+    page
+      .getByRole("button", { name: /Covered$/ })
+      .first()
+      .click(),
+  "fridge-empty": (page) => page.getByRole("searchbox").fill("pizza"),
+  "fridge-needed": (page) =>
+    page
+      .locator("[aria-haspopup=dialog]", { hasText: "recipes" })
+      .first()
+      .click(),
+  "fridge-pick": async (page) => {
+    await page.getByRole("button", { name: /^Add to stock/ }).click();
+    await page
+      .getByRole("searchbox", { name: "Find an ingredient" })
+      .fill("la");
+  },
+  "fridge-add": async (page) => {
+    await page.getByRole("button", { name: /^Add to stock/ }).click();
+    await page
+      .getByRole("searchbox", { name: "Find an ingredient" })
+      .fill("lentilles corail");
+    await page.keyboard.press("Enter");
+    await page.getByRole("textbox", { name: "Amount" }).fill("500");
+  },
+  "fridge-edit": (page) =>
+    page.getByRole("button", { name: /^Edit Skyr/ }).click(),
+  "fridge-meal": (page) =>
+    page
+      .getByRole("button", { name: /^Curry de pois chiches/ })
+      .first()
+      .click(),
+  "fridge-budget": (page) =>
+    page.getByRole("button", { name: /^Whole plan/ }).click(),
+  "fridge-toast": async (page) => {
+    await page.getByRole("button", { name: /^Edit Skyr/ }).click();
+    await page.getByRole("button", { name: "Remove" }).click();
   },
   "settings-impact": (page) => scrollTo(page, /^Impact on week/),
   "settings-history": (page) => scrollTo(page, "Target history"),

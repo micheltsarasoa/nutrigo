@@ -9,7 +9,7 @@ type Props = {
   title: string;
   sub: string;
   /** The main button. It submits the form, like Enter in a field. */
-  action: {
+  action?: {
     label: string;
     icon?: IconName;
     disabled: boolean;
@@ -24,6 +24,7 @@ type Props = {
   warning?: boolean;
   /** On the right of the title. */
   headEnd?: ReactNode;
+  /** Null: no such button. */
   cancel?: ReactNode;
   /** The other button. Closes unless given. */
   onCancel?: () => void;
@@ -99,7 +100,7 @@ export function Dialog({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (!action.disabled) onSubmit();
+          if (!action?.disabled) onSubmit();
         }}
         // From a field where Enter has another use.
         onKeyDown={(event) => {
@@ -143,22 +144,26 @@ export function Dialog({
           {footStart}
           <span className={styles.spacer} />
           {footEnd}
-          <button
-            type="button"
-            className={`${ui.btn} ${ui.btnGhost}`}
-            onClick={onCancel}
-          >
-            {cancel}
-          </button>
-          <button
-            type="submit"
-            className={`${ui.btn} ${danger || action.isDanger ? ui.btnDanger : ui.btnPrimary}`}
-            aria-keyshortcuts={action.shortcut}
-            disabled={action.disabled}
-          >
-            {action.icon && <Icon name={action.icon} />}
-            {action.label}
-          </button>
+          {cancel !== null && (
+            <button
+              type="button"
+              className={`${ui.btn} ${ui.btnGhost}`}
+              onClick={onCancel}
+            >
+              {cancel}
+            </button>
+          )}
+          {action && (
+            <button
+              type="submit"
+              className={`${ui.btn} ${danger || action.isDanger ? ui.btnDanger : ui.btnPrimary}`}
+              aria-keyshortcuts={action.shortcut}
+              disabled={action.disabled}
+            >
+              {action.icon && <Icon name={action.icon} />}
+              {action.label}
+            </button>
+          )}
         </footer>
       </form>
     </dialog>

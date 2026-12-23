@@ -1,0 +1,233 @@
+/* Copied from design/proposals/fridge.html. */
+.summary.summary {
+  grid-template-columns: minmax(175px, 23%) minmax(0, 1fr) minmax(255px, 29%);
+  gap: clamp(18px, 2.2vw, 40px);
+  align-items: center;
+  padding: 24px 32px 24px 14px;
+}
+.summary h2 {
+  margin: 8px 0 16px;
+  font-size: clamp(25px, 2vw, 36px);
+  font-weight: 700;
+}
+.cooler {
+  width: 100%;
+  max-height: 225px;
+  justify-self: center;
+  filter: drop-shadow(0 6px 6px var(--cooler-shadow));
+}
+.coverage {
+  min-width: 0;
+}
+.progress {
+  display: flex;
+  gap: 3px;
+  height: 13px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--hero-track);
+}
+.progress i {
+  border-radius: 3px;
+  background: var(--seg);
+  transition: flex 0.3s;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 9px 0 20px;
+}
+.legend button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--hero-ink-2);
+}
+.legend button:hover {
+  text-decoration: underline;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--seg);
+}
+.legend b {
+  font-weight: 600;
+  color: var(--hero-ink);
+}
+.period {
+  width: fit-content;
+  background: var(--hero-track);
+}
+.period button {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.estimate {
+  padding: 8px 0 8px clamp(20px, 2.6vw, 48px);
+  border-left: 1px solid var(--hero-line);
+}
+.amount {
+  margin: 4px 0;
+  font: 700 clamp(38px, 3.8vw, 64px) / 1.16 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.savings {
+  font-size: 13px;
+  color: var(--hero-ink-2);
+}
+.savings strong {
+  font-weight: 600;
+  color: var(--hero-kcal);
+}
+.savings small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.budget {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--hero-ink);
+}
+.budget:hover {
+  text-decoration: underline;
+}
+.budget svg {
+  width: 14px;
+  height: 14px;
+}
+.shop.shop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  height: 40px;
+  margin-top: 12px;
+  padding: 0 17px;
+  text-decoration: none;
+}
+.shop svg {
+  width: 16px;
+  height: 16px;
+}
+@media (width <= 1300px) {
+  .summary.summary {
+    gap: 20px;
+    padding: 20px;
+  }
+  .legend {
+    gap: 8px;
+  }
+}
+@media (width <= 1160px) {
+  .summary.summary {
+    grid-template-columns: 19% minmax(0, 1fr) minmax(210px, 29%);
+    gap: 15px;
+    padding-left: 8px;
+  }
+  .summary h2 {
+    font-size: 24px;
+  }
+  .estimate {
+    padding-left: 15px;
+  }
+  .cooler {
+    width: 111%;
+  }
+}
+@media (width <= 850px) {
+  .summary.summary {
+    grid-template-columns: minmax(0, 1fr) 215px;
+    padding: 20px;
+  }
+  .cooler {
+    display: none;
+  }
+}
+@media (width <= 700px) {
+  .summary.summary {
+    grid-template-columns: minmax(0, 1fr) 28%;
+    gap: 14px 4px;
+    padding: 18px;
+  }
+  .summary h2 {
+    margin: 5px 0 12px;
+    font-size: 21px;
+  }
+  .cooler {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    width: 123%;
+  }
+  .coverage {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .legend {
+    margin-bottom: 10px;
+  }
+  .legend button {
+    font-size: 11px;
+  }
+  .period button {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .estimate {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--hero-line);
+    border-left: 0;
+  }
+  .amount {
+    font-size: 32px;
+  }
+  .savings {
+    grid-column: 1 / -1;
+    font-size: 11px;
+  }
+  .budget {
+    font-size: 11px;
+  }
+  .shop.shop {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    gap: 6px;
+    margin-top: 0;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .shop svg:last-child {
+    display: none;
+  }
+}
+@media (width <= 490px) {
+  .legend {
+    gap: 4px 8px;
+  }
+}
+@media (width <= 380px) {
+  .summary.summary {
+    grid-template-columns: 1fr;
+  }
+  .cooler {
+    display: none;
+  }
+}
+.estimate svg {
+  stroke-width: 1.8;
+}
