@@ -688,6 +688,20 @@
       "reason": "“1 recipe updates”, not “1 recipe update”",
       "properties": ["width"],
       "classes": ["dlgTitle", "dlgSub"]
+    },
+    {
+      "reason": "The prototype's preview is 30px too wide, so its figures are cut",
+      "properties": ["width"],
+      "classes": [
+        "lvHead",
+        "lvRow",
+        "lvSec",
+        "lvSecH",
+        "lvTern",
+        "lvEmpty",
+        "donut",
+        "nleg"
+      ]
     }
   ],
   "ingredients-new": [
@@ -695,6 +709,20 @@
       "reason": "The editor also has the other names and the usual portion (D3, D4)",
       "properties": ["height", "width"],
       "classes": ["edSec", "unitbox"]
+    },
+    {
+      "reason": "The prototype's preview is 30px too wide, so its figures are cut",
+      "properties": ["width"],
+      "classes": [
+        "lvHead",
+        "lvRow",
+        "lvSec",
+        "lvSecH",
+        "lvTern",
+        "lvEmpty",
+        "donut",
+        "nleg"
+      ]
     }
   ],
   "ingredients-import": [

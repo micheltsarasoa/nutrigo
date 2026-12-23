@@ -681,3 +681,174 @@ test("SPEC-002 AC-11 to AC-14: the ingredient table is by name, and search, a ca
   await page.getByRole("button", { name: /^Energy/ }).click();
   await expect(rows).toHaveText([/^Oats/, /^Egg/, /^Oat milk/]);
 });
+
+type Saved = { id: number; name: string; category: string; kcal100g: number };
+
+/** Oats, barley and rice; the porridge uses the oats. */
+const seedPantry = async (request: APIRequestContext) => {
+  const ids: number[] = [];
+  for (const body of [
+    ingredient("Oats", "grains", [389, 66, 17, 7]),
+    ingredient("Barley", "grains", [354, 73, 12, 2]),
+    ingredient("Rice", "grains", [130, 28, 3, 0]),
+  ])
+    ids.push(
+      (await (await request.post("/api/ingredients", { data: body })).json())
+        .id,
+    );
+  const [oats, barley] = ids;
+  const recipe = await request.post("/api/recipes", {
+    data: {
+      name: "Porridge",
+      mealTypes: ["breakfast"],
+      servings: 2,
+      ingredients: [{ ingredientId: oats, quantity: 80, unit: "g" }],
+      steps: [],
+      tools: [],
+    },
+  });
+  expect(recipe.ok()).toBe(true);
+  return {
+    oats,
+    barley,
+    pantry: async (): Promise<Saved[]> =>
+      (await request.get("/api/ingredients")).json(),
+    /** The ingredients of the porridge. */
+    used: async () => {
+      const { id } = await recipe.json();
+      const saved = await (await request.get(`/api/recipes/${id}`)).json();
+      return saved.ingredients.map(
+        (line: { ingredientId: number }) => line.ingredientId,
+      );
+    },
+  };
+};
+const foodRow = (page: Page, name: string) =>
+  page.locator("tbody").getByRole("row", { name: new RegExp(` ${name}`) });
+const undo = (page: Page) =>
+  page.getByRole("button", { name: "Undo" }).last().click();
+
+test("SPEC-002: an ingredient is edited from its row, which gets the focus back, and Undo restores it", async ({
+  page,
+  request,
+}) => {
+  const { pantry } = await seedPantry(request);
+  const kcal = async () =>
+    (await pantry()).find(({ name }) => name === "Rice")?.kcal100g;
+  await page.goto("/ingredients");
+  await foodRow(page, "Rice").press("e");
+  await page.getByRole("textbox", { name: "Energy" }).fill("124");
+  await page.keyboard.press("Control+Enter");
+  await expect(foodRow(page, "Rice")).toContainText("124");
+  expect(await kcal()).toBe(124);
+  await expect(foodRow(page, "Rice")).toBeFocused();
+
+  await undo(page);
+  await expect(foodRow(page, "Rice")).toContainText("130");
+  expect(await kcal()).toBe(130);
+});
+
+test("SPEC-002: an unused ingredient is deleted, the focus goes to the next row, and Undo brings it back", async ({
+  page,
+  request,
+}) => {
+  const { pantry } = await seedPantry(request);
+  await page.goto("/ingredients");
+  await foodRow(page, "Barley").press("Delete");
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Not used in any recipe");
+  await expectNoAxeViolations(page);
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(foodRow(page, "Barley")).toHaveCount(0);
+  await expect(foodRow(page, "Oats")).toBeFocused();
+  expect(await pantry()).toHaveLength(2);
+
+  await undo(page);
+  await expect(foodRow(page, "Barley")).toHaveCount(1);
+  expect(await pantry()).toHaveLength(3);
+});
+
+test("SPEC-002: a used ingredient is replaced in its recipe, then deleted, and Undo puts both back", async ({
+  page,
+  request,
+}) => {
+  const { oats, barley, pantry, used } = await seedPantry(request);
+  await page.goto("/ingredients");
+  await foodRow(page, "Oats").press("Delete");
+  const dialog = page.getByRole("dialog", { name: /is used in 1 recipe/ });
+  await dialog.getByText("Barley", { exact: true }).click();
+  await expect(dialog.getByRole("table")).toContainText("Porridge");
+  await expectNoAxeViolations(page);
+  await dialog
+    .getByRole("button", { name: "Replace in 1 recipe and delete" })
+    .click();
+  await expect(foodRow(page, "Oats")).toHaveCount(0);
+  await expect(foodRow(page, "Barley")).toBeFocused();
+  expect(await used()).toEqual([barley]);
+  expect(await pantry()).toHaveLength(2);
+
+  await undo(page);
+  await expect(foodRow(page, "Oats")).toHaveCount(1);
+  await expect.poll(used).toEqual([oats]);
+});
+
+test("SPEC-002: selected ingredients change category together, and Undo moves them back", async ({
+  page,
+  request,
+}) => {
+  const { pantry } = await seedPantry(request);
+  const moved = async () =>
+    (await pantry())
+      .filter(({ category }) => category === "others")
+      .map(({ name }) => name)
+      .sort();
+  await page.goto("/ingredients");
+  for (const name of ["Barley", "Rice"])
+    await page.getByRole("checkbox", { name: `Select ${name}` }).check();
+  const bar = page.getByRole("region", { name: "Selection" });
+  await bar.getByRole("button", { name: "Category" }).press("Enter");
+  await expect(page.getByRole("menuitem").first()).toBeFocused();
+  await page.getByRole("menuitem", { name: "Others" }).press("Enter");
+  await expect.poll(moved).toEqual(["Barley", "Rice"]);
+
+  await undo(page);
+  await expect.poll(moved).toEqual([]);
+});
+
+test("SPEC-002: an ingredient is duplicated from its row, the copy gets the focus, and Undo erases it", async ({
+  page,
+  request,
+}) => {
+  const { pantry } = await seedPantry(request);
+  await page.goto("/ingredients");
+  await foodRow(page, "Rice").press("d");
+  await expect(foodRow(page, "Rice \\(copy\\)")).toBeFocused();
+  expect(await pantry()).toHaveLength(4);
+
+  await undo(page);
+  await expect(foodRow(page, "Rice")).toHaveCount(1);
+  await expect.poll(async () => (await pantry()).length).toBe(3);
+});
+
+test("SPEC-002: the live preview of the ingredient editor is never cut on its right", async ({
+  page,
+  request,
+}) => {
+  await request.post("/api/ingredients", {
+    data: ingredient(
+      "A rather long name for an ingredient",
+      "others",
+      [889, 88.8, 77.7, 66.6],
+    ),
+  });
+  await page.goto("/ingredients");
+  await foodRow(page, "A rather").press("e");
+  const live = page.getByRole("complementary", { name: "Live preview" });
+  await expect(live).toContainText("889");
+  // 17 px: the scroll bar of a low window, which this browser doesn't show.
+  const room = await live.evaluate((side) => {
+    side.style.paddingRight = "37px";
+    return side.clientWidth - side.scrollWidth;
+  });
+  expect(room).toBe(0);
+});

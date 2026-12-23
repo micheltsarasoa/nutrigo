@@ -8,7 +8,7 @@ Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code: 
 | 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
 | 4 Interactions | Done on 23 Dec 2026 |
-| 5 Lock | To do |
+| 5 Lock | Tests and screenshots done on 23 Dec 2026. The owner still has to use the page |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
@@ -114,19 +114,15 @@ The owner took the five advices on 23 Dec 2026.
 - In the Open Food Facts tab, the field takes a name too (D5). No Nutri-Score.
 - The editor also has "Other names" and "Usual portion" (D3, D4).
 - "Not deleted.", without the code 409.
+- The live preview of the editor has shorter bars: in the prototype it is too wide, and its figures are cut ("85 kc").
 - Below 1200 px the page holds, without a layout of its own (ADR-0013).
 
 ## Next step
 
 **Branch:** `feat/ingredients`, on top of `feat/recipes`. No PR.
 
-**Step 5, lock**
+The owner uses the page, then accepts it. Then update this table and `docs/plan.md`, and go on with Targets & settings.
 
-- The views in `VIEWS` (`apps/web/e2e/pages.spec.ts`): the page, the panel, the editor, the import, the comparison, the replacement.
-- An end-to-end test per main action. Already there: create, a refused save, import, edit a number, compare (`spec-002`, `spec-009`). Missing: edit with Undo, delete with Undo, replace with Undo, change the category, duplicate.
-- The focus: back on the row after a window, on the next row after a delete.
-- A barcode was never looked up for real: the cloud blocks `world.openfoodfacts.org`.
-
-**To ask the owner:** in the prototype, the right side of the editor is a little too wide, so its figures are cut ("85 kc"). The app copies it.
+**Not checked:** a barcode was never looked up for real, because the cloud blocks `world.openfoodfacts.org`. To try on the owner's computer.
 
 **Later, elsewhere:** in Groceries, after adding an item from the palette, the focus doesn't always go to its row.

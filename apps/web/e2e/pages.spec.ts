@@ -62,6 +62,7 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
   },
   "plan-menu": async (page) => {
     await VIEWS.plan!(page);
+    await holdStill(page);
     await page
       .getByRole("button", { name: /^Actions for Bol skyr/ })
       .first()
@@ -214,7 +215,95 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
     await page.keyboard.press("n");
     await page.getByRole("button", { name: "Create recipe" }).click();
   },
+  ingredients: async (page) => {
+    await page.goto(`${DEMO}/ingredients`);
+    await expect(food(page, "Avocat")).toBeVisible();
+    await holdStill(page);
+  },
+  "ingredients-table": async (page) => {
+    await VIEWS.ingredients!(page);
+    await scrollTo(page, "Ingredient table");
+  },
+  "ingredients-compact": async (page) => {
+    await VIEWS.ingredients!(page);
+    await page.getByRole("button", { name: /^Compact/ }).click();
+    await page.mouse.move(0, 0); // or a row lights up
+    await scrollTo(page, "Ingredient table");
+  },
+  "ingredients-empty": async (page) => {
+    await VIEWS.ingredients!(page);
+    await page.getByRole("searchbox").fill("pizza");
+    await scrollTo(page, "Ingredient table");
+  },
+  "ingredients-select": async (page) => {
+    await VIEWS.ingredients!(page);
+    await scrollTo(page, "Ingredient table");
+    for (const name of ["Avocat", "Amandes"])
+      await page.getByRole("checkbox", { name: `Select ${name}` }).check();
+    await page.mouse.move(0, 0);
+  },
+  "ingredients-menu": async (page) => {
+    await VIEWS.ingredients!(page);
+    await page
+      .getByRole("button", { name: "Actions for Avocat" })
+      .press("Enter");
+    await expect(
+      page.getByRole("menuitem", { name: /^Duplicate/ }),
+    ).toBeVisible();
+  },
+  "ingredients-palette": async (page) => {
+    await VIEWS.ingredients!(page);
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox").fill("lentil");
+    await expect(page.getByRole("option").first()).toBeVisible();
+    await expect(page.getByText("CIQUAL").first()).toBeVisible();
+  },
+  "ingredients-open": async (page) => {
+    await VIEWS.ingredients!(page);
+    await food(page, "Vin rouge").press("Enter");
+    await expect(
+      page.getByRole("dialog").getByText(/kcal/).first(),
+    ).toBeVisible();
+  },
+  "ingredients-edit": async (page) => {
+    await VIEWS.ingredients!(page);
+    await food(page, "Vin rouge").press("e");
+    await expect(page.getByRole("textbox", { name: "Energy" })).toBeVisible();
+  },
+  "ingredients-new": async (page) => {
+    await VIEWS.ingredients!(page);
+    await page.keyboard.press("n");
+    await page.getByRole("button", { name: "Add ingredient" }).click();
+  },
+  "ingredients-import": async (page) => {
+    await VIEWS.ingredients!(page);
+    await page.keyboard.press("i");
+    await page.getByRole("combobox", { name: /CIQUAL/ }).fill("flocons d");
+    await page.getByRole("option").first().click();
+    await expect(
+      page.getByRole("button", { name: "Review and add" }),
+    ).toBeVisible();
+  },
+  "ingredients-compare": async (page) => {
+    await VIEWS.ingredients!(page);
+    await food(page, "Skyr").press("c");
+    await expect(page.getByRole("table", { name: "Comparison" })).toBeVisible();
+  },
+  "ingredients-delete": async (page) => {
+    await VIEWS.ingredients!(page);
+    await food(page, "Concombre").press("Delete");
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+  },
+  "ingredients-replace": async (page) => {
+    await VIEWS.ingredients!(page);
+    await food(page, "Skyr").press("Delete");
+    await page.locator("[role=radiogroup] label").first().click();
+    await page.mouse.move(0, 0);
+  },
 };
+/** The row of an ingredient. */
+const food = (page: Page, name: string) =>
+  page.locator("tbody").getByRole("row").filter({ hasText: name }).first();
 const dahl = (page: Page) =>
   page.getByRole("button", { name: /^Dahl de lentilles corail\./ });
 const scrollToRecipes = (page: Page) =>
@@ -236,7 +325,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await open(page);
       await expect(page).toHaveScreenshot(
         `${name}-${colorScheme}.png`,
-        /^(groceries|recipes)/.test(name) ? SMOOTHING : {},
+        /^(groceries|recipes|ingredients)/.test(name) ? SMOOTHING : {},
       );
       await expectNoAxeViolations(page);
     });

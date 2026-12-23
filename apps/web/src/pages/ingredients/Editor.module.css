@@ -255,6 +255,11 @@
   font-variant-numeric: tabular-nums;
   vertical-align: top;
 }
+/* 56px in the table: here it made the card wider than its column. */
+.lvRow td > span,
+.lvRow td > span > :last-child {
+  min-width: 44px;
+}
 .lvRow td b {
   font: 700 var(--text-md)/1.1 var(--font-display);
 }
