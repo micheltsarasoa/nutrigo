@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// Runs on the desktop project, against its API server and SQLite file. There is no
-// DELETE /api/targets: the test starts from its own targets, so a previous run doesn't matter.
+// Runs on the desktop project, against its API server and SQLite file.
+// The test starts from its own targets, so a previous run doesn't matter.
 test("SPEC-004 AC-7: saved targets persist after a reload", async ({
   page,
   request,

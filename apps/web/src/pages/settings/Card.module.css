@@ -68,6 +68,11 @@
   box-shadow: inset 0 0 0 1px var(--carbs);
 }
 
+.pillMuted {
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+}
+
 .pillCur {
   background: var(--kcal-soft);
   color: var(--kcal-ink);

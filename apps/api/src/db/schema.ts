@@ -207,13 +207,15 @@ export const targets = sqliteTable(
   (t) => [check("targets_single_row", sql`${t.id} = 1`)],
 );
 
+/** No kcal: the targets were cleared. */
 export const targetVersion = sqliteTable("target_version", {
   id: integer("id").primaryKey(),
   savedAt: text("saved_at").notNull(),
-  kcal: real("kcal").notNull(),
+  kcal: real("kcal"),
   carbsG: real("carbs_g"),
   proteinG: real("protein_g"),
   fatG: real("fat_g"),
+  note: text("note"),
 });
 
 /** A meal of the plan a list was built from. */

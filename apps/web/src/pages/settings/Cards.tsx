@@ -4,12 +4,14 @@ import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { useEUR, useLocale, useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
 import sidebar from "../../shell/Sidebar.module.css";
-import { shortDate } from "../shared/dates.ts";
+import { addDays, dayName, shortDate } from "../shared/dates.ts";
+import { plural } from "../shared/plural.ts";
 import hero from "../shared/hero.module.css";
 import { MACROS } from "../shared/SplitBar.tsx";
 import card from "./Card.module.css";
 import styles from "./Cards.module.css";
-import { ABOUT } from "./demo.ts";
+import type { Diagnostics } from "./api.ts";
+import { dayOf, timeOf } from "./History.tsx";
 import { PageCard } from "./PageCard.tsx";
 import { HERO_COLOUR } from "./TargetRing.tsx";
 
@@ -248,32 +250,72 @@ export function TodayCard({
   );
 }
 
-type AboutProps = { onDiagnostics: () => void; onHowToRestore: () => void };
+type AboutProps = {
+  /** Null while they load. */
+  facts: Diagnostics | null;
+  failed: boolean;
+  today: string;
+  onDiagnostics: () => void;
+  onHowToRestore: () => void;
+};
 
-export function About({ onDiagnostics, onHowToRestore }: AboutProps) {
+export function About({
+  facts,
+  failed,
+  today,
+  onDiagnostics,
+  onHowToRestore,
+}: AboutProps) {
   const locale = useLocale();
   const number = useNumber();
   const money = useEUR();
-  const megabytes = (size: number) =>
-    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(size)} MB`;
-  const facts: [string, ReactNode][] = [
+  const megabytes = (bytes: number) =>
+    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1e6)} MB`;
+  const backups = facts?.backups ?? [];
+  const [latest] = backups;
+  const latestDay =
+    latest &&
+    (latest.date === today
+      ? dayName(latest.date, today)
+      : shortDate(latest.date));
+  const saved = new Set(backups.map(({ date }) => date));
+  const missing = failed ? "Couldn’t load" : "Loading…";
+  const rows: [string, ReactNode][] = [
     ["App", "Hono API + SQLite · one Docker image"],
-    ["Version", `${ABOUT.version} · built ${ABOUT.built}`],
+    [
+      "Version",
+      facts
+        ? facts.version +
+          (facts.builtAt ? ` · built ${shortDate(dayOf(facts.builtAt))}` : "")
+        : missing,
+    ],
     [
       "Database",
-      <>
-        <code>data/nutrigo.db</code> · {megabytes(ABOUT.sizeMb)}
-      </>,
+      facts ? (
+        <>
+          <code>{facts.database.file}</code> · {megabytes(facts.database.bytes)}
+        </>
+      ) : (
+        missing
+      ),
     ],
     [
       "Latest backup",
-      <>
-        {ABOUT.latestBackup} · <code>{ABOUT.backupFile}</code>
-      </>,
+      latest ? (
+        <>
+          {latestDay}, {timeOf(latest.savedAt)} · <code>{latest.date}.db</code>
+        </>
+      ) : facts ? (
+        "None yet"
+      ) : (
+        missing
+      ),
     ],
     [
       "Kept",
-      `${ABOUT.backups} backups · ${megabytes(ABOUT.sizeMb * ABOUT.backups)}`,
+      facts
+        ? `${plural(backups.length, "backup")} · ${megabytes(backups.reduce((sum, { bytes }) => sum + bytes, 0))}`
+        : missing,
     ],
     ["Format", `${locale} · ${number(1240)} kcal · ${money(5740)}`],
   ];
@@ -297,7 +339,7 @@ export function About({ onDiagnostics, onHowToRestore }: AboutProps) {
             <h2 className={styles.aboutH} id="about-title">
               About this app
             </h2>
-            <b>NutriGo {ABOUT.version}</b>
+            <b>NutriGo {facts?.version}</b>
             <span>Personal PWA · desktop-first until 1.0</span>
           </div>
         </div>
@@ -311,7 +353,7 @@ export function About({ onDiagnostics, onHowToRestore }: AboutProps) {
         </p>
       </div>
       <dl className={styles.facts2}>
-        {facts.map(([name, value]) => (
+        {rows.map(([name, value]) => (
           <div key={name}>
             <dt>{name}</dt>
             <dd>{value}</dd>
@@ -321,17 +363,27 @@ export function About({ onDiagnostics, onHowToRestore }: AboutProps) {
       <div className={styles.aboutCol}>
         <p className={styles.aboutLbl}>Backups · last 30 days</p>
         <div className={styles.bkdots} aria-hidden="true">
-          {Array.from({ length: 30 }, (_, i) => (
-            <i
-              key={i}
-              className={i === 29 ? styles.isLast : undefined}
-              style={{ "--o": (i + 1) / 30 } as CSSProperties}
-            />
-          ))}
+          {Array.from({ length: 30 }, (_, i) => {
+            const day = addDays(today, i - 29);
+            return (
+              <i
+                key={day}
+                title={shortDate(day)}
+                className={
+                  !saved.has(day)
+                    ? styles.isMissing
+                    : day === latest?.date
+                      ? styles.isLast
+                      : undefined
+                }
+                style={{ "--o": (i + 1) / 30 } as CSSProperties}
+              />
+            );
+          })}
         </div>
         <div className={styles.bkax} aria-hidden="true">
           <span>30 days ago</span>
-          <span>{ABOUT.backups} kept</span>
+          <span>{backups.length} kept</span>
           <span>Today</span>
         </div>
         <div className={styles.aboutActs}>

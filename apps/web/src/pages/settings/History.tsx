@@ -8,7 +8,6 @@ import { plural } from "../shared/plural.ts";
 import { SplitBar } from "../shared/SplitBar.tsx";
 import type { Version } from "./api.ts";
 import card from "./Card.module.css";
-import { NOTES } from "./demo.ts";
 import { signed } from "./draft.ts";
 import styles from "./History.module.css";
 import { PageCard } from "./PageCard.tsx";
@@ -17,7 +16,7 @@ import { macrosText } from "./Presets.tsx";
 /** "2026-10-20", on this computer's clock. */
 export const dayOf = (moment: string) =>
   new Date(moment).toLocaleDateString("en-CA");
-const timeOf = (moment: string) =>
+export const timeOf = (moment: string) =>
   new Date(moment).toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
@@ -51,18 +50,20 @@ export function History({
           : "Every save is kept. Restore any version."
       }
     >
-      {first && <Curve versions={versions!} />}
+      {versions?.some(({ targets }) => targets) && (
+        <Curve versions={versions} />
+      )}
       <ol className={styles.tl}>
         {versions?.map((version, i) => {
           const isCurrent = i === 0;
-          const before = versions[i + 1];
-          const change = before && version.kcal - before.kcal;
+          const { note, targets } = version;
+          const before = versions.slice(i + 1).find((v) => v.targets)?.targets;
+          const change = targets && before ? targets.kcal - before.kcal : null;
           const day = dayOf(version.savedAt);
-          const note = NOTES[version.savedAt];
           return (
             <li
               key={version.id}
-              className={`${styles.tlIt} ${isCurrent ? styles.isCurrent : ""}`}
+              className={`${styles.tlIt} ${isCurrent ? styles.isCurrent : ""} ${targets ? "" : styles.isCleared}`}
             >
               <span className={styles.tlDot} aria-hidden="true" />
               <div className={styles.tlB}>
@@ -70,27 +71,35 @@ export function History({
                   <b>{fullDate(day)}</b>
                   <small>{timeOf(version.savedAt)}</small>
                   {isCurrent && (
-                    <span className={`${ui.pill} ${card.pillCur}`}>
-                      Current
+                    <span
+                      className={`${ui.pill} ${targets ? card.pillCur : card.pillMuted}`}
+                    >
+                      {targets ? "Current" : "Current: none"}
                     </span>
                   )}
                 </div>
                 {note && <p className={styles.tlNote}>{note}</p>}
                 <div className={styles.tlVals}>
-                  <b>
-                    {number(version.kcal)}
-                    <small>kcal</small>
-                  </b>
-                  <SplitBar
-                    className={styles.split}
-                    nutrition={{
-                      carbs: version.carbs ?? 0,
-                      protein: version.protein ?? 0,
-                      fat: version.fat ?? 0,
-                    }}
-                  />
-                  <span>{macrosText(version, number)}</span>
-                  {change !== undefined && (
+                  {targets ? (
+                    <>
+                      <b>
+                        {number(targets.kcal)}
+                        <small>kcal</small>
+                      </b>
+                      <SplitBar
+                        className={styles.split}
+                        nutrition={{
+                          carbs: targets.carbs ?? 0,
+                          protein: targets.protein ?? 0,
+                          fat: targets.fat ?? 0,
+                        }}
+                      />
+                      <span>{macrosText(targets, number)}</span>
+                    </>
+                  ) : (
+                    <span>No targets: Today showed totals only</span>
+                  )}
+                  {change !== null && (
                     <span
                       className={`${styles.dk2} ${change > 0 ? styles.up : change < 0 ? styles.down : styles.eq}`}
                     >
@@ -101,11 +110,11 @@ export function History({
                 </div>
               </div>
               <div className={styles.tlActs}>
-                {!isCurrent && (
+                {!isCurrent && targets && (
                   <button
                     type="button"
                     className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm} ${styles.btn}`}
-                    aria-label={`Restore ${number(version.kcal)} kcal from ${shortDate(day)}`}
+                    aria-label={`Restore ${number(targets.kcal)} kcal from ${shortDate(day)}`}
                     onClick={() => onRestore(version)}
                   >
                     <Icon name="undo" />
@@ -173,10 +182,14 @@ function Curve({ versions }: { versions: Version[] }) {
 
   const now = Date.now();
   const points = versions
-    .map(({ id, savedAt, kcal }) => ({ id, at: Date.parse(savedAt), kcal }))
+    .map(({ id, savedAt, targets }) => ({
+      id,
+      at: Date.parse(savedAt),
+      kcal: targets?.kcal ?? null,
+    }))
     .reverse();
   const from = Math.min(points[0]!.at, now - 30 * DAY);
-  const all = points.map(({ kcal }) => kcal);
+  const all = points.flatMap(({ kcal }) => kcal ?? []);
   const [low, high] = [Math.min(...all), Math.max(...all)];
   const x = (at: number) =>
     PAD.left + ((at - from) / (now - from)) * (width - PAD.left - PAD.right);
@@ -184,13 +197,16 @@ function Curve({ versions }: { versions: Version[] }) {
     PAD.top +
     (1 - (kcal - low + 150) / (high - low + 300)) *
       (HEIGHT - PAD.top - PAD.bottom);
-  const steps = points
-    .map(
-      ({ at, kcal }, i) =>
-        `${i ? "V" : `M${x(at)},`}${y(kcal)}H${x(points[i + 1]?.at ?? now)}`,
-    )
-    .join("");
   const floor = HEIGHT - PAD.bottom;
+  const parts = points.flatMap(({ at, kcal }, i) => {
+    if (kcal === null) return []; // cleared: a hole in the line
+    const isJoined = points[i - 1]?.kcal != null;
+    const end = x(points[i + 1]?.at ?? now);
+    return {
+      line: `${isJoined ? "V" : `M${x(at)},`}${y(kcal)}H${end}`,
+      area: `M${x(at)},${floor}V${y(kcal)}H${end}V${floor}Z`,
+    };
+  });
   return (
     <div ref={box} className={styles.spark}>
       <svg
@@ -200,10 +216,13 @@ function Curve({ versions }: { versions: Version[] }) {
       >
         <path
           className={styles.spArea}
-          d={`${steps}V${floor}H${x(points[0]!.at)}Z`}
+          d={parts.map(({ area }) => area).join("")}
           opacity=".7"
         />
-        <path className={styles.spLine} d={steps} />
+        <path
+          className={styles.spLine}
+          d={parts.map(({ line }) => line).join("")}
+        />
         {[...new Set([low, high])].map((kcal) => (
           <text key={kcal} className={styles.spLbl} x="0" y={y(kcal) + 4}>
             {number(kcal)}
@@ -230,9 +249,9 @@ function Curve({ versions }: { versions: Version[] }) {
         {points.map(({ id, at, kcal }) => (
           <circle
             key={id}
-            className={styles.spDot}
+            className={`${styles.spDot} ${kcal === null ? styles.isCleared : ""}`}
             cx={x(at)}
-            cy={y(kcal)}
+            cy={kcal === null ? floor : y(kcal)}
             r="4.5"
           />
         ))}

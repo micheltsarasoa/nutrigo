@@ -39,10 +39,10 @@ export function createApp({
   app.route("/api/nutrition", nutritionRoutes(db, now));
   app.route("/api/plans", planRoutes(db, now));
   app.route("/api/recipes", recipeRoutes(db));
-  app.route("/api/settings", settingsRoutes(db, version));
+  app.route("/api/settings", settingsRoutes(db, version, webRoot));
   app.route("/api/shopping-lists", shoppingListRoutes(db, now));
   app.route("/api/spending", spendingRoutes(db, now));
-  app.route("/api/targets", targetsRoutes(db));
+  app.route("/api/targets", targetsRoutes(db, now));
 
   if (webRoot) {
     // One image serves web + api (ADR-0005): built files first, then index.html for client-side routes.

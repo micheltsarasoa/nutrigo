@@ -52,30 +52,33 @@ describe("/api/targets", () => {
     });
   });
 
-  it("restores a historical target as a new version", async () => {
+  it("keeps each version with its note, the latest first", async () => {
     const send = setup();
-    await send("PUT", { kcal: 2150, protein: 105 });
-    await send("PUT", { kcal: 2300, protein: 115 });
-    const before = (await (
-      await send("GET", undefined, "/history")
-    ).json()) as { id: number; kcal: number }[];
-    expect(before.map((v) => v.kcal)).toEqual([2300, 2150]);
-    const restored = await send(
-      "POST",
-      undefined,
-      `/history/${before[1]!.id}/restore`,
-    );
-    expect(restored.status).toBe(200);
-    expect(await (await send("GET")).json()).toMatchObject({
-      kcal: 2150,
-      protein: 105,
-    });
-    const after = (await (await send("GET", undefined, "/history")).json()) as {
-      id: number;
-      kcal: number;
-    }[];
-    expect(after.map((v) => v.kcal)).toEqual([2150, 2300, 2150]);
-    expect(after[0]!.id).not.toBe(before[1]!.id);
+    const first = { kcal: 2150, carbs: null, protein: 105, fat: null };
+    await send("PUT", first);
+    await send("PUT", { kcal: 2300, note: "From the Lean cut preset" });
+    const history = await (await send("GET", undefined, "/history")).json();
+    expect(history).toMatchObject([
+      { note: "From the Lean cut preset", targets: { kcal: 2300 } },
+      { note: null, targets: first },
+    ]);
+  });
+
+  it("DELETE clears the targets and keeps a line in the history", async () => {
+    const send = setup();
+    await send("PUT", { kcal: 2150 });
+    for (let i = 0; i < 2; i++) {
+      const res = await send("DELETE");
+      expect(res.status).toBe(200);
+      expect(await res.json()).toBeNull();
+    }
+    expect(await (await send("GET")).json()).toBeNull();
+    // Clearing twice adds one line only.
+    const history = await (await send("GET", undefined, "/history")).json();
+    expect(history).toMatchObject([
+      { note: "Targets cleared", targets: null },
+      { note: null, targets: { kcal: 2150 } },
+    ]);
   });
 
   it.each([
@@ -84,6 +87,7 @@ describe("/api/targets", () => {
     ["non-numeric kcal", { kcal: "2000" }],
     ["kcal zero", { kcal: 0 }],
     ["kcal missing", { carbs: 100 }],
+    ["a long note", { kcal: 2000, note: "x".repeat(101) }],
   ])("PUT rejects %s with 400 and saves nothing", async (_n, body) => {
     const send = setup();
     const res = await send("PUT", body);

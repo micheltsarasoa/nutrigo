@@ -6,7 +6,7 @@ Prototype: [`settings.html`](../../design/proposals/settings.html). Code: `apps/
 |---|---|
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
 | 2 Look | Approved on 23 Dec 2026 |
-| 3 Data | To do |
+| 3 Data | Done on 23 Dec 2026 |
 | 4 Interactions | To do |
 | 5 Lock | To do |
 
@@ -120,17 +120,13 @@ The owner took the six advices on 23 Dec 2026.
 - No Demo button, no AI row.
 - "20%" without a space, as on the other pages.
 - The settings card says "one tab each in Import" instead of "merged, ranked" (D6).
-- The backups line has no "Daily at 03:00" (D5).
+- The backups line has no "Daily at 03:00" (D5). A day without a backup has a grey mark.
+- Undo adds a line to the history ("Restored from 20 Oct") instead of removing one: the history only grows.
+- "Built" is the date of the web files that the server serves. In development there is none.
 
 ## Next step
 
 **Branch:** `feat/settings`, on top of `feat/ingredients`. No PR.
-
-Step 3 (data):
-
-- Notes of the versions: a column, filled by the app (D3). Today: `demo.ts`, and only the prototype's versions have one.
-- "Clear targets": a route, and a version without targets (D2).
-- About card: version, build date, size of the database and list of the backups. Today: `demo.ts`.
 
 Step 4: the new settings dialog, "Leave with unsaved targets?", the palette, the tooltip of the days, the keys in the fields, the curve lit with its line, delete and copy a version, diagnostics, "How to restore".
 

@@ -328,6 +328,11 @@
   opacity: 1;
 }
 
+.bkdots i.isMissing {
+  background: var(--surface-sunken);
+  opacity: 1;
+}
+
 .bkax {
   display: flex;
   justify-content: space-between;

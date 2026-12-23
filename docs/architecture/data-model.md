@@ -220,10 +220,11 @@ erDiagram
     target_version {
         integer id PK
         text saved_at
-        real kcal
+        real kcal "optional"
         real carbs_g "optional"
         real protein_g "optional"
         real fat_g "optional"
+        text note "optional"
     }
     settings {
         integer id PK

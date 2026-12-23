@@ -7,7 +7,13 @@ export const SavedTargets = Targets.nullable().transform((targets) => ({
 }));
 
 export const Versions = z.array(
-  Targets.extend({ id: z.number(), savedAt: z.string() }),
+  z.object({
+    id: z.number(),
+    savedAt: z.string(),
+    note: z.string().nullable(),
+    /** Null: the targets were cleared. */
+    targets: Targets.nullable(),
+  }),
 );
 export type Version = z.infer<typeof Versions>[number];
 
@@ -30,16 +36,27 @@ export const Week = z.object({
 export type WeekDays = z.infer<typeof Week>["days"];
 export const Sources = NutritionSources;
 
-async function send(method: string, url: string, body?: unknown) {
-  const response = await fetch(url, {
+export const Diagnostics = z.object({
+  version: z.string(),
+  builtAt: z.string().nullable(),
+  database: z.object({ file: z.string(), bytes: z.number() }),
+  /** The latest first. */
+  backups: z.array(
+    z.object({ date: IsoDate, savedAt: z.string(), bytes: z.number() }),
+  ),
+});
+export type Diagnostics = z.infer<typeof Diagnostics>;
+
+async function send(method: string, body?: unknown) {
+  const response = await fetch("/api/targets", {
     method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error(String(response.status));
-  return Targets.parse(await response.json());
+  return Targets.nullable().parse(await response.json());
 }
-export const saveTargets = (targets: Targets) =>
-  send("PUT", "/api/targets", targets);
-export const restoreVersion = (id: number) =>
-  send("POST", `/api/targets/history/${id}/restore`);
+/** `note`: where they come from, for the history. */
+export const saveTargets = (targets: Targets, note?: string) =>
+  send("PUT", { ...targets, note });
+export const clearTargets = () => send("DELETE");

@@ -11,6 +11,10 @@ export const Targets = z.object({
   fat: macro,
 });
 export type Targets = z.infer<typeof Targets>;
+/** `note`: where the values come from, for the history. */
+export const TargetsInput = Targets.extend({
+  note: z.string().max(100).nullish(),
+});
 
 type Entry = {
   id?: number;

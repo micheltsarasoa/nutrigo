@@ -30,6 +30,11 @@
   transition: r var(--dur-2);
 }
 
+.spDot.isCleared {
+  stroke: var(--ink-3);
+  stroke-dasharray: 2 2;
+}
+
 .spLbl {
   fill: var(--ink-3);
   font: 500 10.5px var(--font-ui);
@@ -75,7 +80,10 @@
   bottom: calc(100% - 22px);
 }
 
-.tlIt:hover,
+.tlIt:hover {
+  background: var(--surface-2);
+}
+
 .tlDot {
   position: relative;
   z-index: 1;
@@ -92,6 +100,15 @@
   box-shadow:
     0 0 0 4px var(--kcal-soft),
     inset 0 0 0 2.5px var(--kcal-ink);
+}
+
+.tlIt.isCleared .tlDot {
+  box-shadow: inset 0 0 0 2px var(--ink-3);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--surface) 0 2px,
+    var(--line-strong) 2px 3px
+  );
 }
 
 .tlB {

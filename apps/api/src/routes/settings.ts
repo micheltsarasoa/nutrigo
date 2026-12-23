@@ -1,36 +1,41 @@
 import { NutritionSources, SettingsInput } from "@nutrigo/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Db } from "../db/client.ts";
 import { settings } from "../db/schema.ts";
 import { parseBody } from "./http.ts";
-import { readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { backupsOf } from "../db/backup.ts";
+import { existsSync, statSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+
+const changedAt = (file: string) => statSync(file).mtime.toISOString();
 
 // SPEC-008 §5 (S1: locale only).
-export function settingsRoutes(db: Db, version: string) {
+export function settingsRoutes(db: Db, version: string, webRoot?: string) {
   const normalize = (row: typeof settings.$inferSelect | undefined) => ({
     ciqual: row?.sourceCiqual === 1,
     off: row?.sourceOff === 1,
   });
   return new Hono()
     .get("/diagnostics", (c) => {
-      let backups: string[] = [];
-      try {
-        backups = readdirSync(join(dirname(db.$client.name), "backups"), {
-          withFileTypes: true,
-        })
-          .filter(
-            (entry) =>
-              entry.isFile() && /^\d{4}-\d{2}-\d{2}\.db$/.test(entry.name),
-          )
-          .map((entry) => entry.name.slice(0, -3))
-          .sort()
-          .reverse();
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      }
-      return c.json({ version, database: "SQLite", backups });
+      const path = db.$client.name;
+      const [size] = db.all<{ bytes: number }>(
+        sql`select page_count * page_size as bytes from pragma_page_count, pragma_page_size`,
+      );
+      const index = webRoot && join(webRoot, "index.html");
+      return c.json({
+        version,
+        builtAt: index && existsSync(index) ? changedAt(index) : null,
+        database: {
+          file: `${basename(dirname(path))}/${basename(path)}`,
+          bytes: size!.bytes,
+        },
+        backups: backupsOf(path).map((file) => ({
+          date: basename(file, ".db"),
+          savedAt: changedAt(file),
+          bytes: statSync(file).size,
+        })),
+      });
     })
     .get("/", (c) => {
       const row = db

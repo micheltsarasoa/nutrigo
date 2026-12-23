@@ -285,22 +285,52 @@ describe("shopping list (SPEC-005 §6)", () => {
   });
 });
 
+/** A database that stopped after `count` migrations, filled with `rows`. */
+function oldDb(count: number, rows: string) {
+  const dir = mkdtempSync(join(tmpdir(), "nutrigo-"));
+  const old = join(dir, "old");
+  cpSync(new URL("./migrations", import.meta.url), old, { recursive: true });
+  const journal = join(old, "meta/_journal.json");
+  const j = JSON.parse(readFileSync(journal, "utf8"));
+  j.entries = j.entries.slice(0, count);
+  writeFileSync(journal, JSON.stringify(j));
+  const path = join(dir, "old.db");
+  const sqlite = new Database(path);
+  migrate(drizzle(sqlite), { migrationsFolder: old });
+  sqlite.exec(rows);
+  sqlite.close();
+  return path;
+}
+
+describe("0017 target notes", () => {
+  it("keeps the saved versions, without a note", () => {
+    const path = oldDb(
+      17,
+      "insert into target_version (id, saved_at, kcal, protein_g) values (3, 'x', 2200, 160)",
+    );
+    const { $client: db } = openDb(path);
+    expect(db.prepare("select * from target_version").all()).toEqual([
+      {
+        id: 3,
+        saved_at: "x",
+        kcal: 2200,
+        carbs_g: null,
+        protein_g: 160,
+        fat_g: null,
+        note: null,
+      },
+    ]);
+  });
+});
+
 describe("0005 ingredient columns", () => {
   it("keeps the ingredients and the recipe links to them", () => {
-    const dir = mkdtempSync(join(tmpdir(), "nutrigo-"));
-    const old = join(dir, "old");
-    cpSync(new URL("./migrations", import.meta.url), old, { recursive: true });
-    const journal = join(old, "meta/_journal.json");
-    const j = JSON.parse(readFileSync(journal, "utf8"));
-    j.entries = j.entries.slice(0, 5);
-    writeFileSync(journal, JSON.stringify(j));
-    const path = join(dir, "old.db");
-    const sqlite = new Database(path);
-    migrate(drizzle(sqlite), { migrationsFolder: old });
-    sqlite.exec(`insert into ingredient (id, name, category, source, kcal_100g, carbs_100g, protein_100g, fat_100g, default_unit, updated_at) values (1, 'Oats', 'grains', 'manual', 370, 60, 13, 7, 'g', 'x');
+    const path = oldDb(
+      5,
+      `insert into ingredient (id, name, category, source, kcal_100g, carbs_100g, protein_100g, fat_100g, default_unit, updated_at) values (1, 'Oats', 'grains', 'manual', 370, 60, 13, 7, 'g', 'x');
       insert into recipe (id, name, meal_type, servings, updated_at) values (1, 'R', 'lunch', 1, 'x');
-      insert into recipe_ingredient (recipe_id, ingredient_id, quantity, unit, position) values (1, 1, 50, 'g', 0)`);
-    sqlite.close();
+      insert into recipe_ingredient (recipe_id, ingredient_id, quantity, unit, position) values (1, 1, 50, 'g', 0)`,
+    );
     const { $client: db } = openDb(path);
     expect(
       db.prepare("select name, price_cents from ingredient").all(),

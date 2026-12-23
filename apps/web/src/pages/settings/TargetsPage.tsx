@@ -1,6 +1,6 @@
 import { isoWeekOf, type Targets } from "@nutrigo/shared";
 import { type CSSProperties, useState } from "react";
-import { Icon } from "../../design-system/atoms/Icon/index.ts";
+import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { useEUR, useLocale, useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
 import { shortDate, weekNumberOf } from "../shared/dates.ts";
@@ -18,7 +18,8 @@ import { useApi } from "../shared/use-api.ts";
 import { useStored } from "../shared/use-stored.ts";
 import { useToasts } from "../shared/use-toasts.ts";
 import {
-  restoreVersion,
+  clearTargets,
+  Diagnostics,
   SavedTargets,
   saveTargets,
   Sources,
@@ -56,12 +57,15 @@ import { ProteinPerKg, weightOf } from "./ProteinPerKg.tsx";
 import { SaveBar } from "./SaveBar.tsx";
 
 type Props = {
-  onTargetsChange: (targets: Targets) => void;
+  onTargetsChange: (targets: Targets | null) => void;
   /** Opens the number and money format dialog. */
   onSettings: () => void;
 };
 /** `from`: "the Lean cut preset". */
 type Edit = Draft & { from: string | null };
+
+const restoredFrom = (version?: Version) =>
+  version && `Restored from ${shortDate(dayOf(version.savedAt))}`;
 
 /** The daily targets, and the settings of the app. */
 export function TargetsPage({ onTargetsChange, onSettings }: Props) {
@@ -74,11 +78,13 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
   const number = useNumber();
   const locale = useLocale();
   const money = useEUR();
+  const about = useApi("/api/settings/diagnostics", Diagnostics);
+  const versions = history.data;
   const { toasts, say, closeToast } = useToasts();
 
   /** Undefined until something is saved here. */
-  const [latest, setLatest] = useState<Targets>();
-  const saved = latest ?? loaded.data?.targets ?? null;
+  const [latest, setLatest] = useState<Targets | null>();
+  const saved = latest === undefined ? (loaded.data?.targets ?? null) : latest;
   const phase = loaded.data ? "ready" : loaded.failed ? "failed" : "loading";
   const isReady = phase === "ready";
 
@@ -105,7 +111,7 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
   const [isSaving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
-  // What is missing comes in the steps 3 and 4 of docs/pages/settings.md.
+  // What is missing comes in step 4 of docs/pages/settings.md.
   const later = () => say("Not ready yet: it comes in step 4", "tool");
 
   function change(next: Edit | null) {
@@ -171,10 +177,13 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
 
   /** Saves with `send`, and offers to go back. */
   async function store(
-    send: () => Promise<Targets>,
-    message: (targets: Targets) => string,
-    before: Targets | null = null,
+    send: () => Promise<Targets | null>,
+    message: string,
+    icon: IconName,
+    canUndo = true,
   ) {
+    const undo = () =>
+      saved ? saveTargets(saved, restoredFrom(versions?.[0])) : clearTargets();
     setSaving(true);
     setFailure(null);
     try {
@@ -184,15 +193,9 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
       change(null);
       history.reload();
       say(
-        message(next),
-        "check",
-        before
-          ? () =>
-              void store(
-                () => saveTargets(before),
-                () => "Undone",
-              )
-          : undefined,
+        message,
+        icon,
+        canUndo ? () => void store(undo, "Undone", "undo", false) : undefined,
       );
     } catch {
       setFailure("Your draft is kept: try again.");
@@ -207,37 +210,55 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
       document.getElementById(`target-${allProblems[0]![0]}`)?.focus();
       return;
     }
+    const next = targetsOf(draft.values);
     void store(
-      () => saveTargets(targetsOf(draft.values)),
-      ({ kcal }) =>
-        `Targets saved · **${number(kcal)} kcal** · Today is up to date`,
-      saved,
+      () =>
+        saveTargets(
+          next,
+          edit?.from ? `From ${edit.from}` : "Edited on this page",
+        ),
+      `Targets saved · **${number(next.kcal)} kcal** · Today is up to date`,
+      "check",
     );
   }
-  const restore = (version: Version) =>
+  function restore(version: Version) {
+    const { targets, savedAt } = version;
+    if (!targets) return;
     void store(
-      () => restoreVersion(version.id),
-      ({ kcal }) =>
-        `Restored the targets from **${shortDate(dayOf(version.savedAt))}** · ${number(kcal)} kcal`,
-      saved,
+      () => saveTargets(targets, restoredFrom(version)),
+      `Restored the targets from **${shortDate(dayOf(savedAt))}** · ${number(targets.kcal)} kcal`,
+      "history",
+    );
+  }
+  const clear = () =>
+    void store(
+      clearTargets,
+      "Targets cleared · Today now shows totals only",
+      "trash",
     );
 
   const menuOf = (version: Version, isCurrent: boolean): MenuItem[] => {
     const name = `${shortDate(dayOf(version.savedAt))} targets`;
+    const isCleared = !version.targets;
     return [
       {
         label: "Preview in the designer",
         icon: "open",
+        disabled: isCleared,
         run: () =>
-          setPreview({ name, from: `the ${name}`, values: valuesOf(version) }),
+          setPreview({
+            name,
+            from: `the ${name}`,
+            values: valuesOf(version.targets),
+          }),
       },
       {
         label: "Restore these targets",
         icon: "undo",
-        disabled: isCurrent,
+        disabled: isCurrent || isCleared,
         run: () => restore(version),
       },
-      { label: "Copy as text", icon: "copy", run: later },
+      { label: "Copy as text", icon: "copy", disabled: isCleared, run: later },
       {
         label: isCurrent ? "Delete (it’s the current one)" : "Delete",
         icon: "trash",
@@ -248,8 +269,7 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
     ];
   };
 
-  const versions = history.data;
-  const lastVersion = versions?.[0];
+  const lastVersion = versions?.find(({ targets }) => targets);
   const now = week.data?.days.find(({ date }) => date === today);
   const goToFields = () => document.getElementById("target-kcal")?.focus();
   const restoreLast = lastVersion ? () => restore(lastVersion) : null;
@@ -392,12 +412,18 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
               eaten={now?.eaten ?? null}
               planned={now?.planned ?? null}
               onSet={goToFields}
-              onClear={later}
+              onClear={clear}
               onRestore={restoreLast}
             />
           </div>
         </div>
-        <About onDiagnostics={later} onHowToRestore={later} />
+        <About
+          facts={about.data}
+          failed={about.failed}
+          today={today}
+          onDiagnostics={later}
+          onHowToRestore={later}
+        />
       </div>
 
       {dirty && !preview && (

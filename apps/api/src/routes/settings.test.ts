@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import { freshDb } from "../test-db.ts";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 
 type ErrorBody = {
   error: { code: string; message: string; fields: Record<string, string> };
@@ -59,20 +59,42 @@ describe("PUT /api/settings", () => {
   });
 });
 
-it("lists only dated backup files in settings diagnostics", async () => {
+it("gives the version, the size of the database and its dated backups", async () => {
   const { db, send } = setup();
   const url = "/api/settings/diagnostics";
+  const folder = dirname(db.$client.name);
   expect(await (await send("GET", url)).json()).toEqual({
     version: "test",
-    database: "SQLite",
+    builtAt: null,
+    database: {
+      file: `${basename(folder)}/test.db`,
+      bytes: expect.any(Number),
+    },
     backups: [],
   });
-  const folder = join(dirname(db.$client.name), "backups");
-  mkdirSync(folder);
+  mkdirSync(join(folder, "backups"));
   for (const name of ["2026-09-10.db", "2026-09-11.db", "ignored.txt"])
-    writeFileSync(join(folder, name), "");
-  const result = await send("GET", url);
-  expect(await result.json()).toMatchObject({
-    backups: ["2026-09-11", "2026-09-10"],
-  });
+    writeFileSync(join(folder, "backups", name), "12345");
+  const { database, backups } = await json<{
+    database: { bytes: number };
+    backups: unknown[];
+  }>(await send("GET", url));
+  expect(database.bytes).toBeGreaterThan(100_000);
+  const savedAt = expect.stringMatching(/^\d{4}-.*Z$/);
+  expect(backups).toEqual([
+    { date: "2026-09-11", savedAt, bytes: 5 },
+    { date: "2026-09-10", savedAt, bytes: 5 },
+  ]);
+});
+
+it("dates the build from the web app it serves", async () => {
+  const db = freshDb();
+  const webRoot = dirname(db.$client.name);
+  const page = join(webRoot, "index.html");
+  writeFileSync(page, "");
+  const built = new Date("2026-10-21T10:00:00Z");
+  utimesSync(page, built, built);
+  const app = createApp({ db, version: "test", webRoot });
+  const res = await app.request("/api/settings/diagnostics");
+  expect(await res.json()).toMatchObject({ builtAt: built.toISOString() });
 });

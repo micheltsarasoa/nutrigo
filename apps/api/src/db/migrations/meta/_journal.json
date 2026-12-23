@@ -120,6 +120,13 @@
       "when": 1798021948957,
       "tag": "0016_ingredient_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798038801065,
+      "tag": "0017_target_notes",
+      "breakpoints": true
     }
   ]
 }
