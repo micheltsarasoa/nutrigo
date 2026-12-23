@@ -70,7 +70,7 @@
 
 .primary-green {
   background: var(--color-green-base);
-  color: var(--color-neutral-ink);
+  color: var(--color-on-primary-green, var(--color-neutral-ink));
 }
 
 .primary-orange {
@@ -95,4 +95,8 @@
 .ghost:hover:not(:disabled, [aria-busy="true"]) {
   background: var(--color-neutral-subtle);
   color: var(--color-neutral-ink);
+}
+
+:global([data-design="proposal"]) .button {
+  border-radius: var(--radius-pill);
 }

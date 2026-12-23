@@ -1,207 +1,281 @@
-# Data model (SQLite)
+# Data model
 
-This draft covers v1. The source of truth is `apps/api/src/db/schema.ts`, and this document must be updated in the same PR as any schema change.
+One SQLite file, 14 tables, one user. The code is [`schema.ts`](../../apps/api/src/db/schema.ts).
 
-## 1. Entity-relationship diagram
+**Changed the schema?** Run `npm run docs:data-model`. The diagrams below are drawn from the code, and a test fails if they are out of date.
+
+## The big picture
+
+Read it left to right: ingredients make recipes, recipes fill the week, the week makes the grocery list.
 
 ```mermaid
-erDiagram
-    INGREDIENT ||--o{ RECIPE_INGREDIENT : "used in"
-    RECIPE ||--|{ RECIPE_INGREDIENT : contains
-    RECIPE ||--o{ RECIPE_STEP : "has"
-    RECIPE ||--o{ RECIPE_TOOL : "needs"
-    RECIPE ||--o{ RECIPE_TAG : "tagged"
-    TAG ||--o{ RECIPE_TAG : ""
-    RECIPE ||--o{ MEAL_ENTRY : "planned as"
-    MEAL_ENTRY }o--|| PLAN_WEEK : "belongs to"
-    PLAN_WEEK ||--o| SHOPPING_LIST : "generates"
-    SHOPPING_LIST ||--|{ SHOPPING_ITEM : contains
-    INGREDIENT ||--o{ SHOPPING_ITEM : "refers to"
-    CIQUAL_FOOD ||..o{ INGREDIENT : "copied into (no FK)"
+flowchart LR
+    ingredient["🥕 ingredient<br/>values per 100 g, price per pack"]
+    recipe["🍲 recipe<br/>ingredients, steps, tools"]
+    meal["📅 meal_entry<br/>planned, then eaten"]
+    list["🛒 shopping_list<br/>one per week"]
+    targets["🎯 targets<br/>daily goals"]
+    ciqual["📚 ciqual_food<br/>French reference table"]
 
-    INGREDIENT {
-        integer id PK
-        text name "UNIQUE"
-        text category "grains|veggies|protein|fruits|dairy|others"
-        text source "manual|off|ciqual|ai_estimate"
-        text external_id "nullable, OFF barcode or CIQUAL alim_code"
-        text image_url "nullable, from OFF import"
-        text image_path "nullable, local cached copy"
-        real kcal_100g
-        real carbs_100g
-        real protein_100g
-        real fat_100g
-        real fibre_100g "nullable"
-        real sugars_100g "nullable"
-        real sodium_mg_100g "nullable"
-        text default_unit "g|ml|piece"
-        real grams_per_unit "nullable, for piece/ml"
-        integer price_cents "nullable, EUR"
-        real price_pack_qty "nullable, e.g. 500"
-        text price_pack_unit "nullable, g|ml|piece"
-        text updated_at
-    }
-    CIQUAL_FOOD {
-        integer alim_code PK "CIQUAL food code"
-        text name "alim_nom_fr"
-        text name_search "lower case, no accents"
-        text group_name "alim_grp_nom_fr"
-        text subgroup_name "alim_ssgrp_nom_fr"
-        real kcal_100g
-        real carbs_100g
-        real protein_100g
-        real fat_100g
-        real fibre_100g "nullable"
-        real sugars_100g "nullable"
-        real sodium_mg_100g "nullable"
-    }
-    RECIPE {
+    ciqual -. "copied on import" .-> ingredient
+    ingredient --> recipe
+    recipe --> meal
+    ingredient -- "eaten on its own" --> meal
+    meal -- "adds up to" --> list
+    targets -. "compared with" .-> meal
+```
+
+## How to read the diagrams
+
+| Mark | Meaning |
+|---|---|
+| `PK` | Identifies the row |
+| `FK` | Points to another table |
+| `UK` | No two rows share this value |
+| `optional` | Can be empty |
+| `\|\|--o{` | One parent, any number of children |
+| `\|\|--o\|` | One parent, one child at most |
+| `\|o--o{` | Any number of children, and a child can have no parent |
+
+## Recipes
+
+A recipe is a list of ingredients with quantities, plus ordered steps and tools.
+
+<!-- er:recipes -->
+```mermaid
+erDiagram
+    ingredient {
         integer id PK
         text name
-        text description "nullable"
-        text meal_type "breakfast|lunch|snack|dinner"
-        integer servings "CHECK > 0"
-        text difficulty "nullable, easy|medium|hard"
-        integer prep_min "nullable"
-        integer cook_min "nullable"
-        integer rating "nullable, 1-5, own rating"
-        text notes_md "nullable"
-        text photo_path "nullable, own upload"
-        text archived_at "nullable, set when deleted but eaten (ADR-0017)"
+        text second_name "optional"
+        text category
+        text source
+        text external_id "optional"
+        real kcal_100g
+        real carbs_100g
+        real protein_100g
+        real fat_100g
+        real fibre_100g "optional"
+        real sugars_100g "optional"
+        real sodium_mg_100g "optional"
+        text default_unit
+        real grams_per_unit "optional"
+        real portion_g "optional"
+        integer price_cents "optional"
+        real price_pack_qty "optional"
+        text price_pack_unit "optional"
+        text archived_at "optional"
         text updated_at
     }
-    RECIPE_INGREDIENT {
+    recipe {
+        integer id PK
+        text name
+        text description "optional"
+        text meal_types
+        integer is_veggie
+        integer servings
+        text difficulty "optional"
+        integer prep_min "optional"
+        integer cook_min "optional"
+        integer rating "optional"
+        text notes_md "optional"
+        text photo_path "optional"
+        text drawing "optional"
+        text last_cooked "optional"
+        text archived_at "optional"
+        integer favourite
+        text updated_at
+    }
+    recipe ||--o{ recipe_ingredient : "recipe_id"
+    ingredient ||--o{ recipe_ingredient : "ingredient_id"
+    recipe_ingredient {
         integer recipe_id PK, FK
         integer ingredient_id PK, FK
-        real quantity "CHECK > 0"
+        real quantity
         text unit
         integer position
     }
-    RECIPE_STEP {
+    recipe ||--o{ recipe_step : "recipe_id"
+    recipe_step {
         integer id PK
         integer recipe_id FK
         integer position
         text title
         text body
     }
-    RECIPE_TOOL {
+    recipe ||--o{ recipe_tool : "recipe_id"
+    recipe_tool {
         integer id PK
         integer recipe_id FK
         integer position
         text name
     }
-    TAG {
-        integer id PK
-        text name "UNIQUE"
+```
+<!-- /er -->
+
+- Nutrition is stored **per 100 g on the ingredient** and computed for recipes. It is never stored twice.
+- The health score is computed too.
+- Deleting a recipe deletes its lines, steps and tools. An ingredient used by a recipe can't be deleted.
+- `archived_at` hides a deleted recipe: the diary keeps it, and Undo can bring it back ([ADR-0019](adr/0019-hide-deleted-recipes.md)).
+
+## Plan and diary
+
+The plan and the diary are the same rows. Eating a planned meal fills `eaten_at`.
+
+<!-- er:diary -->
+```mermaid
+erDiagram
+    plan_week {
+        text iso_week PK
     }
-    RECIPE_TAG {
-        integer recipe_id PK, FK
-        integer tag_id PK, FK
-    }
-    PLAN_WEEK {
-        text iso_week PK "e.g. 2026-W40, Monday start"
-    }
-    MEAL_ENTRY {
+    plan_week ||--o{ meal_entry : "iso_week"
+    recipe |o--o{ meal_entry : "recipe_id"
+    ingredient |o--o{ meal_entry : "ingredient_id"
+    meal_entry {
         integer id PK
         text iso_week FK
-        text date "YYYY-MM-DD"
-        text slot "breakfast|lunch|snack|dinner"
-        integer recipe_id FK
-        real servings "planned, CHECK > 0"
+        text date
+        text slot
+        integer recipe_id FK "optional"
+        integer ingredient_id FK "optional"
+        real servings
         integer position
-        text eaten_at "nullable, set when ticked"
-        real eaten_servings "nullable, defaults to servings"
-    }
-    TARGETS {
-        integer id PK "always 1 (single user)"
-        real kcal
-        real carbs_g
-        real protein_g
-        real fat_g
-    }
-    SETTINGS {
-        integer id PK "always 1 (single user)"
-        text locale "fr-FR|en-IE, default fr-FR"
-        integer source_ciqual "0|1, default 1"
-        integer source_off "0|1, default 1"
-        text ai_provider "anthropic|mistral|deepseek"
-        text ai_model "nullable, provider default"
-        integer ai_monthly_cap_cents "nullable = no cap"
-    }
-    AI_USAGE {
-        integer id PK
-        text at "ISO timestamp"
-        text provider
-        text model
-        integer input_tokens
-        integer output_tokens
-        integer cost_micro_eur "estimate frozen at call time"
-    }
-    SHOPPING_LIST {
-        integer id PK
-        text iso_week FK "UNIQUE"
-        text generated_at
-    }
-    SHOPPING_ITEM {
-        integer id PK
-        integer list_id FK
-        integer ingredient_id FK "nullable for manual items"
-        text label
-        text category
-        real quantity
-        text unit
-        integer est_cost_cents "nullable, computed at generation"
-        integer actual_cost_cents "nullable, entered at purchase"
-        text purchased_at "nullable"
-        text updated_at "last-write-wins for offline sync"
+        real eaten_servings "optional"
+        text eaten_at "optional"
     }
 ```
-
-## 2. Decisions reflected in the schema
-
-| Decision | Reason |
-|---|---|
-| No `user` table | Single user (ADR-0002) |
-| Nutrition is stored per 100 g and computed, never stored per recipe | A single source of truth. The math lives in `packages/shared` |
-| The health score is **computed, not stored** | Derived from nutrition per serving (SPEC-002 §7), so it can't drift |
-| `ingredient.source` | Track where the data came from; show a badge on `ai_estimate` values |
-| `ingredient.image_url` + a cached `image_path` | "Photos from imports" (PRD §5.8); the local copy keeps them offline |
-| Money as integer **cents**, EUR only | No floating-point money errors; the single currency is PRD §5.9 |
-| The price is stored per pack (`price_cents` / `price_pack_qty`) | Matches how prices appear in stores; estimated cost = quantity ÷ pack × price, rounded up to whole packs (SPEC-005) |
-| `meal_entry.eaten_at` / `eaten_servings` | Food diary: planned vs eaten (N-5, N-6) without a separate table |
-| `shopping_item.est_cost_cents` is frozen at generation | Later price edits don't rewrite past weeks' estimates |
-| Titled steps and tools in their own tables | They are ordered lists (the design shows numbered items); positions let you reorder them |
-| `targets` is a single-row table with `CHECK (id = 1)` | The simplest way to store settings |
-| `settings` is also a single-row table, stored in the DB rather than in the browser | The laptop and phone share one locale, source switches and AI choice (SPEC-008). API keys are **not** stored here; they stay in env (ADR-0010) |
-| `ai_usage.cost_micro_eur` in integer millionths of a euro | One AI call often costs less than a cent. It's still integer money, and the estimate is frozen so price-table updates don't rewrite past months (SPEC-008, owner-approved) |
-| `ingredient.source` has `ciqual`, not `usda` | USDA dropped; CIQUAL bundled (ADR-0011) |
-| `ciqual_food` is read-only seed data, shipped in a migration | CIQUAL has no API. A local table works offline; a new CIQUAL release is a new migration (SPEC-004 §6) |
-| An import copies CIQUAL values into `ingredient`, with no foreign key | CIQUAL updates don't rewrite the owner's ingredients or their edits; `external_id` keeps the `alim_code` |
-| `ciqual_food.name_search` is stored lower case without accents | SQLite's `LIKE` ignores case for ASCII only, so "epeautre" must find "Épeautre" |
-| Dates are ISO text; weeks are ISO (Monday start) | SQLite has no date type; ISO strings sort correctly |
-| `ON DELETE RESTRICT` from recipe_ingredient to ingredient | You can't delete an ingredient that a recipe uses (the API returns 409) |
-| Columns and tables arrive with the sprint that uses them | S1 creates `ingredient` (without `image_*` and `price_*`, added in S3 and S4), `recipe`, `recipe_ingredient`, `recipe_step`, `recipe_tool` and `settings` (all its columns) |
-| `tag` and `recipe_tag` are **not created yet** | S1 decision (SPEC-002 §10): the meal type covers the filters; the tables arrive with a tag filter |
-| `ON DELETE CASCADE` from recipe to its ingredients, steps, tools and tags | Their rows have no meaning without the recipe |
-| `ON DELETE RESTRICT` from meal_entry to recipe | The API takes meals not yet eaten off the plan first, then deletes the recipe, or archives it (`archived_at`) when eaten meals remain, so the diary keeps it (ADR-0017) |
-
-## 3. Migrations
+<!-- /er -->
 
 ```mermaid
-flowchart LR
-    edit[Edit schema.ts] --> gen[npm run db:generate] --> review[Review SQL in PR] --> merge[Merge] --> boot[App boot runs pending migrations]
+stateDiagram-v2
+    direction LR
+    [*] --> Planned: add to a day
+    Planned --> Eaten: tick
+    Eaten --> Planned: untick
+    Planned --> [*]: remove
 ```
 
-- Migrations only go forward. To roll back, write a new migration.
-- `apps/api/src/db/fixtures/v<previous release>.db` is a DB made by the previous release, with a marker row in `meta`. `migrations.test.ts` applies every migration to a copy of it. Replace the fixture after each release.
-- CI runs every migration on an empty DB **and** on a fixture DB copied from the previous release, to catch migrations that break existing data.
+- An entry is **either** a recipe **or** an ingredient, never both.
+- `servings` means servings for a recipe and **grams for an ingredient**.
+- `slot` is `breakfast`, `lunch`, `snack` or `dinner`.
 
-## 4. Backups and restore
+## Groceries
 
-| What | How | Where |
-|---|---|---|
-| Local (from Sprint 1) | `npm run db:backup` (better-sqlite3's `.backup()`) writes `data/backups/YYYY-MM-DD.db`, keeping 30 | Laptop + copy to a second disk or cloud folder |
-| Railway (from v1.1.0) | A daily scheduled job runs `.backup`, then uploads it to object storage. Details in ADR-0004 | Off-platform |
-| Restore drill | Once per release from Sprint 1 on: restore the latest backup to a scratch file, start the built app on it with Node and run the smoke e2e (no Docker needed) | Checklist in `docs/process/release.md` |
+One list per week, built from the plan. Items added by hand have no `ingredient_id`.
 
-Pragmas set at connection: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`.
+<!-- er:groceries -->
+```mermaid
+erDiagram
+    plan_week ||--o| shopping_list : "iso_week"
+    shopping_list {
+        integer id PK
+        text iso_week FK, UK
+        text generated_at
+        text scope
+        text plan "optional"
+    }
+    shopping_list ||--o{ shopping_item : "list_id"
+    ingredient |o--o{ shopping_item : "ingredient_id"
+    shopping_item {
+        integer id PK
+        integer list_id FK
+        integer ingredient_id FK "optional"
+        text label
+        text category
+        real quantity "optional"
+        real plan_quantity "optional"
+        text unit "optional"
+        text note "optional"
+        integer est_cost_cents "optional"
+        integer actual_cost_cents "optional"
+        text purchased_at "optional"
+        text client_id "optional"
+        integer at_home
+        integer removed
+        text updated_at
+    }
+```
+<!-- /er -->
+
+- Prices are whole **cents**, in EUR.
+- `est_cost_cents` follows the price and the quantity for this week and the next ones. Past weeks don't move.
+- `quantity` is what to buy, `plan_quantity` what the plan asks for. The difference is the owner's, and survives Regenerate.
+- `shopping_list.plan` is a copy of the planned meals when the list was built, to say what changed since.
+- `removed` hides an item until the next generation, so it can be undone.
+- `updated_at` decides which edit wins after working offline: the latest one.
+- `client_id` stops an item added offline from being added twice.
+
+## Tables on their own
+
+<!-- er:standalone -->
+```mermaid
+erDiagram
+    targets {
+        integer id PK
+        real kcal
+        real carbs_g "optional"
+        real protein_g "optional"
+        real fat_g "optional"
+    }
+    target_version {
+        integer id PK
+        text saved_at
+        real kcal "optional"
+        real carbs_g "optional"
+        real protein_g "optional"
+        real fat_g "optional"
+        text note "optional"
+    }
+    settings {
+        integer id PK
+        text locale
+        integer source_ciqual
+        integer source_off
+        text ai_provider
+        text ai_model "optional"
+        integer ai_monthly_cap_cents "optional"
+    }
+    ciqual_food {
+        text external_id PK
+        text name
+        text search_name
+        text category
+        real kcal_100g "optional"
+        real carbs_100g "optional"
+        real protein_100g "optional"
+        real fat_100g "optional"
+        real fibre_100g "optional"
+        real sugars_100g "optional"
+        real sodium_mg_100g "optional"
+    }
+    meta {
+        text key PK
+        text value
+    }
+```
+<!-- /er -->
+
+| Table | Holds |
+|---|---|
+| `targets` | Today's goals. Always one row |
+| `target_version` | Each saved version of the goals, for the history |
+| `settings` | Number format, nutrition sources, AI choice. Always one row. API keys are never stored |
+| `ciqual_food` | Read-only French food table, filled by a migration ([ADR-0011](adr/0011-nutrition-sources-off-ciqual.md)) |
+| `meta` | Proof that migrations ran, read by `/api/health` |
+
+## Conventions
+
+| Topic | Rule |
+|---|---|
+| Dates | Text: `2026-10-23`. Weeks: `2026-W43`, starting on Monday |
+| Users | No user table: one user ([ADR-0002](adr/0002-no-auth-edge-protection.md)) |
+| Connection | `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000` |
+
+## Change the schema
+
+1. Edit `apps/api/src/db/schema.ts`.
+2. Run `npm run db:generate` and read the SQL it writes.
+3. Run `npm run docs:data-model`.
+4. Run `npm test`. The migrations run on an empty database and on one from the previous release.
+
+Migrations run when the API starts and only go forward. Backups: [release.md](../process/release.md).

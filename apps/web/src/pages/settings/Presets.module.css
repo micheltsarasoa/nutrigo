@@ -1,0 +1,118 @@
+/* Copied from design/proposals/settings.html. */
+.pgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.preset {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border-radius: var(--r-xl);
+  text-align: left;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    box-shadow var(--dur-2),
+    transform var(--dur-2) var(--ease-out),
+    background var(--dur-2);
+}
+
+.preset:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    var(--elev-2);
+  transform: translateY(-2px);
+}
+
+.preset[aria-pressed="true"] {
+  background: var(--kcal-soft);
+  box-shadow: inset 0 0 0 2px var(--kcal-ink);
+}
+
+.presetTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.presetIc {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--kcal-ink);
+  box-shadow: var(--elev-1);
+}
+
+.presetIc svg {
+  width: 17px;
+  height: 17px;
+}
+
+.presetN {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.presetK {
+  font: 700 var(--text-xl)/1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.presetK small {
+  font: 500 var(--text-xs) var(--font-ui);
+  color: var(--ink-2);
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+
+.presetM {
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.presetD {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.preset kbd {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.preset .pill {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+}
+@media (width <= 1380px) {
+  .pgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width <= 640px) {
+  .pgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

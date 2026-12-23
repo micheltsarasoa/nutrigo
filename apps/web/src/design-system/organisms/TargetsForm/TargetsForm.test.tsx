@@ -9,6 +9,26 @@ const save = () => screen.getByRole("button", { name: "Save targets" });
 const filled = { kcal: 2000, carbs: 250, protein: 120, fat: 70 };
 
 describe("TargetsForm", () => {
+  it("keeps the saved targets distinct from the current draft and its energy", () => {
+    const onSave = vi.fn();
+    render(<TargetsForm advanced initial={filled} onSave={onSave} />);
+    expect(screen.getByText("Saved targets")).toBeTruthy();
+    expect(screen.getByText("110 kcal above the target")).toBeTruthy();
+    type("Protein", "90");
+    expect(screen.getByText("Unsaved draft")).toBeTruthy();
+    expect(screen.getByText("360 kcal · 18% of macro energy")).toBeTruthy();
+    expect(screen.getByText("10 kcal below the target")).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("calculates protein per kg without storing weight in the target payload", () => {
+    const onSave = vi.fn();
+    render(<TargetsForm advanced initial={filled} onSave={onSave} />);
+    type("Body weight", "75");
+    expect(screen.getByText("1.60 g/kg")).toBeTruthy();
+    fireEvent.click(save());
+    expect(onSave).toHaveBeenCalledWith(filled);
+  });
   it("is a card titled Daily targets with a hint and four labelled fields", () => {
     render(<TargetsForm onSave={() => {}} />);
     expect(screen.getByRole("region", { name: "Daily targets" })).toBeTruthy();

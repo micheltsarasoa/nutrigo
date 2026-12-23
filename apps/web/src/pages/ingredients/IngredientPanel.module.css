@@ -1,0 +1,302 @@
+/* Copied from design/proposals/ingredients.html. */
+.ish {
+  --m-soft: var(--cb);
+  --m-ink: var(--ci);
+}
+div.sh {
+  width: min(var(--ing-sheet-w), 100%);
+}
+section.shHero {
+  grid-template-columns: 184px minmax(0, 1fr);
+}
+dl.metas {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+div.shGrid {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.seg button {
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.seal {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  display: grid;
+  place-items: center;
+}
+.seal svg.ring {
+  position: absolute;
+  inset: 0;
+  width: 184px;
+  height: 184px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.seal svg.ring circle {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: butt;
+  transition:
+    stroke-dasharray var(--dur-4) var(--ease-out),
+    stroke-dashoffset var(--dur-4) var(--ease-out);
+}
+.seal .rTrk {
+  stroke: var(--surface-sunken);
+}
+.seal .rC {
+  stroke: var(--carbs);
+}
+.seal .rP {
+  stroke: var(--protein);
+}
+.seal .rF {
+  stroke: var(--fat);
+}
+.sealCore {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--surface) 0 30%,
+    var(--cb) 75%
+  );
+  box-shadow: var(--elev-2);
+  color: var(--ci);
+}
+.sealCore svg {
+  width: 46px;
+  height: 46px;
+  stroke-width: 1.4;
+}
+.sealCore b {
+  font: 700 var(--text-lg)/1 var(--font-display);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sealCore small {
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+}
+.sealDash {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ci);
+  opacity: 0.3;
+  animation: spin 60s linear infinite;
+}
+.shAlias {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.facts .tot {
+  font-weight: 600;
+}
+.facts div.atw {
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  align-items: center;
+}
+.facts div.atw.isOff {
+  background: var(--carbs-soft);
+  box-shadow: inset 0 0 0 1px var(--carbs);
+  color: var(--carbs-ink);
+}
+.facts div.atw > span {
+  flex: 1;
+}
+.facts div.atw svg {
+  stroke-width: 1.8;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.facts span em {
+  font-style: normal;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  margin-left: 6px;
+}
+.urows {
+  display: grid;
+  gap: 6px;
+}
+.urow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 6px 10px 6px 6px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+  text-align: left;
+  transition:
+    box-shadow var(--dur-2),
+    transform var(--dur-2) var(--ease-out);
+}
+.urow:hover {
+  box-shadow: var(--elev-2);
+  transform: translateY(-1px);
+}
+.urow .artSm {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--m-soft);
+}
+.urow .artSm svg {
+  width: 36px;
+  height: 36px;
+}
+.urow b {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.urow small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.urow em {
+  font-style: normal;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.urow em b {
+  font: 600 var(--text-sm)/1 var(--font-display);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.urow em .mb {
+  width: 72px;
+}
+.pricebig {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.pricebig b {
+  font: 700 var(--text-2xl)/1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+.pricebig span {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--kcal-soft);
+  font-size: var(--text-xs);
+  color: var(--ink);
+}
+.rank svg {
+  width: 16px;
+  height: 16px;
+  color: var(--kcal-ink);
+  flex: none;
+}
+.srcbox {
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.srcbox code {
+  font:
+    600 var(--text-xs)/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--ink);
+  background: var(--surface-sunken);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+@media (width <= 1180px) {
+  div.shGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width <= 900px) {
+  section.shHero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  dl.metas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+}
+@media (width <= 640px) {
+  dl.metas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  div.shGrid {
+    padding: 16px 16px 28px;
+  }
+}
+.eyebrow {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--hero-ink-2);
+}
+.delok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--text-sm);
+}
+.delok svg {
+  width: 18px;
+  height: 18px;
+  color: var(--kcal-ink);
+}
+.addPrice {
+  margin-top: 8px;
+}
+p.changed {
+  font-size: var(--text-xs);
+}
+.pill svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.2;
+}

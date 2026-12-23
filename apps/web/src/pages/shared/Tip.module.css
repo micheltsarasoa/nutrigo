@@ -1,0 +1,95 @@
+/* Copied from design/proposals/plan.html. */
+.tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  color: var(--ink);
+  width: 272px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--elev-3);
+  pointer-events: none;
+  animation: menuIn var(--dur-2) var(--ease-out) 90ms backwards;
+  font-size: var(--text-xs);
+}
+.tipHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tipHead b {
+  font: 600 var(--text-sm)/1.2 var(--font-ui);
+}
+.tipK {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tipK b {
+  font: 700 var(--text-2xl)/1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+.tipK span {
+  color: var(--ink-2);
+}
+.tipM {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 86px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  color: var(--ink-2);
+}
+.tipM i {
+  display: block;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.tipM i s {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--c);
+  text-decoration: none;
+}
+.tipM em {
+  font-style: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.tipIns {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  line-height: 1.45;
+  color: var(--ink);
+}
+.tipIns svg {
+  width: 16px;
+  height: 16px;
+  color: var(--kcal-ink);
+  flex: none;
+  margin-top: 1px;
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.tip :where(svg[stroke]) {
+  stroke-width: 1.8;
+}
+.tipM + .tipIns {
+  margin-top: 10px;
+}

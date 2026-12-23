@@ -72,6 +72,7 @@ export default {
     "no results": <Live query="pizza" />,
     loading: <Live loading />,
     "picking servings (the kcal follows the stepper)": <Live pick />,
+    "recipe drawer": <Live drawer chooseSlot heading="Recipe drawer" />,
     "saving (Add busy)": <Live pick saving />,
     "add error (the servings step stays)": (
       <Live

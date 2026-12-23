@@ -11,26 +11,26 @@ test("SPEC-001 shell: the built app serves the Today page with no axe violations
   await expectNoAxeViolations(page);
 });
 
-test("SPEC-001 AC-10: the bottom tab bar switches to the sidebar at 1200 px", async ({
+test("the sidebar is a column, then an icon rail up to 900 px, then a top bar up to 640 px", async ({
   page,
 }) => {
   const nav = page.getByRole("navigation", { name: "Main" });
-  const lockup = page.getByText("NutriGo", { exact: true });
-
-  await page.setViewportSize({ width: 1199, height: 800 });
   await page.goto("/");
-  await expect(nav.getByRole("link")).toHaveCount(5);
-  await expect(lockup).toBeHidden();
-  const bar = (await nav.boundingBox())!;
-  expect(bar.y + bar.height).toBeGreaterThan(700);
-
-  await page.setViewportSize({ width: 1200, height: 800 });
-  await expect(lockup).toBeVisible();
-  await expect(nav.getByRole("link")).toHaveCount(5);
-  expect((await nav.boundingBox())!.x).toBeLessThan(300);
-
-  await page.setViewportSize({ width: 1199, height: 800 });
-  await expect(lockup).toBeHidden();
+  await expect(nav.getByRole("link")).toHaveCount(6);
+  for (const [width, column] of [
+    [1280, 236],
+    [901, 236],
+    [900, 72],
+    [641, 72],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    expect((await page.getByRole("banner").first().boundingBox())!.width).toBe(
+      column,
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect((await nav.boundingBox())!.y).toBeLessThan(80);
+  await expect(nav.getByRole("link", { name: "Ingredients" })).toBeVisible();
 });
 
 test("ADR-0012: a tab changes the page without reloading, and Back returns", async ({
@@ -61,7 +61,7 @@ test("ADR-0012: a deep link opens its page, and an unknown path shows Page not f
 }) => {
   await page.goto("/plan/2026-W40");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Plan" }),
+    page.getByRole("heading", { level: 1, name: "Week 40" }),
   ).toBeVisible();
   await page.goto("/nope");
   await expect(
@@ -86,4 +86,23 @@ test("SPEC-001 AC-4: a production build has no playground", async ({
   const code = (await Promise.all(scripts)).join("\n");
   expect(code).not.toContain("No components yet");
   expect(code).not.toContain("playground-page");
+});
+
+test("reduced motion stops the endless animations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Today" }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getTiming().iterations === Infinity)
+            .length,
+      ),
+    )
+    .toBe(0);
 });

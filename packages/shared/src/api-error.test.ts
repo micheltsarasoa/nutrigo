@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError, apiError } from "./api-error.ts";
 
 describe("apiError", () => {
-  it("builds the error envelope from backend.md §3", () => {
+  it("builds the error envelope from backend.md", () => {
     expect(apiError("NOT_FOUND", "No route GET /x")).toEqual({
       error: { code: "NOT_FOUND", message: "No route GET /x" },
     });

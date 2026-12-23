@@ -1,0 +1,312 @@
+/* Copied from design/proposals/ingredients.html. */
+.isImport.isImport {
+  width: min(980px, calc(100vw - 32px));
+  max-height: min(700px, calc(100dvh - 32px));
+}
+.isImport.isImport > form {
+  height: min(700px, calc(100dvh - 32px));
+}
+.imp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  flex: 1;
+  min-height: 0;
+}
+.impL {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.impTop {
+  display: grid;
+  gap: 10px;
+  padding: 16px 16px 8px;
+}
+.impNote {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.impNote b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.imp .results.results {
+  padding: 4px 8px 12px;
+}
+.ires {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 8px 10px 8px 8px;
+  border-radius: var(--r-md);
+  text-align: left;
+  transition: background var(--dur-1);
+}
+.ires:hover,
+.ires.isActive {
+  background: var(--surface-sunken);
+}
+.ires[aria-selected="true"] {
+  background: var(--kcal-soft);
+  box-shadow: inset 0 0 0 1.5px var(--kcal);
+}
+.ires > :first-child {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+.ires b,
+.ires small {
+  grid-column: 2;
+}
+.ires em {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.ires b {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ires b mark {
+  background: none;
+  color: var(--kcal-ink);
+  font-weight: 700;
+}
+.ires small {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ires em {
+  grid-row: span 2;
+  font-style: normal;
+  display: grid;
+  justify-items: end;
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ires em b {
+  font: 600 var(--text-md)/1.1 var(--font-display);
+  color: var(--ink);
+}
+.ires .have {
+  color: var(--kcal-ink);
+  font-weight: 600;
+}
+.impR {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+.bcrow {
+  display: flex;
+  gap: 8px;
+}
+.bcrow label {
+  flex: 1;
+}
+.bcrow label input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.bctry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.bctry button {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  font:
+    600 var(--text-2xs)/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+  background: var(--surface);
+}
+.bctry button:hover {
+  box-shadow: inset 0 0 0 1px var(--kcal-ink);
+}
+.bcmsg {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  padding: 10px 20px 0;
+}
+.bcmsg.isErr {
+  color: var(--danger-ink);
+}
+.skel {
+  display: grid;
+  gap: 10px;
+  padding: 8px;
+}
+.skel i {
+  display: block;
+  height: 54px;
+  border-radius: var(--r-md);
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 0%,
+    var(--surface) 50%,
+    var(--surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.1s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.scanline {
+  position: relative;
+  height: 56px;
+  border-radius: var(--r-md);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 4px,
+    var(--ink) 4px 5px,
+    transparent 5px 9px,
+    var(--ink) 9px 12px,
+    transparent 12px 14px
+  );
+  opacity: 0.75;
+  overflow: hidden;
+}
+.scanline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: scan 1s var(--ease-in-out) infinite alternate;
+  opacity: 0.85;
+}
+@keyframes scan {
+  from {
+    left: -10%;
+  }
+  to {
+    left: 80%;
+  }
+}
+.pv {
+  display: grid;
+  gap: 16px;
+}
+.pvHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pvHead > div {
+  min-width: 0;
+}
+.pvHead h3 {
+  font: 600 var(--text-lg)/1.25 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.pvHead p {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.pvChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pv div.facts {
+  padding: 4px 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pvempty {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--ink-2);
+  padding: 24px;
+  font-size: var(--text-sm);
+}
+.pvempty svg {
+  width: 120px;
+  height: 96px;
+}
+.pvempty .a {
+  fill: var(--kcal-soft);
+  stroke: none;
+}
+.pvempty .b {
+  stroke: var(--kcal-ink);
+}
+.pvempty strong {
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.pvdup {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--carbs-soft);
+  font-size: var(--text-xs);
+}
+.pvdup svg {
+  width: 16px;
+  height: 16px;
+  color: var(--carbs-ink);
+  flex: none;
+}
+.seg {
+  min-width: 300px;
+}
+.muted {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+.bcrow > button {
+  height: 44px;
+}
+/* An option, where the prototype has a button in it. */
+.ires {
+  cursor: pointer;
+}
+.pvempty svg {
+  stroke-width: 1.8;
+}
+.pv .tot {
+  font-weight: 600;
+}
+@media (width <= 900px) {
+  .imp {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+  .impR,
+  .imp .results.results {
+    overflow: visible;
+  }
+}

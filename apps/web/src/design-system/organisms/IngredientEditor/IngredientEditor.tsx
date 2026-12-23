@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "../../atoms/Button/index.ts";
 import { Card } from "../../atoms/Card/index.ts";
 import { Field } from "../../atoms/Field/index.ts";
+import { MoneyField } from "../../atoms/MoneyField/index.ts";
 import { Pill } from "../../atoms/Pill/index.ts";
 import { Select } from "../../atoms/Select/index.ts";
 import styles from "./IngredientEditor.module.css";
@@ -50,6 +51,8 @@ const MESSAGES: Record<string, string> = {
   name: "Enter a name, up to 100 characters.",
   category: "Choose a category.",
   gramsPerUnit: "Enter a weight above 0.",
+  priceCents: "Add the pack size and unit, or clear the price.",
+  pricePackQty: "Enter a size above 0.",
   ...Object.fromEntries(NUTRIENTS.map((n) => [n.key, AMOUNT])),
 };
 
@@ -58,12 +61,15 @@ type Draft = Record<Nutrient, string> & {
   category: Category | "";
   defaultUnit: Unit;
   gramsPerUnit: string;
+  priceCents: number | null;
+  pricePackQty: string;
+  pricePackUnit: Unit | "";
 };
 
 const text = (n: number | null | undefined) => (n == null ? "" : String(n));
 const numOrNull = (s: string) => (s === "" ? null : Number(s));
 
-function toDraft(i: IngredientInput | undefined): Draft {
+function toDraft(i: Partial<IngredientInput> | undefined): Draft {
   return {
     name: i?.name ?? "",
     category: i?.category ?? "",
@@ -72,6 +78,9 @@ function toDraft(i: IngredientInput | undefined): Draft {
     ) as Record<Nutrient, string>),
     defaultUnit: i?.defaultUnit ?? "g",
     gramsPerUnit: text(i?.gramsPerUnit),
+    priceCents: i?.priceCents ?? null,
+    pricePackQty: text(i?.pricePackQty),
+    pricePackUnit: i?.pricePackUnit ?? "",
   };
 }
 
@@ -83,12 +92,16 @@ function toInput(d: Draft) {
     ...Object.fromEntries(NUTRIENTS.map((n) => [n.key, numOrNull(d[n.key])])),
     defaultUnit: d.defaultUnit,
     gramsPerUnit: numOrNull(d.gramsPerUnit),
+    priceCents: d.priceCents,
+    pricePackQty: numOrNull(d.pricePackQty),
+    pricePackUnit: d.pricePackUnit || null,
   };
 }
 
 type Props = {
   /** The saved ingredient to edit; leave it out for a new one. */
   ingredient?: IngredientInput & { source: Source };
+  draftIngredient?: Partial<IngredientInput> & { source: Source };
   saving?: boolean;
   /** A save or delete that failed on the server; the input stays as it is. */
   error?: string | null;
@@ -105,6 +118,7 @@ type Props = {
 // titles, which would turn every card into a landmark.
 export function IngredientEditor({
   ingredient,
+  draftIngredient,
   saving = false,
   error,
   usedBy,
@@ -112,7 +126,7 @@ export function IngredientEditor({
   onCancel,
   onDelete,
 }: Props) {
-  const [initial] = useState(() => toDraft(ingredient));
+  const [initial] = useState(() => toDraft(ingredient ?? draftIngredient));
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<"discard" | "delete">("discard");
@@ -162,7 +176,9 @@ export function IngredientEditor({
         <h1 className={styles.title}>
           {ingredient ? "Edit ingredient" : "New ingredient"}
         </h1>
-        <Pill variant="grey">{SOURCES[ingredient?.source ?? "manual"]}</Pill>
+        <Pill variant="grey">
+          {SOURCES[(ingredient ?? draftIngredient)?.source ?? "manual"]}
+        </Pill>
       </div>
 
       <Card>
@@ -220,6 +236,33 @@ export function IngredientEditor({
             value={draft.gramsPerUnit}
             error={errors.gramsPerUnit}
             onChange={(e) => set({ gramsPerUnit: e.target.value })}
+          />
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className={styles.cardTitle}>Price (optional)</h2>
+        <div className={styles.fields}>
+          <MoneyField
+            label="Price per pack"
+            value={draft.priceCents}
+            error={errors.priceCents}
+            onChange={(priceCents) => set({ priceCents })}
+          />
+          <Field
+            label="Pack size"
+            type="number"
+            min={0}
+            value={draft.pricePackQty}
+            error={errors.pricePackQty}
+            onChange={(e) => set({ pricePackQty: e.target.value })}
+          />
+          <Select
+            label="Pack unit"
+            placeholder="Choose…"
+            options={UNITS}
+            value={draft.pricePackUnit}
+            onChange={(e) => set({ pricePackUnit: e.target.value as Unit })}
           />
         </div>
       </Card>

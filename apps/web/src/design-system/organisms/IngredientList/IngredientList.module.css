@@ -166,3 +166,36 @@
 .empty button {
   margin-top: var(--space-2);
 }
+
+.row th > label,
+.editable,
+.editForm {
+  position: relative;
+  z-index: 1;
+}
+
+.row .num {
+  position: relative;
+}
+
+.editable {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+@media (width < 1200px) {
+  .editable {
+    display: none;
+  }
+}
+
+.table.withCosts {
+  min-width: calc(var(--size-sidebar) * 4);
+}
+.table.withCosts thead th:nth-last-child(-n + 3) {
+  width: var(--size-media-thumb);
+}

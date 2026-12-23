@@ -1,6 +1,7 @@
 import type {
   Category,
   Difficulty,
+  ItemUnit,
   MealType,
   Source,
   Unit,
@@ -13,7 +14,22 @@ import {
   real,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+
+export const ciqualFood = sqliteTable("ciqual_food", {
+  externalId: text("external_id").primaryKey(),
+  name: text("name").notNull(),
+  searchName: text("search_name").notNull(),
+  category: text("category").$type<Category>().notNull(),
+  kcal100g: real("kcal_100g"),
+  carbs100g: real("carbs_100g"),
+  protein100g: real("protein_100g"),
+  fat100g: real("fat_100g"),
+  fibre100g: real("fibre_100g"),
+  sugars100g: real("sugars_100g"),
+  sodiumMg100g: real("sodium_mg_100g"),
+});
 
 // /api/health reads it to prove migrations ran (SPEC-001 §6).
 export const meta = sqliteTable("meta", {
@@ -21,24 +37,39 @@ export const meta = sqliteTable("meta", {
   value: text("value").notNull(),
 });
 
-// data-model.md. Tags wait for a tag filter (SPEC-002 §10); prices come in S4.
-export const ingredient = sqliteTable("ingredient", {
-  id: integer("id").primaryKey(),
-  name: text("name").notNull().unique(),
-  category: text("category").$type<Category>().notNull(),
-  source: text("source").$type<Source>().notNull(),
-  externalId: text("external_id"),
-  kcal100g: real("kcal_100g").notNull(),
-  carbs100g: real("carbs_100g").notNull(),
-  protein100g: real("protein_100g").notNull(),
-  fat100g: real("fat_100g").notNull(),
-  fibre100g: real("fibre_100g"),
-  sugars100g: real("sugars_100g"),
-  sodiumMg100g: real("sodium_mg_100g"),
-  defaultUnit: text("default_unit").$type<Unit>().notNull(),
-  gramsPerUnit: real("grams_per_unit"),
-  updatedAt: text("updated_at").notNull(),
-});
+// data-model.md. Tags wait for a tag filter (SPEC-002 §10). The price is per pack (SPEC-005 §6); its CHECKs are column-level in migration 0005.
+export const ingredient = sqliteTable(
+  "ingredient",
+  {
+    id: integer("id").primaryKey(),
+    name: text("name").notNull(),
+    secondName: text("second_name"),
+    category: text("category").$type<Category>().notNull(),
+    source: text("source").$type<Source>().notNull(),
+    externalId: text("external_id"),
+    kcal100g: real("kcal_100g").notNull(),
+    carbs100g: real("carbs_100g").notNull(),
+    protein100g: real("protein_100g").notNull(),
+    fat100g: real("fat_100g").notNull(),
+    fibre100g: real("fibre_100g"),
+    sugars100g: real("sugars_100g"),
+    sodiumMg100g: real("sodium_mg_100g"),
+    defaultUnit: text("default_unit").$type<Unit>().notNull(),
+    gramsPerUnit: real("grams_per_unit"),
+    portionG: real("portion_g"),
+    priceCents: integer("price_cents"),
+    pricePackQty: real("price_pack_qty"),
+    pricePackUnit: text("price_pack_unit").$type<Unit>(),
+    archivedAt: text("archived_at"),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (t) => [
+    // A hidden ingredient frees its name (ADR-0020).
+    uniqueIndex("ingredient_name_unique")
+      .on(t.name)
+      .where(sql`${t.archivedAt} is null`),
+  ],
+);
 
 export const recipe = sqliteTable(
   "recipe",
@@ -46,7 +77,13 @@ export const recipe = sqliteTable(
     id: integer("id").primaryKey(),
     name: text("name").notNull(),
     description: text("description"),
-    mealType: text("meal_type").$type<MealType>().notNull(),
+    // The first one gives the colour.
+    mealTypes: text("meal_types", { mode: "json" })
+      .$type<MealType[]>()
+      .notNull(),
+    isVeggie: integer("is_veggie", { mode: "boolean" })
+      .notNull()
+      .default(false),
     servings: integer("servings").notNull(),
     difficulty: text("difficulty").$type<Difficulty>(),
     prepMin: integer("prep_min"),
@@ -54,6 +91,13 @@ export const recipe = sqliteTable(
     rating: integer("rating"),
     notesMd: text("notes_md"),
     photoPath: text("photo_path"),
+    drawing: text("drawing"),
+    // "Mark cooked", when the meal wasn't planned.
+    lastCooked: text("last_cooked"),
+    archivedAt: text("archived_at"),
+    favourite: integer("favourite", { mode: "boolean" })
+      .notNull()
+      .default(false),
     updatedAt: text("updated_at").notNull(),
   },
   (t) => [check("servings_positive", sql`${t.servings} > 0`)],
@@ -126,9 +170,12 @@ export const mealEntry = sqliteTable(
       .references(() => planWeek.isoWeek, { onDelete: "cascade" }),
     date: text("date").notNull(),
     slot: text("slot").$type<MealType>().notNull(),
-    recipeId: integer("recipe_id")
-      .notNull()
-      .references(() => recipe.id, { onDelete: "restrict" }),
+    recipeId: integer("recipe_id").references(() => recipe.id, {
+      onDelete: "restrict",
+    }),
+    ingredientId: integer("ingredient_id").references(() => ingredient.id, {
+      onDelete: "restrict",
+    }),
     servings: real("servings").notNull(),
     position: integer("position").notNull(),
     eatenServings: real("eaten_servings"),
@@ -136,6 +183,10 @@ export const mealEntry = sqliteTable(
   },
   (t) => [
     check("meal_servings_positive", sql`${t.servings} > 0`),
+    check(
+      "meal_one_food",
+      sql`(${t.recipeId} is null) != (${t.ingredientId} is null)`,
+    ),
     check(
       "meal_slot",
       sql`${t.slot} in ('breakfast', 'lunch', 'snack', 'dinner')`,
@@ -154,4 +205,77 @@ export const targets = sqliteTable(
     fatG: real("fat_g"),
   },
   (t) => [check("targets_single_row", sql`${t.id} = 1`)],
+);
+
+/** No kcal: the targets were cleared. */
+export const targetVersion = sqliteTable("target_version", {
+  id: integer("id").primaryKey(),
+  savedAt: text("saved_at").notNull(),
+  kcal: real("kcal"),
+  carbsG: real("carbs_g"),
+  proteinG: real("protein_g"),
+  fatG: real("fat_g"),
+  note: text("note"),
+});
+
+/** A meal of the plan a list was built from. */
+export type PlannedMeal = Pick<
+  typeof mealEntry.$inferSelect,
+  "date" | "slot" | "recipeId" | "ingredientId" | "servings"
+>;
+
+// SPEC-005 §6. `plan` is a copy of the week's meals when the list was built, to say what changed since.
+export const shoppingList = sqliteTable("shopping_list", {
+  id: integer("id").primaryKey(),
+  isoWeek: text("iso_week")
+    .notNull()
+    .unique()
+    .references(() => planWeek.isoWeek, { onDelete: "cascade" }),
+  generatedAt: text("generated_at").notNull(),
+  scope: text("scope").$type<"week" | "remaining">().notNull().default("week"),
+  plan: text("plan", { mode: "json" }).$type<PlannedMeal[]>(),
+});
+
+// ingredient_id is NULL for the owner's own items; quantity and unit are optional there.
+// Money is integer cents. `quantity` is what to buy, `plan_quantity` what the plan asks for.
+// A removed item stays until the next generation, so the removal can be undone.
+export const shoppingItem = sqliteTable(
+  "shopping_item",
+  {
+    id: integer("id").primaryKey(),
+    listId: integer("list_id")
+      .notNull()
+      .references(() => shoppingList.id, { onDelete: "cascade" }),
+    ingredientId: integer("ingredient_id").references(() => ingredient.id, {
+      onDelete: "restrict",
+    }),
+    label: text("label").notNull(),
+    category: text("category").$type<Category>().notNull(),
+    quantity: real("quantity"),
+    planQuantity: real("plan_quantity"),
+    unit: text("unit").$type<ItemUnit>(),
+    note: text("note"),
+    estCostCents: integer("est_cost_cents"),
+    actualCostCents: integer("actual_cost_cents"),
+    purchasedAt: text("purchased_at"),
+    clientId: text("client_id"),
+    atHome: integer("at_home", { mode: "boolean" }).notNull().default(false),
+    removed: integer("removed", { mode: "boolean" }).notNull().default(false),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (t) => [
+    uniqueIndex("shopping_item_list_client").on(t.listId, t.clientId),
+    check(
+      "item_quantity_positive",
+      sql`${t.quantity} is null or ${t.quantity} > 0`,
+    ),
+    check(
+      "item_est_cost_valid",
+      sql`${t.estCostCents} is null or ${t.estCostCents} >= 0`,
+    ),
+    check(
+      "item_actual_cost_valid",
+      sql`${t.actualCostCents} is null or ${t.actualCostCents} >= 0`,
+    ),
+  ],
 );

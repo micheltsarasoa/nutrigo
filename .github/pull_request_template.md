@@ -5,4 +5,4 @@ Closes #
 **What:** 1–3 lines, what and why.
 **Tested:** test files, or "n/a (docs)". UI: `/playground/<level>/<name>`
 
-- [ ] DoD met (workflow.md §4)
+- [ ] Done as defined in docs/how-we-work.md

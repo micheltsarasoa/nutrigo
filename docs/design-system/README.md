@@ -1,6 +1,6 @@
 # Design system
 
-The source is the Claude Design project (pages *Design System*, *Dashboard*, *Meal Plan*, *Healthy Menu*, *Recipe Details*, *Grocery List*, …), exported on 2026-09-23 into [`design/source/`](../../design/source/). That folder is **read-only**; re-export to update it.
+The visual reference is [`design/proposals/`](../../design/proposals/) (ADR-0018). The files below document the shared components and tokens built from the earlier export in [`design/source/`](../../design/source/); where they differ, the prototype wins.
 
 | File | Content |
 |---|---|
@@ -23,12 +23,11 @@ Open the HTML files locally (e.g. `npx serve .` at the repo root, then `/docs/de
 | Week | Monday start (ISO), which changes the design's Sunday start |
 | Currency / units | EUR; always `g` |
 | Photos | From imports (OFF ingredient images) + own upload; placeholder otherwise |
-| Theme | Light only (no dark theme in the design) |
+| Theme | Light and dark, as in the prototype |
 | Font | Poppins, self-hosted for offline use |
 
 ## Rules
 
-- `design/source/` is **read-only**, the raw truth from Claude Design.
+- `design/` is **read-only**.
 - Components use tokens only (Stylelint enforces this); raw hex values in the export are promoted to `derived` tokens.
-- Any design change starts in Claude Design and is then re-exported. Never "fix the design" only in code; a deviation is recorded in `index.html` §13.
 - `support.js` and `image-slot.js` are the Claude Design preview runtime. They are **never** imported into the app.

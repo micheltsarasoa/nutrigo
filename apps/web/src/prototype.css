@@ -1,0 +1,655 @@
+/* The prototype's tokens, copied from design/proposals/*.html (the six files share them).
+   Ported pages use these names, so CSS moves over unchanged. Spacing (--space-*) is in tokens.css. */
+:root {
+  /* palette: green ramp (brand = 300) */
+  --green-50: #f5fbe6;
+  --green-100: #ecf7cf;
+  --green-200: #ddf1a8;
+  --green-300: #c2e66e;
+  --green-400: #add84e;
+  --green-500: #8ebc2e;
+  --green-600: #6c9318;
+  --green-700: #4f6d0e;
+  --green-800: #33480b;
+  --green-900: #1e2b08;
+  --green-950: #121b06;
+  /* palette: macro hues */
+  --yellow-100: #fff1d6;
+  --yellow-300: #ffca65;
+  --yellow-700: #8e5f08;
+  --orange-100: #ffeedf;
+  --orange-300: #ffa257;
+  --orange-700: #b0561a;
+  --grey-100: #efefe8;
+  --grey-300: #b4b7a8;
+  --grey-700: #5f6357;
+  --red-100: #fce9e6;
+  --red-500: #d63b2f;
+  --red-700: #a82418;
+  /* palette: olive-biased neutrals */
+  --n-0: #ffffff;
+  --n-25: #fbfbf7;
+  --n-50: #f4f4ec;
+  --n-100: #ecece2;
+  --n-150: #e3e4d8;
+  --n-200: #d6d8c9;
+  --n-300: #bdc0ae;
+  --n-400: #8e9180;
+  --n-500: #727663;
+  --n-600: #555948;
+  --n-700: #3c4032;
+  --n-800: #262a1f;
+  --n-900: #161912;
+
+  /* role: surfaces + text */
+  --bg: var(--n-50);
+  --surface: var(--n-0);
+  --surface-2: var(--n-25);
+  --surface-sunken: var(--n-100);
+  --surface-hover: #f7f7f1;
+  --line: var(--n-150);
+  --line-strong: var(--n-200);
+  --ink: var(--n-900);
+  --ink-2: var(--n-600);
+  --ink-3: var(--n-400);
+  /* role: brand + semantic */
+  --accent: var(--green-300);
+  --accent-hover: var(--green-400);
+  --on-accent: var(--green-950);
+  --kcal: var(--green-300);
+  --kcal-ink: var(--green-700);
+  --kcal-soft: var(--green-100);
+  --carbs: var(--yellow-300);
+  --carbs-ink: var(--yellow-700);
+  --carbs-soft: var(--yellow-100);
+  --protein: var(--orange-300);
+  --protein-ink: var(--orange-700);
+  --protein-soft: var(--orange-100);
+  --fat: var(--grey-300);
+  --fat-ink: var(--grey-700);
+  --fat-soft: var(--grey-100);
+  --over: var(--orange-300);
+  --over-ink: var(--orange-700);
+  --danger: var(--red-500);
+  --danger-ink: var(--red-700);
+  --danger-soft: var(--red-100);
+  --on-danger: #ffffff;
+  --focus: var(--green-700);
+  /* role: food categories (tokens.json semantic.food-category) */
+  --cat-grains-bg: var(--green-100);
+  --cat-grains-ink: var(--green-700);
+  --cat-veggies-bg: var(--yellow-100);
+  --cat-veggies-ink: var(--yellow-700);
+  --cat-protein-bg: var(--orange-100);
+  --cat-protein-ink: var(--orange-700);
+  --cat-fruits-bg: #ffe6d3;
+  --cat-fruits-ink: #b85a22;
+  --cat-dairy-bg: #fff5ec;
+  --cat-dairy-ink: #a0652e;
+  --cat-others-bg: var(--n-100);
+  --cat-others-ink: var(--n-600);
+  /* role: hero ("forest") surface */
+  --hero-bg-1: #26360f;
+  --hero-bg-2: #121a07;
+  --hero-ink: #f1f5e7;
+  --hero-ink-2: #aeb99c;
+  --hero-line: rgb(241 245 231 / 0.12);
+  --hero-track: rgb(241 245 231 / 0.08);
+  --hero-glass: rgb(241 245 231 / 0.06);
+  --hero-kcal: #c9ec78;
+  --hero-fat: #cdd0c2;
+  --kcal-glow: rgb(194 230 110 / 0.45);
+  --seg-breakfast: #dcf29c;
+  --seg-lunch: #c2e66e;
+  --seg-snacks: #a9d64a;
+  --seg-dinner: #8dc22c;
+  --aura-1: rgb(194 230 110 / 0.38);
+  --aura-2: rgb(255 202 101 / 0.2);
+  --aura-3: rgb(255 162 87 / 0.2);
+  --aura-0: rgb(194 230 110 / 0);
+  /* role: glass + overlays */
+  --glass: rgb(251 251 247 / 0.76);
+  --glass-strong: rgb(251 251 247 / 0.9);
+  --glass-line: rgb(22 25 18 / 0.07);
+  --scrim: rgb(22 25 18 / 0.38);
+  --scrim-soft: rgb(22 25 18 / 0.22);
+  --toast-bg: rgb(22 25 18 / 0.93);
+  --toast-ink: #f1f5e7;
+  --toast-ink-2: #aeb99c;
+  --kbd-on-accent: rgb(18 27 6 / 0.12);
+  /* brand tile */
+  --brand-tile: var(--green-950);
+  --brand-ring: var(--green-300);
+  --brand-dot: #ffffff;
+
+  /* elevation */
+  --elev-1: 0 1px 2px rgb(22 25 18 / 0.04), 0 0 0 1px rgb(22 25 18 / 0.04);
+  --elev-2:
+    0 1px 2px rgb(22 25 18 / 0.05), 0 8px 24px -8px rgb(22 25 18 / 0.14);
+  --elev-3:
+    0 4px 12px -2px rgb(22 25 18 / 0.1), 0 20px 44px -12px rgb(22 25 18 / 0.22);
+  --elev-4:
+    0 12px 32px -8px rgb(22 25 18 / 0.24),
+    0 48px 96px -24px rgb(22 25 18 / 0.36);
+  --elev-hero:
+    0 24px 60px -24px rgb(18 27 7 / 0.55), 0 2px 6px rgb(18 27 7 / 0.2);
+  --elev-fab:
+    0 10px 24px -6px rgb(77 109 14 / 0.45), 0 2px 4px rgb(22 25 18 / 0.12);
+
+  /* type */
+  --font-ui: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Poppins", system-ui, sans-serif;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 34px;
+  --text-display: 48px;
+  --tracking-display: -0.035em;
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.08em;
+
+  /* radius + size */
+
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-2xl: 24px;
+  --r-3xl: 32px;
+  --r-pill: 999px;
+  --sidebar-w: 236px;
+  --aside-w: 316px;
+  --touch: 44px;
+  --blur: 18px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-1: 90ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 420ms;
+  --dur-orbit: 1400ms;
+
+  /* the dish drawings, and the week board (plan.html) */
+  --art-plate: #ffffff;
+  --art-rim: #e6e7da;
+  --art-shadow: rgb(22 25 18 / 0.1);
+  --art-bowl: #f4efe3;
+  --art-bowl-rim: #e3dbc8;
+  --art-pan: #3a3f33;
+  --art-glass: rgb(255 255 255 / 0.62);
+  --art-gloss: rgb(255 255 255 / 0.55);
+  --f-tomato: #e8573f;
+  --f-leaf: #6fa83a;
+  --f-herb: #3f7a2a;
+  --f-avocado: #a8c957;
+  --f-cream: #fff2d6;
+  --f-grain: #f1e0b3;
+  --f-bread: #c98a4b;
+  --f-crust: #e1b06a;
+  --f-meat: #9a5534;
+  --f-salmon: #f49a72;
+  --f-yolk: #ffc83d;
+  --f-pumpkin: #f28c28;
+  --f-berry: #5b5da8;
+  --f-lentil: #e8a23e;
+  --f-white: #ffffff;
+  --f-choc: #6a4630;
+  --f-fish: #f6efe3;
+  --f-chick: #e9c77e;
+  --cell-bg: var(--n-25);
+  --cell-today: rgb(194 230 110 / 0.12);
+  --cell-past: var(--n-50);
+  --ghost-line: var(--green-600);
+  --dock-h: 212px;
+
+  /* charts, the receipt and the grocery table (groceries.html) */
+  --viz-grains: #4f8a12;
+  --viz-veggies: #e0a100;
+  --viz-protein: #e4632a;
+  --viz-fruits: #b23a8a;
+  --viz-dairy: #4c7fc0;
+  --viz-others: #8e9180;
+  --viz-spend: var(--green-600);
+  --viz-spend-soft: rgb(108 147 24 / 0.14);
+  --viz-over: var(--orange-300);
+  --viz-under: var(--green-500);
+  --chart-grid: var(--n-150);
+  --chart-axis: var(--n-400);
+  --paying-glow: rgb(194 230 110 / 0.35);
+  --paper: #fffdf5;
+  --paper-ink: #2a2d22;
+  --paper-ink-2: #6b6e5e;
+  --paper-line: #cfcbb8;
+  --stamp: #c2402f;
+  --paper-shadow:
+    0 22px 40px -18px rgb(0 0 0 / 0.55), 0 2px 0 rgb(0 0 0 / 0.05);
+  --hero-hatch: rgb(201 236 120 / 0.18);
+  --row-done: rgb(194 230 110 / 0.07);
+  --row-sel: rgb(108 147 24 / 0.07);
+  --row-sel-line: var(--green-600);
+  --th-bg: rgb(251 251 247 / 0.94);
+  /* Recipes: hearts, stars, the macro map and the recipe panel */
+  --heart: #e5484d;
+  --heart-soft: #fde8e8;
+  --star: #f5b83d;
+  --sel-ring: var(--green-600);
+  --map-grid: rgb(241 245 231 / 0.07);
+  --map-sweet: rgb(194 230 110 / 0.1);
+  --map-sweet-line: rgb(194 230 110 / 0.45);
+  --sheet-w: 960px;
+  --hs-track: var(--n-150);
+  /* Ingredients: the macro triangle, its table and its panel */
+  --tern-grains: #c9ec78;
+  --tern-veggies: #ffca65;
+  --tern-protein: #ffa257;
+  --tern-fruits: #ff8a7a;
+  --tern-dairy: #f1e4c8;
+  --tern-others: #b4b7a8;
+  --row-hl: rgb(194 230 110 / 0.2);
+  --heat-1: rgb(142 188 46 / 0.22);
+  --heat-2: rgb(142 188 46 / 0.11);
+  --heat-4: rgb(255 162 87 / 0.16);
+  --ing-sheet-w: 840px;
+
+  /* settings.html */
+  --hero-danger: #ff9d8f;
+  --hero-warn: #ffca65;
+  --hero-unset: rgb(241 245 231 / 0.16);
+  --cov-ok: rgb(142 188 46 / 0.2);
+  --cov-hi: rgb(255 162 87 / 0.2);
+  --cov-hi2: rgb(255 162 87 / 0.42);
+  --cov-lo: rgb(255 202 101 / 0.2);
+  --cov-lo2: rgb(255 202 101 / 0.44);
+  --band: rgb(142 188 46 / 0.11);
+
+  --pz-low: var(--n-150);
+  --pz-base: var(--green-100);
+  --pz-act: var(--green-200);
+  --pz-hi: var(--green-300);
+  --pz-max: var(--orange-100);
+  --skel: var(--n-100);
+  --skel-hi: var(--n-25);
+  --hero-focus-bg: rgb(241 245 231 / 0.1);
+  --hero-shimmer: rgb(241 245 231 / 0.08);
+  --thumb-ring: rgb(18 27 6 / 0.35);
+  --band-hero: rgb(201 236 120 / 0.14);
+  --band-hero-line: rgb(201 236 120 / 0.3);
+  --on-hero-chip: rgb(18 27 6 / 0.07);
+  --on-hero-line: rgb(18 27 6 / 0.2);
+  --on-hero-hover: rgb(18 27 6 / 0.06);
+  --on-hero-kbd: rgb(18 27 6 / 0.08);
+  --hero-danger-soft: rgb(255 157 143 / 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d100a;
+    --surface: #151910;
+    --surface-2: #191e13;
+    --surface-sunken: #10130c;
+    --surface-hover: #1c2216;
+    --line: #252b1d;
+    --line-strong: #343c29;
+    --ink: #ecf0e2;
+    --ink-2: #a6ae96;
+    --ink-3: #727a66;
+    --kcal-ink: #cdeb86;
+    --kcal-soft: #1f2a10;
+    --carbs-ink: #ffd383;
+    --carbs-soft: #2b220f;
+    --protein-ink: #ffb27a;
+    --protein-soft: #2e1e11;
+    --fat: #8c9081;
+    --fat-ink: #c4c7b8;
+    --fat-soft: #20241a;
+    --over-ink: #ffb27a;
+    --danger: #ee6656;
+    --danger-ink: #ff9d91;
+    --danger-soft: #33160f;
+    --on-danger: #1a0703;
+    --focus: #cdeb86;
+    --cat-grains-bg: #1f2a10;
+    --cat-grains-ink: #cdeb86;
+    --cat-veggies-bg: #2b220f;
+    --cat-veggies-ink: #ffd383;
+    --cat-protein-bg: #2e1e11;
+    --cat-protein-ink: #ffb27a;
+    --cat-fruits-bg: #30190f;
+    --cat-fruits-ink: #ffa77a;
+    --cat-dairy-bg: #2a2117;
+    --cat-dairy-ink: #f0c59a;
+    --cat-others-bg: #20241a;
+    --cat-others-ink: #c4c7b8;
+    --hero-bg-1: #1e2b0f;
+    --hero-bg-2: #11170a;
+    --hero-line: rgb(241 245 231 / 0.1);
+    --glass: rgb(21 25 16 / 0.74);
+    --glass-strong: rgb(25 30 19 / 0.9);
+    --glass-line: rgb(236 240 226 / 0.08);
+    --scrim: rgb(0 0 0 / 0.58);
+    --scrim-soft: rgb(0 0 0 / 0.42);
+    --toast-bg: rgb(40 47 31 / 0.95);
+    --toast-ink: #f1f5e7;
+    --toast-ink-2: #b5bfa4;
+    --brand-tile: #c2e66e;
+    --brand-ring: #121b06;
+    --brand-dot: #121b06;
+    --elev-1: 0 0 0 1px rgb(236 240 226 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+    --elev-2:
+      0 0 0 1px rgb(236 240 226 / 0.06), 0 10px 24px -8px rgb(0 0 0 / 0.6);
+    --elev-3:
+      0 0 0 1px rgb(236 240 226 / 0.07), 0 20px 44px -12px rgb(0 0 0 / 0.7);
+    --elev-4:
+      0 0 0 1px rgb(236 240 226 / 0.08), 0 48px 96px -24px rgb(0 0 0 / 0.8);
+    --elev-hero:
+      0 0 0 1px rgb(194 230 110 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+    --elev-fab:
+      0 0 0 1px rgb(194 230 110 / 0.3), 0 12px 32px -8px rgb(194 230 110 / 0.35);
+    --art-plate: #2b3223;
+    --art-rim: #3a4330;
+    --art-shadow: rgb(0 0 0 / 0.35);
+    --art-bowl: #323a2a;
+    --art-bowl-rim: #434c38;
+    --art-pan: #0b0e08;
+    --art-glass: rgb(236 240 226 / 0.12);
+    --art-gloss: rgb(236 240 226 / 0.18);
+    --f-cream: #eadcb8;
+    --f-grain: #dccb9c;
+    --f-white: #e9ece0;
+    --f-fish: #ddd5c6;
+    --cell-bg: #12160e;
+    --cell-today: rgb(194 230 110 / 0.07);
+    --cell-past: #0f120b;
+    --ghost-line: #cdeb86;
+    --viz-grains: #4a8a18;
+    --viz-veggies: #d6a01c;
+    --viz-protein: #cc4e1c;
+    --viz-fruits: #c2468e;
+    --viz-dairy: #4f86d0;
+    --viz-others: #6e7166;
+    --viz-spend: #9ccb45;
+    --viz-spend-soft: rgb(156 203 69 / 0.16);
+    --viz-over: #ff9b5c;
+    --viz-under: #8dc22c;
+    --chart-grid: #252b1d;
+    --chart-axis: #727a66;
+    --paper: #e9e5d3;
+    --paper-ink: #24271d;
+    --paper-ink-2: #5e6152;
+    --paper-line: #b9b49e;
+    --stamp: #b23a2a;
+    --row-done: rgb(194 230 110 / 0.04);
+    --row-sel: rgb(205 235 134 / 0.06);
+    --row-sel-line: #cdeb86;
+    --th-bg: rgb(21 25 16 / 0.94);
+    --row-hl: rgb(194 230 110 / 0.1);
+    --heat-1: rgb(194 230 110 / 0.17);
+    --heat-2: rgb(194 230 110 / 0.08);
+    --heat-4: rgb(255 162 87 / 0.12);
+    color-scheme: dark;
+    --heart: #ff7a7f;
+    --heart-soft: #3a1a1b;
+    --star: #ffc95c;
+    --sel-ring: #cdeb86;
+    --hs-track: #2a3121;
+    --cov-ok: rgb(194 230 110 / 0.14);
+    --cov-hi: rgb(255 162 87 / 0.16);
+    --cov-hi2: rgb(255 162 87 / 0.34);
+    --cov-lo: rgb(255 202 101 / 0.13);
+    --cov-lo2: rgb(255 202 101 / 0.3);
+    --band: rgb(194 230 110 / 0.08);
+
+    --pz-low: #252b1d;
+    --pz-base: #1f2a10;
+    --pz-act: #2c3b14;
+    --pz-hi: #43591a;
+    --pz-max: #2e1e11;
+    --skel: #1c2216;
+    --skel-hi: #252c1d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d100a;
+  --surface: #151910;
+  --surface-2: #191e13;
+  --surface-sunken: #10130c;
+  --surface-hover: #1c2216;
+  --line: #252b1d;
+  --line-strong: #343c29;
+  --ink: #ecf0e2;
+  --ink-2: #a6ae96;
+  --ink-3: #727a66;
+  --kcal-ink: #cdeb86;
+  --kcal-soft: #1f2a10;
+  --carbs-ink: #ffd383;
+  --carbs-soft: #2b220f;
+  --protein-ink: #ffb27a;
+  --protein-soft: #2e1e11;
+  --fat: #8c9081;
+  --fat-ink: #c4c7b8;
+  --fat-soft: #20241a;
+  --over-ink: #ffb27a;
+  --danger: #ee6656;
+  --danger-ink: #ff9d91;
+  --danger-soft: #33160f;
+  --on-danger: #1a0703;
+  --focus: #cdeb86;
+  --cat-grains-bg: #1f2a10;
+  --cat-grains-ink: #cdeb86;
+  --cat-veggies-bg: #2b220f;
+  --cat-veggies-ink: #ffd383;
+  --cat-protein-bg: #2e1e11;
+  --cat-protein-ink: #ffb27a;
+  --cat-fruits-bg: #30190f;
+  --cat-fruits-ink: #ffa77a;
+  --cat-dairy-bg: #2a2117;
+  --cat-dairy-ink: #f0c59a;
+  --cat-others-bg: #20241a;
+  --cat-others-ink: #c4c7b8;
+  --hero-bg-1: #1e2b0f;
+  --hero-bg-2: #11170a;
+  --hero-line: rgb(241 245 231 / 0.1);
+  --glass: rgb(21 25 16 / 0.74);
+  --glass-strong: rgb(25 30 19 / 0.9);
+  --glass-line: rgb(236 240 226 / 0.08);
+  --scrim: rgb(0 0 0 / 0.58);
+  --scrim-soft: rgb(0 0 0 / 0.42);
+  --toast-bg: rgb(40 47 31 / 0.95);
+  --toast-ink: #f1f5e7;
+  --toast-ink-2: #b5bfa4;
+  --brand-tile: #c2e66e;
+  --brand-ring: #121b06;
+  --brand-dot: #121b06;
+  --elev-1: 0 0 0 1px rgb(236 240 226 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+  --elev-2:
+    0 0 0 1px rgb(236 240 226 / 0.06), 0 10px 24px -8px rgb(0 0 0 / 0.6);
+  --elev-3:
+    0 0 0 1px rgb(236 240 226 / 0.07), 0 20px 44px -12px rgb(0 0 0 / 0.7);
+  --elev-4:
+    0 0 0 1px rgb(236 240 226 / 0.08), 0 48px 96px -24px rgb(0 0 0 / 0.8);
+  --elev-hero:
+    0 0 0 1px rgb(194 230 110 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+  --elev-fab:
+    0 0 0 1px rgb(194 230 110 / 0.3), 0 12px 32px -8px rgb(194 230 110 / 0.35);
+  --art-plate: #2b3223;
+  --art-rim: #3a4330;
+  --art-shadow: rgb(0 0 0 / 0.35);
+  --art-bowl: #323a2a;
+  --art-bowl-rim: #434c38;
+  --art-pan: #0b0e08;
+  --art-glass: rgb(236 240 226 / 0.12);
+  --art-gloss: rgb(236 240 226 / 0.18);
+  --f-cream: #eadcb8;
+  --f-grain: #dccb9c;
+  --f-white: #e9ece0;
+  --f-fish: #ddd5c6;
+  --cell-bg: #12160e;
+  --cell-today: rgb(194 230 110 / 0.07);
+  --cell-past: #0f120b;
+  --ghost-line: #cdeb86;
+  --viz-grains: #4a8a18;
+  --viz-veggies: #d6a01c;
+  --viz-protein: #cc4e1c;
+  --viz-fruits: #c2468e;
+  --viz-dairy: #4f86d0;
+  --viz-others: #6e7166;
+  --viz-spend: #9ccb45;
+  --viz-spend-soft: rgb(156 203 69 / 0.16);
+  --viz-over: #ff9b5c;
+  --viz-under: #8dc22c;
+  --chart-grid: #252b1d;
+  --chart-axis: #727a66;
+  --paper: #e9e5d3;
+  --paper-ink: #24271d;
+  --paper-ink-2: #5e6152;
+  --paper-line: #b9b49e;
+  --stamp: #b23a2a;
+  --row-done: rgb(194 230 110 / 0.04);
+  --row-sel: rgb(205 235 134 / 0.06);
+  --row-sel-line: #cdeb86;
+  --th-bg: rgb(21 25 16 / 0.94);
+  --row-hl: rgb(194 230 110 / 0.1);
+  --heat-1: rgb(194 230 110 / 0.17);
+  --heat-2: rgb(194 230 110 / 0.08);
+  --heat-4: rgb(255 162 87 / 0.12);
+  color-scheme: dark;
+  --heart: #ff7a7f;
+  --heart-soft: #3a1a1b;
+  --star: #ffc95c;
+  --sel-ring: #cdeb86;
+  --hs-track: #2a3121;
+  --cov-ok: rgb(194 230 110 / 0.14);
+  --cov-hi: rgb(255 162 87 / 0.16);
+  --cov-hi2: rgb(255 162 87 / 0.34);
+  --cov-lo: rgb(255 202 101 / 0.13);
+  --cov-lo2: rgb(255 202 101 / 0.3);
+  --band: rgb(194 230 110 / 0.08);
+
+  --pz-low: #252b1d;
+  --pz-base: #1f2a10;
+  --pz-act: #2c3b14;
+  --pz-hi: #43591a;
+  --pz-max: #2e1e11;
+  --skel: #1c2216;
+  --skel-hi: #252c1d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+    --dur-4: 1ms;
+    --dur-orbit: 1ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* On a green card, the charts use the same colours in both themes. */
+[data-surface="hero"] {
+  --viz-grains: #4a8a18;
+  --viz-veggies: #d6a01c;
+  --viz-protein: #cc4e1c;
+  --viz-fruits: #c2468e;
+  --viz-dairy: #4f86d0;
+  --viz-others: #8a8d80;
+}
+
+/* A green card (<section data-surface="hero">) has its own colours: dark by default, light in the light theme. */
+:root[data-theme="light"] [data-surface="hero"] {
+  --hero-bg-1: #fbfdf2;
+  --hero-bg-2: #e9f3cd;
+  --hero-ink: #161912;
+  --hero-ink-2: #555948;
+  --hero-line: rgb(22 25 18 / 0.1);
+  --hero-track: rgb(22 25 18 / 0.08);
+  --hero-glass: rgb(255 255 255 / 0.62);
+  --hero-kcal: #4f6d0e;
+  --hero-fat: #8e9180;
+  --kcal-glow: rgb(108 147 24 / 0.28);
+  --on-hero-ink: #ffffff;
+  --on-hero-ink-hover: #e9f3cd;
+  --on-hero-chip: rgb(255 255 255 / 0.1);
+  --on-hero-line: rgb(255 255 255 / 0.3);
+  --on-hero-hover: rgb(255 255 255 / 0.1);
+  --on-hero-kbd: rgb(255 255 255 / 0.14);
+  --on-hero-up: #ffa257;
+  --on-hero-down: #c2e66e;
+  --on-hero-kcal: #ffffff;
+  --on-hero-warn: #ffffff;
+  --hero-danger: #a82418;
+  --hero-warn: #8e5f08;
+  --hero-unset: rgb(22 25 18 / 0.14);
+  --hero-shimmer: rgb(22 25 18 / 0.06);
+  --hero-focus-bg: rgb(22 25 18 / 0.05);
+  --hero-stripe: rgb(22 25 18 / 0.04);
+  --map-grid: rgb(22 25 18 / 0.07);
+  --map-sweet: rgb(108 147 24 / 0.12);
+  --map-sweet-line: rgb(79 109 14 / 0.4);
+  --elev-hero:
+    0 0 0 1px rgb(22 25 18 / 0.06), 0 1px 2px rgb(22 25 18 / 0.05),
+    0 8px 24px -8px rgb(22 25 18 / 0.14);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] [data-surface="hero"] {
+    --hero-bg-1: #fbfdf2;
+    --hero-bg-2: #e9f3cd;
+    --hero-ink: #161912;
+    --hero-ink-2: #555948;
+    --hero-line: rgb(22 25 18 / 0.1);
+    --hero-track: rgb(22 25 18 / 0.08);
+    --hero-glass: rgb(255 255 255 / 0.62);
+    --hero-kcal: #4f6d0e;
+    --hero-fat: #8e9180;
+    --kcal-glow: rgb(108 147 24 / 0.28);
+    --on-hero-ink: #ffffff;
+    --on-hero-ink-hover: #e9f3cd;
+    --on-hero-chip: rgb(255 255 255 / 0.1);
+    --on-hero-line: rgb(255 255 255 / 0.3);
+    --on-hero-hover: rgb(255 255 255 / 0.1);
+    --on-hero-kbd: rgb(255 255 255 / 0.14);
+    --on-hero-up: #ffa257;
+    --on-hero-down: #c2e66e;
+    --on-hero-kcal: #ffffff;
+    --on-hero-warn: #ffffff;
+    --hero-danger: #a82418;
+    --hero-warn: #8e5f08;
+    --hero-unset: rgb(22 25 18 / 0.14);
+    --hero-shimmer: rgb(22 25 18 / 0.06);
+    --hero-focus-bg: rgb(22 25 18 / 0.05);
+    --hero-stripe: rgb(22 25 18 / 0.04);
+    --map-grid: rgb(22 25 18 / 0.07);
+    --map-sweet: rgb(108 147 24 / 0.12);
+    --map-sweet-line: rgb(79 109 14 / 0.4);
+    --elev-hero:
+      0 0 0 1px rgb(22 25 18 / 0.06), 0 1px 2px rgb(22 25 18 / 0.05),
+      0 8px 24px -8px rgb(22 25 18 / 0.14);
+  }
+}
+
+/* Scrolling to something leaves room for the top bar. */
+html {
+  scroll-padding-top: 110px;
+}
+/* How full a segment of the day's gauge is, so CSS can animate it. */
+@property --f {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}

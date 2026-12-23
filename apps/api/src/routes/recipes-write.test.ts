@@ -19,7 +19,7 @@ type Detail = {
 const now = "2026-09-25T00:00:00Z";
 const bowl = {
   name: "Turkey rice bowl",
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   servings: 2,
   ingredients: [
     { ingredientId: 1, quantity: 200, unit: "g" },
@@ -158,7 +158,13 @@ describe("PATCH /api/recipes/:id", () => {
       tools: [{ name: "Pot" }, { name: "Bowl" }],
     });
     expect(body.ingredients).toEqual([
-      { ingredientId: 2, name: "Rice", quantity: 150, unit: "g" },
+      {
+        ingredientId: 2,
+        name: "Rice",
+        secondName: null,
+        quantity: 150,
+        unit: "g",
+      },
     ]);
   });
 
@@ -185,8 +191,12 @@ describe("PATCH /api/recipes/:id", () => {
   it("returns 400 for an invalid body and 404 for an unknown id", async () => {
     const { send } = setup();
     expect(
-      (await send("PATCH", "/api/recipes/1", { ...bowl, mealType: "brunch" }))
-        .status,
+      (
+        await send("PATCH", "/api/recipes/1", {
+          ...bowl,
+          mealTypes: ["brunch"],
+        })
+      ).status,
     ).toBe(400);
     expect((await send("PATCH", "/api/recipes/999", bowl)).status).toBe(404);
     expect((await send("PATCH", "/api/recipes/abc", bowl)).status).toBe(404);
@@ -215,13 +225,106 @@ describe("DELETE /api/recipes/:id", () => {
 
     const res = await send("DELETE", `/api/recipes/${id}`);
     expect(res.status).toBe(409);
-    expect((await json(res)).error).toMatchObject({
-      code: "CONFLICT",
-      message: expect.stringContaining("2026-W40"),
+    expect(await json(res)).toMatchObject({
+      error: { code: "CONFLICT" },
+      plannedMeals: [{ date: "2026-09-30", slot: "lunch" }],
+      eatenCount: 0,
     });
     expect((await send("GET", `/api/recipes/${id}`)).status).toBe(200);
 
     db.$client.exec("delete from meal_entry");
     expect((await send("DELETE", `/api/recipes/${id}`)).status).toBe(204);
+  });
+
+  it("archives recipes with eaten meals and removes only the planned meals", async () => {
+    const { db, send } = setup();
+    const { id } = await json<Detail>(await send("POST", "/api/recipes", bowl));
+    db.$client.exec(`insert into plan_week (iso_week) values ('2026-W40');
+      insert into meal_entry (iso_week, date, slot, recipe_id, servings, position, eaten_at, eaten_servings)
+      values ('2026-W40', '2026-09-30', 'lunch', ${id}, 1, 0, '2026-09-30T12:00:00Z', 1),
+             ('2026-W40', '2026-10-03', 'lunch', ${id}, 1, 0, null, null)`);
+    const res = await send("DELETE", `/api/recipes/${id}`);
+    expect(res.status).toBe(409);
+    expect(await json(res)).toMatchObject({
+      plannedMeals: [{ date: "2026-10-03", slot: "lunch" }],
+      eatenCount: 1,
+    });
+    expect(
+      (await send("DELETE", `/api/recipes/${id}?unplan=true`)).status,
+    ).toBe(204);
+    expect(await json(await send("GET", "/api/recipes"))).toEqual([]);
+    expect((await send("GET", `/api/recipes/${id}`)).status).toBe(200);
+    expect(
+      db.$client
+        .prepare("select date from meal_entry where recipe_id = ?")
+        .all(id),
+    ).toEqual([{ date: "2026-09-30" }]);
+    expect(
+      (
+        await send("POST", "/api/plans/2026-W40/entries", {
+          date: "2026-10-03",
+          slot: "lunch",
+          recipeId: id,
+          servings: 1,
+        })
+      ).status,
+    ).toBe(404);
+  });
+});
+
+describe("PUT /api/recipes/archived", () => {
+  it("hides recipes with their planned meals, and brings them back", async () => {
+    const { db, send } = setup();
+    const { id } = await json<Detail>(await send("POST", "/api/recipes", bowl));
+    db.$client.exec(`insert into plan_week (iso_week) values ('2026-W40');
+      insert into meal_entry (iso_week, date, slot, recipe_id, servings, position, eaten_at, eaten_servings)
+      values ('2026-W40', '2026-09-30', 'lunch', ${id}, 1, 0, '2026-09-30T12:00:00Z', 1),
+             ('2026-W40', '2026-10-03', 'dinner', ${id}, 1.5, 2, null, null)`);
+    const recipes = async () =>
+      json<Record<string, unknown>[]>(await send("GET", "/api/recipes"));
+    const meals = () =>
+      db.$client
+        .prepare("select date, slot, servings, position from meal_entry")
+        .all();
+    const before = meals();
+    expect((await recipes())[0]).toMatchObject({
+      plannedMeals: [{ date: "2026-10-03", slot: "dinner" }],
+      eatenCount: 1,
+    });
+
+    const hidden = await send("PUT", "/api/recipes/archived", {
+      ids: [id],
+      archived: true,
+    });
+    const { meals: removed } = await json<{ meals: unknown[] }>(hidden);
+    expect(await recipes()).toEqual([]);
+    expect(meals()).toEqual([before[0]]);
+
+    await send("PUT", "/api/recipes/archived", { ids: [id], archived: false });
+    await send("POST", "/api/plans/changes", { put: removed, remove: [] });
+    expect(await recipes()).toHaveLength(1);
+    expect(meals()).toEqual(before);
+  });
+});
+
+describe("PUT /api/recipes/:id/cooked", () => {
+  it("marks the day, and gives the day marked before for Undo", async () => {
+    const { send } = setup();
+    const { id } = await json<Detail>(await send("POST", "/api/recipes", bowl));
+    const mark = async (date: string | null) =>
+      json(await send("PUT", `/api/recipes/${id}/cooked`, { date }));
+    const cooked = async () =>
+      (
+        await json<{ lastCooked: string }>(
+          await send("GET", `/api/recipes/${id}`),
+        )
+      ).lastCooked;
+    expect(await mark("2026-10-01")).toEqual({ before: null });
+    expect(await mark("2026-10-23")).toEqual({ before: "2026-10-01" });
+    expect(await cooked()).toBe("2026-10-23");
+    await mark(null);
+    expect(await cooked()).toBeNull();
+    const path = "/api/recipes/999/cooked";
+    expect((await send("PUT", path, { date: null })).status).toBe(404);
   });
 });

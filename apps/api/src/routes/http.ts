@@ -1,8 +1,8 @@
 import { apiError } from "@nutrigo/shared";
 import type { Context } from "hono";
-import type { z } from "zod";
+import { z } from "zod";
 
-// Shared by the route files: body validation (backend.md §3), ids and SQLite errors.
+// Shared by the route files: body validation (backend.md), ids and SQLite errors.
 export async function parseBody<T extends z.ZodType>(
   c: Context,
   schema: T,
@@ -13,7 +13,7 @@ export async function parseBody<T extends z.ZodType>(
     : { error: validationFailed(c, result.error) };
 }
 
-/** 400 with one field error per Zod issue (backend.md §3). */
+/** 400 with one field error per Zod issue (backend.md). */
 export const validationFailed = (c: Context, error: z.ZodError) =>
   c.json(
     apiError(
@@ -29,6 +29,9 @@ export function idParam(c: Context) {
   const id = Number(c.req.param("id"));
   return Number.isInteger(id) && id > 0 ? id : null;
 }
+
+/** The rows a change applies to. */
+export const Ids = z.array(z.number().int().positive()).min(1).max(1000);
 
 export const notFound = (c: Context, what: string) =>
   c.json(apiError("NOT_FOUND", `${what} not found`), 404);

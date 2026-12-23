@@ -1,0 +1,114 @@
+/* Copied from design/proposals/today.html. */
+.week {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.week::-webkit-scrollbar {
+  display: none;
+}
+.day {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 44px;
+  padding: 5px 0 6px;
+  border-radius: 12px;
+  color: var(--ink-2);
+  transition:
+    background var(--dur-2),
+    box-shadow var(--dur-2),
+    color var(--dur-2);
+}
+.day:hover {
+  background: var(--surface);
+}
+.day.isSelected {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elev-2);
+}
+.dayDow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.dayRing {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.dayRing svg {
+  position: absolute;
+  inset: 0;
+  width: 30px;
+  height: 30px;
+  transform: rotate(-90deg);
+}
+.dayRing circle {
+  fill: none;
+  stroke-width: 3;
+}
+.dayTrk {
+  stroke: var(--line-strong);
+}
+.dayArc {
+  stroke: var(--kcal);
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  transition:
+    stroke-dasharray var(--dur-4) var(--ease-out),
+    stroke var(--dur-3);
+}
+.day.isFuture .dayArc {
+  opacity: 0.5;
+}
+.day.isOver .dayArc {
+  stroke: var(--over);
+}
+.dayNum {
+  position: relative;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+.day.isToday .dayNum {
+  color: var(--kcal-ink);
+  font-weight: 700;
+}
+.day.isToday::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--kcal-ink);
+}
+@media (width <= 900px) {
+  .week {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (width <= 640px) {
+  .week {
+    justify-content: space-between;
+  }
+  .day {
+    width: 40px;
+  }
+}

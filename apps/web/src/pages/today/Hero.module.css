@@ -1,0 +1,328 @@
+/* Copied from design/proposals/today.html. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  padding: 28px 32px 28px 28px;
+  border-radius: var(--r-3xl);
+  color: var(--hero-ink);
+  background: radial-gradient(
+    120% 140% at 12% 8%,
+    var(--hero-bg-1) 0%,
+    var(--hero-bg-2) 68%
+  );
+  box-shadow: var(--elev-hero);
+  --focus: var(--hero-kcal);
+}
+.orbit {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.orbitSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.orbit circle {
+  fill: none;
+}
+.oTrk {
+  stroke: var(--hero-track);
+}
+.oK {
+  stroke-width: 16;
+}
+.oM {
+  stroke-width: 10;
+}
+.oSeg,
+.oPlan,
+.oArc {
+  stroke-dasharray: 0 1000;
+  transition:
+    stroke-dasharray var(--dur-orbit) var(--ease-out),
+    stroke-dashoffset var(--dur-orbit) var(--ease-out),
+    opacity var(--dur-3),
+    stroke var(--dur-3);
+  transition-delay: var(--d, 0ms);
+}
+.oSegBreakfast {
+  stroke: var(--seg-breakfast);
+}
+.oSegLunch {
+  stroke: var(--seg-lunch);
+}
+.oSegSnack {
+  stroke: var(--seg-snacks);
+}
+.oSegDinner {
+  stroke: var(--seg-dinner);
+}
+.oSegs {
+  filter: drop-shadow(0 0 10px var(--kcal-glow));
+}
+.orbit.isOver .oSeg {
+  stroke: var(--over);
+}
+.oArc {
+  stroke-linecap: round;
+}
+.oArcC {
+  stroke: var(--carbs);
+}
+.oArcP {
+  stroke: var(--protein);
+}
+.oArcF {
+  stroke: var(--hero-fat);
+}
+.oPlan {
+  opacity: 0.85;
+}
+.orbit.isFocus .oSeg:not(.isFocus) {
+  opacity: 0.18;
+}
+.orbit.isFocus .oPlan {
+  opacity: 0.25;
+}
+.oTick {
+  stroke: var(--hero-line);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.oTick.isMajor {
+  stroke: var(--hero-ink-2);
+  opacity: 0.45;
+}
+.hatchK {
+  fill: var(--hero-kcal);
+}
+.hatchO {
+  fill: var(--over);
+}
+.hatchC {
+  fill: var(--carbs);
+}
+.hatchP {
+  fill: var(--protein);
+}
+.hatchF {
+  fill: var(--hero-fat);
+}
+.comet {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  transition:
+    transform var(--dur-orbit) var(--ease-out),
+    opacity var(--dur-3);
+}
+.comet circle {
+  fill: var(--hero-ink);
+  filter: drop-shadow(0 0 6px var(--hero-kcal));
+}
+.orbitCenter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.orbitLabel {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--hero-ink-2);
+}
+.orbitValue {
+  font: 700 var(--text-display)/1 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0 4px;
+  white-space: nowrap;
+}
+.orbitSub {
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+}
+.orbit.isOver .orbitValue,
+.orbit.isOver .orbitSub {
+  color: var(--over);
+}
+.orbitCenter > * {
+  transition: opacity var(--dur-2);
+}
+.heroBody {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hero-kcal);
+  flex: none;
+}
+.swPlan {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hero-kcal) 0 2px,
+    transparent 2px 4px
+  );
+  box-shadow: inset 0 0 0 1px var(--hero-kcal);
+}
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+.macro {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.macroC {
+  --c: var(--carbs);
+}
+.macroP {
+  --c: var(--protein);
+}
+.macroF {
+  --c: var(--hero-fat);
+}
+.macroHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.macroName {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.macroName i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.macroPct {
+  font-weight: 600;
+  color: var(--hero-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.macroVal {
+  font-size: var(--text-sm);
+  color: var(--hero-ink-2);
+  white-space: nowrap;
+}
+.macroVal b {
+  font: 600 var(--text-lg)/1 var(--font-display);
+  color: var(--hero-ink);
+  font-variant-numeric: tabular-nums;
+}
+.macroBar {
+  position: relative;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--hero-track);
+  overflow: hidden;
+}
+.macroFill,
+.macroPlan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: var(--r-pill);
+  transition:
+    width var(--dur-orbit) var(--ease-out),
+    left var(--dur-orbit) var(--ease-out);
+}
+.macroFill {
+  background: var(--c);
+}
+.macroPlan {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--c) 0 2px,
+    transparent 2px 5px
+  );
+  opacity: 0.8;
+}
+.macroLeft {
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.macroLeft.isOver {
+  color: var(--over);
+}
+@media (width <= 1000px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    padding: 24px;
+  }
+  .orbit {
+    width: min(300px, 100%);
+  }
+}
+@media (width <= 640px) {
+  .hero {
+    padding: 20px 16px;
+    border-radius: var(--r-2xl);
+  }
+  .macros {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+.pulse {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 2px solid var(--hero-kcal);
+  opacity: 0;
+  pointer-events: none;
+  animation: pulse 900ms var(--ease-out);
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+/* The rings and bars fill up when they appear. */
+@starting-style {
+  .oSeg,
+  .oPlan,
+  .oArc {
+    stroke-dasharray: 0 100 !important;
+  }
+  .macroFill,
+  .macroPlan {
+    width: 0 !important;
+  }
+}

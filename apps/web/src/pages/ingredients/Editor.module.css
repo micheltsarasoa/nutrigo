@@ -1,0 +1,376 @@
+/* Copied from design/proposals/ingredients.html. */
+.isEditor.isEditor {
+  width: min(1120px, calc(100vw - 32px));
+}
+.isEditor form > div:nth-child(2) {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+.catpick {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.catpick input,
+.unitseg input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.catpick label {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 10px 4px 9px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-2),
+    box-shadow var(--dur-2),
+    color var(--dur-2),
+    transform var(--dur-2) var(--ease-spring);
+}
+.catpick label span {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--cb);
+  color: var(--ci);
+}
+.catpick label svg {
+  width: 17px;
+  height: 17px;
+}
+.catpick label:hover {
+  transform: translateY(-1px);
+}
+.catpick input:checked + label {
+  background: var(--cb);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ci);
+}
+.catpick input:checked + label span {
+  background: var(--surface);
+}
+.catpick input:focus-visible + label,
+.unitseg input:focus-visible + label {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.frow3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.frow2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.label small {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.label i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  margin-right: 6px;
+  vertical-align: 0;
+}
+.namehint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  min-height: 0;
+}
+.namehint:empty {
+  display: none;
+}
+.namehint svg {
+  width: 14px;
+  height: 14px;
+  color: var(--kcal-ink);
+}
+.namehint button {
+  font-weight: 600;
+  color: var(--kcal-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.atw {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--text-sm);
+  transition:
+    background var(--dur-3),
+    box-shadow var(--dur-3);
+}
+.atwIc {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--kcal-soft);
+  color: var(--kcal-ink);
+}
+.atwIc svg {
+  width: 17px;
+  height: 17px;
+}
+.atw p {
+  min-width: 0;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.atw p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.atw code {
+  font:
+    500 var(--text-xs)/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.atw.isOff {
+  background: var(--carbs-soft);
+  box-shadow: inset 0 0 0 1px var(--carbs);
+}
+.atw.isOff .atwIc {
+  background: var(--carbs);
+  color: var(--green-950);
+}
+.atw.isIdle .atwIc {
+  background: var(--surface-sunken);
+  color: var(--ink-3);
+}
+.unitseg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  height: var(--touch);
+}
+.unitseg label {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.unitseg input:checked + label {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+}
+.pricecalc {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.pricecalc b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.srcband {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--kcal-soft);
+  font-size: var(--text-sm);
+}
+.srcband svg {
+  width: 18px;
+  height: 18px;
+  color: var(--kcal-ink);
+}
+.srcband p {
+  flex: 1;
+  min-width: 200px;
+}
+.isSm.isSm {
+  padding-right: 46px;
+}
+.lvRow {
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elev-2);
+  min-height: max-content;
+}
+.lvRow table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+.lvRow th {
+  padding: 7px 8px 2px;
+  text-align: right;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.lvRow th:first-child,
+.lvRow td:first-child {
+  text-align: left;
+}
+.lvRow td {
+  padding: 4px 8px 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  vertical-align: top;
+}
+/* 56px in the table: here it made the card wider than its column. */
+.lvRow td > span,
+.lvRow td > span > :last-child {
+  min-width: 44px;
+}
+.lvRow td b {
+  font: 700 var(--text-md)/1.1 var(--font-display);
+}
+.lvRow .nm {
+  gap: 8px;
+}
+.lvRow .nm b {
+  font-size: var(--text-xs);
+}
+.lvRow .nm b span {
+  max-width: 120px;
+}
+.lvSec {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hero-line);
+}
+.lvSecH {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+}
+.lvSecH b {
+  color: var(--hero-ink);
+  font-weight: 600;
+}
+.lvTern svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 300px;
+  margin: 0 auto;
+  overflow: visible;
+}
+.lvGhost {
+  fill: none;
+  stroke: var(--hero-ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.lvDot {
+  transition: transform var(--dur-4) var(--ease-out);
+}
+.lvDot circle {
+  fill: var(--tc);
+  stroke: var(--hero-ink);
+  stroke-width: 2;
+}
+.lvPulse {
+  fill: none;
+  stroke: var(--tc);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 1.8s var(--ease-out) infinite;
+}
+@keyframes ping {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.lvSec > div:nth-child(2) {
+  grid-template-columns: 116px minmax(0, 1fr);
+}
+.lvOther {
+  fill: var(--hero-ink-2);
+  opacity: 0.35;
+}
+.art {
+  display: contents;
+}
+.art > span {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+}
+.art.art svg {
+  width: 28px;
+  height: 28px;
+}
+.lvSec > div:nth-child(2) > div:first-child,
+.lvSec > div:nth-child(2) > div:first-child svg {
+  width: 116px;
+  height: 116px;
+}
+@media (width <= 900px) {
+  .isEditor form > div:nth-child(2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width <= 640px) {
+  .frow2,
+  .frow3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catpick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atw {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .atw > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

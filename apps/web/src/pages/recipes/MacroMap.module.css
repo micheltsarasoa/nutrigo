@@ -1,0 +1,185 @@
+/* Copied from design/proposals/recipes.html. */
+.map {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+}
+.mlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mlegend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--hero-ink-2);
+  box-shadow: inset 0 0 0 1px var(--hero-line);
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.mlegend button:hover {
+  color: var(--hero-ink);
+  background: var(--hero-glass);
+}
+.mlegend button[aria-pressed="true"] {
+  background: var(--hero-ink);
+  color: var(--on-hero-ink, var(--green-950));
+  box-shadow: none;
+}
+.mlegend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--m);
+}
+.map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.mmGrid {
+  stroke: var(--map-grid);
+  stroke-width: 1;
+}
+.mmAxis {
+  fill: var(--hero-ink-2);
+  font: 500 11px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.mmTitle {
+  fill: var(--hero-ink-2);
+  font: 600 10.5px var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mmSweet {
+  fill: var(--map-sweet);
+  stroke: var(--map-sweet-line);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 5;
+}
+.mmSweetLbl {
+  fill: var(--hero-kcal);
+  font: 600 11px var(--font-ui);
+}
+.mmRay {
+  stroke: var(--hero-ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.5;
+}
+.mmRayLbl {
+  fill: var(--hero-ink-2);
+  font: 500 10.5px var(--font-ui);
+}
+.mmDot {
+  cursor: pointer;
+  outline: none;
+}
+.mmIn {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    opacity var(--dur-3);
+}
+.mmHalo {
+  fill: var(--hero-bg-2);
+  stroke: var(--m);
+  stroke-width: 2.6;
+  transition: stroke-width var(--dur-2);
+}
+.mmDot:hover .mmIn,
+.mmDot:focus-visible .mmIn,
+.mmDot.isHl .mmIn {
+  transform: scale(1.6);
+}
+.mmDot:focus-visible .mmHalo,
+.mmDot.isHl .mmHalo {
+  stroke: var(--hero-ink);
+  stroke-width: 3;
+}
+.mmDot.isDim .mmIn {
+  opacity: 0.14;
+  transform: scale(0.72);
+}
+.mmDot.isOpen .mmHalo {
+  stroke: var(--hero-kcal);
+  stroke-width: 3.4;
+}
+.mmIn {
+  animation: dotIn 760ms var(--ease-spring) backwards;
+  animation-delay: calc(var(--i) * 28ms + 200ms);
+}
+@keyframes dotIn {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mmPulse {
+  fill: none;
+  stroke: var(--hero-kcal);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 1.8s var(--ease-out) infinite;
+  pointer-events: none;
+}
+.mapFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--text-2xs);
+  color: var(--hero-ink-2);
+}
+.mapFoot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mapFoot i {
+  width: 14px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--map-sweet);
+  box-shadow: inset 0 0 0 1px var(--map-sweet-line);
+}
+.mapFoot i.r {
+  height: 0;
+  border-top: 1.5px dashed var(--hero-ink-2);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+@keyframes ping {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+/* From a moved dish to its true place. */
+.mmLead {
+  stroke: var(--hero-ink-2);
+  opacity: 0.5;
+}
+.mmTrue {
+  fill: var(--hero-ink-2);
+}

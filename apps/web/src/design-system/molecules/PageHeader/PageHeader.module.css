@@ -1,0 +1,44 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-5);
+  border-radius: var(--radius-2xl);
+  background: color-mix(
+    in srgb,
+    var(--color-neutral-surface) 76%,
+    var(--color-neutral-subtle)
+  );
+  box-shadow: var(--proposal-shadow-edge);
+}
+
+.title h1 {
+  margin: 0;
+  font: var(--font-weight-bold) var(--font-size-page)/1.1
+    var(--proposal-font-display);
+  letter-spacing: var(--proposal-font-tracking);
+}
+
+.title p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-neutral-muted);
+  font-size: var(--font-size-caption);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (width <= 600px) {
+  .header {
+    padding: var(--space-3);
+  }
+}

@@ -88,11 +88,17 @@ stateDiagram-v2
 | GET | `/api/ingredients?q=` | n/a | `Ingredient[]` | n/a |
 | POST | `/api/ingredients` | `IngredientInput` | 201 `Ingredient` | 400, 409 (name exists) |
 | GET/PATCH/DELETE | `/api/ingredients/:id` | `IngredientPatch` | `Ingredient` / 204 | 404, 409 (used by recipes) |
+| GET | `/api/ingredients/search?q=&source=` | `source`: `ciqual` or `off`, both without it | `{ items, offUnavailable, manualOnly }` | 400 |
+| PUT | `/api/ingredients/archived` | `{ ids, archived }`: hides ingredients, or brings them back (ADR-0020) | 204 | 400, 409 (used by recipes, or name taken) |
+| POST | `/api/ingredients/:id/replace` | `{ ingredientId, match }`: `weight` or `energy` | `{ replacedCount, before }` | 400, 404 |
+| POST | `/api/ingredients/:id/replace/undo` | `{ ingredientId, lines }`: the `before` of the replacement | 204 | 400 |
 | GET | `/api/recipes?q=&mealType=&sort=` | n/a | `RecipeSummary[]` (with kcal/serving, health score, total time) | 400 |
 | POST | `/api/recipes` | `RecipeInput` (ingredients, steps and tools included) | 201 `Recipe` | 400 |
 | GET | `/api/recipes/:id` | n/a | `Recipe` + `nutritionPerServing` + `healthScore` | 404 |
 | PATCH | `/api/recipes/:id` | `RecipeInput` (full replace of lists, in one transaction) | `Recipe` | 400, 404 |
 | DELETE | `/api/recipes/:id` | n/a | 204 | 404, 409 (planned; `?unplan=true` deletes anyway, SPEC-003 AC-12) |
+| PUT | `/api/recipes/archived` | `{ ids, archived }`: hides recipes, or brings them back (ADR-0019) | `{ meals }`: the planned meals removed | 400 |
+| PUT | `/api/recipes/:id/cooked` | `{ date }`, or null | `{ before }`: the day marked before | 400, 404 |
 | POST | `/api/recipes/:id/photo` | `multipart/form-data` image ≤ 5 MB (jpeg/png/webp) | `{ photoPath }` | 400, 413 |
 
 ## 6. Data

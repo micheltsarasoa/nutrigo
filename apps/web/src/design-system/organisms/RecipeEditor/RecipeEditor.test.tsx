@@ -24,7 +24,7 @@ const pantry = [
 const turkey: RecipeInput = {
   name: "Grilled turkey",
   description: "A lean lunch.",
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   servings: 2,
   difficulty: "medium",
   prepMin: 10,
@@ -105,7 +105,7 @@ describe("RecipeEditor", () => {
     expect(onSave).toHaveBeenCalledWith({
       name: "Oat porridge",
       description: null,
-      mealType: "breakfast",
+      mealTypes: ["breakfast"],
       servings: 1,
       difficulty: null,
       prepMin: 5,

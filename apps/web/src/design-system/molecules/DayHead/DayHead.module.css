@@ -42,3 +42,8 @@
 .head[aria-current="date"] .num {
   color: var(--color-green-deep);
 }
+
+.detail {
+  font-size: var(--font-size-micro);
+  color: var(--color-neutral-muted);
+}

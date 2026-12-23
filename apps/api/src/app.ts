@@ -7,7 +7,9 @@ import { ingredientRoutes } from "./routes/ingredients.ts";
 import { nutritionRoutes } from "./routes/nutrition.ts";
 import { planRoutes } from "./routes/plans.ts";
 import { recipeRoutes } from "./routes/recipes.ts";
+import { shoppingListRoutes } from "./routes/shopping-lists.ts";
 import { settingsRoutes } from "./routes/settings.ts";
+import { spendingRoutes } from "./routes/spending.ts";
 import { targetsRoutes } from "./routes/targets.ts";
 
 export function createApp({
@@ -33,12 +35,14 @@ export function createApp({
     }
   });
 
-  app.route("/api/ingredients", ingredientRoutes(db));
+  app.route("/api/ingredients", ingredientRoutes(db, now));
   app.route("/api/nutrition", nutritionRoutes(db, now));
   app.route("/api/plans", planRoutes(db, now));
   app.route("/api/recipes", recipeRoutes(db));
-  app.route("/api/settings", settingsRoutes(db));
-  app.route("/api/targets", targetsRoutes(db));
+  app.route("/api/settings", settingsRoutes(db, version, webRoot));
+  app.route("/api/shopping-lists", shoppingListRoutes(db, now));
+  app.route("/api/spending", spendingRoutes(db, now));
+  app.route("/api/targets", targetsRoutes(db, now));
 
   if (webRoot) {
     // One image serves web + api (ADR-0005): built files first, then index.html for client-side routes.

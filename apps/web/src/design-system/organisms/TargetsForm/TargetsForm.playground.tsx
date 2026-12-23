@@ -14,6 +14,13 @@ export default {
         onSave={noop}
       />
     ),
+    "Saved targets and macro energy": (
+      <TargetsForm
+        advanced
+        initial={{ kcal: 2000, carbs: 220, protein: 120, fat: 60 }}
+        onSave={noop}
+      />
+    ),
     Errors: (
       <TargetsForm
         checked

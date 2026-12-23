@@ -1,0 +1,64 @@
+/* Copied from design/proposals/groceries.html. */
+.tip {
+  position: fixed;
+  inset: auto;
+  translate: -50% -100%;
+  margin: 0;
+  border: 0;
+  color: var(--ink);
+  width: 272px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--elev-3);
+  pointer-events: none;
+  animation: menuIn var(--dur-2) var(--ease-out);
+  font-size: var(--text-xs);
+}
+.tip.tipChart {
+  width: auto;
+  min-width: 210px;
+  max-width: 280px;
+  padding: 12px 14px;
+}
+.ctipH {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.ctipH b {
+  font: 600 var(--text-sm)/1.2 var(--font-ui);
+}
+.ctipH span {
+  color: var(--ink-3);
+}
+.ctipR {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  color: var(--ink-2);
+}
+.ctipR b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ctipN {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,116 @@
+/* Copied from design/proposals/plan.html. */
+.bannerDanger {
+  background: var(--danger-soft);
+}
+.bannerDanger > svg {
+  color: var(--danger-ink);
+}
+.gapbar {
+  position: sticky;
+  top: 78px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--r-xl);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--elev-3);
+  animation: toastIn var(--dur-4) var(--ease-spring);
+}
+.gapbar .insightIc {
+  width: 30px;
+  height: 30px;
+}
+.gapbar p {
+  flex: 1;
+  min-width: 220px;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.gapbar p b {
+  color: var(--hero-kcal);
+  font-weight: 600;
+}
+.gapbar small {
+  display: block;
+  color: var(--toast-ink-2);
+  font-size: var(--text-xs);
+}
+.gapbarActs {
+  display: flex;
+  gap: 6px;
+}
+.gapbar .btnGhost {
+  color: var(--toast-ink);
+  box-shadow: inset 0 0 0 1px var(--hero-line);
+}
+.gapbar .btnGhost:hover {
+  background: var(--hero-glass);
+}
+.wempty {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+  animation: fadeUp var(--dur-4) var(--ease-out);
+}
+.wempty svg {
+  width: 84px;
+  height: 64px;
+  flex: none;
+}
+.wempty .a {
+  fill: var(--kcal-soft);
+  stroke: none;
+}
+.wempty .b {
+  stroke: var(--kcal-ink);
+}
+.wempty div {
+  flex: 1;
+  min-width: 220px;
+}
+.wempty strong {
+  display: block;
+  font: 600 var(--text-md)/1.3 var(--font-ui);
+}
+.wempty p {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.gapbar .insightIc {
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--hero-kcal);
+  color: var(--green-950);
+}
+:where(.gapbar) :where(svg[stroke]) {
+  stroke-width: 1.8;
+}
+.gapbar .insightIc svg {
+  width: 18px;
+  height: 18px;
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}

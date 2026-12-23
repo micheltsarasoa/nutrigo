@@ -1,0 +1,182 @@
+.figure {
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.area {
+  position: relative;
+  height: var(--size-ring);
+}
+
+.guides {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-neutral-outline);
+}
+
+.point {
+  position: absolute;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  transform: translate(-50%, 50%);
+  border-radius: var(--radius-pill);
+}
+
+.point::after {
+  position: absolute;
+  inset: var(--space-4);
+  content: "";
+  pointer-events: none;
+  background: var(--color-green-base);
+  border-radius: inherit;
+}
+
+.point a {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.point:hover,
+.point:focus-within {
+  z-index: 1;
+  outline: thin solid var(--color-neutral-ink);
+}
+
+@media (width < 1200px) {
+  .point {
+    pointer-events: none;
+  }
+
+  .point a {
+    display: none;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--color-neutral-muted);
+}
+
+.label {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--proposal-font-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-neutral-muted);
+}
+
+.embedded .area {
+  height: var(--proposal-size-chart);
+}
+
+.embedded .triangle {
+  max-width: calc(var(--proposal-size-chart) * 1.5);
+  margin-inline: auto;
+}
+
+.embedded .guides {
+  stroke: color-mix(in srgb, var(--color-green-on-light) 25%, transparent);
+  stroke-width: 0.35;
+  stroke-dasharray: 1.4 1.3;
+}
+
+.embedded .point::after {
+  box-shadow: 0 0 0 var(--size-border) var(--color-neutral-surface);
+}
+
+.yellow::after {
+  background: var(--macro-carbs);
+}
+.orange::after {
+  background: var(--macro-protein);
+}
+.grey::after {
+  background: var(--proposal-color-fat);
+}
+
+.embedded .legend {
+  font-size: var(--font-size-caption);
+}
+
+@media (width <= 600px) {
+  .embedded .area {
+    height: var(--size-ring);
+  }
+}
+
+.triangle {
+  margin-block: var(--space-5);
+  margin-inline: var(--space-5);
+}
+.vertex,
+.ticks {
+  font-size: var(--font-size-micro);
+  color: var(--color-neutral-muted);
+}
+.vertex {
+  position: absolute;
+  white-space: nowrap;
+}
+.vertex[data-vertex="0"] {
+  inset: calc(100% + var(--space-2)) auto auto 0;
+}
+.vertex[data-vertex="1"] {
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vertex[data-vertex="2"] {
+  inset: calc(100% + var(--space-2)) 0 auto auto;
+}
+.axes {
+  margin: var(--space-3) var(--space-3) var(--space-8) var(--space-6);
+}
+.zone {
+  fill: color-mix(in srgb, var(--color-green-base) 28%, transparent);
+  stroke: var(--color-green-on-light);
+}
+.xTick,
+.yTick {
+  position: absolute;
+  white-space: nowrap;
+}
+.xTick {
+  top: calc(100% + var(--space-2));
+  transform: translateX(-50%);
+}
+.yTick {
+  right: calc(100% + var(--space-2));
+  transform: translateY(50%);
+}
+.zoneLabel {
+  font-weight: var(--font-weight-semibold);
+}
+.meal {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.meal::before {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--macro-kcal);
+}
+.meal[data-tone="yellow"]::before {
+  background: var(--macro-carbs);
+}
+.meal[data-tone="orange"]::before {
+  background: var(--macro-protein);
+}
+.meal[data-tone="grey"]::before {
+  background: var(--proposal-color-fat);
+}

@@ -1,0 +1,37 @@
+/* Copied from design/proposals/groceries.html. A food category's colours: --vc in charts, --cb behind --ci, --tc on the macro triangle. */
+.kGrains {
+  --tc: var(--tern-grains);
+  --vc: var(--viz-grains);
+  --cb: var(--cat-grains-bg);
+  --ci: var(--cat-grains-ink);
+}
+.kVeggies {
+  --tc: var(--tern-veggies);
+  --vc: var(--viz-veggies);
+  --cb: var(--cat-veggies-bg);
+  --ci: var(--cat-veggies-ink);
+}
+.kProtein {
+  --tc: var(--tern-protein);
+  --vc: var(--viz-protein);
+  --cb: var(--cat-protein-bg);
+  --ci: var(--cat-protein-ink);
+}
+.kFruits {
+  --tc: var(--tern-fruits);
+  --vc: var(--viz-fruits);
+  --cb: var(--cat-fruits-bg);
+  --ci: var(--cat-fruits-ink);
+}
+.kDairy {
+  --tc: var(--tern-dairy);
+  --vc: var(--viz-dairy);
+  --cb: var(--cat-dairy-bg);
+  --ci: var(--cat-dairy-ink);
+}
+.kOthers {
+  --tc: var(--tern-others);
+  --vc: var(--viz-others);
+  --cb: var(--cat-others-bg);
+  --ci: var(--cat-others-ink);
+}

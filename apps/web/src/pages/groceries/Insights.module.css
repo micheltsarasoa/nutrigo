@@ -1,0 +1,606 @@
+/* Copied from design/proposals/groceries.html. */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.seg button {
+  flex: 1;
+  height: 30px;
+  border-radius: 9px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+}
+.vseg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.vseg button {
+  width: 32px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.vseg button svg {
+  width: 18px;
+  height: 18px;
+}
+.vseg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+}
+.swPaid,
+.swHatch,
+.swEstm,
+.swAvg {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+  background: var(--viz-spend);
+}
+.swHatch {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--viz-spend) 0 2px,
+    var(--viz-spend-soft) 2px 5px
+  );
+}
+.swEstm {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-2);
+}
+.swAvg {
+  width: 14px;
+  height: 0;
+  border-radius: 0;
+  border-top: 1.5px dashed var(--chart-axis);
+  background: none;
+}
+.ins {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.insgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.icard {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border-radius: var(--r-2xl);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
+.icardWide {
+  grid-column: 1 / -1;
+}
+.icardH {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.icardH h3 {
+  font: 700 var(--text-lg)/1.2 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.icardH p {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.icardH p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hdrActs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.hdrActs .seg button {
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.icardB {
+  min-width: 0;
+}
+.icardNote {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.icardNote svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--kcal-ink);
+}
+.icardNote b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.clegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.clegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart text {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.cg {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.cax {
+  fill: var(--chart-axis);
+  font-size: 11px;
+}
+.cx {
+  fill: var(--chart-axis);
+  font-size: 11px;
+  font-weight: 500;
+}
+.cx.isCur {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.cval {
+  fill: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.cval.isCur {
+  fill: var(--ink);
+}
+.cPaid {
+  fill: var(--viz-spend);
+}
+.cHatch {
+  fill: url(#hatch);
+}
+.hatchBg {
+  fill: var(--viz-spend-soft);
+}
+.hatchLn {
+  stroke: var(--viz-spend);
+  stroke-width: 2.2;
+}
+.cAvg {
+  stroke: var(--chart-axis);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+.cHit {
+  fill: transparent;
+  stroke: none;
+}
+.cbar {
+  outline: none;
+  cursor: pointer;
+}
+.cbar:hover .cPaid,
+.cbar:focus-visible .cPaid {
+  filter: brightness(1.08);
+}
+.cbar:focus-visible .cHit {
+  stroke: var(--focus);
+  stroke-width: 2;
+  rx: 8;
+}
+.cbar:hover .cHit {
+  fill: var(--surface-hover);
+}
+.dnut {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+.dnutSvg {
+  position: relative;
+  width: 180px;
+  height: 180px;
+}
+.dnutSvg svg {
+  width: 180px;
+  height: 180px;
+  transform: rotate(-90deg);
+}
+.dseg {
+  fill: none;
+  stroke: var(--vc);
+  stroke-width: 24;
+  transition:
+    opacity var(--dur-2),
+    stroke-width var(--dur-2);
+}
+.dnut.hasHl .dseg:not(.isHl) {
+  opacity: 0.25;
+}
+.dseg.isHl {
+  stroke-width: 28;
+}
+.dnutMid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  line-height: 1.1;
+}
+.dnutMid b {
+  font: 700 var(--text-2xl)/1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.dnutMid small {
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  margin-top: 3px;
+}
+.dleg {
+  display: grid;
+  gap: 2px;
+}
+.dleg button {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  font-size: var(--text-sm);
+  text-align: left;
+  transition: background var(--dur-2);
+}
+.dleg button:hover,
+.dleg button.isHl {
+  background: var(--surface-2);
+}
+.dleg i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--vc);
+}
+.dleg b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dleg em {
+  font-style: normal;
+  color: var(--ink-2);
+  text-align: right;
+  font-size: var(--text-xs);
+}
+.acc {
+  display: grid;
+  gap: 6px;
+}
+.accR {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-xs);
+}
+.accW {
+  display: grid;
+  font-weight: 600;
+  color: var(--ink-2);
+  line-height: 1.1;
+}
+.accW small {
+  font-weight: 500;
+  font-size: 10px;
+  color: var(--ink-3);
+}
+.accTrack {
+  position: relative;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.accMid {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--chart-axis);
+}
+.accTrack i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  transition: width var(--dur-4) var(--ease-out);
+}
+.accTrack i.over {
+  background: var(--viz-over);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.accTrack i.under {
+  background: var(--viz-under);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.accR.isPart .accTrack i {
+  opacity: 0.55;
+}
+.accV {
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink);
+}
+.accAxis {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 70px 0 72px;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.hbars {
+  display: grid;
+  gap: 6px;
+}
+.hb {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  font-size: var(--text-xs);
+  transition: background var(--dur-2);
+}
+.hb:hover {
+  background: var(--surface-2);
+}
+.hbN {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.hbN span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.hbN em {
+  flex: none;
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--carbs-soft);
+  color: var(--carbs-ink);
+  font-size: 10px;
+  font-weight: 700;
+}
+.hbT {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.hbT i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+.hbT i.paid {
+  background: var(--viz-spend);
+}
+.hbT i.est {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--viz-spend) 0 2px,
+    var(--viz-spend-soft) 2px 5px
+  );
+}
+.hb b {
+  text-align: right;
+  font-weight: 600;
+}
+.lcs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.lc {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+}
+.lc figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.lc figcaption b {
+  font: 700 var(--text-lg)/1 var(--font-display);
+  color: var(--ink);
+}
+.lc figcaption small {
+  font-size: var(--text-2xs);
+}
+.lc .chart {
+  outline: none;
+  border-radius: var(--r-sm);
+}
+.lc .chart:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.lcArea {
+  fill: var(--viz-spend-soft);
+  stroke: none;
+}
+.lcLine {
+  fill: none;
+  stroke: var(--viz-spend);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.lcDot {
+  fill: var(--viz-spend);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.lcDot.isLast {
+  stroke-width: 2.5;
+}
+.lcEnd {
+  fill: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.lcCross {
+  stroke: var(--chart-axis);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.vtableWrap {
+  overflow-x: auto;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.vtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.vtable th,
+.vtable td {
+  padding: 8px 12px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.vtable thead th {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+.vtable th:first-child,
+.vtable td:first-child {
+  text-align: left;
+}
+.vtable tbody th {
+  font-weight: 600;
+}
+.vtable tr:last-child th,
+.vtable tr:last-child td {
+  border-bottom: 0;
+}
+.vtable tr.isCur {
+  background: var(--kcal-soft);
+}
+@media (width <= 1180px) {
+  .insgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width <= 900px) {
+  .lcs,
+  .dnut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dnutSvg {
+    justify-self: center;
+  }
+}
+@media (width <= 640px) {
+  .icard {
+    padding: 16px;
+  }
+  .hdrActs {
+    flex-wrap: wrap;
+  }
+  .accAxis {
+    padding: 0;
+  }
+}
+.cEstm {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.up {
+  font-weight: 700;
+  color: var(--over-ink);
+}
+.down {
+  font-weight: 700;
+  color: var(--kcal-ink);
+}

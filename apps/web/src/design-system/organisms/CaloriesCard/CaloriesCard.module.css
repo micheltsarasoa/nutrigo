@@ -59,3 +59,16 @@
   font-weight: var(--font-weight-semibold);
   text-decoration: underline;
 }
+
+.overviewMacros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (width <= 600px) {
+  .overviewMacros {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}

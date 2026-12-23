@@ -3,13 +3,14 @@ import {
   IsoWeek,
   dayNutrition,
   nextMealId,
+  nutritionPerGram,
   weekNutrition,
   type Targets,
 } from "@nutrigo/shared";
 import { eq, inArray, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Db } from "../db/client.ts";
-import { mealEntry, recipe, targets } from "../db/schema.ts";
+import { ingredient, mealEntry, recipe, targets } from "../db/schema.ts";
 import { validationFailed } from "./http.ts";
 import { loadRecipes } from "./recipes.ts";
 import { z } from "zod";
@@ -18,12 +19,25 @@ import { z } from "zod";
 export function nutritionRoutes(db: Db, now: () => Date = () => new Date()) {
   const load = (where: SQL) => {
     const entries = db.select().from(mealEntry).where(where).all();
-    const ids = [...new Set(entries.map((e) => e.recipeId))];
+    const ids = [...new Set(entries.flatMap((e) => e.recipeId ?? []))];
     const recipes = Object.fromEntries(
       loadRecipes(db, inArray(recipe.id, ids)).map((r) => [
         r.id,
         r.nutritionPerServing,
       ]),
+    );
+    const foods = Object.fromEntries(
+      db
+        .select()
+        .from(ingredient)
+        .where(
+          inArray(
+            ingredient.id,
+            entries.flatMap((e) => e.ingredientId ?? []),
+          ),
+        )
+        .all()
+        .map((food) => [food.id, nutritionPerGram(food)]),
     );
     const row = db.select().from(targets).where(eq(targets.id, 1)).get();
     const goal: Targets | null = row
@@ -34,27 +48,31 @@ export function nutritionRoutes(db: Db, now: () => Date = () => new Date()) {
           fat: row.fatG,
         }
       : null;
-    return { entries, recipes, goal };
+    return { entries, recipes, foods, goal };
   };
 
   return new Hono()
     .get("/day/:date", (c) => {
       const p = z.object({ date: IsoDate }).safeParse(c.req.param());
       if (!p.success) return validationFailed(c, p.error);
-      const { entries, recipes, goal } = load(eq(mealEntry.date, p.data.date));
+      const { entries, recipes, foods, goal } = load(
+        eq(mealEntry.date, p.data.date),
+      );
       const at = now();
       const local = new Date(at.getTime() - at.getTimezoneOffset() * 60000)
         .toISOString()
         .slice(0, 16); // the server's local "YYYY-MM-DDTHH:MM"
+      const daily = dayNutrition(entries, recipes, goal, foods);
       return c.json({
-        ...dayNutrition(entries, recipes, goal),
+        ...daily,
+        projected: daily.eaten.kcal + daily.remaining.kcal,
         nextMealId: nextMealId(entries, local),
       });
     })
     .get("/week/:isoWeek", (c) => {
       const p = z.object({ isoWeek: IsoWeek }).safeParse(c.req.param());
       if (!p.success) return validationFailed(c, p.error);
-      const { entries, recipes, goal } = load(
+      const { entries, recipes, foods, goal } = load(
         eq(mealEntry.isoWeek, p.data.isoWeek),
       );
       const at = now();
@@ -62,7 +80,7 @@ export function nutritionRoutes(db: Db, now: () => Date = () => new Date()) {
         .toISOString()
         .slice(0, 10);
       return c.json({
-        ...weekNutrition(entries, recipes, p.data.isoWeek, today),
+        ...weekNutrition(entries, recipes, p.data.isoWeek, today, foods),
         target: goal?.kcal ?? null,
       });
     });

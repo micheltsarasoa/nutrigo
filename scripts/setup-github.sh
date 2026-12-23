@@ -109,7 +109,7 @@ echo "  squash-only, Actions may open PRs, main protected"
 
 cat <<MSG
 
-Done. Two steps have no API; do them in the browser (see docs/process/workflow.md, "Board setup"):
+Done. Two steps have no API; do them in the browser:
   1. https://github.com/users/$OWNER/projects/$number -> Board layout, grouped by Status, "In progress" limit 2.
   2. Same project -> Workflows -> "Auto-add to project" for $REPO.
 MSG

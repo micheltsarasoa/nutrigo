@@ -1,15 +1,18 @@
 import {
   apiError,
   healthScore,
+  IsoDate,
   nutritionPerServing,
   RecipeInput,
   RecipeQuery,
+  type RecipesArchived,
   totalTime,
   type RecipeDetail,
   type RecipeSort,
 } from "@nutrigo/shared";
-import { and, asc, eq, inArray, like, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, like, or, type SQL } from "drizzle-orm";
 import { Hono, type Context } from "hono";
+import { z } from "zod";
 import type { Db } from "../db/client.ts";
 import {
   ingredient,
@@ -19,7 +22,7 @@ import {
   recipeStep,
   recipeTool,
 } from "../db/schema.ts";
-import { idParam, notFound, parseBody, validationFailed } from "./http.ts";
+import { idParam, Ids, notFound, parseBody, validationFailed } from "./http.ts";
 
 // Recipes with their ordered lists and computed nutrition (SPEC-002 §5, §7).
 export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
@@ -44,6 +47,17 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
     .where(inArray(recipeTool.recipeId, ids))
     .orderBy(asc(recipeTool.position))
     .all();
+  const meals = db
+    .select({
+      recipeId: mealEntry.recipeId,
+      date: mealEntry.date,
+      slot: mealEntry.slot,
+      eatenAt: mealEntry.eatenAt,
+    })
+    .from(mealEntry)
+    .where(inArray(mealEntry.recipeId, ids))
+    .orderBy(asc(mealEntry.date), asc(mealEntry.position))
+    .all();
 
   return rows.map(({ notesMd, ...r }) => {
     const own = lines.filter((l) => l.line.recipeId === r.id);
@@ -51,12 +65,22 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
       servings: r.servings,
       ingredients: own.map((l) => ({ ...l.line, ingredient: l.ingredient })),
     });
+    const uses = meals.filter((m) => m.recipeId === r.id);
+    const eaten = uses.filter((m) => m.eatenAt);
+    const categories = own.map((l) => l.ingredient.category);
     return {
       ...r,
       notes: notesMd,
+      lastCooked:
+        [r.lastCooked ?? "", eaten.at(-1)?.date ?? ""].sort().at(-1) || null,
+      plannedMeals: uses
+        .filter((m) => !m.eatenAt)
+        .map(({ date, slot }) => ({ date, slot })),
+      eatenCount: eaten.length,
       ingredients: own.map(({ line, ingredient: i }) => ({
         ingredientId: i.id,
         name: i.name,
+        secondName: i.secondName,
         quantity: line.quantity,
         unit: line.unit,
       })),
@@ -67,10 +91,7 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
         .filter((t) => t.recipeId === r.id)
         .map(({ name }) => ({ name })),
       nutritionPerServing: nutrition,
-      healthScore: healthScore(
-        nutrition,
-        own.map((l) => l.ingredient.category),
-      ),
+      healthScore: healthScore(nutrition, categories),
       totalMin: totalTime(r),
     };
   });
@@ -123,7 +144,7 @@ function writeRecipe(
     ? tx
         .update(recipe)
         .set(values)
-        .where(eq(recipe.id, id))
+        .where(and(eq(recipe.id, id), isNull(recipe.archivedAt)))
         .returning({ id: recipe.id })
         .get()
     : tx.insert(recipe).values(values).returning({ id: recipe.id }).get();
@@ -161,65 +182,193 @@ export function recipeRoutes(db: Db) {
     return c.json(loadRecipes(db, eq(recipe.id, savedId))[0], id ? 200 : 201);
   };
 
-  return new Hono()
-    .get("/", (c) => {
-      const query = RecipeQuery.safeParse(c.req.query());
-      if (!query.success) return validationFailed(c, query.error);
-      const { q, mealType, sort } = query.data;
-      const key = SORTS[sort];
-      const list = loadRecipes(
-        db,
-        and(
-          q ? like(recipe.name, `%${q}%`) : undefined,
-          mealType ? eq(recipe.mealType, mealType) : undefined,
-        ),
-      ).sort((a, b) => {
-        const [x, y] = [key(a), key(b)];
-        if (x === y) return 0;
-        if (x === null) return 1;
-        if (y === null) return -1;
-        return x < y ? -1 : 1;
-      });
-      return c.json(
-        list.map((r) => ({
-          id: r.id,
-          name: r.name,
-          mealType: r.mealType,
-          rating: r.rating,
-          photoPath: r.photoPath,
-          kcalPerServing: r.nutritionPerServing.kcal,
-          healthScore: r.healthScore,
-          totalMin: r.totalMin,
-        })),
-      );
-    })
-    .get("/:id", (c) => {
-      const id = idParam(c);
-      const [found] = id ? loadRecipes(db, eq(recipe.id, id)) : [];
-      return found ? c.json(found) : notFound(c, "Recipe");
-    })
-    .post("/", (c) => save(c))
-    .patch("/:id", (c) => {
-      const id = idParam(c);
-      return id ? save(c, id) : notFound(c, "Recipe");
-    })
-    .delete("/:id", (c) => {
-      const id = idParam(c);
-      if (!id) return notFound(c, "Recipe");
-      // SPEC-003 AC-12: name the weeks instead of surfacing the RESTRICT error.
-      const weeks = db
-        .selectDistinct({ isoWeek: mealEntry.isoWeek })
-        .from(mealEntry)
-        .where(eq(mealEntry.recipeId, id))
-        .orderBy(asc(mealEntry.isoWeek))
-        .all()
-        .map((r) => r.isoWeek);
-      if (weeks.length)
+  return (
+    new Hono()
+      .get("/", (c) => {
+        const query = RecipeQuery.safeParse(c.req.query());
+        if (!query.success) return validationFailed(c, query.error);
+        const { q, mealType, sort } = query.data;
+        const key = SORTS[sort];
+        const list = loadRecipes(
+          db,
+          and(
+            isNull(recipe.archivedAt),
+            q
+              ? or(
+                  like(recipe.name, `%${q}%`),
+                  inArray(
+                    recipe.id,
+                    db
+                      .select({ id: recipeIngredient.recipeId })
+                      .from(recipeIngredient)
+                      .innerJoin(
+                        ingredient,
+                        eq(ingredient.id, recipeIngredient.ingredientId),
+                      )
+                      .where(like(ingredient.name, `%${q}%`)),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+          .filter((r) => !mealType || r.mealTypes.includes(mealType))
+          .sort((a, b) => {
+            const [x, y] = [key(a), key(b)];
+            if (x === y) return 0;
+            if (x === null) return 1;
+            if (y === null) return -1;
+            return x < y ? -1 : 1;
+          });
         return c.json(
-          apiError("CONFLICT", `Planned in these weeks: ${weeks.join(", ")}`),
-          409,
+          list.map((r) => ({
+            id: r.id,
+            name: r.name,
+            description: r.description,
+            foods: r.ingredients.map(({ name, secondName }) => ({
+              name,
+              secondName,
+            })),
+            mealTypes: r.mealTypes,
+            isVeggie: r.isVeggie,
+            lastCooked: r.lastCooked,
+            plannedMeals: r.plannedMeals,
+            eatenCount: r.eatenCount,
+            rating: r.rating,
+            photoPath: r.photoPath,
+            drawing: r.drawing,
+            kcalPerServing: r.nutritionPerServing.kcal,
+            carbsPerServing: r.nutritionPerServing.carbs,
+            proteinPerServing: r.nutritionPerServing.protein,
+            fatPerServing: r.nutritionPerServing.fat,
+            favourite: r.favourite,
+            healthScore: r.healthScore,
+            totalMin: r.totalMin,
+          })),
         );
-      const row = db.delete(recipe).where(eq(recipe.id, id)).returning().get();
-      return row ? c.body(null, 204) : notFound(c, "Recipe");
-    });
+      })
+      .get("/:id", (c) => {
+        const id = idParam(c);
+        const [found] = id ? loadRecipes(db, eq(recipe.id, id)) : [];
+        return found ? c.json(found) : notFound(c, "Recipe");
+      })
+      .post("/", (c) => save(c))
+      .put("/favourites", async (c) => {
+        const body = await parseBody(
+          c,
+          z.object({ ids: Ids, favourite: z.boolean() }),
+        );
+        if ("error" in body) return body.error;
+        const updated = db
+          .update(recipe)
+          .set({ favourite: body.data.favourite })
+          .where(
+            and(inArray(recipe.id, body.data.ids), isNull(recipe.archivedAt)),
+          )
+          .returning({ id: recipe.id })
+          .all();
+        return c.json({ ids: updated.map((row) => row.id) });
+      })
+      // Hides the recipes and takes their planned meals off the plan, or brings the recipes back.
+      .put("/archived", async (c) => {
+        const body = await parseBody(
+          c,
+          z.object({ ids: Ids, archived: z.boolean() }),
+        );
+        if ("error" in body) return body.error;
+        const { ids, archived } = body.data;
+        const meals = db.transaction((tx) => {
+          tx.update(recipe)
+            .set({ archivedAt: archived ? new Date().toISOString() : null })
+            .where(inArray(recipe.id, ids))
+            .run();
+          if (!archived) return [];
+          return tx
+            .delete(mealEntry)
+            .where(
+              and(inArray(mealEntry.recipeId, ids), isNull(mealEntry.eatenAt)),
+            )
+            .returning({
+              date: mealEntry.date,
+              slot: mealEntry.slot,
+              position: mealEntry.position,
+              recipeId: mealEntry.recipeId,
+              servings: mealEntry.servings,
+            })
+            .all();
+        });
+        return c.json({ meals } satisfies z.infer<typeof RecipesArchived>);
+      })
+      // Cooked on `date` without a planned meal. Answers with the day marked before, for Undo.
+      .put("/:id/cooked", async (c) => {
+        const body = await parseBody(c, z.object({ date: IsoDate.nullable() }));
+        if ("error" in body) return body.error;
+        const own = and(
+          eq(recipe.id, idParam(c) ?? 0),
+          isNull(recipe.archivedAt),
+        );
+        const found = db
+          .select({ before: recipe.lastCooked })
+          .from(recipe)
+          .where(own)
+          .get();
+        if (!found) return notFound(c, "Recipe");
+        db.update(recipe).set({ lastCooked: body.data.date }).where(own).run();
+        return c.json(found);
+      })
+      .patch("/:id", (c) => {
+        const id = idParam(c);
+        return id ? save(c, id) : notFound(c, "Recipe");
+      })
+      .delete("/:id", (c) => {
+        const id = idParam(c);
+        if (!id) return notFound(c, "Recipe");
+        return db.transaction((tx) => {
+          const found = tx
+            .select()
+            .from(recipe)
+            .where(and(eq(recipe.id, id), isNull(recipe.archivedAt)))
+            .get();
+          if (!found) return notFound(c, "Recipe");
+          const meals = tx
+            .select({
+              date: mealEntry.date,
+              slot: mealEntry.slot,
+              eatenAt: mealEntry.eatenAt,
+            })
+            .from(mealEntry)
+            .where(eq(mealEntry.recipeId, id))
+            .orderBy(
+              asc(mealEntry.date),
+              asc(mealEntry.position),
+              asc(mealEntry.id),
+            )
+            .all();
+          const plannedMeals = meals
+            .filter((m) => !m.eatenAt)
+            .map(({ date, slot }) => ({ date, slot }));
+          const eatenCount = meals.length - plannedMeals.length;
+          if (plannedMeals.length && c.req.query("unplan") !== "true")
+            return c.json(
+              {
+                ...apiError("CONFLICT", "The recipe is still planned"),
+                plannedMeals,
+                eatenCount,
+              },
+              409,
+            );
+
+          if (plannedMeals.length)
+            tx.delete(mealEntry)
+              .where(and(eq(mealEntry.recipeId, id), isNull(mealEntry.eatenAt)))
+              .run();
+          if (eatenCount)
+            tx.update(recipe)
+              .set({ archivedAt: new Date().toISOString() })
+              .where(eq(recipe.id, id))
+              .run();
+          else tx.delete(recipe).where(eq(recipe.id, id)).run();
+          return c.body(null, 204);
+        });
+      })
+  );
 }

@@ -83,3 +83,31 @@
 .empty button {
   margin-top: var(--space-2);
 }
+
+:global([data-design="proposal"]) .toolbar {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--color-neutral-subtle);
+  box-shadow: var(--proposal-shadow-edge);
+}
+
+:global([data-design="proposal"]) .title {
+  font-family: var(--proposal-font-display);
+}
+
+:global([data-design="proposal"]) .items > li {
+  position: relative;
+}
+
+:global([data-design="proposal"]) .grid button[aria-label^="Favourite "] {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  border-radius: var(--radius-pill);
+}
+
+@container (min-width: 880px) {
+  :global([data-design="proposal"]) .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

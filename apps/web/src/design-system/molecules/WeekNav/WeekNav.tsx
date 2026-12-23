@@ -5,6 +5,7 @@ import styles from "./WeekNav.module.css";
 type Props = {
   /** From weekLabel(), e.g. "Oct 5 – 11, 2026". */
   label: string;
+  period?: "day" | "week";
   isCurrentWeek: boolean;
   /** The week's plan is loading: busy, but the buttons stay usable so focus is not lost. */
   loading?: boolean;
@@ -16,6 +17,7 @@ type Props = {
 // .week-nav from Meal Plan; "This week" is added so a far-away week is one click from today.
 export function WeekNav({
   label,
+  period = "week",
   isCurrentWeek,
   loading = false,
   onPrevious,
@@ -26,20 +28,35 @@ export function WeekNav({
     <div
       className={styles.nav}
       role="group"
-      aria-label="Week"
+      aria-label={period === "week" ? "Week" : "Diary date"}
       aria-busy={loading || undefined}
     >
-      <IconButton icon="prev" label="Previous week" onClick={onPrevious} />
+      <IconButton
+        icon="prev"
+        label={`Previous ${period}`}
+        aria-keyshortcuts="["
+        onClick={onPrevious}
+      />
       <span
         className={`${styles.label} ${loading ? styles.loading : ""}`}
         aria-current={isCurrentWeek ? "date" : undefined}
       >
         {label}
       </span>
-      <IconButton icon="next" label="Next week" onClick={onNext} />
+      <IconButton
+        icon="next"
+        label={`Next ${period}`}
+        aria-keyshortcuts="]"
+        onClick={onNext}
+      />
       {!isCurrentWeek && (
-        <Button variant="ghost" size="sm" onClick={onToday}>
-          This week
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-keyshortcuts="T"
+          onClick={onToday}
+        >
+          {period === "week" ? "This week" : "Today"}
         </Button>
       )}
     </div>

@@ -1,0 +1,353 @@
+/* Small pieces every prototype page shares, copied from design/proposals/. */
+
+/* On a page's <main>. The prototype's base rules; :where() lets any class override them. */
+:where(.page) {
+  font: 400 var(--text-base) / 1.5 var(--font-ui);
+}
+:where(.page) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+:where(.page) :where(h1, h2, h3, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.page) :where(button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:where(.page) :where(input) {
+  color: inherit;
+  font: inherit;
+}
+:where(.page) :where(button:disabled) {
+  cursor: not-allowed;
+}
+:where(.page) :where(svg) {
+  flex: none;
+  stroke-linejoin: round;
+}
+:where(.page) :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Read aloud, not shown. A button whose visible text isn't a full name uses it with aria-hidden. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font: 600 var(--text-2xs) / 1 var(--font-ui);
+  white-space: nowrap;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  box-shadow: inset 0 -1px 0 var(--line-strong);
+}
+.iconBtn svg {
+  stroke-width: 1.8;
+  width: 20px;
+  height: 20px;
+}
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.iconBtn:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.iconBtn:disabled {
+  opacity: 0.4;
+}
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+.sectionTitle {
+  font: 700 var(--text-xl)/1.2 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.sectionSub {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font: 600 var(--text-2xs)/1 var(--font-ui);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.pillNext {
+  background: var(--protein-soft);
+  color: var(--protein-ink);
+  box-shadow: inset 0 0 0 1px var(--protein);
+}
+.pillPlanned {
+  background: var(--carbs-soft);
+  color: var(--carbs-ink);
+}
+.thumb {
+  --cat-bg: var(--cat-others-bg);
+  --cat-ink: var(--cat-others-ink);
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--cat-bg);
+  color: var(--cat-ink);
+}
+.thumb[data-cat="grains"] {
+  --cat-bg: var(--cat-grains-bg);
+  --cat-ink: var(--cat-grains-ink);
+}
+.thumb[data-cat="veggies"] {
+  --cat-bg: var(--cat-veggies-bg);
+  --cat-ink: var(--cat-veggies-ink);
+}
+.thumb[data-cat="protein"] {
+  --cat-bg: var(--cat-protein-bg);
+  --cat-ink: var(--cat-protein-ink);
+}
+.thumb[data-cat="fruits"] {
+  --cat-bg: var(--cat-fruits-bg);
+  --cat-ink: var(--cat-fruits-ink);
+}
+.thumb[data-cat="dairy"] {
+  --cat-bg: var(--cat-dairy-bg);
+  --cat-ink: var(--cat-dairy-ink);
+}
+.thumb svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.6;
+}
+.thumbLg {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+.thumbLg svg {
+  width: 28px;
+  height: 28px;
+}
+.thumbSm {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+.thumbSm svg {
+  width: 15px;
+  height: 15px;
+}
+.thumbXs {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+.thumbXs svg {
+  width: 13px;
+  height: 13px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  transition:
+    background var(--dur-2),
+    box-shadow var(--dur-2),
+    transform var(--dur-1),
+    opacity var(--dur-2);
+}
+.btn svg {
+  stroke-width: 1.8;
+  width: 17px;
+  height: 17px;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.btnGhost {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+}
+.btnGhost:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+.btnSoft {
+  background: var(--kcal-soft);
+  color: var(--kcal-ink);
+}
+.btnSoft:hover {
+  box-shadow: inset 0 0 0 1px var(--kcal-ink);
+}
+.btnPrimary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btnPrimary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.btnDanger {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.btnDangerText {
+  color: var(--danger-ink);
+}
+.btnDangerText:hover {
+  background: var(--danger-soft);
+}
+.btn kbd {
+  margin-left: 2px;
+  background: var(--surface-sunken);
+  box-shadow: none;
+}
+.btnPrimary kbd {
+  background: var(--kbd-on-accent);
+  color: inherit;
+}
+.btn[aria-pressed="true"] {
+  background: var(--kcal-soft);
+  box-shadow: inset 0 0 0 1px var(--kcal-ink);
+  color: var(--ink);
+}
+/* A search field: a <label> around its icon and input. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--touch);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow var(--dur-2);
+  color: var(--ink-3);
+}
+.field svg {
+  stroke-width: 1.8;
+  width: 20px;
+  height: 20px;
+}
+.field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+}
+.field input::placeholder {
+  color: var(--ink-3);
+}
+/* A meal's colours: --m, --m-soft behind it, --m-ink for text and icons. */
+.mBreakfast {
+  --m: var(--kcal);
+  --m-soft: var(--kcal-soft);
+  --m-ink: var(--kcal-ink);
+}
+.mLunch {
+  --m: var(--carbs);
+  --m-soft: var(--carbs-soft);
+  --m-ink: var(--carbs-ink);
+}
+.mSnacks {
+  --m: var(--fat);
+  --m-soft: var(--fat-soft);
+  --m-ink: var(--fat-ink);
+}
+.mDinner {
+  --m: var(--protein);
+  --m-soft: var(--protein-soft);
+  --m-ink: var(--protein-ink);
+}
+/* The searched word in a name. */
+.found {
+  background: none;
+  color: var(--kcal-ink);
+  font-weight: 700;
+}
+/* Where a food comes from: CIQUAL, RECIPE… */
+.src {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+.srcRecipe {
+  background: var(--protein-soft);
+  color: var(--protein-ink);
+}
+.btnSm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--text-xs);
+}
+/* A small text button. */
+.linkSm {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--kcal-ink);
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.linkSm:hover {
+  background: var(--kcal-soft);
+}
+@media (width <= 640px) {
+  .thumb {
+    width: 36px;
+    height: 36px;
+  }
+}

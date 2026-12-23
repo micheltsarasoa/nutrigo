@@ -22,7 +22,7 @@ const TURKEY: RecipeInput = {
   name: "Grilled turkey breast with steamed asparagus and brown rice",
   description:
     "A lean and balanced meal for a post-workout lunch, rich in protein and fibre.",
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   servings: 2,
   difficulty: "medium",
   prepMin: 10,

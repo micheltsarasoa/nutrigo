@@ -1,0 +1,64 @@
+/* Copied from design/proposals/today.html. */
+.content {
+  display: grid;
+  gap: var(--space-6);
+  padding: 0 2px 120px;
+}
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aside-w);
+  gap: var(--space-6);
+  align-items: start;
+}
+.fab {
+  position: fixed;
+  right: max(36px, calc(env(safe-area-inset-right, 0px) + 28px));
+  bottom: 28px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 12px 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: var(--elev-fab);
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    background var(--dur-2);
+}
+.fab:hover {
+  transform: translateY(-2px);
+  background: var(--accent-hover);
+}
+.fab:active {
+  transform: scale(0.97);
+}
+.fab svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+.fab kbd {
+  background: var(--kbd-on-accent);
+  color: inherit;
+  box-shadow: none;
+}
+@media (width <= 1180px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width <= 640px) {
+  .fab {
+    right: 16px;
+    bottom: 16px;
+    padding: 0 16px;
+  }
+  .fabText,
+  .fab kbd {
+    display: none;
+  }
+}

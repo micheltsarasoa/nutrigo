@@ -1,0 +1,952 @@
+{
+  "today": [
+    {
+      "reason": "The demo logs recipes as one line, so meals, names and totals differ",
+      "properties": ["width", "height"],
+      "classes": [
+        "content",
+        "macroFill",
+        "cols",
+        "diary",
+        "meals",
+        "meal",
+        "mealLunch",
+        "entries",
+        "mm",
+        "mmC",
+        "mmP",
+        "mmF",
+        "emptyTitle",
+        "emptyText",
+        "emptyActs",
+        "side",
+        "tcolVal",
+        "tcolEaten",
+        "tcolPlan",
+        "quick",
+        "chips",
+        "chip"
+      ]
+    },
+    {
+      "reason": "A recipe has no category, so its thumb is grey",
+      "properties": ["background"],
+      "classes": ["thumb", "thumbSm", "thumbXs"]
+    },
+    {
+      "reason": "Drag comes later: no grip, so the row keeps its space as padding",
+      "properties": ["padding", "missing"],
+      "classes": ["entryRow", "entryGrip", "entryGrip svg"]
+    },
+    {
+      "reason": "Owner's decision: no plan icon",
+      "properties": ["missing"],
+      "classes": ["planIc", "planIc svg"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "mealBreakfast",
+        "mealSnacks",
+        "oSegSnacks"
+      ]
+    },
+    {
+      "reason": "Empty arc at 16:10: the app draws it once something is eaten",
+      "properties": ["missing"],
+      "classes": ["oSegDinner"]
+    },
+    {
+      "reason": "The browser plays the opening animation, without a class that comes and goes",
+      "properties": ["missing", "width", "height", "padding"],
+      "classes": ["isBoot", "isFresh", "isReady", "isReady svg"]
+    }
+  ],
+  "today-add": [
+    {
+      "reason": "Recipes are counted in servings, foods show their source, and names differ",
+      "properties": ["width", "height", "background", "color", "shadow"],
+      "classes": [
+        "src",
+        "resPortion",
+        "resBody",
+        "resName",
+        "resMeta",
+        "res",
+        "qchips"
+      ]
+    },
+    {
+      "reason": "Same look: the meal is named snack, and breakfast is the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg"]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "shadow", "background"],
+      "classes": ["isActive"]
+    }
+  ],
+  "today-edit": [
+    {
+      "reason": "Recipes are counted in servings, foods show their source, and names differ",
+      "properties": ["width", "height", "background", "color", "shadow"],
+      "classes": [
+        "src",
+        "resPortion",
+        "resBody",
+        "resName",
+        "resMeta",
+        "res",
+        "qchips"
+      ]
+    },
+    {
+      "reason": "Same look: the meal is named snack, and breakfast is the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg"]
+    }
+  ],
+  "today-palette": [
+    {
+      "reason": "Recipes are counted in servings, foods show their source, and names differ",
+      "properties": ["width", "height", "background", "color", "shadow"],
+      "classes": [
+        "src",
+        "resPortion",
+        "resBody",
+        "resName",
+        "resMeta",
+        "res",
+        "qchips"
+      ]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "shadow", "background"],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "The demo has a recipe with skyr too, so the list is longer",
+      "properties": ["height"],
+      "classes": ["palette", "palList"]
+    }
+  ],
+  "today-menu": [
+    {
+      "reason": "The meal stays lit in the rings while its menu is open",
+      "properties": ["opacity", "width"],
+      "classes": [
+        "oPlan",
+        "oSeg",
+        "oSegBreakfast",
+        "oSegLunch",
+        "orbitLabel",
+        "orbitSub"
+      ]
+    }
+  ],
+  "today-toast": [
+    {
+      "reason": "The diary's summary counts other entries",
+      "properties": ["width"],
+      "classes": ["sectionTitle", "sectionSub"]
+    }
+  ],
+  "plan": [
+    {
+      "reason": "The demo's recipes have slightly other nutrition values, so the kcal and the curve differ",
+      "properties": ["width", "height", "opacity"],
+      "classes": ["rbArea", "rbLine", "rbLineFuture", "heatCell", "c", "p", "f"]
+    },
+    {
+      "reason": "The first element with this class is another one: no day is over the goal in the demo",
+      "properties": [
+        "width",
+        "height",
+        "background",
+        "radius",
+        "color",
+        "font",
+        "padding",
+        "shadow"
+      ],
+      "classes": ["isOver", "isOn"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "msplitC",
+        "msplitP",
+        "msplitF",
+        "dhTagbox"
+      ]
+    },
+    {
+      "reason": "The browser plays the opening animation, without a class that comes and goes",
+      "properties": ["missing"],
+      "classes": ["isFresh", "isBoot"]
+    },
+    {
+      "reason": "Off screen until a drag starts: step 4",
+      "properties": ["missing"],
+      "classes": ["dragghost"]
+    },
+    {
+      "reason": "The search shortcut fits on one line: the prototype cuts it in two",
+      "properties": ["height"],
+      "classes": ["hints", "sidebarSpacer"]
+    },
+    {
+      "reason": "The owner asked for a Compact button",
+      "properties": ["width"],
+      "classes": ["bhActs", "btnSm"]
+    }
+  ],
+  "plan-add": [
+    {
+      "reason": "One dialog for Today and Meal plan: shorter quantities, and other names in the demo",
+      "properties": ["width", "height", "background"],
+      "classes": [
+        "resBody",
+        "resName",
+        "resMeta",
+        "resPortion",
+        "qchips",
+        "qchip",
+        "thumbSm"
+      ]
+    },
+    {
+      "reason": "The quantity gets the focus once a dish is picked, as on Today",
+      "properties": ["shadow"],
+      "classes": ["stepper"]
+    },
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg", "oTrk"]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "The first recipe of the list is another one, of another meal",
+      "properties": ["background"],
+      "classes": ["artSm"]
+    }
+  ],
+  "plan-edit": [
+    {
+      "reason": "One dialog for Today and Meal plan: shorter quantities, and other names in the demo",
+      "properties": ["width", "height", "background"],
+      "classes": [
+        "resBody",
+        "resName",
+        "resMeta",
+        "resPortion",
+        "qchips",
+        "qchip",
+        "thumbSm"
+      ]
+    },
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": ["breakfast", "breakfast svg", "snacks", "snacks svg", "oTrk"]
+    },
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "The first recipe of the list is another one, of another meal",
+      "properties": ["background"],
+      "classes": ["artSm"]
+    }
+  ],
+  "plan-palette": [
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    }
+  ],
+  "plan-tip": [
+    {
+      "reason": "The day's card is inside its header, so its meals are found first",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "background",
+        "radius"
+      ],
+      "classes": ["mBreakfast", "mLunch", "mSnacks", "mDinner"]
+    }
+  ],
+  "plan-suggestions": [
+    {
+      "reason": "The app suggests other recipes: it has one meal per recipe, and other kcal",
+      "properties": ["height"],
+      "classes": [
+        "content",
+        "planner",
+        "boardWrap",
+        "board",
+        "slotlbl",
+        "mBreakfast",
+        "cell"
+      ]
+    },
+    {
+      "reason": "The legend's dash, and a letter elsewhere in the prototype",
+      "properties": ["width", "height", "border"],
+      "classes": ["d"]
+    }
+  ],
+  "plan-groceries": [
+    {
+      "reason": "The demo buys other items",
+      "properties": ["height"],
+      "classes": ["gcats", "gnote"]
+    }
+  ],
+  "groceries": [
+    {
+      "reason": "Owner's decision: no Offline switch, so the search field is wider",
+      "properties": ["missing", "width"],
+      "classes": ["nettog", "nettog svg", "field", "lsearch", "tbActs"]
+    },
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "The first element with this name is another one here: the receipt's logo, a price gap in the list",
+      "properties": ["width", "height", "color", "font"],
+      "classes": ["t", "r", "up", "down"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "rhero",
+        "gkpis",
+        "tcard",
+        "pk",
+        "isManual",
+        "kAll",
+        "kVeggies svg",
+        "kFruits svg",
+        "kGrains svg",
+        "kProtein svg",
+        "kDairy svg",
+        "kOthers svg"
+      ]
+    },
+    {
+      "reason": "The browser plays the opening animation, without a class that comes and goes",
+      "properties": ["missing"],
+      "classes": ["isFresh", "isBoot"]
+    }
+  ],
+  "groceries-regen": [
+    {
+      "reason": "The list says at once what the plan needs no more; the prototype waits for the update",
+      "properties": ["width", "color", "font"],
+      "classes": ["pill", "pillOrph"]
+    },
+    {
+      "reason": "Names without a style",
+      "properties": ["missing"],
+      "classes": ["rgb", "eq"]
+    }
+  ],
+  "groceries-meals": [
+    {
+      "reason": "The first element with this meal colour is another one here: a picture in the table",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "background",
+        "radius",
+        "shadow"
+      ],
+      "classes": ["mSnacks"]
+    }
+  ],
+  "groceries-select": [
+    {
+      "reason": "Shown while the cursor is in the row: the prototype loses it when it draws the table again",
+      "properties": ["opacity"],
+      "classes": ["rowmore"]
+    }
+  ],
+  "groceries-store": [
+    {
+      "reason": "Owner’s decision: no Offline switch",
+      "properties": ["missing", "height"],
+      "classes": ["nettogDark", "nettogDark svg", "stFoot"]
+    }
+  ],
+  "groceries-pay": [
+    {
+      "reason": "Owner’s decision: no Offline switch",
+      "properties": ["missing", "height"],
+      "classes": ["nettogDark", "nettogDark svg", "stFoot"]
+    },
+    {
+      "reason": "Behind the window, the page follows the tick at once",
+      "properties": ["width", "height"],
+      "classes": [
+        "left",
+        "insight",
+        "insightText",
+        "insightBtn",
+        "resline",
+        "reslineK"
+      ]
+    }
+  ],
+  "groceries-palette": [
+    {
+      "reason": "The first element with this name is another one here: the first option",
+      "properties": ["width", "height", "padding", "shadow"],
+      "classes": ["isActive"]
+    }
+  ],
+  "recipes": [
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "The first element with this name is another one here: the sidebar’s mark in the prototype, the map’s caption in the app",
+      "properties": ["width", "height", "border"],
+      "classes": ["r"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "mAll"
+      ]
+    },
+    {
+      "reason": "2 px: the space of “Ctrl K” is another character",
+      "properties": ["width"],
+      "classes": ["tbActs"]
+    }
+  ],
+  "recipes-list": [
+    {
+      "reason": "The titles of the columns stand outside the list, so it only holds recipes",
+      "properties": ["height"],
+      "classes": ["lib", "isList"]
+    }
+  ],
+  "recipes-select": [
+    {
+      "reason": "This class is on each card here, on the list in the prototype",
+      "properties": [
+        "width",
+        "height",
+        "gap",
+        "background",
+        "radius",
+        "shadow"
+      ],
+      "classes": ["isSelect"]
+    }
+  ],
+  "recipes-empty": [
+    {
+      "reason": "No empty list next to the message",
+      "properties": ["missing"],
+      "classes": ["lib"]
+    }
+  ],
+  "recipes-open": [
+    {
+      "reason": "A name without a style",
+      "properties": ["missing"],
+      "classes": ["shWrap"]
+    }
+  ],
+  "recipes-steps": [
+    {
+      "reason": "A name without a style",
+      "properties": ["missing"],
+      "classes": ["shWrap"]
+    }
+  ],
+  "recipes-plan": [
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": [
+        "breakfast",
+        "breakfast svg",
+        "snacks",
+        "snacks svg",
+        "oTrk",
+        "kbdMod2"
+      ]
+    },
+    {
+      "reason": "The quick servings are written as in Meal plan: 0.5 serv.",
+      "properties": ["width"],
+      "classes": ["qchip"]
+    }
+  ],
+  "recipes-edit": [
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": [
+        "breakfast",
+        "breakfast svg",
+        "snacks",
+        "snacks svg",
+        "oTrk",
+        "kbdMod2"
+      ]
+    },
+    {
+      "reason": "Owner's decision: the \"Veggie\" box is under the meal types",
+      "properties": ["height"],
+      "classes": ["edSec", "fs"]
+    }
+  ],
+  "recipes-new": [
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": [
+        "breakfast",
+        "breakfast svg",
+        "snacks",
+        "snacks svg",
+        "oTrk",
+        "kbdMod2"
+      ]
+    },
+    {
+      "reason": "Owner's decision: the \"Veggie\" box is under the meal types",
+      "properties": ["height"],
+      "classes": ["edSec", "fs"]
+    },
+    {
+      "reason": "An empty ring is not drawn",
+      "properties": ["missing"],
+      "classes": ["pvAdd", "pvK", "pvC", "pvP", "pvF"]
+    }
+  ],
+  "recipes-palette": [
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    }
+  ],
+  "ingredients": [
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "The app lists the ingredients by name, so the first dot and the first name of the triangle are others",
+      "properties": ["width", "height", "opacity"],
+      "classes": ["d", "tnDot", "tnLead", "tnName", "isSel", "isDim"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "tnDots",
+        "kAll",
+        "hideSug",
+        "hideNa",
+        "cK",
+        "cC",
+        "cP",
+        "cF",
+        "cFib",
+        "cEur",
+        "cEurp",
+        "cUsed",
+        "dnTrk",
+        "kGrains svg",
+        "kVeggies svg",
+        "kProtein svg",
+        "kFruits svg",
+        "kDairy svg",
+        "kOthers svg",
+        "kbdMod2"
+      ]
+    },
+    {
+      "reason": "“code 9310”, not the table’s own word “alim_code”",
+      "properties": ["width"],
+      "classes": ["srcbig"]
+    },
+    {
+      "reason": "No arc for a macro at 0",
+      "properties": ["missing"],
+      "classes": ["rF", "dnF"]
+    },
+    {
+      "reason": "“selected”, as on the other pages, not “ticked”",
+      "properties": ["width"],
+      "classes": ["bulkbar", "bulkbarN"]
+    }
+  ],
+  "ingredients-edit": [
+    {
+      "reason": "The editor also has the other names and the usual portion (D3, D4)",
+      "properties": ["height"],
+      "classes": ["edSec"]
+    },
+    {
+      "reason": "“1 recipe updates”, not “1 recipe update”",
+      "properties": ["width"],
+      "classes": ["dlgTitle", "dlgSub"]
+    },
+    {
+      "reason": "The prototype's preview is 30px too wide, so its figures are cut",
+      "properties": ["width"],
+      "classes": [
+        "lvHead",
+        "lvRow",
+        "lvSec",
+        "lvSecH",
+        "lvTern",
+        "lvEmpty",
+        "donut",
+        "nleg"
+      ]
+    }
+  ],
+  "ingredients-new": [
+    {
+      "reason": "The editor also has the other names and the usual portion (D3, D4)",
+      "properties": ["height", "width"],
+      "classes": ["edSec", "unitbox"]
+    },
+    {
+      "reason": "The prototype's preview is 30px too wide, so its figures are cut",
+      "properties": ["width"],
+      "classes": [
+        "lvHead",
+        "lvRow",
+        "lvSec",
+        "lvSecH",
+        "lvTern",
+        "lvEmpty",
+        "donut",
+        "nleg"
+      ]
+    }
+  ],
+  "ingredients-import": [
+    {
+      "reason": "The whole CIQUAL table, where the prototype has 40 foods: other names and categories",
+      "properties": ["missing", "background", "height", "width"],
+      "classes": [
+        "have",
+        "thumbLg",
+        "ires",
+        "impNote",
+        "impTop",
+        "results",
+        "pv",
+        "pvHead"
+      ]
+    },
+    {
+      "reason": "Another option is active: the lists differ",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "shadow",
+        "background"
+      ],
+      "classes": ["isActive"]
+    }
+  ],
+  "ingredients-barcode": [
+    {
+      "reason": "No barcodes to try: they were the prototype's own",
+      "properties": ["missing", "height"],
+      "classes": ["bctry", "ires", "impTop", "results"]
+    }
+  ],
+  "ingredients-palette": [
+    {
+      "reason": "Another option is active: the lists differ",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "shadow",
+        "background"
+      ],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "Also finds foods in the whole CIQUAL table, and the commands of the app",
+      "properties": ["height"],
+      "classes": ["palette", "palList"]
+    }
+  ],
+  "ingredients-tip": [
+    {
+      "reason": "The first chip of the page is the one of the tooltip",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "background",
+        "color",
+        "font"
+      ],
+      "classes": ["cchip", "cchip svg", "kDairy svg"]
+    }
+  ],
+  "settings": [
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color", "font"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "kbdSave",
+        "main",
+        "tUn",
+        "isKg",
+        "z0",
+        "z1",
+        "z2",
+        "z3",
+        "z4",
+        "isOk",
+        "pillDemo"
+      ]
+    },
+    {
+      "reason": "No Demo button in the app, so the first button of the page is another one",
+      "properties": [
+        "missing",
+        "width",
+        "height",
+        "padding",
+        "backdrop",
+        "shadow",
+        "opacity",
+        "border"
+      ],
+      "classes": ["btnDemo", "btnDemo svg", "btn", "btnSm", "tbActs"]
+    },
+    {
+      "reason": "No AI row in the settings card (D1)",
+      "properties": ["missing", "height"],
+      "classes": ["miniMeter", "stack", "row3", "content"]
+    },
+    {
+      "reason": "Another element comes first: the logo's dot, and an arc hidden in the prototype",
+      "properties": ["width", "height", "border", "opacity"],
+      "classes": ["d", "tSeg"]
+    },
+    {
+      "reason": "The inner ring exists only when the draft differs from the saved targets",
+      "properties": ["missing"],
+      "classes": ["tGhost"]
+    },
+    {
+      "reason": "“20%” without a space, as on the other pages",
+      "properties": ["width"],
+      "classes": ["tleg", "isOff"]
+    }
+  ],
+  "settings-preview": [
+    {
+      "reason": "The prototype's bar is dark on dark in the light theme: its buttons can't be seen",
+      "properties": ["background", "color"],
+      "classes": ["dchip", "up"]
+    },
+    {
+      "reason": "The macros are 0.3% over: no arc for so little, and the prototype hides its mark",
+      "properties": ["missing"],
+      "classes": ["tOver", "tMark"]
+    }
+  ],
+  "settings-dialog": [
+    {
+      "reason": "Demo switches, raw data for developers, and the trial search (D6): not in the app",
+      "properties": ["missing"],
+      "classes": ["payload", "sdemo", "sdemoH", "swtog"]
+    },
+    {
+      "reason": "No AI line in the preview (D1)",
+      "properties": ["height"],
+      "classes": ["ssecSide", "pvw", "pvl"]
+    }
+  ],
+  "settings-dialog-changed": [
+    {
+      "reason": "Demo switches, raw data for developers, and the trial search (D6): not in the app",
+      "properties": ["missing"],
+      "classes": ["payload", "sdemo", "sdemoH", "swtog"]
+    },
+    {
+      "reason": "No AI line in the preview (D1)",
+      "properties": ["height"],
+      "classes": ["ssecSide", "pvw", "pvl"]
+    }
+  ],
+  "settings-dialog-sources": [
+    {
+      "reason": "Demo switches, raw data for developers, and the trial search (D6): not in the app",
+      "properties": ["missing"],
+      "classes": [
+        "payload",
+        "sdemo",
+        "sdemoH",
+        "swtog",
+        "sq",
+        "sq svg",
+        "pvwCnt",
+        "srTier"
+      ]
+    },
+    {
+      "reason": "Lists the tabs of Import instead of a trial search (D6)",
+      "properties": ["width", "height"],
+      "classes": ["ssec", "ssecSide", "pvw", "pvwH", "sres", "sr", "srB", "srE"]
+    }
+  ],
+  "settings-palette": [
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    }
+  ],
+  "settings-leave": [
+    {
+      "reason": "“±10%” without a space fits on one line at 1280 px",
+      "properties": ["height"],
+      "classes": ["imGrid", "imk"]
+    }
+  ],
+  "settings-draft": [
+    {
+      "reason": "“±10%” without a space fits on one line at 1280 px",
+      "properties": ["height"],
+      "classes": ["imGrid", "imk"]
+    }
+  ],
+  "settings-draft-impact": [
+    {
+      "reason": "“±10%” without a space fits on one line at 1280 px",
+      "properties": ["height"],
+      "classes": ["imGrid", "imk"]
+    }
+  ]
+}

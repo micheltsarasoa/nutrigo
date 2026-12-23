@@ -1,17 +1,19 @@
-import { lazy, Suspense } from "react";
+import { type Locale, Targets } from "@nutrigo/shared";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import {
-  AppShell,
-  type NavItem,
-} from "./design-system/organisms/AppShell/index.ts";
-import { SettingsDialog } from "./design-system/organisms/SettingsDialog/index.ts";
-import { IngredientsPage } from "./pages/IngredientsPage.tsx";
-import { PlanPage } from "./pages/PlanPage.tsx";
-import { RecipeEditPage } from "./pages/RecipeEditPage.tsx";
-import { RecipePage } from "./pages/RecipePage.tsx";
-import { RecipesPage } from "./pages/RecipesPage.tsx";
-import { TodayPage } from "./pages/TodayPage.tsx";
-import { TargetsPage } from "./pages/TargetsPage.tsx";
-import { useSettings } from "./use-settings.ts";
+  CurrentGroceries,
+  GroceriesPage,
+} from "./pages/groceries/GroceriesPage.tsx";
+import { IngredientsPage } from "./pages/ingredients/IngredientsPage.tsx";
+import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
+import { RecipesPage } from "./pages/recipes/RecipesPage.tsx";
+import { TodayPage } from "./pages/today/TodayPage.tsx";
+import { TargetsPage } from "./pages/settings/TargetsPage.tsx";
+import { Shell } from "./shell/Shell.tsx";
+import { LocaleProvider } from "./locale.tsx";
+import type { Section } from "./pages/settings/SettingsDialog.tsx";
+import { navigate } from "./router.ts";
+import { useLocaleSetting } from "./use-settings.ts";
 
 // Dev and preview builds only (ADR-0006). In production this is a constant false,
 // so the bundler drops the playground chunk entirely.
@@ -20,31 +22,87 @@ const PlaygroundPage =
     ? lazy(() => import("./playground/playground-page.tsx"))
     : null;
 
-// frontend.md §6. Plan and Groceries take an optional ISO week (2026-W40).
-const NAV: NavItem[] = [
-  { href: "/", icon: "dashboard", label: "Today" },
-  { href: "/recipes", icon: "menu", label: "Recipes" },
-  { href: "/plan", icon: "calendar", label: "Plan" },
-  { href: "/groceries", icon: "items", label: "Groceries" },
-  { href: "/targets", icon: "time", label: "Targets" },
+type Context = {
+  wide: boolean;
+  targets?: Targets | null;
+  setTargets: (targets: Targets | null) => void;
+  settingsAt: Section | null;
+  setSettingsAt: (section: Section | null) => void;
+  setLocale: (locale: Locale) => void;
+};
+type Route = {
+  path: RegExp;
+  /** The sidebar entry marked as current. */
+  nav: string;
+  /** `id` is the path's first group. A `key` resets the page when the id changes. */
+  page: (id: string | undefined, context: Context) => ReactNode;
+};
+
+// The first match wins. Weeks look like 2026-W40.
+const ROUTES: Route[] = [
+  {
+    path: /^\/$/,
+    nav: "/",
+    page: (_, { targets }) => <TodayPage targets={targets} />,
+  },
+  {
+    path: /^\/plan(?:\/(\d{4}-W\d{2}))?$/,
+    nav: "/plan",
+    page: (week, { targets }) =>
+      week ? <PlanPage isoWeek={week} targets={targets} /> : <CurrentPlan />,
+  },
+  {
+    // "/12" is open over the library, "/12/edit" and "/new" are in the editor.
+    path: /^\/recipes(\/new|\/\d+(?:\/edit)?)?$/,
+    nav: "/recipes",
+    page: (at = "", { targets }) => (
+      <RecipesPage
+        id={parseInt(at.slice(1)) || null}
+        isEditing={/new|edit/.test(at)}
+        targets={targets}
+      />
+    ),
+  },
+  {
+    // "/12" is open over the table.
+    path: /^\/ingredients(\/new|\/import|\/\d+(?:\/edit)?)?$/,
+    nav: "/ingredients",
+    page: (at = "", { targets }) => (
+      <IngredientsPage
+        id={parseInt(at.slice(1)) || null}
+        dialog={
+          /import/.test(at) ? "import" : /new|edit/.test(at) ? "editor" : null
+        }
+        targets={targets}
+      />
+    ),
+  },
+  {
+    path: /^\/groceries(?:\/(\d{4}-W\d{2}))?$/,
+    nav: "/groceries",
+    page: (week, { wide }) =>
+      week ? (
+        <GroceriesPage key={week} isoWeek={week} wide={wide} />
+      ) : (
+        <CurrentGroceries />
+      ),
+  },
+  {
+    path: /^\/targets$/,
+    nav: "/targets",
+    page: (_, { setTargets, ...settings }) => (
+      <TargetsPage
+        onTargetsChange={setTargets}
+        onLocale={settings.setLocale}
+        settingsAt={settings.settingsAt}
+        onSettings={settings.setSettingsAt}
+      />
+    ),
+  },
 ];
-const ROUTES: [RegExp, string][] = [
-  [/^\/$/, "Today"],
-  [/^\/recipes$/, "Recipes"],
-  [/^\/plan(\/\d{4}-W\d{2})?$/, "Plan"],
-  [/^\/groceries(\/\d{4}-W\d{2})?$/, "Groceries"],
-  [/^\/targets$/, "Targets"],
-];
-// SPEC-002: ingredients and single recipes live under the Recipes tab.
-const INGREDIENTS_PATH = /^\/ingredients(\/new|\/\d+)?$/;
-const RECIPE_EDIT_PATH = /^\/recipes\/(?:new|(\d+)\/edit)$/;
-const RECIPE_PATH = /^\/recipes\/(\d+)$/;
-const PLAN_PATH = /^\/plan(?:\/(\d{4}-W\d{2}))?$/;
 
 /** `wide`: the viewport is at least --breakpoint-desktop (1200 px). */
 export function App({ path, wide }: { path: string; wide: boolean }) {
-  // Before the /playground return, so the hook always runs.
-  const { shellProps, dialogProps } = useSettings();
   if (path.startsWith("/playground")) {
     return PlaygroundPage ? (
       <Suspense>
@@ -54,56 +112,56 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
       <NotFound />
     );
   }
-  const isIngredients = INGREDIENTS_PATH.test(path);
-  const recipeEdit = RECIPE_EDIT_PATH.exec(path);
-  const recipe = RECIPE_PATH.exec(path);
-  const plan = PLAN_PATH.exec(path);
-  const title = ROUTES.find(([pattern]) => pattern.test(path))?.[1];
-  // On a not-found page no tab is current, even under /recipes/…
-  return (
-    <>
-      <AppShell
-        items={NAV}
-        current={
-          isIngredients || recipeEdit || recipe ? "/recipes" : title ? path : ""
-        }
-        layout={wide ? "sidebar" : "tabs"}
-        {...shellProps}
-      >
-        {isIngredients ? (
-          <IngredientsPage path={path} />
-        ) : recipeEdit ? (
-          <RecipeEditPage key={path} id={recipeEdit[1]} />
-        ) : recipe ? (
-          <RecipePage key={path} id={recipe[1]!} />
-        ) : path === "/recipes" ? (
-          <RecipesPage />
-        ) : plan ? (
-          <PlanPage isoWeek={plan[1]} />
-        ) : path === "/" ? (
-          <TodayPage />
-        ) : path === "/targets" ? (
-          <TargetsPage />
-        ) : title ? (
-          <Placeholder title={title} />
-        ) : (
-          <NotFound />
-        )}
-      </AppShell>
-      <SettingsDialog {...dialogProps} />
-    </>
-  );
+  return <ProductApp path={path} wide={wide} />;
 }
 
-// Each page replaces its placeholder when its feature lands.
-function Placeholder({ title }: { title: string }) {
+function ProductApp({ path, wide }: { path: string; wide: boolean }) {
+  const [locale, setLocale] = useLocaleSetting();
+  /** The Settings window belongs to its page: from another one, the page opens first. */
+  const [settingsAt, setSettingsAt] = useState<Section | null>(null);
+  const [targets, setTargets] = useState<Targets | null>();
+  useEffect(() => {
+    void fetch("/api/targets")
+      .then(async (res) => {
+        if (res.ok) setTargets(Targets.nullable().parse(await res.json()));
+      })
+      .catch(() => {}); // the sidebar card stays hidden
+  }, []);
+
+  const route = ROUTES.find((r) => r.path.test(path));
+  const id = route?.path.exec(path)?.[1];
+  // Back closes it with its page.
+  useEffect(() => {
+    if (route?.nav !== "/targets") setSettingsAt(null);
+  }, [route?.nav]);
+  const context = {
+    wide,
+    targets,
+    setTargets,
+    settingsAt,
+    setSettingsAt,
+    setLocale,
+  };
   return (
-    <main>
-      <h1>{title}</h1>
-    </main>
+    <LocaleProvider value={locale ?? null}>
+      <Shell
+        current={route?.nav}
+        targets={targets}
+        onSettings={() => {
+          if (route?.nav !== "/targets") navigate("/targets");
+          setSettingsAt("display");
+        }}
+      >
+        {route ? route.page(id, context) : <NotFound />}
+      </Shell>
+    </LocaleProvider>
   );
 }
 
 export function NotFound() {
-  return <Placeholder title="Page not found" />;
+  return (
+    <main>
+      <h1>Page not found</h1>
+    </main>
+  );
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MealType } from "./recipes.ts";
+import { Category, Drawing, MealType } from "./recipes.ts";
 
 // SPEC-003 §5 and §7. Weeks are ISO 8601 (Monday start). Dates are "YYYY-MM-DD"
 // and all the maths is in UTC, so a DST change never moves a day.
@@ -57,31 +57,99 @@ export function weekLabel(isoWeek: string) {
   return `${md(first)} – ${end}, ${y(last)}`;
 }
 
-export const MealEntryInput = z.object({
+const mealSlot = z.object({
   date: IsoDate,
   slot: MealType,
-  recipeId: z.number().int().positive(),
-  servings: z.number().positive(),
 });
+const id = z.number().int().positive();
+const quantity = z.number().positive();
+export const MealEntryInput = z.union([
+  mealSlot.extend({
+    recipeId: id,
+    servings: quantity,
+    logged: z.boolean().optional(),
+    ingredientId: z.never().optional(),
+  }),
+  mealSlot.extend({
+    ingredientId: id,
+    quantity,
+    logged: z.boolean().optional(),
+    recipeId: z.never().optional(),
+  }),
+]);
 export type MealEntryInput = z.infer<typeof MealEntryInput>;
-export const MealEntryPatch = MealEntryInput.omit({ recipeId: true })
-  .extend({ position: z.number().int().min(0) })
+export const MealEntryPatch = mealSlot
+  .extend({ servings: quantity, position: z.number().int().min(0) })
   .partial();
 export type MealEntryPatch = z.infer<typeof MealEntryPatch>;
 /** SPEC-004 §5: eaten servings, 0.5 to 20 in steps of 0.5; omitted = the planned servings. */
 export const EatenInput = z.object({
   servings: z.number().min(0.5).max(20).multipleOf(0.5).optional(),
+  quantity: quantity.optional(),
 });
-export const MealEntry = MealEntryInput.extend({
+export const Macros = z.object({
+  kcal: z.number(),
+  carbs: z.number(),
+  protein: z.number(),
+  fat: z.number(),
+});
+export type Macros = z.infer<typeof Macros>;
+
+export const MealEntry = mealSlot.extend({
+  recipeId: id.nullable(),
+  ingredientId: id.nullish(),
+  servings: quantity,
   id: z.number().int(),
   isoWeek: IsoWeek,
   position: z.number().int(),
   recipeName: z.string(),
   kcalPerServing: z.number(),
+  /** Per serving of the recipe, or per gram of the ingredient. */
+  nutrition: Macros,
+  /** The ingredient's; null for a recipe. */
+  category: Category.nullable(),
+  /** The recipe's; null for an ingredient, or when none is chosen. */
+  drawing: Drawing.nullish(),
   eatenServings: z.number().positive().nullish(),
   eatenAt: z.string().nullish(),
 });
 export type MealEntry = z.infer<typeof MealEntry>;
+
+const Row = MealEntry.pick({
+  id: true,
+  slot: true,
+  position: true,
+  recipeId: true,
+  ingredientId: true,
+  servings: true,
+  eatenServings: true,
+  eatenAt: true,
+});
+const oneFood = (e: Pick<MealEntry, "recipeId" | "ingredientId">) =>
+  (e.recipeId == null) !== (e.ingredientId == null);
+
+/** A whole day to put back, for Undo. Extra fields of a MealEntry are ignored. */
+export const DayEntries = z.array(Row.refine(oneFood));
+
+/**
+ * What changes in the plan, in any week. `put` adds an entry without id, and replaces the one
+ * with this id; without position it goes last in its meal. Undo is a change too.
+ */
+export const PlanChange = z.object({
+  put: z
+    .array(
+      Row.extend({ date: IsoDate })
+        .partial({ id: true, position: true })
+        .refine(oneFood),
+    )
+    .max(500),
+  remove: z.array(id).max(500),
+});
+export type PlanChange = z.infer<typeof PlanChange>;
+/** The planned meals that leave the plan with their hidden recipes, ready to be put back. */
+export const RecipesArchived = z.object({ meals: PlanChange.shape.put });
+/** The ids given to the entries put without one, in the same order. */
+export const PlanChanged = z.object({ added: z.array(id) });
 
 export const Plan = z.object({
   isoWeek: IsoWeek,
@@ -94,32 +162,17 @@ export const Plan = z.object({
 });
 export type Plan = z.infer<typeof Plan>;
 
-export const CopyMode = z.enum(["replace", "merge"]);
-export type CopyMode = z.infer<typeof CopyMode>;
+/** Copies the meal `slot` of the day `from` to the day `date`. */
+export const CopyMealInput = mealSlot.extend({ from: IsoDate });
 
 export const plannedKcal = (
   entries: { servings: number; kcalPerServing: number }[],
 ) => entries.reduce((sum, e) => sum + e.servings * e.kcalPerServing, 0);
 
-type Planned = MealEntryInput & { id: number };
-
-// Pure plan of a copy: which target entries to delete and which to create. The
-// caller runs it in one transaction. Merge adds to what the target already has.
-export function copyWeek(
-  from: Planned[],
-  fromWeek: string,
-  toWeek: string,
-  target: Planned[],
-  mode: CopyMode,
+export function mealReference(
+  e: Pick<MealEntry, "recipeId" | "ingredientId" | "servings">,
 ) {
-  const shift = mondayOf(toWeek) - mondayOf(fromWeek);
-  return {
-    remove: mode === "replace" ? target.map((e) => e.id) : [],
-    add: from.map(({ date, slot, recipeId, servings }) => ({
-      date: fmt(utc(date) + shift),
-      slot,
-      recipeId,
-      servings,
-    })),
-  };
+  return e.ingredientId
+    ? { ingredientId: e.ingredientId, quantity: e.servings }
+    : { recipeId: e.recipeId!, servings: e.servings };
 }

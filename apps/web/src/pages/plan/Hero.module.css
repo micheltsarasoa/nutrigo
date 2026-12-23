@@ -1,0 +1,411 @@
+/* Copied from design/proposals/plan.html. */
+.whero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr);
+  gap: var(--space-4) var(--space-8);
+  align-items: center;
+  padding: 20px 26px 20px 22px;
+  border-radius: var(--r-3xl);
+  color: var(--hero-ink);
+  background: radial-gradient(
+    120% 140% at 12% 8%,
+    var(--hero-bg-1) 0%,
+    var(--hero-bg-2) 68%
+  );
+  box-shadow: var(--elev-hero);
+  --focus: var(--hero-kcal);
+}
+.whero .heroAura {
+  left: auto;
+  right: -120px;
+  top: -40%;
+  margin-top: 0;
+  opacity: 0.45;
+}
+.ribbon {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ribbonHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-2xs);
+  color: var(--hero-ink-2);
+}
+.rlegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rlegend i {
+  width: 14px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--hero-glass);
+  box-shadow: inset 0 0 0 1px var(--hero-line);
+}
+.rlegend i.l {
+  height: 0;
+  border-top: 2.5px solid var(--hero-kcal);
+  border-radius: 2px;
+  box-shadow: none;
+  background: none;
+}
+.rlegend i.o {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--over);
+  box-shadow: none;
+}
+.ribbon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.rbBand {
+  fill: var(--hero-glass);
+}
+.rbBandLbl {
+  fill: var(--hero-ink-2);
+  font: 600 13px var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.rbGoal {
+  stroke: var(--hero-ink-2);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 6;
+  opacity: 0.7;
+}
+.rbPast {
+  fill: var(--hero-glass);
+}
+.rbArea {
+  opacity: 0.9;
+}
+.rbLine {
+  fill: none;
+  stroke: var(--hero-kcal);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px var(--kcal-glow));
+}
+.rbArea,
+.rbLine {
+  transition: d 820ms var(--ease-out);
+}
+.rbPrev {
+  fill: none;
+  stroke: var(--hero-ink);
+  stroke-width: 2.2;
+  stroke-dasharray: 6 6;
+  opacity: 0.9;
+  animation: dash 900ms linear infinite;
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+.rbGpt {
+  fill: var(--hero-ink);
+  opacity: 0.9;
+}
+.rlegend i.d {
+  height: 0;
+  border-top: 2px dashed var(--hero-ink);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.heatCell.isGhost {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hero-ink) 0 2px,
+    transparent 2px 4px
+  );
+  box-shadow: inset 0 0 0 1px var(--hero-ink);
+}
+.rbLineFuture {
+  stroke-dasharray: 1 7;
+  stroke-width: 3.4;
+}
+.rbToday {
+  stroke: var(--hero-kcal);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+}
+.rbTodayLbl {
+  fill: var(--hero-kcal);
+  font: 700 12px var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rbPt {
+  fill: var(--hero-bg-2);
+  stroke: var(--hero-kcal);
+  stroke-width: 3;
+  transition:
+    stroke var(--dur-3),
+    cy 820ms var(--ease-out);
+}
+.rbPt.isUnder {
+  stroke: var(--hero-ink-2);
+}
+.rbPt.isOver {
+  stroke: var(--over);
+  fill: var(--over);
+}
+.rbPt.isEmpty {
+  stroke: var(--hero-line);
+  fill: var(--hero-bg-2);
+}
+.rbPt.isToday {
+  fill: var(--hero-kcal);
+}
+.rbPing {
+  fill: none;
+  stroke: var(--hero-kcal);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 2.4s var(--ease-out) infinite;
+}
+@keyframes ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.rbVal {
+  fill: var(--hero-ink);
+  font: 600 15px var(--font-display);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.rbVal.isOver {
+  fill: var(--over);
+}
+.rbVal.isEmpty {
+  fill: var(--hero-ink-2);
+  font-weight: 500;
+}
+.heat {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 4px;
+}
+.heatCol {
+  display: grid;
+  gap: 3px;
+  justify-items: stretch;
+  padding: 0 10%;
+  border-radius: 8px;
+}
+.heatCell {
+  height: 8px;
+  border-radius: 3px;
+  background: var(--hero-kcal);
+  transition:
+    opacity var(--dur-4) var(--ease-out),
+    background var(--dur-3);
+}
+.heatCell.isEmpty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hero-line);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--hero-line) 0 1px,
+    transparent 1px 4px
+  );
+}
+.heatCell.isOver {
+  background: var(--over);
+}
+.rdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 4px;
+}
+.rday {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 4px 0;
+  border-radius: 10px;
+  color: var(--hero-ink-2);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.rday b {
+  font: 700 var(--text-sm)/1.1 var(--font-display);
+  color: var(--hero-ink);
+}
+.rday:hover {
+  background: var(--hero-glass);
+  color: var(--hero-ink);
+}
+.rday.isToday {
+  color: var(--hero-kcal);
+}
+.rday.isToday b {
+  color: var(--hero-kcal);
+}
+.wheroBody {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.whero .kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.whero .kpi {
+  padding: 2px 12px;
+}
+.whero .kpi dd b {
+  font-size: var(--text-lg);
+}
+.kpi dd small {
+  display: block;
+  font-size: var(--text-2xs);
+  color: var(--hero-ink-2);
+  margin-top: 1px;
+  white-space: nowrap;
+}
+.kpi dd small.isOver {
+  color: var(--over);
+}
+.msplit {
+  display: grid;
+  gap: 6px;
+}
+.msplitHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+}
+.msplitBar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+.msplitBar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  transition: flex-basis var(--dur-4) var(--ease-out);
+  flex: 0 0 33%;
+}
+.msplitBarGoal {
+  height: 3px;
+  opacity: 0.55;
+}
+.msplitLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-xs);
+  color: var(--hero-ink-2);
+}
+.msplitLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.msplitLegend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.msplitLegend b {
+  color: var(--hero-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.whero .insightActs {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.insightBtn svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+.insightBtnGhost {
+  background: transparent;
+  color: var(--hero-ink);
+  box-shadow: inset 0 0 0 1px var(--hero-line);
+}
+.insightBtnGhost:hover {
+  background: var(--hero-glass);
+}
+.insightBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.whero > .insight {
+  grid-column: 1/-1;
+}
+@media (width <= 1340px) {
+  .whero {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+    gap: var(--space-6);
+  }
+}
+@media (width <= 1180px) {
+  .whero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width <= 640px) {
+  .whero {
+    padding: 18px 16px;
+    border-radius: var(--r-2xl);
+  }
+  .whero .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+  .whero .kpi:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .whero .insightActs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .rbVal {
+    font-size: 20px;
+  }
+}

@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 
-// Thresholds from docs/testing/strategy.md §3.
+// Coverage floors: the only place they are defined.
 export default defineConfig({
   test: {
     projects: ["packages/*", "apps/*"],

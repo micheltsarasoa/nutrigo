@@ -1,0 +1,78 @@
+/* Small pieces of the cards and the panel, copied from design/proposals/recipes.html. */
+.hs {
+  --v: 0;
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    var(--kcal-ink) calc(var(--v) * 10%),
+    var(--hs-track) 0
+  );
+  box-shadow: var(--elev-1);
+}
+.hs::before {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.hs b {
+  position: relative;
+  font: 700 var(--text-xs)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.hs.isLow {
+  background: conic-gradient(
+    var(--over) calc(var(--v) * 10%),
+    var(--hs-track) 0
+  );
+}
+.macs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.macs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.macs i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.macs b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.mtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--m-soft);
+  color: var(--m-ink);
+  white-space: nowrap;
+}

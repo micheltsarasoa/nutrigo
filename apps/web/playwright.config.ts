@@ -8,6 +8,8 @@ import { defineConfig, devices } from "@playwright/test";
 // of its own.
 export const PREVIEW = "http://localhost:4174";
 const DESKTOP = "http://localhost:4175";
+/** The prototype's data, in memory, at a fixed time: for the screenshots of the pages. */
+export const DEMO = "http://localhost:4176";
 const reuseExistingServer = !process.env.CI;
 
 // E2E_DATABASE_PATH points the server at another DB, e.g. a restored backup for the
@@ -34,6 +36,12 @@ export default defineConfig({
   reporter: [["html", { open: "never" }], ["list"]],
   webServer: [
     apiServer(4175, "desktop.db"),
+    {
+      command: "node ../api/scripts/demo.ts",
+      url: `${DEMO}/api/health`,
+      reuseExistingServer,
+      env: { ...process.env, PORT: "4176" } as Record<string, string>,
+    },
     {
       command:
         "npm run preview -- --outDir dist-playground --port 4174 --strictPort",

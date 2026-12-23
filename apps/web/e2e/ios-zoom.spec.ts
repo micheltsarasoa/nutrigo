@@ -14,6 +14,7 @@ test("#123 every form control on every playground page is at least 16 px", async
   const pages = await page
     .locator("main li a")
     .evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
+  test.setTimeout(30_000 + pages.length * 3_000);
 
   const tooSmall: string[] = [];
   for (const href of pages) {

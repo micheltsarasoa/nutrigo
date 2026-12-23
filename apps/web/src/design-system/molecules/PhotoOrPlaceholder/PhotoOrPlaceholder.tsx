@@ -1,6 +1,5 @@
 import { Icon } from "../../atoms/Icon/index.ts";
 import styles from "./PhotoOrPlaceholder.module.css";
-
 type Props = {
   photo: string | null;
   // Ingredient product images; only the first 4 are shown.

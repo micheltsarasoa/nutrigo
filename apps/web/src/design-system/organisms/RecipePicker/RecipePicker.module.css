@@ -100,3 +100,20 @@
   gap: var(--space-3);
   justify-content: flex-end;
 }
+
+.drawer {
+  align-self: start;
+  min-width: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-neutral-surface);
+  box-shadow: var(--shadow-card);
+}
+.drawer .content {
+  padding: var(--space-4);
+}
+.drawer .row {
+  grid-template-columns: var(--size-media-mini) minmax(0, 1fr);
+}
+.drawer .row > :last-child {
+  grid-column: 2;
+}

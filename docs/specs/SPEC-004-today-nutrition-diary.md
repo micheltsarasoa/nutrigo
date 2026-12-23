@@ -27,7 +27,7 @@ The home screen, "Today", answers three questions: what am I eating today, have 
 | AC-5 | Eaten > target | View the ring | Full orange ring, text "+N kcal over ▲" (dataviz rules) |
 | AC-6 | No targets set | Open `/` | Totals are shown without a ring; a CTA links to `/targets` |
 | AC-7 | `/targets` | I save kcal 2 990, carbs 325, protein 75, fat 44 | The values persist and Today reflects them |
-| AC-8 | The week trend on Wed | View it | Mon and Tue show eaten kcal (solid); Wed–Sun show planned (hatched); over-target days are orange with ▲ in the tooltip |
+| AC-8 | The week trend on Wed | View it | Mon and Tue show eaten kcal (solid). Wed–Sun show eaten kcal plus remaining planned kcal (hatched). Over-target days are orange with ▲ in the tooltip. |
 | AC-9 | The ingredient editor; both sources on | I search "avoine" and pick an Open Food Facts product | The form is pre-filled (per 100 g nutrition, category, image), with source `off` and the barcode as `external_id`; I can edit it before saving |
 | AC-10 | Both sources on; OFF is unreachable | I search "avoine" | The CIQUAL results show, with the notice "Open Food Facts is unavailable, showing CIQUAL only"; "Enter manually" stays offered; nothing crashes |
 | AC-11 | The next unticked meal after the current time | View the meal list | Its check is outlined in orange ("next meal"), as in the design |
@@ -74,8 +74,8 @@ stateDiagram-v2
 |---|---|---|---|---|
 | POST | `/api/plans/:isoWeek/entries/:id/eaten` | `{ eatenServings? }` | `MealEntry` | 404, 400 |
 | DELETE | `/api/plans/:isoWeek/entries/:id/eaten` | n/a | `MealEntry` | 404 |
-| GET | `/api/nutrition/day/:date` | n/a | `{ target, planned, eaten, left, macros: {carbs,protein,fat}: {eaten, target} }` | 400 |
-| GET | `/api/nutrition/week/:isoWeek` | n/a | `{ days: [{ date, planned, eaten, isPast }] , target }` | 400 |
+| GET | `/api/nutrition/day/:date` | n/a | `{ target, planned, eaten, remaining, projected, left, macros, nextMealId }` | 400 |
+| GET | `/api/nutrition/week/:isoWeek` | n/a | `{ days: [{ date, planned, eaten, remaining, isPast }], total, target }` | 400 |
 | GET/PUT | `/api/targets` | `Targets` | `Targets` | 400 |
 | GET | `/api/ingredients/search?q=` | n/a | `{ items: ImportCandidate[], unavailable: ("off")[] }`: the candidates from the sources that are on (`activeSources`), normalised per 100 g, each with its `source` and `externalId`, merged and ranked by `mergeCandidates` (SPEC-008 §7). No source on → `{ items: [], unavailable: [] }` | 400 (empty `q`), 502 (only OFF is on and it failed) |
 | POST | `/api/ingredients/import` | `{ source: "off" \| "ciqual", externalId }` | 201 `Ingredient` (OFF image cached locally; CIQUAL has no image) | 400, 404 (unknown barcode or `alim_code`), 409, 502 (OFF) |

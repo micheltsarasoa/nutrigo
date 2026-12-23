@@ -1,0 +1,41 @@
+/* Copied from design/proposals/plan.html. */
+.dayTip.dayTip {
+  position-anchor: --pointed-day;
+  position-area: bottom;
+  position-try-fallbacks: flip-block;
+  margin: 8px;
+  animation-delay: 260ms;
+}
+.tipSlots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 10px 0;
+}
+.tipSlots span {
+  display: grid;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: var(--m-soft);
+  color: var(--m-ink);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.tipSlots span b {
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.pillEaten {
+  background: var(--kcal-soft);
+  color: var(--kcal-ink);
+}
+/* The day head the card belongs to. */
+.isPointed {
+  anchor-name: --pointed-day;
+}
+.pillPlan {
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}

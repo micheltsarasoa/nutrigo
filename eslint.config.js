@@ -21,10 +21,10 @@ const restrict = (...patterns) => ({
   "no-restricted-imports": ["error", { patterns }],
 });
 
-// Each atomic level may import only from the levels below it (docs/architecture/frontend.md §2).
+// Atomic components do not depend on higher levels (docs/architecture/frontend.md §2).
 // Flat config replaces a rule per file, so each level also repeats the web -> api ban.
-const levels = ["atoms", "molecules", "organisms", "pages"];
-const levelBoundaries = levels.slice(0, 3).map((level, i) => ({
+const levels = ["atoms", "molecules", "organisms", "templates", "pages"];
+const levelBoundaries = levels.slice(0, -1).map((level, i) => ({
   files: [`apps/web/src/design-system/${level}/**`],
   rules: restrict(
     noApi,
