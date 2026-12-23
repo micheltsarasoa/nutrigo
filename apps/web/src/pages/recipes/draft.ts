@@ -187,9 +187,15 @@ export function nutritionOf(draft: Draft, foods: Ingredient[]) {
   };
 }
 
-/** For the servings of the recipe: one piece each, or 100 g. */
-export const usualQuantity = (food: Ingredient, servings: string) =>
-  String((food.defaultUnit === "piece" ? 1 : 100) * servingsOf({ servings }));
+/** For the servings of the recipe: one piece each, or its usual portion. */
+export function usualQuantity(food: Ingredient, servings: string) {
+  const { defaultUnit, gramsPerUnit, portionG } = food;
+  const each =
+    defaultUnit === "piece"
+      ? 1
+      : (portionG ?? 100) / (defaultUnit === "ml" ? (gramsPerUnit ?? 1) : 1);
+  return String(Math.round(each * servingsOf({ servings })));
+}
 
 /** A picked food can be counted in its own unit, or in grams. */
 export const unitsOf = (food: Ingredient | undefined, unit: Unit): Unit[] => [

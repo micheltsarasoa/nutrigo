@@ -15,6 +15,14 @@ const product = z.object({
   code: z.string(),
   product_name: z.string().nullish(),
   product_name_fr: z.string().nullish(),
+  // The search gives a list, the product page a text: "Fage, Total".
+  brands: z
+    .union([z.string(), z.array(z.string())])
+    .nullish()
+    .catch(null),
+  // In g or ml. Another unit is left out.
+  product_quantity: z.coerce.number().positive().optional().catch(undefined),
+  product_quantity_unit: z.enum(["g", "ml"]).optional().catch(undefined),
   nutriments: z.record(z.string(), z.unknown()).optional(),
   categories_tags: z.array(z.string()).optional(),
 });
@@ -38,6 +46,12 @@ function fromProduct(input: unknown): IngredientCandidate[] {
     name: name.slice(0, 100),
     category: "others",
     defaultUnit: "g",
+    brand: [p.brands ?? ""].flat().join().split(",")[0]!.trim() || undefined,
+    ...(p.product_quantity &&
+      p.product_quantity_unit && {
+        packQty: p.product_quantity,
+        packUnit: p.product_quantity_unit,
+      }),
     kcal100g: value("energy-kcal_100g"),
     carbs100g: value("carbohydrates_100g"),
     protein100g: value("proteins_100g"),
@@ -57,7 +71,7 @@ async function openFoodFacts(query: string) {
   if (barcode)
     url.searchParams.set(
       "fields",
-      "code,product_name,product_name_fr,nutriments",
+      "code,product_name,product_name_fr,brands,product_quantity,product_quantity_unit,nutriments",
     );
   else {
     url.searchParams.set("q", query);

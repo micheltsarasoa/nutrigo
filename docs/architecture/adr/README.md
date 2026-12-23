@@ -24,6 +24,7 @@ These use the Michael Nygard format. An ADR is **immutable once Accepted**: to c
 | [0017](0017-delete-planned-recipe.md) | Deleting a planned recipe takes it off the plan; eaten meals keep it archived | Accepted, amended by 0019 |
 | [0018](0018-page-by-page.md) | Build page by page from the Proposals prototype | Accepted |
 | [0019](0019-hide-deleted-recipes.md) | The app hides a deleted recipe, so Undo can bring it back | Accepted |
+| [0020](0020-hide-deleted-ingredients.md) | The app hides a deleted ingredient, so Undo can bring it back | Accepted |
 
 ```mermaid
 stateDiagram-v2

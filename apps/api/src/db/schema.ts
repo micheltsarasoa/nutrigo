@@ -38,27 +38,38 @@ export const meta = sqliteTable("meta", {
 });
 
 // data-model.md. Tags wait for a tag filter (SPEC-002 §10). The price is per pack (SPEC-005 §6); its CHECKs are column-level in migration 0005.
-export const ingredient = sqliteTable("ingredient", {
-  id: integer("id").primaryKey(),
-  name: text("name").notNull().unique(),
-  secondName: text("second_name"),
-  category: text("category").$type<Category>().notNull(),
-  source: text("source").$type<Source>().notNull(),
-  externalId: text("external_id"),
-  kcal100g: real("kcal_100g").notNull(),
-  carbs100g: real("carbs_100g").notNull(),
-  protein100g: real("protein_100g").notNull(),
-  fat100g: real("fat_100g").notNull(),
-  fibre100g: real("fibre_100g"),
-  sugars100g: real("sugars_100g"),
-  sodiumMg100g: real("sodium_mg_100g"),
-  defaultUnit: text("default_unit").$type<Unit>().notNull(),
-  gramsPerUnit: real("grams_per_unit"),
-  priceCents: integer("price_cents"),
-  pricePackQty: real("price_pack_qty"),
-  pricePackUnit: text("price_pack_unit").$type<Unit>(),
-  updatedAt: text("updated_at").notNull(),
-});
+export const ingredient = sqliteTable(
+  "ingredient",
+  {
+    id: integer("id").primaryKey(),
+    name: text("name").notNull(),
+    secondName: text("second_name"),
+    category: text("category").$type<Category>().notNull(),
+    source: text("source").$type<Source>().notNull(),
+    externalId: text("external_id"),
+    kcal100g: real("kcal_100g").notNull(),
+    carbs100g: real("carbs_100g").notNull(),
+    protein100g: real("protein_100g").notNull(),
+    fat100g: real("fat_100g").notNull(),
+    fibre100g: real("fibre_100g"),
+    sugars100g: real("sugars_100g"),
+    sodiumMg100g: real("sodium_mg_100g"),
+    defaultUnit: text("default_unit").$type<Unit>().notNull(),
+    gramsPerUnit: real("grams_per_unit"),
+    portionG: real("portion_g"),
+    priceCents: integer("price_cents"),
+    pricePackQty: real("price_pack_qty"),
+    pricePackUnit: text("price_pack_unit").$type<Unit>(),
+    archivedAt: text("archived_at"),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (t) => [
+    // A hidden ingredient frees its name (ADR-0020).
+    uniqueIndex("ingredient_name_unique")
+      .on(t.name)
+      .where(sql`${t.archivedAt} is null`),
+  ],
+);
 
 export const recipe = sqliteTable(
   "recipe",

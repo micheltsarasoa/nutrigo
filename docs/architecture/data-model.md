@@ -46,7 +46,7 @@ A recipe is a list of ingredients with quantities, plus ordered steps and tools.
 erDiagram
     ingredient {
         integer id PK
-        text name UK
+        text name
         text second_name "optional"
         text category
         text source
@@ -60,9 +60,11 @@ erDiagram
         real sodium_mg_100g "optional"
         text default_unit
         real grams_per_unit "optional"
+        real portion_g "optional"
         integer price_cents "optional"
         real price_pack_qty "optional"
         text price_pack_unit "optional"
+        text archived_at "optional"
         text updated_at
     }
     recipe {

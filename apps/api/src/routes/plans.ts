@@ -94,9 +94,15 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       };
     });
   };
-  // The API refuses to plan an archived recipe, so it never offers or copies one.
+  // A hidden recipe or ingredient is never offered or copied.
   const available = or(
-    isNotNull(mealEntry.ingredientId),
+    inArray(
+      mealEntry.ingredientId,
+      db
+        .select({ id: ingredient.id })
+        .from(ingredient)
+        .where(isNull(ingredient.archivedAt)),
+    ),
     inArray(
       mealEntry.recipeId,
       db

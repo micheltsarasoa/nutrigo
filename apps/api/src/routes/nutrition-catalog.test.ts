@@ -34,6 +34,9 @@ describe("nutrition catalogue", () => {
           product: {
             code: "3017620422003",
             product_name: "Example spread",
+            brands: "Example, Other",
+            product_quantity: "400",
+            product_quantity_unit: "g",
             nutriments: { "energy-kcal_100g": 500 },
           },
         }),
@@ -46,6 +49,9 @@ describe("nutrition catalogue", () => {
       name: "Example spread",
       kcal100g: 500,
       source: "off",
+      brand: "Example",
+      packQty: 400,
+      packUnit: "g",
     });
     expect(data.items[0]?.protein100g).toBeUndefined();
     const saved = await app.request("/api/ingredients/import", {
@@ -80,6 +86,9 @@ describe("nutrition catalogue", () => {
           {
             code: "3017620422003",
             product_name: "Example spread",
+            brands: ["Example"],
+            product_quantity: 1,
+            product_quantity_unit: "kg",
             nutriments: { sodium_100g: 0.1 },
           },
           { code: "invalid" },
@@ -105,7 +114,7 @@ describe("nutrition catalogue", () => {
     await set(true);
     expect(await (await search()).json()).toMatchObject({
       manualOnly: false,
-      items: [{ name: "Example spread", sodiumMg100g: 100 }],
+      items: [{ name: "Example spread", brand: "Example", sodiumMg100g: 100 }],
     });
     expect(String(upstream.mock.calls[0]?.[0])).toContain(
       "search.openfoodfacts.org/search?q=spread",

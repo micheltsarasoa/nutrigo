@@ -6,7 +6,7 @@ Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code: 
 |---|---|
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
 | 2 Look | Approved on 23 Dec 2026 |
-| 3 Data | To do |
+| 3 Data | Done on 23 Dec 2026 |
 | 4 Interactions | To do |
 | 5 Lock | To do |
 
@@ -116,17 +116,15 @@ The owner took the five advices on 23 Dec 2026.
 
 **Branch:** `feat/ingredients`, on top of `feat/recipes`. No PR.
 
-**Step 3, data**
-
-1. Usual portion (D3): a column in grams on `ingredient`, in the schema, the API and `demo.json`. Then delete `demo.ts`, which holds the demo's portions (copy them first).
-2. Other names (D4): `secondName` is in the database and in answers, but `IngredientInput` doesn't accept it.
-3. Delete (D2): hide the ingredient, as `PUT /api/recipes/archived` does (ADR-0019). A hidden name must not block a new ingredient of the same name. Write an ADR.
-4. Replace: `POST /:id/replace` exists. It needs an Undo.
-5. Imports (D5): `GET /api/ingredients/search` reads CIQUAL and Open Food Facts, by name or barcode. Return the brand and the pack size too. The demo has no CIQUAL food yet.
-
 **Step 4, interactions**
 
 - Dialogs of blocks 35 to 45: today "Edit", "New ingredient" and "Import" open the old `IngredientEditPage.tsx`; "Compare" shows the old comparison under the table; the rest says "Not ready yet" (`later` in `IngredientsPage.tsx`).
+- The API is ready (step 3). Nothing on the page calls these yet:
+  - `portionG` and `secondName` are accepted on create, import and change. The editor needs a field for each.
+  - Delete and its Undo: `PUT /api/ingredients/archived { ids, archived }` (ADR-0020). Undo of create, duplicate and import: `DELETE /:id`.
+  - Replace: `POST /:id/replace` answers with `before`. Undo sends it as `lines` to `POST /:id/replace/undo`.
+  - Import: `GET /api/ingredients/search` gives `brand`, `packQty` and `packUnit` for Open Food Facts. "You already have it" compares `source` and `externalId`. The demo has the whole CIQUAL table.
+- The editor must refuse to clear "grams per piece" while a recipe counts the ingredient in pieces: the API accepts it, then can't compute that recipe.
 - Copy how Recipes does it: `Editor.tsx`, `draft.ts`, `DeleteDialog.tsx`, `commands.tsx`, `use-recipe-actions.ts`.
 - Missing on the page: details on hover and arrow keys on the triangle, a dot lit with its row, Tab to the next number, an error under a wrong number, the keys E, D, C, Del and Shift with the arrows.
 

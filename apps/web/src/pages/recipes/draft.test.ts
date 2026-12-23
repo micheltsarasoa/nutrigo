@@ -155,6 +155,9 @@ it("computes a serving from the lines that are ready", () => {
 it("fills in 100 g or one piece a serving", () => {
   expect(usualQuantity(FOODS[0]!, "2")).toBe("200");
   expect(usualQuantity(FOODS[1]!, "2")).toBe("2");
+  expect(usualQuantity(food({ portionG: 50 }), "2")).toBe("100");
+  const milk = food({ portionG: 200, defaultUnit: "ml", gramsPerUnit: 1.03 });
+  expect(usualQuantity(milk, "2")).toBe("388");
 });
 
 it("keeps the first meal type first, and moves a line", () => {

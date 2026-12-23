@@ -23,7 +23,6 @@ import { MACROS } from "../shared/SplitBar.tsx";
 import { useApi } from "../shared/use-api.ts";
 import { useGrams } from "../shared/use-grams.ts";
 import { Bar, CategoryChip, SourceChip } from "./bits.tsx";
-import { DEMO_PORTIONS } from "./demo.ts";
 import styles from "./IngredientPanel.module.css";
 import { cheapest, macrosOf, type PantryFood, SOURCES } from "./pantry.ts";
 
@@ -115,7 +114,7 @@ function Body({ food, foods, targets, ...on }: BodyProps) {
   const macros = macrosOf(food);
   const split = energySplit(macros);
   const pieceGrams = food.defaultUnit === "piece" ? food.gramsPerUnit : null;
-  const portion = pieceGrams ?? DEMO_PORTIONS[food.name] ?? 100;
+  const portion = pieceGrams ?? food.portionG ?? 100;
   const cost = (cents: number | null, per = 1) =>
     cents === null ? "—" : money(Math.round(cents * per));
   return (

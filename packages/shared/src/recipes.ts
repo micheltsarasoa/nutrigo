@@ -54,6 +54,8 @@ const minutes = z.number().int().min(0);
 
 const IngredientBase = z.object({
   name,
+  /** Its other names, for the search. */
+  secondName: z.string().trim().max(200).nullish(),
   category: Category,
   kcal100g: amount,
   carbs100g: amount,
@@ -64,6 +66,8 @@ const IngredientBase = z.object({
   sodiumMg100g: amount.nullish(),
   defaultUnit: Unit,
   gramsPerUnit: z.number().positive().nullish(),
+  /** The usual portion, in grams. */
+  portionG: z.number().positive().nullish(),
   // The price per pack (SPEC-005 §6): all three or none.
   priceCents: z.number().int().min(0).nullish(),
   pricePackQty: z.number().positive().nullish(),
@@ -88,6 +92,10 @@ export const IngredientCandidate = IngredientBase.partial().extend({
   name,
   source: NutritionSource,
   externalId: z.string().regex(/^\d{1,20}$/),
+  brand: z.string().optional(),
+  /** What a pack holds. The sources give no price. */
+  packQty: z.number().positive().optional(),
+  packUnit: z.enum(["g", "ml"]).optional(),
 });
 export type IngredientCandidate = z.infer<typeof IngredientCandidate>;
 export const IngredientImportInput = z.object({
@@ -104,7 +112,6 @@ export const IngredientPatch = IngredientBase.partial().refine(
 );
 export type IngredientPatch = z.infer<typeof IngredientPatch>;
 export const Ingredient = IngredientBase.extend({
-  secondName: z.string().nullish(),
   recipeUses: z.number().int().nonnegative().optional(),
   id: z.number().int(),
   source: Source,
@@ -122,6 +129,21 @@ export const IngredientUsage = z.object({
   servings: z.number(),
 });
 export type IngredientUsage = z.infer<typeof IngredientUsage>;
+
+/** A line of a recipe before a replacement. */
+const ReplacedLine = z.object({
+  recipeId: z.number().int().positive(),
+  ingredientId: z.number().int().positive(),
+  quantity: z.number().positive(),
+  unit: Unit,
+  position: z.number().int().min(0),
+});
+/** POST /api/ingredients/:id/replace: `before` is what its undo needs. */
+export const IngredientReplaced = z.object({
+  replacedCount: z.number(),
+  before: z.array(ReplacedLine),
+});
+export type IngredientReplaced = z.infer<typeof IngredientReplaced>;
 
 const RecipeIngredientInput = z.object({
   ingredientId: z.number().int().positive(),

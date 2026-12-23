@@ -22,7 +22,7 @@ import {
   recipeStep,
   recipeTool,
 } from "../db/schema.ts";
-import { idParam, notFound, parseBody, validationFailed } from "./http.ts";
+import { idParam, Ids, notFound, parseBody, validationFailed } from "./http.ts";
 
 // Recipes with their ordered lists and computed nutrition (SPEC-002 §5, §7).
 export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
@@ -96,8 +96,6 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
     };
   });
 }
-
-const Ids = z.array(z.number().int().positive()).min(1).max(100);
 
 // Best first; a missing value (null) sorts last.
 const SORTS: Record<RecipeSort, (r: RecipeDetail) => number | string | null> = {
