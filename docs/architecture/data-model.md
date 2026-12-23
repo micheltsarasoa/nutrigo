@@ -114,7 +114,7 @@ erDiagram
 - Nutrition is stored **per 100 g on the ingredient** and computed for recipes. It is never stored twice.
 - The health score is computed too.
 - Deleting a recipe deletes its lines, steps and tools. An ingredient used by a recipe can't be deleted.
-- `archived_at` hides a deleted recipe that was already eaten, so the diary keeps it ([ADR-0017](adr/0017-delete-planned-recipe.md)).
+- `archived_at` hides a deleted recipe: the diary keeps it, and Undo can bring it back ([ADR-0019](adr/0019-hide-deleted-recipes.md)).
 
 ## Plan and diary
 

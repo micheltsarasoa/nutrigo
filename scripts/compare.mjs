@@ -180,7 +180,36 @@ const OPENED = {
     await page.locator("label[for$='step-0']").click();
     await page.mouse.move(0, 0);
   },
+  "recipes-plan": (page) => cardKey(page, "p"),
+  "recipes-delete": (page) => cardKey(page, "Delete"),
+  "recipes-edit": (page) => cardKey(page, "e"),
+  "recipes-new": async (page) => {
+    await page.getByRole("button", { name: /^New recipe/ }).click();
+    await page.getByRole("button", { name: "Create recipe" }).click();
+  },
+  "recipes-tip": async (page) => {
+    await page.getByRole("button", { name: /^Shakshuka: / }).focus();
+  },
+  "recipes-menu": async (page) => {
+    const button = page.getByRole("button", {
+      name: /^(Actions|More actions) for Dahl de lentilles corail/,
+    });
+    await button.focus();
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitem", { name: /^Duplicate/ }).waitFor();
+  },
+  "recipes-palette": async (page) => {
+    await page.getByRole("button", { name: /^Commands/ }).click();
+    await page.keyboard.type("lentil");
+  },
 };
+async function cardKey(page, key) {
+  await page
+    .getByRole("button", { name: /^Dahl de lentilles corail\./ })
+    .focus();
+  await page.keyboard.press(key);
+}
 async function openRecipe(page) {
   await page
     .getByRole("button", { name: /^Dahl de lentilles corail\./ })

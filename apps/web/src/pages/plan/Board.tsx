@@ -21,7 +21,7 @@ import { MEAL_DRAG, RECIPE_DRAG } from "./drag.ts";
 import { ConfirmRemoval, MealCard } from "./MealCard.tsx";
 import { cardMenu, dayMenu, type MenuContext } from "./menus.ts";
 import { SuggestionCard } from "./SuggestionCard.tsx";
-import { dayStatus, type WeekDay } from "./week.ts";
+import { dayStatus, type WeekDay } from "../shared/week.ts";
 
 type Props = {
   week: WeekDay[];

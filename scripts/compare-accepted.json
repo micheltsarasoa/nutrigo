@@ -542,5 +542,74 @@
       "properties": ["missing"],
       "classes": ["shWrap"]
     }
+  ],
+  "recipes-plan": [
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": [
+        "breakfast",
+        "breakfast svg",
+        "snacks",
+        "snacks svg",
+        "oTrk",
+        "kbdMod2"
+      ]
+    },
+    {
+      "reason": "The quick servings are written as in Meal plan: 0.5 serv.",
+      "properties": ["width"],
+      "classes": ["qchip"]
+    }
+  ],
+  "recipes-edit": [
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": [
+        "breakfast",
+        "breakfast svg",
+        "snacks",
+        "snacks svg",
+        "oTrk",
+        "kbdMod2"
+      ]
+    },
+    {
+      "reason": "Owner's decision: the \"Veggie\" box is under the meal types",
+      "properties": ["height"],
+      "classes": ["edSec", "fs"]
+    }
+  ],
+  "recipes-new": [
+    {
+      "reason": "Same look under another name, or the default colour",
+      "properties": ["missing"],
+      "classes": [
+        "breakfast",
+        "breakfast svg",
+        "snacks",
+        "snacks svg",
+        "oTrk",
+        "kbdMod2"
+      ]
+    },
+    {
+      "reason": "Owner's decision: the \"Veggie\" box is under the meal types",
+      "properties": ["height"],
+      "classes": ["edSec", "fs"]
+    },
+    {
+      "reason": "An empty ring is not drawn",
+      "properties": ["missing"],
+      "classes": ["pvAdd", "pvK", "pvC", "pvP", "pvF"]
+    }
+  ],
+  "recipes-palette": [
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    }
   ]
 }

@@ -12,7 +12,7 @@ import { Dialog } from "../shared/Dialog.tsx";
 import form from "../shared/Dialog.module.css";
 import { plural } from "../shared/plural.ts";
 import styles from "./Dialogs.module.css";
-import { summaryOf, weekOf } from "./week.ts";
+import { summaryOf, weekOf } from "../shared/week.ts";
 
 type Props = {
   /** The weeks to choose from. */

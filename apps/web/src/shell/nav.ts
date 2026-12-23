@@ -35,7 +35,12 @@ export const NAV: readonly NavItem[] = [
     href: "/recipes",
     label: "Recipes",
     icon: "recipes",
-    shortcuts: [{ keys: ["N"], label: "New recipe" }],
+    shortcuts: [
+      { keys: ["/"], label: "Search the library" },
+      { keys: ["N"], label: "New recipe" },
+      { keys: ["G"], label: "Grid or list" },
+      { keys: ["S"], label: "Select recipes" },
+    ],
   },
   {
     href: "/ingredients",

@@ -93,6 +93,8 @@ stateDiagram-v2
 | GET | `/api/recipes/:id` | n/a | `Recipe` + `nutritionPerServing` + `healthScore` | 404 |
 | PATCH | `/api/recipes/:id` | `RecipeInput` (full replace of lists, in one transaction) | `Recipe` | 400, 404 |
 | DELETE | `/api/recipes/:id` | n/a | 204 | 404, 409 (planned; `?unplan=true` deletes anyway, SPEC-003 AC-12) |
+| PUT | `/api/recipes/archived` | `{ ids, archived }`: hides recipes, or brings them back (ADR-0019) | `{ meals }`: the planned meals removed | 400 |
+| PUT | `/api/recipes/:id/cooked` | `{ date }`, or null | `{ before }`: the day marked before | 400, 404 |
 | POST | `/api/recipes/:id/photo` | `multipart/form-data` image ≤ 5 MB (jpeg/png/webp) | `{ photoPath }` | 400, 413 |
 
 ## 6. Data

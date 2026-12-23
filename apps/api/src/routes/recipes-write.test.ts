@@ -271,3 +271,60 @@ describe("DELETE /api/recipes/:id", () => {
     ).toBe(404);
   });
 });
+
+describe("PUT /api/recipes/archived", () => {
+  it("hides recipes with their planned meals, and brings them back", async () => {
+    const { db, send } = setup();
+    const { id } = await json<Detail>(await send("POST", "/api/recipes", bowl));
+    db.$client.exec(`insert into plan_week (iso_week) values ('2026-W40');
+      insert into meal_entry (iso_week, date, slot, recipe_id, servings, position, eaten_at, eaten_servings)
+      values ('2026-W40', '2026-09-30', 'lunch', ${id}, 1, 0, '2026-09-30T12:00:00Z', 1),
+             ('2026-W40', '2026-10-03', 'dinner', ${id}, 1.5, 2, null, null)`);
+    const recipes = async () =>
+      json<Record<string, unknown>[]>(await send("GET", "/api/recipes"));
+    const meals = () =>
+      db.$client
+        .prepare("select date, slot, servings, position from meal_entry")
+        .all();
+    const before = meals();
+    expect((await recipes())[0]).toMatchObject({
+      plannedMeals: [{ date: "2026-10-03", slot: "dinner" }],
+      eatenCount: 1,
+    });
+
+    const hidden = await send("PUT", "/api/recipes/archived", {
+      ids: [id],
+      archived: true,
+    });
+    const { meals: removed } = await json<{ meals: unknown[] }>(hidden);
+    expect(await recipes()).toEqual([]);
+    expect(meals()).toEqual([before[0]]);
+
+    await send("PUT", "/api/recipes/archived", { ids: [id], archived: false });
+    await send("POST", "/api/plans/changes", { put: removed, remove: [] });
+    expect(await recipes()).toHaveLength(1);
+    expect(meals()).toEqual(before);
+  });
+});
+
+describe("PUT /api/recipes/:id/cooked", () => {
+  it("marks the day, and gives the day marked before for Undo", async () => {
+    const { send } = setup();
+    const { id } = await json<Detail>(await send("POST", "/api/recipes", bowl));
+    const mark = async (date: string | null) =>
+      json(await send("PUT", `/api/recipes/${id}/cooked`, { date }));
+    const cooked = async () =>
+      (
+        await json<{ lastCooked: string }>(
+          await send("GET", `/api/recipes/${id}`),
+        )
+      ).lastCooked;
+    expect(await mark("2026-10-01")).toEqual({ before: null });
+    expect(await mark("2026-10-23")).toEqual({ before: "2026-10-01" });
+    expect(await cooked()).toBe("2026-10-23");
+    await mark(null);
+    expect(await cooked()).toBeNull();
+    const path = "/api/recipes/999/cooked";
+    expect((await send("PUT", path, { date: null })).status).toBe(404);
+  });
+});

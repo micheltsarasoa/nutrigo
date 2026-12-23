@@ -6,7 +6,7 @@ import {
 } from "../shared/food-commands.tsx";
 import { fold } from "../../shell/fold.ts";
 import { type Food, isRecipe, searchFoods } from "../shared/foods.ts";
-import { DishThumb } from "./DishThumb.tsx";
+import { DishThumb } from "../shared/DishThumb.tsx";
 
 type Context = {
   foods: Food[];

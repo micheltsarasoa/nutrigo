@@ -1,4 +1,5 @@
 import type { MealEntry, MealType, RecipeSummary } from "@nutrigo/shared";
+import type { IconName } from "../../design-system/atoms/Icon/index.ts";
 import { fold } from "../../shell/fold.ts";
 import { MEAL_NAMES } from "../shared/day.ts";
 import { shortDate, weekday } from "../shared/dates.ts";
@@ -67,6 +68,13 @@ export const TAGS = {
   },
 } satisfies Record<string, Tag>;
 export type TagKey = keyof typeof TAGS;
+export const TAG_ICONS: Record<TagKey, IconName> = {
+  protein: "food-protein",
+  quick: "bolt",
+  veggie: "ingredients",
+  favourite: "heart",
+  week: "calendar",
+};
 
 export type Filters = {
   query: string;
@@ -166,7 +174,10 @@ export const sortRecipes = (recipes: LibraryRecipe[], sort: Sort) =>
   );
 
 /** "Today dinner", "Sun lunch" */
-export const when = ({ date, slot }: MealEntry, today: string) =>
+export const when = (
+  { date, slot }: Pick<MealEntry, "date" | "slot">,
+  today: string,
+) =>
   `${date === today ? "Today" : weekday(date)} ${MEAL_NAMES[slot].toLowerCase()}`;
 
 /** "today", "yesterday", "5 days ago", "3 weeks ago", from two dates. */
@@ -180,6 +191,8 @@ export function ago(date: string, today: string) {
 /** "Sun 18 Oct" */
 export const cookedOn = (date: string | null | undefined) =>
   date ? shortDate(date) : "–";
+
+export const DIFFICULTY = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 /** "25 min", "1 h 15" */
 export const duration = (minutes: number) =>

@@ -62,13 +62,20 @@ export function FoodHead({ food, thumb }: FoodHeadProps) {
 }
 
 type QuantityProps = {
-  ref: Ref<HTMLInputElement>;
+  legend?: string;
+  ref?: Ref<HTMLInputElement>;
   food: Food;
   amount: string;
   onAmount: (amount: string) => void;
 };
 
-export function Quantity({ ref, food, amount, onAmount }: QuantityProps) {
+export function Quantity({
+  legend = "Quantity",
+  ref,
+  food,
+  amount,
+  onAmount,
+}: QuantityProps) {
   const number = useNumber();
   const recipe = isRecipe(food);
   const invalid = amount !== "" && !isValid(food, Number(amount));
@@ -88,7 +95,7 @@ export function Quantity({ ref, food, amount, onAmount }: QuantityProps) {
   }
   return (
     <fieldset className={styles.fs}>
-      <legend className={styles.lbl}>Quantity</legend>
+      <legend className={styles.lbl}>{legend}</legend>
       <div className={styles.qty}>
         <div className={`${styles.stepper} ${invalid ? styles.isInvalid : ""}`}>
           <button type="button" aria-label="Less" onClick={() => step(-1)}>

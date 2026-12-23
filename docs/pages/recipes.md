@@ -7,7 +7,7 @@ Prototype: [`recipes.html`](../../design/proposals/recipes.html). Code: `apps/we
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
 | 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | Done |
-| 4 Interactions | To do |
+| 4 Interactions | Done |
 | 5 Lock | To do |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
@@ -107,15 +107,13 @@ Already decided with Meal plan (its D1 and D2): the drawing is chosen in the edi
 | C | "Archived" note on a deleted recipe that was eaten | Keep |
 | D | "Ingredients" link in the top bar | Drop: the sidebar has it |
 
-## Still to come after the look
-
-| Step | What |
-|---|---|
-| 4 | "Add to plan" opens Meal plan. "Duplicate" and "Mark cooked" do nothing yet. Delete still uses the browser's window. The editor is still the old page: it changes the first meal type only, and has no "Veggie" box |
-
 ## Differences with the prototype
 
 - "Last cooked" is the last meal eaten, or the day marked by hand when it is later.
 - "Lunches", not "Lunchs", in the advice line.
 - In the list, the titles of the columns stand just above the rows.
 - Below 1200 px the page holds, without a layout of its own (ADR-0013).
+- A picked ingredient starts at 100 g a serving, or 1 piece: the app has no usual portion for each ingredient.
+- The meal types keep the order in which they are ticked. The first one gives the colour.
+- The delete dialog lists the planned meals of every week, not only this one.
+- No animation when a card is deleted or a line moves.

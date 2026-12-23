@@ -1,7 +1,12 @@
 import type { MealEntry, SuggestedMeal, Targets } from "@nutrigo/shared";
 import { longWeekday, weekday } from "../shared/dates.ts";
 import { MEAL_NAMES, sum } from "../shared/day.ts";
-import { type DayStatus, dayStatus, summaryOf, type WeekDay } from "./week.ts";
+import {
+  type DayStatus,
+  dayStatus,
+  summaryOf,
+  type WeekDay,
+} from "../shared/week.ts";
 
 type Context = {
   today: string;

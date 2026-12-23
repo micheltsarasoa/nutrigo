@@ -6,7 +6,7 @@ import { weekday } from "../shared/dates.ts";
 import { plural } from "../shared/plural.ts";
 import banner from "../shared/Banner.module.css";
 import styles from "./Banners.module.css";
-import { dayStatus, type WeekDay } from "./week.ts";
+import { dayStatus, type WeekDay } from "../shared/week.ts";
 
 type ClearProps = {
   weekNumber: number;

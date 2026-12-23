@@ -10,7 +10,7 @@ import { MEAL_NAMES } from "../shared/day.ts";
 import type { Menu, MenuItem } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
 import type { Planner } from "./use-planner.ts";
-import type { WeekDay } from "./week.ts";
+import type { WeekDay } from "../shared/week.ts";
 
 const MEAL_DOT: Record<MealType, string> = {
   breakfast: "var(--kcal)",

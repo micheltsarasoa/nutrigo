@@ -1,5 +1,5 @@
 import { MealType, type Plan, type MealEntry } from "@nutrigo/shared";
-import { sum } from "../shared/day.ts";
+import { sum } from "./day.ts";
 
 /** From 10% under the goal to 5% over is on target. */
 export const TARGET_ZONE = { from: 0.9, to: 1.05 };

@@ -88,6 +88,7 @@ const EXPECTED: IconName[] = [
   "flame",
   "health",
   "tool",
+  "grip",
   "open",
   "directions",
 ];

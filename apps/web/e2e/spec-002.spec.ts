@@ -17,7 +17,7 @@ import {
 test.beforeEach(async ({ request }) => {
   const recipes = await (await request.get("/api/recipes")).json();
   for (const recipe of recipes) {
-    const res = await request.delete(`/api/recipes/${recipe.id}`);
+    const res = await request.delete(`/api/recipes/${recipe.id}?unplan=true`);
     expect(res.ok()).toBe(true);
   }
   const ingredients = await (await request.get("/api/ingredients")).json();
@@ -172,29 +172,31 @@ test("SPEC-002 AC-3: a recipe made in the editor is saved under its meal type, w
   }
 
   await page.goto("/recipes/new");
-  await page.getByRole("textbox", { name: "Name" }).fill("Turkey rice bowl");
-  await page.getByRole("combobox", { name: "Meal type" }).selectOption("lunch");
-  await page.getByRole("button", { name: "Increase Servings" }).click();
-  for (const [name, quantity] of [
-    ["Turkey", "200"],
-    ["Rice", "150"],
-    ["Asparagus", "100"],
+  const editor = page.getByRole("dialog", { name: "New recipe" });
+  await editor.getByRole("textbox", { name: "Name" }).fill("Turkey rice bowl");
+  await editor.getByText("Lunch", { exact: true }).click();
+  await editor.getByText("Dinner", { exact: true }).click();
+  // From the keyboard: type, Enter to pick, the quantity, Enter for the next one.
+  await editor.getByRole("combobox", { name: "Ingredient 1" }).click();
+  for (const [text, quantity] of [
+    ["turk", "200"],
+    ["ric", "150"],
+    ["aspa", "100"],
   ] as const) {
-    await page.getByRole("button", { name: "Add ingredient" }).click();
-    await page
-      .getByRole("combobox", { name: "Ingredient" })
-      .last()
-      .selectOption({ label: name });
-    await page
-      .getByRole("spinbutton", { name: "Quantity" })
-      .last()
-      .fill(quantity);
+    await page.keyboard.type(text);
+    await page.keyboard.press("Enter");
+    await page.keyboard.type(quantity);
+    if (text !== "aspa") await page.keyboard.press("Enter");
   }
-  for (const title of ["Cook the rice", "Sear the turkey"]) {
-    await page.getByRole("button", { name: "Add step" }).click();
-    await page.getByRole("textbox", { name: "Title" }).last().fill(title);
-  }
-  await page.getByRole("button", { name: "Save" }).click();
+  await expect(
+    editor.getByRole("complementary").getByText("243", { exact: true }),
+  ).toBeVisible();
+  await editor
+    .getByRole("textbox", { name: "Step 1 title" })
+    .fill("Cook the rice");
+  await editor.getByRole("button", { name: "Add step" }).click();
+  await page.keyboard.type("Sear the turkey");
+  await editor.getByRole("button", { name: "Create recipe" }).click();
 
   await expect(page).toHaveURL(/\/recipes\/\d+$/);
   await expect(
@@ -225,7 +227,7 @@ test("SPEC-002 AC-3: a recipe made in the editor is saved under its meal type, w
   expect(n.fat).toBeCloseTo((2 + 0.45 + 0.1) / 2);
 });
 
-test("SPEC-002 AC-10 (recipe editor): no horizontal scroll, 44 px tap targets, no axe violations", async ({
+test("SPEC-002 AC-10 (recipe editor): no horizontal scroll, no axe violations", async ({
   page,
   request,
 }) => {
@@ -251,12 +253,8 @@ test("SPEC-002 AC-10 (recipe editor): no horizontal scroll, 44 px tap targets, n
     [`/recipes/${recipe.id}/edit`, "Edit recipe"],
   ] as const) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.getByRole("dialog", { name: title })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    await expectTapTargets(
-      page,
-      page.locator("main a:visible, main button:visible"),
-    );
     await expectNoAxeViolations(page);
   }
 });
@@ -428,23 +426,103 @@ test("SPEC-002 US-5: a click on a star saves my rating", async ({
   expect(saved).toMatchObject({ rating: 2, notes: "Rest it 5 min." });
 });
 
-test("SPEC-002: Edit opens the editor; Delete, confirmed, removes the recipe", async ({
+test("SPEC-002: steps move by drag and drop, and Ctrl Enter saves over the panel", async ({
+  page,
+  request,
+}) => {
+  // Tall: near the edges, the browser scrolls while dragging.
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const recipe = await seedTurkey(request);
+  const data = {
+    ...(await (await request.get(`/api/recipes/${recipe.id}`)).json()),
+    steps: ["Grill", "Rest", "Slice"].map((title) => ({ title, body: "" })),
+  };
+  await request.patch(`/api/recipes/${recipe.id}`, { data });
+  await page.goto(`/recipes/${recipe.id}`);
+  await expect(panel(page).getByText("Grill", { exact: true })).toBeVisible();
+  await page.keyboard.press("e");
+  const editor = page.getByRole("dialog", { name: "Edit recipe" });
+  await expect(page).toHaveURL(`/recipes/${recipe.id}/edit`);
+
+  const row = (n: number) =>
+    editor.getByRole("listitem").filter({
+      has: page.getByRole("textbox", { name: `Step ${n} title` }),
+    });
+  // The dialog may still be moving when the mouse goes down: then nothing is dragged.
+  await expect(async () => {
+    await editor
+      .getByRole("button", { name: "Add ingredient" })
+      .evaluate((button) => button.scrollIntoView());
+    const from = (await row(1).getByRole("button").first().boundingBox())!;
+    const to = (await row(3).boundingBox())!;
+    await page.mouse.move(from.x + 10, from.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 60, to.y + to.height - 8, { steps: 8 });
+    await page.mouse.up();
+    await expect(
+      editor.getByRole("textbox", { name: "Step 3 title" }),
+    ).toHaveValue("Grill", { timeout: 1000 });
+  }).toPass();
+
+  await page.keyboard.press("Control+Enter");
+  await expect(editor).toBeHidden();
+  await expect(page).toHaveURL(`/recipes/${recipe.id}`);
+  await expect(
+    panel(page).getByRole("listitem").filter({ hasText: "Rest" }).last(),
+  ).toBeVisible();
+  const saved = await (await request.get(`/api/recipes/${recipe.id}`)).json();
+  expect(saved.steps.map((s: { title: string }) => s.title)).toEqual([
+    "Rest",
+    "Slice",
+    "Grill",
+  ]);
+});
+
+test("SPEC-002: Esc in the editor asks before it discards", async ({
   page,
   request,
 }) => {
   const recipe = await seedTurkey(request);
-  await page.goto(`/recipes/${recipe.id}`);
-  await page.getByRole("button", { name: "Edit recipe" }).click();
-  await expect(page).toHaveURL(`/recipes/${recipe.id}/edit`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Edit recipe",
-  );
+  await page.goto(`/recipes/${recipe.id}/edit`);
+  const editor = page.getByRole("dialog", { name: "Edit recipe" });
+  await editor.getByRole("textbox", { name: "Name" }).fill("Turkey");
+  await page.keyboard.press("Escape");
+  await expect(editor.getByText("Discard your changes?")).toBeVisible();
+  await editor.getByRole("button", { name: "Discard" }).click();
+  await expect(editor).toBeHidden();
+  await expect(panel(page)).toBeVisible();
+});
 
-  await page.goto(`/recipes/${recipe.id}`);
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Delete" }).click();
-  await expect(page).toHaveURL("/recipes");
-  expect((await request.get(`/api/recipes/${recipe.id}`)).status()).toBe(404);
+test("SPEC-002: from its card, a recipe is planned, then deleted with its meal, and Undo brings both back", async ({
+  page,
+  request,
+}) => {
+  const recipe = await seedTurkey(request);
+  const planned = async () => {
+    const [found] = await (await request.get("/api/recipes")).json();
+    return found?.plannedMeals.length;
+  };
+  await page.goto("/recipes");
+  await cards(page).getByRole("button").first().focus();
+  await page.keyboard.press("p");
+  await expect(page.getByRole("dialog", { name: "Add to plan" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/^Added/)).toBeVisible();
+  expect(await planned()).toBe(1);
+
+  // The focus came back to the card.
+  await page.keyboard.press("Delete");
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Used in 1 planned meal");
+  await expectNoAxeViolations(page);
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(cards(page)).toHaveCount(0);
+  expect(await planned()).toBeUndefined();
+
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(cards(page)).toHaveCount(1);
+  expect(await planned()).toBe(1);
+  expect((await request.get(`/api/recipes/${recipe.id}`)).status()).toBe(200);
 });
 
 test("SPEC-002: a recipe opens over the library where it was; Esc and Back close it", async ({

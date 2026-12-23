@@ -1,25 +1,21 @@
 import type { SuggestedMeal, Targets } from "@nutrigo/shared";
-import type { CSSProperties } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
 import { fullDate } from "../shared/dates.ts";
 import { MEAL_NAMES, percent } from "../shared/day.ts";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
+import tip from "../shared/Tip.module.css";
+import { TipMacros } from "../shared/Tip.tsx";
 import { dayAdvice } from "./advice.ts";
 import styles from "./DayTip.module.css";
-import { dayStatus, type WeekDay } from "./week.ts";
+import { dayStatus, type WeekDay } from "../shared/week.ts";
 
 const BADGE = {
   on: { text: "On target", className: styles.pillEaten },
   over: { text: "▲ Over", className: ui.pillNext },
   under: { text: "Room left", className: styles.pillPlan },
 };
-const MACROS = [
-  { key: "carbs", label: "Carbs" },
-  { key: "protein", label: "Protein" },
-  { key: "fat", label: "Fat" },
-] as const;
 
 type Props = {
   day: WeekDay;
@@ -40,9 +36,9 @@ export function DayTip({ day, today, targets, gaps }: Props) {
       ref={(node) => node?.showPopover?.()}
       popover="manual"
       role="tooltip"
-      className={`${ui.page} ${styles.tip}`}
+      className={`${ui.page} ${tip.tip} ${styles.dayTip}`}
     >
-      <div className={styles.tipHead}>
+      <div className={tip.tipHead}>
         <b>
           {fullDate(date)}
           {date === today && " · Today"}
@@ -51,35 +47,19 @@ export function DayTip({ day, today, targets, gaps }: Props) {
           <span className={`${ui.pill} ${badge.className}`}>{badge.text}</span>
         )}
       </div>
-      <div className={styles.tipK}>
+      <div className={tip.tipK}>
         <b>{number(kcal)}</b>
         <span>
           / {number(targets.kcal)} kcal · {percent(kcal, targets.kcal)}
         </span>
       </div>
-      {MACROS.map(({ key, label }) => {
-        const goal = targets[key];
-        const grams = number(Math.round(total[key]));
-        return (
-          <div
-            key={key}
-            className={styles.tipM}
-            style={{ "--c": `var(--${key})` } as CSSProperties}
-          >
-            <span>{label}</span>
-            <i>
-              <s
-                style={{
-                  width: goal
-                    ? `${Math.min((total[key] / goal) * 100, 100)}%`
-                    : 0,
-                }}
-              />
-            </i>
-            <em>{goal ? `${grams} / ${goal} g` : `${grams} g`}</em>
-          </div>
-        );
-      })}
+      <TipMacros
+        nutrition={total}
+        targets={targets}
+        text={(grams, goal) =>
+          `${number(Math.round(grams))}${goal ? ` / ${goal}` : ""} g`
+        }
+      />
       <div className={styles.tipSlots}>
         {meals.map((meal) => (
           <span key={meal.slot} className={MEAL_COLOUR[meal.slot]}>
@@ -88,7 +68,7 @@ export function DayTip({ day, today, targets, gaps }: Props) {
           </span>
         ))}
       </div>
-      <p className={styles.tipIns}>
+      <p className={tip.tipIns}>
         <Icon name="spark" />
         <span>{dayAdvice(day, targets, { today, gaps, number })}</span>
       </p>

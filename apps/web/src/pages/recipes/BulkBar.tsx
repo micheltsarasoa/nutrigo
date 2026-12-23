@@ -34,7 +34,12 @@ export function BulkBar({
           {selected.length === 1 ? "recipe selected" : "recipes selected"}
         </span>
       </span>
-      <button type="button" className={ghost} onClick={() => onAll(!hasAll)}>
+      <button
+        type="button"
+        className={ghost}
+        aria-keyshortcuts={hasAll ? undefined : "A"}
+        onClick={() => onAll(!hasAll)}
+      >
         {hasAll ? "Clear selection" : `Select all ${count}`}
       </button>
       <span className={styles.sep} aria-hidden="true" />
@@ -51,6 +56,7 @@ export function BulkBar({
         type="button"
         className={`${ui.btn} ${ui.btnDanger} ${styles.btn}`}
         disabled={!selected.length}
+        aria-keyshortcuts="Delete Backspace"
         onClick={onDelete}
       >
         <Icon name="trash" />

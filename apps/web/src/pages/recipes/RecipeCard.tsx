@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
@@ -30,9 +30,13 @@ export type CardProps = {
   /** Null when the cards can't be selected. */
   selected: boolean | null;
   menu: MenuItem[];
+  /** Its dish on the map is pointed at. */
+  isLit: boolean;
   onOpen: () => void;
   onSelect: (range: boolean) => void;
   onFavourite: () => void;
+  onPoint: (isOn: boolean) => void;
+  onKey: (event: KeyboardEvent) => void;
 };
 
 /** A recipe in the library: a card in the grid, or a row in the list. */
@@ -45,13 +49,19 @@ export function RecipeCard({
   const favourite = recipe.favourite ?? false;
   return (
     <li
-      className={`${styles.rc} ${isRow ? styles.rr : ""} ${MEAL_COLOUR[recipe.mealTypes[0]!]} ${isSelecting ? styles.isSelect : ""} ${selected ? styles.isSel : ""}`}
+      className={`${styles.rc} ${isRow ? styles.rr : ""} ${MEAL_COLOUR[recipe.mealTypes[0]!]} ${isSelecting ? styles.isSelect : ""} ${selected ? styles.isSel : ""} ${props.isLit ? styles.isHl : ""}`}
       style={{ "--i": index } as CSSProperties}
+      onPointerEnter={() => props.onPoint(true)}
+      onPointerLeave={() => props.onPoint(false)}
+      onFocus={() => props.onPoint(true)}
+      onBlur={() => props.onPoint(false)}
+      onKeyDown={props.onKey}
     >
       <button
         type="button"
         className={`${styles.rcOpen} ${isRow ? styles.rrOpen : ""}`}
         aria-pressed={selected ?? undefined}
+        data-card={recipe.id}
         onClick={(event: MouseEvent) =>
           isSelecting ? props.onSelect(event.shiftKey) : props.onOpen()
         }

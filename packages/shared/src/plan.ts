@@ -146,6 +146,8 @@ export const PlanChange = z.object({
   remove: z.array(id).max(500),
 });
 export type PlanChange = z.infer<typeof PlanChange>;
+/** The planned meals that leave the plan with their hidden recipes, ready to be put back. */
+export const RecipesArchived = z.object({ meals: PlanChange.shape.put });
 /** The ids given to the entries put without one, in the same order. */
 export const PlanChanged = z.object({ added: z.array(id) });
 

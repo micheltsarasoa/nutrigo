@@ -18,6 +18,8 @@ const BARS = [
   { key: "fat", name: "Fat", colour: styles.pvmF },
 ] as const;
 
+const NOTHING: Macros = { kcal: 0, carbs: 0, protein: 0, fat: 0 };
+
 type Props = {
   before: Macros;
   added: Macros;
@@ -51,41 +53,7 @@ export function Preview({
       data-surface="hero"
       aria-label="Nutrition preview"
     >
-      <svg
-        className={styles.pvOrbit}
-        viewBox="0 0 132 132"
-        fill="none"
-        aria-hidden="true"
-      >
-        <g transform="rotate(-90 66 66)">
-          {RINGS.map(({ key, radius, colour }) => {
-            const goal = targets?.[key];
-            const share = (n: number) => (goal ? (n / goal) * 100 : 0);
-            const start = Math.min(share(before[key]), 100);
-            const over =
-              goal != null && before[key] + added[key] > goal * limit;
-            return (
-              <Fragment key={key}>
-                <circle className={styles.pvTrack} cx="66" cy="66" r={radius} />
-                <Arc
-                  className={`${styles.pvBase} ${colour}`}
-                  centre={66}
-                  radius={radius}
-                  start={0}
-                  length={start}
-                />
-                <Arc
-                  className={`${styles.pvAdd} ${colour} ${over ? styles.isOver : ""}`}
-                  centre={66}
-                  radius={radius}
-                  start={start}
-                  length={Math.min(share(added[key]), 100 - start)}
-                />
-              </Fragment>
-            );
-          })}
-        </g>
-      </svg>
+      <Orbit before={before} added={added} targets={targets} limit={limit} />
       <div>
         <div className={styles.pvHead}>
           <span className={styles.pvKcal}>
@@ -127,3 +95,50 @@ export function Preview({
     </section>
   );
 }
+
+type OrbitProps = Pick<Props, "added" | "targets" | "limit"> & {
+  before?: Macros;
+};
+
+/** One ring for the kcal and one per macro, against the goals of the day. */
+export const Orbit = ({
+  before = NOTHING,
+  added,
+  targets,
+  limit = 1,
+}: OrbitProps) => (
+  <svg
+    className={styles.pvOrbit}
+    viewBox="0 0 132 132"
+    fill="none"
+    aria-hidden="true"
+  >
+    <g transform="rotate(-90 66 66)">
+      {RINGS.map(({ key, radius, colour }) => {
+        const goal = targets?.[key];
+        const share = (n: number) => (goal ? (n / goal) * 100 : 0);
+        const start = Math.min(share(before[key]), 100);
+        const over = goal != null && before[key] + added[key] > goal * limit;
+        return (
+          <Fragment key={key}>
+            <circle className={styles.pvTrack} cx="66" cy="66" r={radius} />
+            <Arc
+              className={`${styles.pvBase} ${colour}`}
+              centre={66}
+              radius={radius}
+              start={0}
+              length={start}
+            />
+            <Arc
+              className={`${styles.pvAdd} ${colour} ${over ? styles.isOver : ""}`}
+              centre={66}
+              radius={radius}
+              start={start}
+              length={Math.min(share(added[key]), 100 - start)}
+            />
+          </Fragment>
+        );
+      })}
+    </g>
+  </svg>
+);

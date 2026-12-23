@@ -11,6 +11,8 @@ export const summary = (over: Partial<RecipeSummary> = {}): RecipeSummary => ({
   proteinPerServing: 10,
   healthScore: 6,
   totalMin: 25,
+  plannedMeals: [],
+  eatenCount: 0,
   ...over,
 });
 

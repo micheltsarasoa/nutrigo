@@ -1,0 +1,74 @@
+/* Copied from design/proposals/plan.html. */
+.daypick {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.daypick input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.daypick label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 7px 2px 8px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  line-height: 1.1;
+  transition:
+    background var(--dur-2),
+    box-shadow var(--dur-2);
+}
+.daypick label b {
+  font: 700 var(--text-md)/1.1 var(--font-display);
+  color: var(--ink);
+}
+.daypick label s {
+  display: block;
+  width: 70%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-sunken);
+  text-decoration: none;
+  overflow: hidden;
+}
+.daypick label s i {
+  display: block;
+  height: 100%;
+  background: var(--kcal);
+  border-radius: 2px;
+}
+.daypick label s i.isOver {
+  background: var(--over);
+}
+.daypick label:hover {
+  background: var(--surface-2);
+}
+.daypick input:checked + label {
+  background: var(--kcal-soft);
+  box-shadow: inset 0 0 0 2px var(--kcal);
+  color: var(--ink);
+}
+.daypick input:focus-visible + label {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.daypick label.isToday::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--kcal-ink);
+}

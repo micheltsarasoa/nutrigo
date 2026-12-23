@@ -9,7 +9,10 @@ export type Toast = {
   text: string;
   icon: IconName;
   undo?: () => void;
+  /** What to do next. */
+  action?: ToastAction;
 };
+export type ToastAction = { label: string; run: () => void };
 
 type Props = {
   toasts: Toast[];
@@ -24,10 +27,10 @@ export const Toasts = ({ toasts, above, onClose }: Props) => (
     className={`${ui.page} ${styles.toasts} ${above ? styles.isAbove : ""}`}
     role="status"
   >
-    {toasts.map(({ id, text, icon, undo }) => (
+    {toasts.map(({ id, text, icon, undo, action }) => (
       <div
         key={id}
-        className={`${styles.toast} ${undo ? "" : styles.toastPlain}`}
+        className={`${styles.toast} ${undo || action ? "" : styles.toastPlain}`}
       >
         <span className={styles.toastIc} aria-hidden="true">
           <Icon name={icon} />
@@ -35,17 +38,21 @@ export const Toasts = ({ toasts, above, onClose }: Props) => (
         <span className={styles.toastMsg}>
           <Rich text={text} />
         </span>
-        {undo && (
-          <button
-            type="button"
-            className={styles.toastUndo}
-            onClick={() => {
-              onClose(id);
-              undo();
-            }}
-          >
-            Undo
-          </button>
+        {[action, undo && { label: "Undo", run: undo }].map(
+          (button) =>
+            button && (
+              <button
+                key={button.label}
+                type="button"
+                className={styles.toastUndo}
+                onClick={() => {
+                  onClose(id);
+                  button.run();
+                }}
+              >
+                {button.label}
+              </button>
+            ),
         )}
         <span
           className={styles.toastBar}

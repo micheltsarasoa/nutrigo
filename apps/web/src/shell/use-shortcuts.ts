@@ -5,26 +5,28 @@ const shown = (button: HTMLButtonElement) =>
   button.getAttribute("aria-disabled") !== "true" &&
   button.getClientRects().length > 0;
 
+const FIELDS =
+  "input:not([type=checkbox]), textarea, select, [contenteditable=true]";
+
 /**
  * Pressing a key clicks the page's button or switch that declares it in aria-keyshortcuts.
  * Ctrl K (or Cmd K) and / open the command palette, unless the page has its own field for /.
+ * With a dialog open, only its own buttons count, and with two of them none.
  */
 export function useShortcuts(openPalette: () => void) {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.altKey || event.repeat) return;
-      if (document.querySelector("dialog[open]")) return;
+      const dialogs = document.querySelectorAll("dialog[open]");
+      if (dialogs.length > 1) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("[role=menu]")) return; // the menu has its own keys
 
       const key = event.key.toLowerCase();
       const command = event.metaKey || event.ctrlKey;
-      const typing =
-        event.target instanceof Element &&
-        event.target.closest(
-          "input, textarea, select, [contenteditable=true]",
-        ) !== null;
-      if (typing && !command) return;
+      if (!command && target?.closest(FIELDS)) return;
 
-      if (command ? key === "k" : key === "/") {
+      if (!dialogs.length && (command ? key === "k" : key === "/")) {
         event.preventDefault();
         const field =
           !command &&
@@ -39,9 +41,11 @@ export function useShortcuts(openPalette: () => void) {
       }
 
       const shortcut = `${event.metaKey ? "meta+" : ""}${event.ctrlKey ? "control+" : ""}${key}`;
-      const buttons = document.querySelectorAll<HTMLButtonElement>(
-        "main button[aria-keyshortcuts], main input[role=switch][aria-keyshortcuts]",
-      );
+      const root = dialogs[0] ?? document.querySelector("main");
+      const buttons =
+        root?.querySelectorAll<HTMLButtonElement>(
+          "button[aria-keyshortcuts], input[role=switch][aria-keyshortcuts]",
+        ) ?? [];
       const button = [...buttons].find(
         (b) =>
           shown(b) &&

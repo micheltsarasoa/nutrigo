@@ -170,7 +170,15 @@ export const Recipe = RecipeInput.extend({
 });
 export type Recipe = z.infer<typeof Recipe>;
 
-export const RecipeSummary = z.object({
+/** Its meals in every week. */
+const MealsOfRecipe = z.object({
+  plannedMeals: z
+    .array(z.object({ date: z.string(), slot: MealType }))
+    .default([]),
+  eatenCount: z.number().default(0),
+});
+
+export const RecipeSummary = MealsOfRecipe.extend({
   id: z.number().int(),
   name,
   description: z.string().nullish(),
@@ -205,6 +213,7 @@ export const RecipeQuery = z.object({
 
 // GET /api/recipes/:id: the recipe plus its computed values (SPEC-002 §7).
 export const RecipeDetail = Recipe.extend({
+  ...MealsOfRecipe.shape,
   nutritionPerServing: z.object({
     kcal: z.number(),
     carbs: z.number(),

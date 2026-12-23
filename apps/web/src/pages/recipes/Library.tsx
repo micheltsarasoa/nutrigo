@@ -1,6 +1,6 @@
 import { MealType } from "@nutrigo/shared";
-import type { ReactNode } from "react";
-import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
+import type { KeyboardEvent, ReactNode } from "react";
+import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import banner from "../shared/Banner.module.css";
 import { MEAL_NAMES } from "../shared/day.ts";
@@ -19,17 +19,10 @@ import {
   type Sort,
   SORTS,
   type TagKey,
+  TAG_ICONS,
   TAGS,
 } from "./library.ts";
 import styles from "./Library.module.css";
-
-const TAG_ICONS: Record<TagKey, IconName> = {
-  protein: "food-protein",
-  quick: "bolt",
-  veggie: "ingredients",
-  favourite: "heart",
-  week: "calendar",
-};
 
 type Props = {
   recipes: LibraryRecipe[];
@@ -40,7 +33,8 @@ type Props = {
   sort: Sort;
   onSort: (sort: Sort) => void;
   isList: boolean;
-  onNew: () => void;
+  /** `name` when the search found nothing. */
+  onNew: (name?: string) => void;
   /** The cards. */
   children: ReactNode;
 };
@@ -144,6 +138,7 @@ export function Library({
         <ul
           className={`${styles.lib} ${isList ? styles.isList : ""}`}
           aria-label="Recipes"
+          onKeyDown={moveFocus}
         >
           {children}
         </ul>
@@ -160,12 +155,37 @@ export function Library({
   );
 }
 
+/** The arrows go from card to card. ↑ on the first line goes back to the search. */
+function moveFocus(event: KeyboardEvent<HTMLUListElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const cards = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>("[data-card]"),
+  ];
+  const at = cards.indexOf(event.target as HTMLElement);
+  if (at < 0) return;
+  const top = (card: HTMLElement) => card.getBoundingClientRect().top;
+  const perLine = cards.filter(
+    (card) => Math.abs(top(card) - top(cards[0]!)) < 4,
+  ).length;
+  const to = {
+    ArrowRight: at + 1,
+    ArrowLeft: at - 1,
+    ArrowDown: at + perLine,
+    ArrowUp: at - perLine,
+  }[event.key];
+  if (to === undefined) return;
+  event.preventDefault();
+  if (to < 0 && event.key === "ArrowUp")
+    document.querySelector<HTMLElement>("main input[type=search]")?.focus();
+  else cards[to]?.focus();
+}
+
 type EmptyProps = {
   query: string;
   words: string;
   isLibraryEmpty: boolean;
   onClear: () => void;
-  onNew: () => void;
+  onNew: (name?: string) => void;
 };
 
 const Empty = ({
@@ -210,7 +230,7 @@ const Empty = ({
         <button
           type="button"
           className={`${ui.btn} ${ui.btnPrimary}`}
-          onClick={onNew}
+          onClick={() => onNew(query)}
         >
           <Icon name="add" />
           {isLibraryEmpty ? "New recipe" : `Create “${query}”`}

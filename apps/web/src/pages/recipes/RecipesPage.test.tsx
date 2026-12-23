@@ -60,6 +60,8 @@ const DETAIL: RecipeDetail = {
   },
   healthScore: 9,
   totalMin: 75,
+  plannedMeals: [],
+  eatenCount: 0,
 };
 const food = (id: number, name: string, over: Partial<Ingredient>) =>
   ({
@@ -122,10 +124,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** The page as the router shows it. */
 function Routed() {
-  const id = /^\/recipes\/(\d+)$/.exec(usePath())?.[1];
+  const path = usePath();
+  const id = /\d+/.exec(path)?.[0];
   return (
     <RecipesPage
       id={id ? Number(id) : null}
+      isEditing={/new|edit/.test(path)}
       targets={{ kcal: 2000, carbs: 200, protein: 100, fat: 50 }}
     />
   );
@@ -306,37 +310,222 @@ it("US-5: a click on a star saves the rating and nothing else", async () => {
   });
 });
 
-it("Edit opens the editor", async () => {
+it("Delete says what goes too, hides the recipe, and Undo brings it back", async () => {
+  vi.setSystemTime("2026-10-23T12:00:00");
+  const meal = { date: "2026-10-24", slot: "lunch" };
+  answers["GET /api/recipes"] = [
+    { ...BOWL, plannedMeals: [meal], eatenCount: 2 },
+    PORRIDGE,
+  ];
+  const removed = { ...meal, position: 0, recipeId: 5, servings: 2 };
+  answers["PUT /api/recipes/archived"] = { meals: [removed] };
+  answers["POST /api/plans/changes"] = { added: [9] };
+  await open("/recipes/5");
+  await panel();
+  click("Delete");
+  const dialog = within(
+    screen.getByRole("alertdialog", { name: "Delete “Turkey rice bowl”?" }),
+  );
+  expect(dialog.getByText("Used in 1 planned meal:")).toBeTruthy();
+  expect(dialog.getByText(/2 meals already eaten stay/)).toBeTruthy();
+  expect(document.activeElement?.textContent).toBe("Keep");
+  fireEvent.click(dialog.getByRole("button", { name: "Delete" }));
+  await waitFor(() => expect(location.pathname).toBe("/recipes"));
+  expect(sent("PUT")[0]!.body).toEqual({ ids: [5], archived: true });
+  await screen.findByText(/and 1 planned meal/);
+  click("Undo");
+  await screen.findByText("Undone");
+  expect(sent("PUT")[1]!.body).toEqual({ ids: [5], archived: false });
+  expect(sent("POST")[0]!.body).toEqual({ put: [removed], remove: [] });
+  vi.useRealTimers();
+});
+
+it("a failed delete keeps the dialog open and says so", async () => {
+  answers["PUT /api/recipes/archived"] = json({}, 500);
+  await open("/recipes/5");
+  await panel();
+  click("Delete");
+  const dialog = within(screen.getByRole("alertdialog"));
+  fireEvent.click(dialog.getByRole("button", { name: "Delete" }));
+  expect((await dialog.findByRole("alert")).textContent).toContain(
+    "Couldn’t save.",
+  );
+  expect(location.pathname).toBe("/recipes/5");
+});
+
+it("Add to plan offers the first empty meal, and Undo takes it off", async () => {
+  vi.setSystemTime("2026-10-23T12:00:00");
+  const none = { breakfast: [], lunch: [], snack: [], dinner: [] };
+  const weekFrom = (isoWeek: string, monday: number) => ({
+    isoWeek,
+    days: Array.from({ length: 7 }, (_, i) => ({
+      date: new Date(Date.UTC(2026, 9, monday + i)).toISOString().slice(0, 10),
+      slots: none,
+      kcal: 0,
+    })),
+  });
+  answers["GET /api/plans/2026-W43"] = weekFrom("2026-W43", 19);
+  answers["GET /api/plans/2026-W44"] = weekFrom("2026-W44", 26);
+  answers["POST /api/plans/changes"] = { added: [9] };
+  await open();
+  await screen.findByText(/0 meals planned/);
+  fireEvent.keyDown(await card(/^Turkey rice bowl\./), { key: "p" });
+  const dialog = within(screen.getByRole("dialog", { name: "Add to plan" }));
+  expect(dialog.getByRole("button", { name: "Add to Fri lunch" })).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "2 serv." }));
+  await waitFor(() =>
+    expect(
+      dialog.getByRole<HTMLButtonElement>("button", { name: "Next week" })
+        .disabled,
+    ).toBe(false),
+  );
+  fireEvent.click(dialog.getByRole("button", { name: "Next week" }));
+  fireEvent.click(dialog.getByRole("radio", { name: /Tue/ }));
+  fireEvent.click(dialog.getByRole("button", { name: /^Add to Tue 27 Oct/ }));
+  await screen.findByText(/to Tue 27 Oct lunch · 2 servings/);
+  expect(sent("POST")[0]!.body).toMatchObject({
+    put: [{ date: "2026-10-27", slot: "lunch", recipeId: 5, servings: 2 }],
+  });
+  click("Undo");
+  await screen.findByText("Undone");
+  expect(sent("POST")[1]!.body).toEqual({ put: [], remove: [9] });
+  vi.useRealTimers();
+});
+
+it("duplicates a recipe, and Undo erases the copy", async () => {
+  const name = "Turkey rice bowl (copy)";
+  answers["POST /api/recipes"] = { ...DETAIL, id: 9, name };
+  await open();
+  fireEvent.keyDown(await card(/^Turkey rice bowl\./), { key: "d" });
+  await screen.findByText(name);
+  expect(sent("POST")[0]!.body).toMatchObject({ name, servings: 2 });
+  click("Undo");
+  await waitFor(() => expect(sent("DELETE")[0]!.url).toBe("/api/recipes/9"));
+});
+
+it("marks a recipe as cooked today, and Undo puts the last day back", async () => {
+  answers["PUT /api/recipes/5/cooked"] = { before: "2026-10-01" };
+  await open("/recipes/5");
+  await panel();
+  click("Mark cooked");
+  await screen.findByRole("button", { name: "Undo" });
+  click("Undo");
+  await waitFor(() =>
+    expect(sent("PUT")[1]!.body).toEqual({ date: "2026-10-01" }),
+  );
+});
+
+it("the arrows go from card to card, and up to the search", async () => {
+  await open();
+  const first = await card(/^Porridge\./);
+  first.focus();
+  fireEvent.keyDown(first, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(await card(/^Turkey rice bowl\./));
+  fireEvent.keyDown(first, { key: "ArrowUp" });
+  expect(document.activeElement).toBe(screen.getByRole("searchbox"));
+});
+
+it("tells about a dish of the map, and lights up its card", async () => {
+  await open();
+  const dish = screen.getByRole("button", { name: /^Turkey rice bowl: / });
+  fireEvent.focus(dish);
+  const tip = screen.getByRole("tooltip", { hidden: true });
+  expect(tip.textContent).toContain("55% of energy");
+  const lit = (await card(/^Turkey rice bowl\./)).closest("li")!;
+  expect(lit.className).toContain("isHl");
+  fireEvent.blur(dish);
+  expect(screen.queryByRole("tooltip", { hidden: true })).toBeNull();
+});
+
+it("creates a recipe with its nutrition live, then opens it", async () => {
+  answers["POST /api/recipes"] = { ...DETAIL, id: 5 };
+  await open();
+  click(/^New recipe/);
+  expect(location.pathname).toBe("/recipes/new");
+  const editor = within(screen.getByRole("dialog", { name: "New recipe" }));
+  const type = (name: string, value: string) =>
+    fireEvent.change(editor.getByRole("textbox", { name }), {
+      target: { value },
+    });
+  fireEvent.click(editor.getByRole("button", { name: "Create recipe" }));
+  expect(editor.getByRole("button", { name: "2 things to fix" })).toBeTruthy();
+  expect(sent("POST")).toHaveLength(0);
+
+  type("Name", "Bowl");
+  const food = editor.getByRole("combobox", { name: "Ingredient 1" });
+  fireEvent.focus(food);
+  fireEvent.change(food, { target: { value: "egg" } });
+  fireEvent.keyDown(food, { key: "Enter" });
+  expect(
+    editor.getByRole<HTMLInputElement>("textbox", { name: "Quantity of Egg" })
+      .value,
+  ).toBe("200");
+  expect(editor.getByText("200 kcal in all")).toBeTruthy();
+  fireEvent.click(editor.getByRole("checkbox", { name: "Lunch" }));
+  fireEvent.click(editor.getByRole("checkbox", { name: /^Veggie/ }));
+  fireEvent.click(editor.getByRole("radio", { name: "Soup" }));
+  fireEvent.click(editor.getByRole("radio", { name: "Berry" }));
+  fireEvent.click(editor.getByRole("button", { name: "Create recipe" }));
+  await waitFor(() => expect(location.pathname).toBe("/recipes/5"));
+  expect(sent("POST")[0]!.body).toMatchObject({
+    name: "Bowl",
+    mealTypes: ["dinner", "lunch"],
+    isVeggie: true,
+    drawing: "soup berry cream herb",
+    ingredients: [{ ingredientId: 2, quantity: 200, unit: "g" }],
+  });
+  await screen.findByText(/^Created/);
+});
+
+it("edits over the panel, moves a step, and goes back to it", async () => {
+  answers["GET /api/recipes/5"] = {
+    ...DETAIL,
+    steps: [
+      { title: "Cook the rice", body: "" },
+      { title: "Sear the turkey", body: "" },
+    ],
+  };
+  answers["PATCH /api/recipes/5"] = DETAIL;
   await open("/recipes/5");
   await panel();
   click("Edit recipe");
   expect(location.pathname).toBe("/recipes/5/edit");
-});
-
-it("Delete asks first, then closes the panel", async () => {
-  const confirm = vi.fn(() => false);
-  vi.stubGlobal("confirm", confirm);
-  await open("/recipes/5");
-  await panel();
-  click("Delete");
-  expect(confirm).toHaveBeenCalledWith("Delete Turkey rice bowl?");
-  expect(sent("DELETE")).toHaveLength(0);
-  confirm.mockReturnValue(true);
-  click("Delete");
-  await waitFor(() => expect(location.pathname).toBe("/recipes"));
-  expect(sent("DELETE")[0]!.url).toBe("/api/recipes/5");
-});
-
-it("a failed delete keeps the recipe on screen and says so", async () => {
-  vi.stubGlobal("confirm", () => true);
-  answers["DELETE /api/recipes/5"] = json({}, 500);
-  await open("/recipes/5");
-  await panel();
-  click("Delete");
-  expect((await screen.findByRole("alert")).textContent).toContain(
-    "Couldn’t save.",
+  const editor = within(screen.getByRole("dialog", { name: "Edit recipe" }));
+  fireEvent.keyDown(editor.getByRole("button", { name: /^Move step 2/ }), {
+    key: "ArrowUp",
+  });
+  fireEvent.click(editor.getByRole("button", { name: "Remove Dinde" }));
+  fireEvent.keyDown(editor.getByRole("textbox", { name: "Name" }), {
+    key: "Enter",
+    ctrlKey: true,
+  });
+  await waitFor(() => expect(location.pathname).toBe("/recipes/5"));
+  const { body } = sent("PATCH")[0]!;
+  expect(body).toMatchObject({
+    rating: DETAIL.rating,
+    steps: [{ title: "Sear the turkey" }, { title: "Cook the rice" }],
+  });
+  expect((body as { ingredients: unknown[] }).ingredients).toHaveLength(
+    DETAIL.ingredients.length - 1,
   );
+  await panel();
+});
+
+it("asks before it discards changes", async () => {
+  await open("/recipes/5/edit");
+  const editor = within(
+    await screen.findByRole("dialog", { name: "Edit recipe" }),
+  );
+  fireEvent.change(editor.getByRole("textbox", { name: "Name" }), {
+    target: { value: "Bowl" },
+  });
+  fireEvent.click(editor.getByRole("button", { name: "Cancel" }));
+  expect(editor.getByText("Discard your changes?")).toBeTruthy();
+  fireEvent.click(editor.getByRole("button", { name: "Keep editing" }));
+  fireEvent.click(editor.getByRole("button", { name: "Close" }));
+  fireEvent.click(editor.getByRole("button", { name: "Discard" }));
   expect(location.pathname).toBe("/recipes/5");
+  expect(sent("PATCH")).toHaveLength(0);
 });
 
 it("a recipe that doesn’t exist says so, over the library", async () => {
@@ -364,5 +553,8 @@ it("has no axe violations: the library, the list and a recipe", async () => {
   click("List");
   fireEvent.click(await card(/^Turkey rice bowl\./));
   await panel();
+  expect(await axeViolations(container)).toEqual([]);
+  click("Edit recipe");
+  screen.getByRole("dialog", { name: "Edit recipe" });
   expect(await axeViolations(container)).toEqual([]);
 });

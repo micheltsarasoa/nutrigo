@@ -474,6 +474,17 @@ const ICONS = {
       <path d="M6 3.5v6a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2v-6M8 11.5v9M16.5 20.5V3.5c-2 1-3 3.5-3 6.5v3h3" />
     </>,
   ],
+  grip: [
+    1.8,
+    <g fill="currentColor" stroke="none">
+      <circle cx="9" cy="6" r="1.6" />
+      <circle cx="15" cy="6" r="1.6" />
+      <circle cx="9" cy="12" r="1.6" />
+      <circle cx="15" cy="12" r="1.6" />
+      <circle cx="9" cy="18" r="1.6" />
+      <circle cx="15" cy="18" r="1.6" />
+    </g>,
+  ],
   open: [
     1.8,
     <>

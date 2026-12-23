@@ -9,7 +9,7 @@ import { Rich } from "../shared/Rich.tsx";
 import { weekAdvice } from "./advice.ts";
 import styles from "./Hero.module.css";
 import { Ribbon } from "./Ribbon.tsx";
-import { summaryOf, TARGET_ZONE, type WeekDay } from "./week.ts";
+import { summaryOf, TARGET_ZONE, type WeekDay } from "../shared/week.ts";
 
 type Props = {
   week: WeekDay[];

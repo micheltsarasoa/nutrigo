@@ -95,8 +95,8 @@ describe("App recipe routes (SPEC-002)", () => {
 
   it.each([
     ["/recipes", "Loading recipes…"],
-    ["/recipes/new", "Loading your ingredients…"],
-    ["/recipes/42/edit", "Loading the recipe…"],
+    ["/recipes/new", "Loading recipes…"],
+    ["/recipes/42/edit", "Loading recipes…"],
   ])(
     "%s renders its recipe page, with the Recipes tab current",
     (path, loading) => {
@@ -105,7 +105,7 @@ describe("App recipe routes (SPEC-002)", () => {
         vi.fn(() => new Promise(() => {})),
       );
       render(<App path={path} wide={false} />);
-      expect(screen.getByRole("status").textContent).toBe(loading);
+      expect(screen.getByText(loading)).toBeTruthy();
       expect(current()).toEqual(["Recipes"]);
     },
   );

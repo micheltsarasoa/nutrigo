@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import styles from "./Dialog.module.css";
@@ -10,6 +10,9 @@ type Props = {
   sub: string;
   /** The main button. It submits the form, like Enter in a field. */
   action: { label: string; icon?: IconName; disabled: boolean };
+  /** A question about something that goes away: the main button is red, and the other one has the focus. */
+  danger?: boolean;
+  cancel?: string;
   /** A failed save. */
   problem?: string | null;
   /** On the left of the buttons. */
@@ -30,6 +33,8 @@ export function Dialog({
   title,
   sub,
   action,
+  danger = false,
+  cancel = "Cancel",
   problem,
   footStart,
   footEnd,
@@ -40,11 +45,14 @@ export function Dialog({
 }: Props) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // A layout effect closes it while it is still in the page: the browser gives the focus back.
+  useLayoutEffect(() => {
     const node = dialog.current!;
     node.showModal();
     // The browser would take the first button, which is Close.
-    const field = "input:checked, input:not([type=radio])";
+    const field = danger
+      ? "footer button"
+      : "input:checked, input:not([type=radio])";
     const first = node.querySelector<HTMLElement>(field);
     (first ?? node.querySelector<HTMLElement>("[type=submit]"))?.focus();
     return () => node.close();
@@ -60,6 +68,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialog}
+      role={danger ? "alertdialog" : undefined}
       className={`${ui.page} ${styles.dlg} ${className}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
@@ -75,11 +84,21 @@ export function Dialog({
           event.preventDefault();
           if (!action.disabled) onSubmit();
         }}
+        // From a field where Enter has another use.
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey))
+            return;
+          event.preventDefault();
+          event.currentTarget.requestSubmit();
+        }}
       >
-        <header className={styles.dlgHead}>
+        <div className={styles.dlgHead}>
           {icon ? (
             <div className={styles.dlgTitlebox}>
-              <span className={styles.insightIc} aria-hidden="true">
+              <span
+                className={`${styles.insightIc} ${danger ? styles.isDanger : ""}`}
+                aria-hidden="true"
+              >
                 <Icon name={icon} />
               </span>
               {text}
@@ -95,7 +114,7 @@ export function Dialog({
           >
             <Icon name="close" />
           </button>
-        </header>
+        </div>
         {children}
         <footer className={styles.dlgFoot}>
           {problem && (
@@ -111,11 +130,11 @@ export function Dialog({
             className={`${ui.btn} ${ui.btnGhost}`}
             onClick={onClose}
           >
-            Cancel
+            {cancel}
           </button>
           <button
             type="submit"
-            className={`${ui.btn} ${ui.btnPrimary}`}
+            className={`${ui.btn} ${danger ? ui.btnDanger : ui.btnPrimary}`}
             disabled={action.disabled}
           >
             {action.icon && <Icon name={action.icon} />}

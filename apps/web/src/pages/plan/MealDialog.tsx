@@ -1,8 +1,9 @@
 import type { MealEntry, MealType, Targets } from "@nutrigo/shared";
 import { useEffect, useRef, useState } from "react";
 import { useNumber } from "../../locale.tsx";
-import { longWeekday, shortDate, weekday } from "../shared/dates.ts";
+import { shortDate, weekday } from "../shared/dates.ts";
 import { MEAL_NAMES, sum } from "../shared/day.ts";
+import { DayPick, Landing } from "../shared/DayPick.tsx";
 import { Dialog } from "../shared/Dialog.tsx";
 import form from "../shared/Dialog.module.css";
 import {
@@ -16,9 +17,8 @@ import { FoodPicker } from "../shared/FoodPicker.tsx";
 import { type Food, isRecipe, isValid, times } from "../shared/foods.ts";
 import { Preview } from "../shared/Preview.tsx";
 import type { Spot } from "./changes.ts";
-import styles from "./Dialogs.module.css";
-import { DishThumb } from "./DishThumb.tsx";
-import { dayStatus, TARGET_ZONE, type WeekDay } from "./week.ts";
+import { DishThumb } from "../shared/DishThumb.tsx";
+import { TARGET_ZONE, type WeekDay } from "../shared/week.ts";
 
 /** What the dialog opens with. With `entry`, it edits it. */
 export type MealDraft = {
@@ -211,7 +211,7 @@ export function MealDialog({
                     {number(Math.round(added.protein))} g protein.{" "}
                     {targets && (
                       <Landing
-                        day={longWeekday(date)}
+                        date={date}
                         kcal={before.kcal + added.kcal}
                         goal={targets.kcal}
                       />
@@ -231,80 +231,5 @@ export function MealDialog({
         </div>
       </div>
     </Dialog>
-  );
-}
-
-type LandingProps = { day: string; kcal: number; goal: number };
-
-/** "Friday lands on target." */
-function Landing({ day, kcal, goal }: LandingProps) {
-  const number = useNumber();
-  const off = number(Math.round(Math.abs(kcal - goal)));
-  const status = dayStatus(kcal, goal);
-  return (
-    <>
-      {day}{" "}
-      {status === "on" ? (
-        <b>lands on target</b>
-      ) : status === "over" ? (
-        <b className={form.isOver}>goes ▲ {off} kcal over</b>
-      ) : (
-        <b>still has {off} kcal left</b>
-      )}
-      .
-    </>
-  );
-}
-
-type DayPickProps = {
-  week: WeekDay[];
-  kcalOf: (day: WeekDay) => number;
-  goal: number | undefined;
-  today: string;
-  date: string;
-  onDate: (date: string) => void;
-};
-
-/** The seven days, each with how full it is. */
-function DayPick({ week, kcalOf, goal, today, date, onDate }: DayPickProps) {
-  const number = useNumber();
-  return (
-    <fieldset className={form.fs}>
-      <legend className={form.lbl}>Day</legend>
-      <div className={styles.daypick}>
-        {week.map((day) => {
-          const kcal = kcalOf(day);
-          const over = goal && dayStatus(kcal, goal) === "over";
-          return (
-            <div key={day.date}>
-              <input
-                type="radio"
-                name="day"
-                id={`day-opt-${day.date}`}
-                checked={day.date === date}
-                onChange={() => onDate(day.date)}
-              />
-              <label
-                htmlFor={`day-opt-${day.date}`}
-                className={day.date === today ? styles.isToday : ""}
-                title={`${number(Math.round(kcal))} kcal planned`}
-              >
-                {weekday(day.date)} <b>{Number(day.date.slice(-2))}</b>
-                {goal && (
-                  <s>
-                    <i
-                      className={over ? styles.isOver : ""}
-                      style={{
-                        width: `${Math.min((kcal / goal) * 100, 100)}%`,
-                      }}
-                    />
-                  </s>
-                )}
-              </label>
-            </div>
-          );
-        })}
-      </div>
-    </fieldset>
   );
 }

@@ -1,4 +1,11 @@
-import { type RecipeDetail, RecipeInput } from "@nutrigo/shared";
+import {
+  type MealType,
+  PlanChange,
+  PlanChanged,
+  RecipeDetail,
+  RecipeInput,
+  RecipesArchived,
+} from "@nutrigo/shared";
 
 async function send(method: string, url: string, body?: unknown) {
   const res = await fetch(url, {
@@ -6,35 +13,50 @@ async function send(method: string, url: string, body?: unknown) {
     headers: { "content-type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok && res.status !== 409) throw new Error();
+  if (!res.ok) throw new Error();
   return res;
 }
+
+export const readRecipe = async (id: number) =>
+  RecipeDetail.parse(await (await send("GET", `/api/recipes/${id}`)).json());
+
+export const createRecipe = async (input: RecipeInput) =>
+  RecipeDetail.parse(await (await send("POST", "/api/recipes", input)).json());
+
+/** `recipe` may be a whole recipe: only what the editor can change is sent. */
+export const saveRecipe = async (id: number, recipe: RecipeInput) =>
+  RecipeDetail.parse(
+    await (
+      await send("PATCH", `/api/recipes/${id}`, RecipeInput.parse(recipe))
+    ).json(),
+  );
+
+/** For a recipe just created. The others are hidden: see hideRecipes. */
+export const eraseRecipe = (id: number) => send("DELETE", `/api/recipes/${id}`);
 
 export const saveFavourites = (ids: number[], favourite: boolean) =>
   send("PUT", "/api/recipes/favourites", { ids, favourite });
 
-export const saveRating = (recipe: RecipeDetail, rating: number) =>
-  send("PATCH", `/api/recipes/${recipe.id}`, {
-    ...RecipeInput.parse(recipe),
-    rating,
-  });
-
-/** False when the owner changes their mind. */
-export async function deleteRecipe({ id, name }: { id: number; name: string }) {
-  if (!confirm(`Delete ${name}?`)) return false;
-  const url = `/api/recipes/${id}`;
-  const res = await send("DELETE", url);
-  if (res.status !== 409) return true;
-  const { plannedMeals } = (await res.json()) as {
-    plannedMeals: { date: string; slot: string }[];
-  };
-  const meals = plannedMeals.map(({ date, slot }) => `${date} · ${slot}`);
-  if (
-    !confirm(
-      ["Delete anyway? These planned meals go too:", ...meals].join("\n"),
-    )
-  )
-    return false;
-  await send("DELETE", `${url}?unplan=true`);
-  return true;
+/** Gives the day marked before. */
+export async function markCooked(id: number, date: string | null) {
+  const res = await send("PUT", `/api/recipes/${id}/cooked`, { date });
+  return ((await res.json()) as { before: string | null }).before;
 }
+
+export async function changePlan(change: PlanChange) {
+  const res = await send("POST", "/api/plans/changes", change);
+  return PlanChanged.parse(await res.json()).added;
+}
+
+/** Hides them and takes their planned meals off the plan. Gives what brings all of it back. */
+export async function hideRecipes(ids: number[]) {
+  const url = "/api/recipes/archived";
+  const res = await send("PUT", url, { ids, archived: true });
+  const { meals } = RecipesArchived.parse(await res.json());
+  return async () => {
+    await send("PUT", url, { ids, archived: false });
+    if (meals.length) await changePlan({ put: meals, remove: [] });
+  };
+}
+
+export type Spot = { date: string; slot: MealType };

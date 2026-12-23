@@ -5,7 +5,7 @@ import {
   type Targets,
   toGrams,
 } from "@nutrigo/shared";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
 import ui from "../../shell/ui.module.css";
@@ -19,6 +19,7 @@ import { MealTags } from "./bits.tsx";
 import bits from "./bits.module.css";
 import {
   ago,
+  DIFFICULTY,
   duration,
   eaten,
   type LibraryRecipe,
@@ -55,13 +56,19 @@ type Props = {
   onDuplicate: () => void;
   onCooked: () => void;
   onDelete: () => void;
+  /** The steps ticked: they last until the page is left. */
+  stepsDone: ReadonlySet<number>;
+  onSteps: (done: ReadonlySet<number>) => void;
+  /** The messages: the panel stands above the rest of the page. */
+  children: ReactNode;
 };
 
 /** `#sheet` of the prototype: a recipe, over the library. Open while it is rendered. */
 export function RecipePanel(props: Props) {
   const { recipe, own, place, onMove, onClose } = props;
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // A layout effect: see Dialog.
+  useLayoutEffect(() => {
     const node = dialog.current!;
     node.showModal();
     return () => node.close();
@@ -85,12 +92,14 @@ export function RecipePanel(props: Props) {
           <BarIcon
             label="Previous recipe"
             icon="prev"
+            aria-keyshortcuts="ArrowLeft"
             disabled={alone}
             onClick={() => onMove(-1)}
           />
           <BarIcon
             label="Next recipe"
             icon="next"
+            aria-keyshortcuts="ArrowRight"
             disabled={alone}
             onClick={() => onMove(1)}
           />
@@ -110,9 +119,15 @@ export function RecipePanel(props: Props) {
                 label="Favourite"
                 icon="heart"
                 aria-pressed={favourite}
+                aria-keyshortcuts="F"
                 onClick={props.onFavourite}
               />
-              <BarIcon label="Edit recipe" icon="edit" onClick={props.onEdit} />
+              <BarIcon
+                label="Edit recipe"
+                icon="edit"
+                aria-keyshortcuts="E"
+                onClick={props.onEdit}
+              />
               <MenuButton
                 className={ui.iconBtn}
                 label="More actions"
@@ -127,12 +142,17 @@ export function RecipePanel(props: Props) {
         </div>
         <div className={styles.shScroll}>
           {recipe ? (
-            <Body key={recipe.id} {...props} recipe={recipe} />
+            <Body
+              key={`${recipe.id}-${recipe.servings}`}
+              {...props}
+              recipe={recipe}
+            />
           ) : (
             <div className={styles.shMessage}>{props.message}</div>
           )}
         </div>
       </div>
+      {props.children}
     </dialog>
   );
 }
@@ -142,6 +162,7 @@ type BarIconProps = {
   icon: IconName;
   disabled?: boolean;
   "aria-pressed"?: boolean;
+  "aria-keyshortcuts"?: string;
   onClick: () => void;
 };
 
@@ -175,7 +196,11 @@ function Body({ recipe, own, today, foods, targets, ...on }: BodyProps) {
             servings={servings}
             onServings={setServings}
           />
-          <Directions steps={recipe.steps} />
+          <Directions
+            steps={recipe.steps}
+            done={on.stepsDone}
+            onDone={on.onSteps}
+          />
           <div className={styles.shTwo}>
             <Section title="Tools">
               {recipe.tools.length ? (
@@ -264,6 +289,7 @@ function Head({ recipe, own, today, ...on }: HeadProps) {
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnPrimary}`}
+                aria-keyshortcuts="P"
                 onClick={on.onPlan}
               >
                 <Icon name="calendar" />
@@ -275,6 +301,7 @@ function Head({ recipe, own, today, ...on }: HeadProps) {
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnGhost}`}
+                aria-keyshortcuts="D"
                 onClick={on.onDuplicate}
               >
                 <Icon name="copy" />
@@ -292,6 +319,7 @@ function Head({ recipe, own, today, ...on }: HeadProps) {
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnDangerText}`}
+                aria-keyshortcuts="Delete Backspace"
                 onClick={on.onDelete}
               >
                 <Icon name="trash" />
@@ -339,8 +367,6 @@ const Stars = ({ rating, onRate }: StarsProps) => (
     ])}
   </fieldset>
 );
-
-const DIFFICULTY = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 function Facts({ recipe }: { recipe: RecipeDetail }) {
   const { prepMin, cookMin, totalMin, difficulty } = recipe;
@@ -479,6 +505,7 @@ function Ingredients({
             <button
               type="button"
               aria-label="Fewer servings"
+              aria-keyshortcuts="-"
               onClick={() => change(servings - 1)}
             >
               <Icon name="minus" />
@@ -494,6 +521,7 @@ function Ingredients({
             <button
               type="button"
               aria-label="More servings"
+              aria-keyshortcuts="+ ="
               onClick={() => change(servings + 1)}
             >
               <Icon name="add" />
@@ -550,13 +578,17 @@ function Ingredients({
   );
 }
 
-/** The steps, ticked while cooking. The ticks last until the panel closes. */
-function Directions({ steps }: Pick<RecipeInput, "steps">) {
-  const [done, setDone] = useState<ReadonlySet<number>>(new Set());
+type DirectionsProps = Pick<RecipeInput, "steps"> & {
+  done: ReadonlySet<number>;
+  onDone: (done: ReadonlySet<number>) => void;
+};
+
+/** The steps, ticked while cooking. */
+function Directions({ steps, done, onDone }: DirectionsProps) {
   function toggle(step: number) {
     const next = new Set(done);
     if (!next.delete(step)) next.add(step);
-    setDone(next);
+    onDone(next);
   }
   return (
     <Section
@@ -570,7 +602,7 @@ function Directions({ steps }: Pick<RecipeInput, "steps">) {
           <button
             type="button"
             className={ui.linkSm}
-            onClick={() => setDone(new Set())}
+            onClick={() => onDone(new Set())}
           >
             Start over
           </button>

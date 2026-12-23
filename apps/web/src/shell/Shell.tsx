@@ -68,17 +68,19 @@ export function Shell({ current, targets, onSettings, children }: Props) {
       setTheme(dark ? "light" : "dark");
     }),
   ];
-  const commands = (query: string): Command[] => [
-    ...(pageCommands?.(query) ?? []),
-    ...everywhere
+  const commands = (query: string): Command[] => {
+    const own = pageCommands?.(query) ?? [];
+    const others = everywhere
       .filter(({ label }) => fold(label).includes(fold(query)))
+      .filter(({ label }) => !own.some(({ id }) => id === label))
       .map(({ icon, ...rest }) => ({
         ...rest,
         id: rest.label,
         group: "NutriGo",
         mark: <PaletteIcon name={icon} />,
-      })),
-  ];
+      }));
+    return [...own, ...others];
+  };
 
   return (
     <div className={styles.shell} data-design="proposal">

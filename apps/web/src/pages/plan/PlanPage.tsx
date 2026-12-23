@@ -48,7 +48,7 @@ import drawerStyles from "./RecipeDrawer.module.css";
 import { useCompact } from "./use-compact.ts";
 import { entriesOf, usePlanner } from "./use-planner.ts";
 import { usePlans } from "./use-plans.ts";
-import { weekOf } from "./week.ts";
+import { weekOf } from "../shared/week.ts";
 
 const Ingredients = Ingredient.array();
 const Recipes = RecipeSummary.array();

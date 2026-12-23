@@ -7,7 +7,6 @@ import {
 } from "./pages/groceries/GroceriesPage.tsx";
 import { IngredientsPage } from "./pages/IngredientsPage.tsx";
 import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
-import { RecipeEditPage } from "./pages/RecipeEditPage.tsx";
 import { RecipesPage } from "./pages/recipes/RecipesPage.tsx";
 import { TodayPage } from "./pages/today/TodayPage.tsx";
 import { TargetsPage } from "./pages/TargetsPage.tsx";
@@ -51,17 +50,16 @@ const ROUTES: Route[] = [
       week ? <PlanPage isoWeek={week} targets={targets} /> : <CurrentPlan />,
   },
   {
-    // With an id, this recipe is open over the library.
-    path: /^\/recipes(?:\/(\d+))?$/,
+    // "/12" is open over the library, "/12/edit" and "/new" are in the editor.
+    path: /^\/recipes(\/new|\/\d+(?:\/edit)?)?$/,
     nav: "/recipes",
-    page: (id, { targets }) => (
-      <RecipesPage id={id ? Number(id) : null} targets={targets} />
+    page: (at = "", { targets }) => (
+      <RecipesPage
+        id={parseInt(at.slice(1)) || null}
+        isEditing={/new|edit/.test(at)}
+        targets={targets}
+      />
     ),
-  },
-  {
-    path: /^\/recipes\/(?:new|(\d+)\/edit)$/,
-    nav: "/recipes",
-    page: (id) => <RecipeEditPage key={id ?? "new"} id={id} />,
   },
   {
     path: /^(\/ingredients(?:\/new|\/\d+)?)$/,

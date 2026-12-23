@@ -232,7 +232,7 @@ function Facts({ shown, basis }: { shown: Nutrition; basis: string }) {
   );
 }
 
-const verdict = (score: number) =>
+export const verdict = (score: number) =>
   score >= 9
     ? "Excellent"
     : score >= 7
@@ -252,25 +252,36 @@ const Health = ({ score, rules }: HealthProps) => (
         Per serving. Starts at 5, then each rule adds or takes points.
       </p>
     </div>
-    <ul className={styles.rules}>
-      {rules.map(({ label, points, applies }) => {
-        const isPlus = points > 0;
-        return (
-          <li
-            key={label}
-            className={`${styles.rule} ${isPlus ? styles.isPlus : styles.isMinus} ${applies ? styles.isOn : ""}`}
-          >
-            <i>
-              <Icon name={applies && isPlus ? "check" : "minus"} />
-            </i>
-            <span>{label}</span>
-            <b>
-              {isPlus ? "+" : "−"}
-              {Math.abs(points)}
-            </b>
-          </li>
-        );
-      })}
-    </ul>
+    <Rules rules={rules} />
   </Section>
+);
+
+type RulesProps = {
+  rules: ReturnType<typeof healthRules>;
+  /** In the editor, on the green side. */
+  onHero?: boolean;
+};
+
+/** What adds or takes points, met or not. */
+export const Rules = ({ rules, onHero = false }: RulesProps) => (
+  <ul className={`${styles.rules} ${onHero ? styles.onHero : ""}`}>
+    {rules.map(({ label, points, applies }) => {
+      const isPlus = points > 0;
+      return (
+        <li
+          key={label}
+          className={`${styles.rule} ${isPlus ? styles.isPlus : styles.isMinus} ${applies ? styles.isOn : ""}`}
+        >
+          <i>
+            <Icon name={applies && isPlus ? "check" : "minus"} />
+          </i>
+          <span>{label}</span>
+          <b>
+            {isPlus ? "+" : "−"}
+            {Math.abs(points)}
+          </b>
+        </li>
+      );
+    })}
+  </ul>
 );

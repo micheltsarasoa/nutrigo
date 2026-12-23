@@ -1,10 +1,11 @@
-import { MealType, RECIPE_SWEET_SPOT } from "@nutrigo/shared";
-import type { CSSProperties, KeyboardEvent } from "react";
+import { MealType, RECIPE_SWEET_SPOT, type Targets } from "@nutrigo/shared";
+import { type CSSProperties, type KeyboardEvent, useState } from "react";
 import { useNumber } from "../../locale.tsx";
 import { MEAL_NAMES } from "../shared/day.ts";
 import { DishDrawing } from "../shared/DishDrawing.tsx";
 import hero from "../shared/hero.module.css";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
+import { DishTip } from "./DishTip.tsx";
 import type { LibraryRecipe } from "./library.ts";
 import styles from "./MacroMap.module.css";
 import { MAP, placeDishes, type Scale, scaleOf } from "./map.ts";
@@ -14,9 +15,15 @@ type Props = {
   /** The ones the filters keep. The others fade. */
   shownIds: ReadonlySet<number>;
   openId: number | null;
+  /** The one whose card is pointed at. */
+  litId: number | null;
+  targets: Targets | null | undefined;
   meal: MealType | null;
   onMeal: (meal: MealType | null) => void;
   onOpen: (id: number) => void;
+  /** The dish pointed at, to light up its card. */
+  onPoint: (id: number | null) => void;
+  onKey: (event: KeyboardEvent, recipe: LibraryRecipe) => void;
 };
 
 /** Every recipe by its calories and protein. */
@@ -24,12 +31,28 @@ export function MacroMap({
   recipes,
   shownIds,
   openId,
+  litId,
+  targets,
   meal,
   onMeal,
   onOpen,
+  onPoint,
+  onKey,
 }: Props) {
   const number = useNumber();
   const scale = scaleOf(recipes);
+  const [tip, setTip] = useState<{
+    recipe: LibraryRecipe;
+    anchor: Element;
+  } | null>(null);
+  function point(recipe: LibraryRecipe | null, anchor?: Element) {
+    setTip(recipe && { recipe, anchor: anchor! });
+    onPoint(recipe?.id ?? null);
+  }
+  function open(id: number) {
+    point(null);
+    onOpen(id);
+  }
   return (
     <div className={styles.map}>
       <div className={styles.mapHead}>
@@ -66,17 +89,23 @@ export function MacroMap({
           return (
             <g
               key={recipe.id}
-              className={`${styles.mmDot} ${MEAL_COLOUR[recipe.mealTypes[0]!]} ${shownIds.has(recipe.id) ? "" : styles.isDim} ${recipe.id === openId ? styles.isOpen : ""}`}
+              className={`${styles.mmDot} ${MEAL_COLOUR[recipe.mealTypes[0]!]} ${shownIds.has(recipe.id) ? "" : styles.isDim} ${recipe.id === openId ? styles.isOpen : ""} ${recipe.id === litId ? styles.isHl : ""}`}
               role="button"
               tabIndex={0}
               aria-label={`${recipe.name}: ${kcal} kcal, ${protein} g protein per serving`}
               transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
-              onClick={() => onOpen(recipe.id)}
+              onClick={() => open(recipe.id)}
               onKeyDown={(event: KeyboardEvent) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
+                if (event.key === "Escape") return point(null);
+                if (event.key !== "Enter" && event.key !== " ")
+                  return onKey(event, recipe);
                 event.preventDefault();
-                onOpen(recipe.id);
+                open(recipe.id);
               }}
+              onPointerEnter={(event) => point(recipe, event.currentTarget)}
+              onPointerLeave={() => point(null)}
+              onFocus={(event) => point(recipe, event.currentTarget)}
+              onBlur={() => point(null)}
             >
               {Math.hypot(dx, dy) > 7 && (
                 <>
@@ -97,6 +126,7 @@ export function MacroMap({
           );
         })}
       </svg>
+      {tip && <DishTip key={tip.recipe.id} {...tip} targets={targets} />}
       <div className={styles.mapFoot} aria-hidden="true">
         <span>
           <i />

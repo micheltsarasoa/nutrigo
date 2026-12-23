@@ -1,5 +1,4 @@
-import type { MealType, Targets } from "@nutrigo/shared";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { navigate } from "../../router.ts";
@@ -13,19 +12,12 @@ import { plural } from "../shared/plural.ts";
 import { Rich } from "../shared/Rich.tsx";
 import { type Advice, isSweet, libraryAdvice } from "./advice.ts";
 import styles from "./Hero.module.css";
-import { inOrder, type LibraryRecipe, planned, TAGS, when } from "./library.ts";
+import { inOrder, planned, TAGS, when } from "./library.ts";
 import { MacroMap } from "./MacroMap.tsx";
 
-type Props = {
-  recipes: LibraryRecipe[];
-  shownIds: ReadonlySet<number>;
-  openId: number | null;
+type Props = ComponentProps<typeof MacroMap> & {
   today: string;
   weekNumber: number;
-  targets: Targets | null | undefined;
-  meal: MealType | null;
-  onMeal: (meal: MealType | null) => void;
-  onOpen: (id: number) => void;
   onAdvice: (action: Advice["action"]) => void;
 };
 
@@ -54,7 +46,7 @@ export function Hero({
         className={`${hero.heroAura} ${styles.heroAura}`}
         aria-hidden="true"
       />
-      <MacroMap recipes={recipes} {...map} />
+      <MacroMap recipes={recipes} targets={targets} {...map} />
       <div className={styles.rheroBody}>
         <div>
           <p className={hero.eyebrow}>Your library · Week {weekNumber}</p>

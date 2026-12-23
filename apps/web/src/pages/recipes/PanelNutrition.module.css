@@ -274,3 +274,27 @@
 .facts dd {
   margin: 0;
 }
+/* In the editor. */
+.rules.onHero .rule {
+  color: var(--hero-ink-2);
+}
+.rules.onHero .rule i {
+  background: var(--hero-glass);
+}
+.rules.onHero .rule.isOn {
+  color: var(--hero-ink);
+}
+.rules.onHero .rule.isOn.isPlus i {
+  background: var(--hero-kcal);
+  color: var(--on-hero-kcal, var(--green-950));
+}
+.rules.onHero .rule.isOn.isPlus b {
+  color: var(--hero-kcal);
+}
+.rules.onHero .rule.isOn.isMinus i {
+  background: var(--over);
+  color: var(--green-950);
+}
+.rules.onHero .rule.isOn.isMinus b {
+  color: var(--over);
+}

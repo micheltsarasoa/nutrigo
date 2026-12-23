@@ -1,7 +1,7 @@
 import type { Macros, MealEntry, SuggestedMeal } from "@nutrigo/shared";
 import { expect, it } from "vitest";
 import { dayAdvice, weekAdvice } from "./advice.ts";
-import type { WeekDay } from "./week.ts";
+import type { WeekDay } from "../shared/week.ts";
 
 const GOAL = { kcal: 2000, carbs: 200, protein: 100, fat: 50 };
 
