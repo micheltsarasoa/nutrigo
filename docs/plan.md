@@ -11,7 +11,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | 2 | Meal plan | `plan.html` | [**Done**](pages/plan.md) |
 | 3 | Groceries | `groceries.html` | [**Done**](pages/groceries.md) |
 | 4 | Recipes | `recipes.html` | [**Done**](pages/recipes.md) |
-| 5 | Ingredients | `ingredients.html` | [**Step 5 of 5**](pages/ingredients.md) |
+| 5 | Ingredients | `ingredients.html` | [**Done**](pages/ingredients.md) |
 | 6 | Targets & settings | `settings.html` | To do |
 | 7 | One week of real use, then tag v1.0.0 | | To do |
 
@@ -34,7 +34,6 @@ First screen only, at 1440 px. Today also opens its dialogs and menu (`OPENED` i
 
 | Page | Missing or different |
 |---|---|
-| Ingredients | Labels on the triangle; most used and cheapest protein; insight; row icons, second name and bars; fibre column; column picker |
 | Targets & settings | One-line target rows with reference ranges; macro balance bar; preset comparison; "Impact on week" and "Coverage" visible without unfolding |
 
 ## After v1.0.0

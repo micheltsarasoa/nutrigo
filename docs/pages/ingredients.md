@@ -8,7 +8,7 @@ Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code: 
 | 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
 | 4 Interactions | Done on 23 Dec 2026 |
-| 5 Lock | Tests and screenshots done on 23 Dec 2026. The owner still has to use the page |
+| 5 Lock | Accepted on 23 Dec 2026 |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
@@ -121,7 +121,7 @@ The owner took the five advices on 23 Dec 2026.
 
 **Branch:** `feat/ingredients`, on top of `feat/recipes`. No PR.
 
-The owner uses the page, then accepts it. Then update this table and `docs/plan.md`, and go on with Targets & settings.
+The page is done. Next: step 1 (scope) of Targets & settings, on a new branch on top of this one.
 
 **Not checked:** a barcode was never looked up for real, because the cloud blocks `world.openfoodfacts.org`. To try on the owner's computer.
 
