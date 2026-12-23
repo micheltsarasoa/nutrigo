@@ -6,6 +6,7 @@ import {
   packsFor,
   type Place,
   type StockItem,
+  usualPlace,
 } from "@nutrigo/shared";
 import { type ReactNode, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
@@ -23,7 +24,6 @@ import {
   type Row,
   unitGrams,
   unitOf,
-  usualPlace,
 } from "./fridge.ts";
 import styles from "./FridgePage.module.css";
 import { dayMonth, useText } from "./use-text.ts";
@@ -60,7 +60,7 @@ function AddForm(props: Props) {
   const [text, setText] = useState("");
   const [unit, setUnit] = useState<string>(unitOf(food));
   const [target, setTarget] = useState<Place>(
-    place ?? stock[0]?.place ?? usualPlace(food),
+    place ?? stock[0]?.place ?? usualPlace(food.category),
   );
   const [useBy, setUseBy] = useState("");
 

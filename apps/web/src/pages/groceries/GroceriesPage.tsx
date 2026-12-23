@@ -42,6 +42,7 @@ import { GroceriesBar } from "./GroceriesBar.tsx";
 import { focusRow } from "./GroceryTable.tsx";
 import { Hero } from "./Hero.tsx";
 import { Insights } from "./Insights.tsx";
+import { InFullDialog } from "./InFullDialog.tsx";
 import { ItemDialog } from "./ItemDialog.tsx";
 import { listText, type TextKind } from "./list-text.ts";
 import {
@@ -56,12 +57,15 @@ import { ListSection } from "./ListSection.tsx";
 import { guessCategory } from "./match.ts";
 import { PhoneList } from "./PhoneList.tsx";
 import { PriceDialog } from "./PriceDialog.tsx";
+import { PutAwayDialog } from "./PutAwayDialog.tsx";
 import { RegenerateDialog } from "./RegenerateDialog.tsx";
+import { StockNote } from "./StockNote.tsx";
 import { StoreMode } from "./StoreMode.tsx";
 import { useStored } from "../shared/use-stored.ts";
 import { useAmounts } from "./use-amounts.ts";
 import { useGroceries } from "./use-groceries.ts";
 import { useGroceryActions } from "./use-grocery-actions.ts";
+import { useStock } from "./use-stock.ts";
 
 const SpendWeeks = z.array(SpendWeek);
 const AllProgress = z.array(ListProgress);
@@ -80,7 +84,9 @@ type OpenDialog =
   | { kind: "item"; item?: ShoppingItem; name?: string }
   | { kind: "price"; item: ShoppingItem }
   | { kind: "regenerate" }
-  | { kind: "copy"; text: string };
+  | { kind: "copy"; text: string }
+  | { kind: "inFull" }
+  | { kind: "putAway" };
 
 type Props = {
   /** "2026-W43" */
@@ -146,6 +152,17 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
   }
   const actions = useGroceryActions(groceries, items, pointAt);
   const { say } = actions;
+  const isPast = isoWeek < thisWeek;
+  const fridge = useStock(isoWeek, isPast, list, groceries, say);
+  const { home } = fridge;
+  const subtracts = list?.stock?.subtracts ?? false;
+  // The foods of an older list, or without the network, are the ones marked at home.
+  const atHome = home && subtracts ? home.covered : totals.atHome;
+  const bought = items.filter((item) => !item.atHome && item.purchasedAt);
+  function openPutAway() {
+    fridge.clearFailure();
+    setDialog({ kind: "putAway" });
+  }
 
   /** Shows an item in the list, even when a filter hides it. */
   function show(item: ShoppingItem) {
@@ -166,10 +183,10 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
     if (!next) return;
     closeDialog();
     if (mode === "create") {
-      const { count, estimate, atHome } = totalsOf(onList(next));
-      const home = atHome ? ` · ${atHome} at home` : "";
+      const { count, estimate } = totalsOf(onList(next));
+      const stock = next.stock?.subtracts ? " · your stock is subtracted" : "";
       return say(
-        `List generated · **${plural(count, "item")}**, ~${text.money(estimate)}${home}`,
+        `List generated · **${plural(count, "item")}**, ~${text.money(estimate)}${stock}`,
         "spark",
       );
     }
@@ -235,6 +252,7 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
 
   function onAdvice(advice: Advice["action"]) {
     if (advice.kind === "insights") return scrollTo("insights-title");
+    if (advice.kind === "plan") return navigate(`/plan/${isoWeek}`);
     const { kind, item } = advice;
     if (kind === "trim") void actions.trim(item, advice.quantity);
     else if (kind === "price") setDialog({ kind: "price", item });
@@ -259,11 +277,12 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
     return {
       label: `Week ${weekNumberOf(week)} · ${weekRange(weekDays(week)).slice(0, -5)}`,
       icon: week === isoWeek ? "check" : "calendar",
-      hint: !toBuy
-        ? "no list yet"
-        : bought === toBuy
-          ? "all purchased"
-          : `${bought} of ${toBuy}`,
+      hint:
+        toBuy === undefined
+          ? "no list yet"
+          : bought === toBuy
+            ? "all purchased"
+            : `${bought} of ${toBuy}`,
       run: () => goToWeek(week),
     };
   });
@@ -291,7 +310,10 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
           detail: "A big checklist by aisle, for the shop",
           icon: "store",
           shortcut: "S",
-          run: () => setStoreMode(true),
+          run: () =>
+            totals.toBuy
+              ? setStoreMode(true)
+              : say("Nothing left to buy", "store"),
         },
         {
           label: "Copy what’s left to buy",
@@ -366,6 +388,7 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
           weeks={weeks}
           wide={wide}
           hasList={list !== null}
+          hasItems={totals.toBuy > 0}
           search={search}
           query={query}
           onQuery={setQuery}
@@ -387,6 +410,17 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
                 Try again
               </button>
             </div>
+          )}
+          {list?.stock && (
+            <StockNote
+              stock={list.stock}
+              home={home}
+              bought={bought.length}
+              onSubtract={(next) => void fridge.subtract(next)}
+              onChoose={() => setDialog({ kind: "inFull" })}
+              onFridge={() => navigate(`/fridge/${isoWeek}`)}
+              onFinish={openPutAway}
+            />
           )}
           {connection !== "idle" &&
             (connection !== "syncing" || groceries.pending > 0) && (
@@ -425,6 +459,11 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
             <EmptyWeek
               isoWeek={isoWeek}
               preview={plan.data}
+              atHome={
+                home && plan.data
+                  ? home.planned - plan.data.items.length
+                  : totals.atHome
+              }
               saving={groceries.saving}
               onGenerate={() => void generate("create")}
               onPlan={() => navigate(`/plan/${isoWeek}`)}
@@ -438,6 +477,7 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
               list={list}
               items={items}
               totals={totals}
+              atHome={atHome}
               before={before && totalsOf(onList(before))}
               thisWeek={thisWeek}
               category={category}
@@ -462,6 +502,19 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
               actions={actions}
               onEdit={(item) => setDialog({ kind: "item", item })}
               onPrice={(item) => setDialog({ kind: "price", item })}
+              atHome={atHome}
+              homeOf={(item) =>
+                (!item.atHome &&
+                  home?.foods.find(
+                    ({ food }) => food.id === item.ingredientId,
+                  )) ||
+                null
+              }
+              onInFull={
+                subtracts
+                  ? (food, isInFull) => void fridge.buyInFull(food, isInFull)
+                  : null
+              }
               onAddWord={() => openAdd(query.trim())}
               onLeaveTop={() => search.current!.focus()}
             >
@@ -521,6 +574,7 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
           connection={connection}
           pending={groceries.pending}
           waitingIds={groceries.waitingIds}
+          onFinish={list.stock ? openPutAway : null}
           onClose={() => setStoreMode(false)}
         />
       )}
@@ -570,6 +624,31 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
           failed={plan.failed || problem !== null}
           saving={groceries.saving}
           onApply={() => void generate("regenerate")}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog?.kind === "inFull" && home && (
+        <InFullDialog
+          foods={home.foods}
+          onInFull={(food, isInFull) => void fridge.buyInFull(food, isInFull)}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog?.kind === "putAway" && (
+        <PutAwayDialog
+          bought={bought}
+          week={fridge.week}
+          isOnline={fridge.isOnline}
+          isSaving={fridge.saving}
+          failure={fridge.failure}
+          onSave={(added) =>
+            void fridge.putAway(bought, added).then((isSaved) => {
+              if (!isSaved) return;
+              closeDialog();
+              setStoreMode(false);
+              setSelected(null);
+            })
+          }
           onClose={closeDialog}
         />
       )}

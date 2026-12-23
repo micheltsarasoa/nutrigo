@@ -477,6 +477,7 @@ function FoodCost({ weeks }: { weeks: SpendWeek[] }) {
   const last = weeks.at(-1)!;
   const cost = costPer1000Kcal(last);
   const average = mean(weeks.slice(0, -1).map(costPer1000Kcal));
+  const isKnown = last.kcal > 0 && last.protein > 0;
   return (
     <Card
       title="What your food costs"
@@ -490,21 +491,25 @@ function FoodCost({ weeks }: { weeks: SpendWeek[] }) {
         ]),
       }}
     >
-      <div className={styles.lcs}>
-        <LineChart
-          label="Per 1 000 kcal"
-          unit="per 1 000 kcal"
-          weeks={weeks}
-          values={weeks.map(costPer1000Kcal)}
-        />
-        <LineChart
-          label="Per 100 g protein"
-          unit="per 100 g protein"
-          weeks={weeks}
-          values={weeks.map(costPer100gProtein)}
-        />
-      </div>
-      {average > 0 && (
+      {isKnown ? (
+        <div className={styles.lcs}>
+          <LineChart
+            label="Per 1 000 kcal"
+            unit="per 1 000 kcal"
+            weeks={weeks}
+            values={weeks.map(costPer1000Kcal)}
+          />
+          <LineChart
+            label="Per 100 g protein"
+            unit="per 100 g protein"
+            weeks={weeks}
+            values={weeks.map(costPer100gProtein)}
+          />
+        </div>
+      ) : (
+        <p className={styles.icardNote}>No food costs to compare this week.</p>
+      )}
+      {isKnown && average > 0 && (
         <Note icon="spark">
           Week {weekNumberOf(last.isoWeek)} costs <b>{money(cost)}</b> per 1 000
           kcal, {cost > average ? "above" : "below"} the {money(average)}{" "}

@@ -39,7 +39,7 @@ export function PickerDialog({ rows, onPick, onClose }: Props) {
         <button
           type="button"
           className={`${ui.btn} ${ui.btnGhost}`}
-          onClick={() => navigate("/ingredients/new")}
+          onClick={() => navigate("/ingredients/new?fridge")}
         >
           New ingredient
         </button>

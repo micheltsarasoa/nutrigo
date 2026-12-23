@@ -170,7 +170,8 @@ export function GroceryDialog({ isoWeek, today, onBuilt, onClose }: Props) {
           )}
         </ul>
         <p className={styles.gnote}>
-          Rounded up to whole packs, from ingredient prices.
+          Fridge stock saves {money(data?.savedCents ?? 0)}. Eaten meals
+          excluded. Whole packs only.
           {noPrice.length > 0 &&
             ` The estimate excludes ${plural(noPrice.length, "item")} without a price (${noPrice.map((item) => item.label).join(", ")}).`}
         </p>

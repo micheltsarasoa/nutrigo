@@ -7,10 +7,10 @@ Prototype: [`fridge.html`](../../design/proposals/fridge.html), 22 Dec 2026. Cod
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
 | 2 Look | Accepted by the owner, 23 Dec 2026 |
 | 3 Data | Done, [ADR-0021](../architecture/adr/0021-fridge-stock.md) |
-| 4 Interactions | Next |
-| 5 Lock | |
+| 4 Interactions | Done, 23 Dec 2026 |
+| 5 Lock | Next |
 
-"App today": 🟡 partly, ❌ missing.
+"App today": before this work. 🟡 partly, ❌ missing. All of it is built now.
 
 ## Decisions
 
@@ -103,13 +103,18 @@ From the "NutriGo project reference" artifact, 22 Dec 2026 (Q259 to Q279).
 
 ## Next step
 
-Step 4 (interactions and states). The page works on the real stock. Marking a meal eaten already takes its food out, on the server.
+Step 5 (lock). Everything above works on the real stock, and `npm run compare` has 0 open differences on Fridge, Groceries, Plan, Today and Ingredients.
 
-1. Fridge: read the page again when it comes back to the front, so a change made on the phone shows. Phone layout (38), dark theme, keyboard.
-2. Today and Meal plan (34, 35): only the messages and the estimate are missing.
-3. Ingredients (36, 37), then the palette (27).
-4. Groceries (28 to 33). `atHomeBefore` in `apps/api/src/routes/planned-items.ts` goes away (D2). Put away can use `PUT /api/fridge/stock`: it takes several foods.
+1. End-to-end tests, in a current week: add to stock, eat a meal, put away after shopping (and without the network), Undo for each.
+2. Screenshot baselines. The old ones fail since the Fridge link is in the sidebar: 83 in `pages.spec.ts`, 2 in `spec-005.spec.ts`. Update them, and look at them first. Then add the Fridge views, and Groceries' "Choose per food" and "Put away", in `VIEWS` of `pages.spec.ts`. The fixed clock must be later than the demo's items, or the server ignores a tick.
+3. Axe on the Fridge route, at 390 px too.
 
-`npm run compare -- groceries` stops until then: the new prototype subtracts the stock, so "Myrtilles" is not in its list.
+## Differences to know
 
-Kept differences: the sidebar shows Ctrl K and writes [ and ] apart, as on every page.
+Not about the Fridge, so left as they are (D1):
+
+- Meal plan's "Build grocery list" opens on "From today". The new prototype opens on "Whole week".
+- Its item rows round the grams and show no pack count.
+- The demo's list of week 43 has no ticks, prices or own items any more, as in the new prototype.
+
+Kept: the sidebar shows Ctrl K and writes [ and ] apart, as on every page.

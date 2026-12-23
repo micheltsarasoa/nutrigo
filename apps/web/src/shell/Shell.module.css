@@ -31,6 +31,13 @@
   }
 }
 
+/* The Fridge needs the room for its table. */
+@media (width <= 700px) {
+  .shell:has([data-page="fridge"]) {
+    padding-inline: 8px;
+  }
+}
+
 /* Pages not ported yet still use the design-system names: give them the prototype's colours.
    Delete this block when the six pages are done (docs/plan.md). */
 .shell {

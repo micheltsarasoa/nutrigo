@@ -1,5 +1,6 @@
 import type { ShoppingItem } from "@nutrigo/shared";
 import type { MenuItem } from "../shared/MenuButton.tsx";
+import type { HomeFood } from "./home.ts";
 import { keyOf, ownChangeOf } from "./list.ts";
 import type { Amounts } from "./use-amounts.ts";
 import type { GroceryActions } from "./use-grocery-actions.ts";
@@ -11,6 +12,10 @@ export type RowHandlers = {
   onTick: (item: ShoppingItem) => void;
   onEdit: (item: ShoppingItem) => void;
   onPrice: (item: ShoppingItem) => void;
+  /** Its food at home. Null when there is none, or for an item at home itself. */
+  homeOf: (item: ShoppingItem) => HomeFood | null;
+  /** Null when the list doesn't subtract the stock. */
+  onInFull: ((food: HomeFood, isInFull: boolean) => void) | null;
 };
 
 /** Puts the cursor in the row's price. */
@@ -24,7 +29,7 @@ export const askPrice = (item: ShoppingItem) => {
 /** The menu at the end of a row. */
 export function rowMenu(
   item: ShoppingItem,
-  { actions, onTick, onEdit, onPrice }: RowHandlers,
+  { actions, onTick, onEdit, onPrice, homeOf, onInFull }: RowHandlers,
   { money, signed }: Amounts,
 ): MenuItem[] {
   const atHome = item.atHome ?? false;
@@ -74,12 +79,24 @@ export function rowMenu(
         run: () => void actions.remove([item]),
       },
     ];
+  const home = homeOf(item);
   const planned: MenuItem[] = [
     {
       label: atHome ? "I need to buy it" : "I have it at home",
       icon: "home",
       run: () => void actions.setHome([item], !atHome),
     },
+    ...(home && onInFull
+      ? [
+          {
+            label: home.isInFull
+              ? "Subtract what I have"
+              : "Buy the full amount",
+            icon: "fridge",
+            run: () => onInFull(home, !home.isInFull),
+          } satisfies MenuItem,
+        ]
+      : []),
     {
       label: "Back to the plan’s quantity",
       icon: "undo",

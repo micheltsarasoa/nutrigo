@@ -23,6 +23,8 @@ type Props = {
   weeks: MenuItem[];
   wide: boolean;
   hasList: boolean;
+  /** There is something to buy. */
+  hasItems: boolean;
   search: RefObject<HTMLInputElement | null>;
   query: string;
   onQuery: (query: string) => void;
@@ -39,6 +41,7 @@ export function GroceriesBar({
   weeks,
   wide,
   hasList,
+  hasItems,
   search,
   query,
   onQuery,
@@ -83,7 +86,7 @@ export function GroceriesBar({
           icon="store"
           label="Store mode"
           shortcut="S"
-          disabled={!hasList}
+          disabled={!hasItems}
           onClick={onStore}
         />
         {wide && (

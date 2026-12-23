@@ -5,10 +5,16 @@ import type { Totals } from "./list.ts";
 import { useAmounts } from "./use-amounts.ts";
 import { builtAt } from "./built-at.ts";
 
-type Props = { isoWeek: string; generatedAt: string; totals: Totals };
+type Props = {
+  isoWeek: string;
+  generatedAt: string;
+  totals: Totals;
+  /** The foods at home. */
+  atHome: number;
+};
 
 /** The list as a till receipt: one line per aisle. */
-export function Receipt({ isoWeek, generatedAt, totals }: Props) {
+export function Receipt({ isoWeek, generatedAt, totals, atHome }: Props) {
   const { amount, money } = useAmounts();
   const built = builtAt(generatedAt);
   return (
@@ -64,7 +70,7 @@ export function Receipt({ isoWeek, generatedAt, totals }: Props) {
         <p className={styles.rcSmall}>
           {totals.unpriced > 0 &&
             `Estimate excludes ${totals.unpriced} unpriced · `}
-          {totals.atHome} at home
+          {atHome} at home
         </p>
         <Barcode seed={isoWeek + totals.bought} />
         <p className={styles.rcThanks}>

@@ -404,7 +404,7 @@ function NameHint({ draft, foods, id, onFill }: NameHintProps) {
           <>
             <Icon name="ingredients" />
             <span>
-              Close to <b>{close.name}</b>, already in your pantry.
+              Close to <b>{close.name}</b>, already in your ingredients.
             </span>
           </>
         )

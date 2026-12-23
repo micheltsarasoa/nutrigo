@@ -9,6 +9,8 @@ import { Arrow, MealsPop, UsesSummary } from "../shared/MealsPop.tsx";
 import { MenuButton } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
 import { categoryInfo } from "../shared/categories.ts";
+import { useText } from "../fridge/use-text.ts";
+import type { HomeFood } from "./home.ts";
 import styles from "./List.module.css";
 import { packText } from "./list-text.ts";
 import {
@@ -106,7 +108,12 @@ export function ItemRow({
         />
       </td>
       <td className={styles.cName}>
-        <Name item={item} word={word} isAdded={isAdded} />
+        <Name
+          item={item}
+          word={word}
+          isAdded={isAdded}
+          home={handlers.homeOf(item)}
+        />
       </td>
       <td className={styles.cQty}>
         <Quantity item={item} onStep={(way) => void actions.step(item, way)} />
@@ -174,12 +181,18 @@ export function ItemRow({
 
 const Nothing = () => <span className={styles.mutedCell}>—</span>;
 
-type NameProps = { item: ShoppingItem; word: string; isAdded: boolean };
+type NameProps = {
+  item: ShoppingItem;
+  word: string;
+  isAdded: boolean;
+  home: HomeFood | null;
+};
 
-function Name({ item, word, isAdded }: NameProps) {
+function Name({ item, word, isAdded, home }: NameProps) {
   const { label, category, ingredientId, noLongerInPlan } = item;
   const isOwn = ingredientId === null;
   const { signed } = useAmounts();
+  const { amount } = useText();
   const ownChange = ownChangeOf(item);
   const categoryName = categoryInfo(category).name;
   return (
@@ -211,12 +224,14 @@ function Name({ item, word, isAdded }: NameProps) {
         <small>
           {noLongerInPlan
             ? `Kept because you bought it · ${categoryName}`
-            : (item.note ??
-              (ownChange
-                ? `${signed(ownChange)} ${item.unit} on top of the plan`
-                : [categoryName, item.food?.secondName]
-                    .filter(Boolean)
-                    .join(" · ")))}
+            : home
+              ? `${amount(home.food, home.inStock)} ${home.isInFull ? "at home · buying the full amount" : "in stock · subtracted"}`
+              : (item.note ??
+                (ownChange
+                  ? `${signed(ownChange)} ${item.unit} on top of the plan`
+                  : [categoryName, item.food?.secondName]
+                      .filter(Boolean)
+                      .join(" · ")))}
         </small>
       </span>
     </div>

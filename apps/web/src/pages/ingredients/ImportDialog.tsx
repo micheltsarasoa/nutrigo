@@ -396,7 +396,7 @@ function Result({
         {hasTwin && (
           <>
             {" · "}
-            <span className={styles.have}>in your pantry</span>
+            <span className={styles.have}>in your ingredients</span>
           </>
         )}
       </small>

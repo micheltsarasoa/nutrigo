@@ -164,6 +164,9 @@ export function IngredientsPage({ id, dialog = null, targets }: Props) {
     setSeed(undefined);
   }
 
+  /** The Fridge opens with the amount to add. */
+  const addToFridge = (food: number) => navigate(`/fridge?add=${food}`);
+
   const number = useNumber();
   const actions = useIngredientActions({
     foods,
@@ -172,7 +175,7 @@ export function IngredientsPage({ id, dialog = null, targets }: Props) {
       recipes.reload();
     },
     onEdit: edit,
-    onOpen: open,
+    onStock: addToFridge,
     onGone(gone) {
       setSelected((old) => new Set([...old].filter((id) => id !== gone)));
       if (location.pathname === `/ingredients/${gone}`) close();
@@ -191,6 +194,9 @@ export function IngredientsPage({ id, dialog = null, targets }: Props) {
     const isHidden = !filterFoods([added], filters).length;
     const created = await actions.create(input, origin, isHidden);
     if (!created) return;
+    // The Fridge asked for it: Back must not open this window again.
+    if (new URLSearchParams(location.search).has("fridge"))
+      return navigate(`/fridge?add=${created.food.id}`, true);
     closeWindow();
     if (!isHidden) setNewId(created.food.id);
   }
@@ -313,6 +319,11 @@ export function IngredientsPage({ id, dialog = null, targets }: Props) {
     const uses = food.recipes.length;
     const isSelected = selected.has(food.id);
     return [
+      {
+        label: "Add to Fridge",
+        icon: "fridge",
+        run: () => addToFridge(food.id),
+      },
       { label: "Edit", icon: "edit", hint: "E", run: () => edit(food.id) },
       ...(editKcal
         ? [

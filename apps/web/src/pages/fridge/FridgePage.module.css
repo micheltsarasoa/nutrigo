@@ -568,6 +568,19 @@
   .content {
     gap: 16px;
   }
+  .pad.pad {
+    padding: 16px;
+  }
+  .pad + footer {
+    padding: 10px;
+  }
+  .pad + footer button {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .stockrow .loc svg {
+    display: none;
+  }
   .invHead {
     margin-bottom: 6px;
   }

@@ -72,7 +72,10 @@ beforeEach(() => {
     return Response.json(server);
   });
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  history.replaceState(null, "", "/");
+});
 
 const show = () =>
   render(
@@ -140,4 +143,27 @@ it("keeps the window open when the save fails", async () => {
   fireEvent.click(await button("Remove"));
   await screen.findByText(/^Couldn’t save/);
   expect(field("Amount in Fridge")).toHaveProperty("value", "450");
+});
+
+it("opens on the amount of the food Ingredients asked for, once", async () => {
+  history.replaceState(null, "", "/fridge/2026-W43?add=2");
+  show();
+  await screen.findByRole("dialog", { name: "Riz" });
+  expect(field("Amount")).toHaveProperty("value", "");
+  expect(location.href).toMatch(/\/fridge\/2026-W43$/);
+});
+
+it("reads the stock again when the page comes back to the front", async () => {
+  show();
+  await button("Edit Skyr");
+  // The phone added some rice.
+  const rice = { ingredientId: 2, place: "pantry", grams: 500 } as const;
+  server = { ...server, stock: [...server.stock, { ...rice, useBy: null }] };
+  document.dispatchEvent(new Event("visibilitychange"));
+  await button("Edit Riz");
+  // Without network, what was read stays.
+  isDown = true;
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  document.dispatchEvent(new Event("visibilitychange"));
+  await button("Edit Riz");
 });

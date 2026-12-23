@@ -26,6 +26,8 @@ type Props = {
   /** Changes that wait on the device. */
   pending: number;
   waitingIds: ReadonlySet<number>;
+  /** Puts away what is in the basket. Null for a past week. */
+  onFinish: (() => void) | null;
   onClose: () => void;
 };
 
@@ -38,6 +40,7 @@ export function StoreMode({
   connection,
   pending,
   waitingIds,
+  onFinish,
   onClose,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -98,6 +101,7 @@ export function StoreMode({
                 : "Synced"
           }
           onAisle={goTo}
+          onFinish={next && totals.bought ? onFinish : null}
           onClose={onClose}
         />
         <div ref={main} className={styles.stMain} onKeyDown={move}>
@@ -118,7 +122,8 @@ export function StoreMode({
                   if (item) tick(item);
                 })
               }
-              onClose={onClose}
+              isPast={!onFinish}
+              onClose={onFinish ?? onClose}
             />
           ) : (
             <>
@@ -227,11 +232,20 @@ type SideProps = {
   /** The state of the connection, in words. */
   net: string;
   onAisle: (category: Category) => void;
+  /** Null when there is nothing to put away yet, or on the last screen. */
+  onFinish: (() => void) | null;
   onClose: () => void;
 };
 
 /** The green side: the ring, the money and the aisles. */
-function Side({ weekName, totals, net, onAisle, onClose }: SideProps) {
+function Side({
+  weekName,
+  totals,
+  net,
+  onAisle,
+  onFinish,
+  onClose,
+}: SideProps) {
   const { money, signedPercent } = useAmounts();
   const { bought, toBuy, paid, left, estimate, priced, aisles } = totals;
   const done = bought / (toBuy || 1);
@@ -306,6 +320,16 @@ function Side({ weekName, totals, net, onAisle, onClose }: SideProps) {
           )}
         </p>
       </div>
+      {onFinish && (
+        <button
+          type="button"
+          className={`${ui.btn} ${ui.btnPrimary} ${styles.stFinish}`}
+          title="Add purchased ingredients to Fridge"
+          onClick={onFinish}
+        >
+          Finish &amp; add to Fridge ({bought})
+        </button>
+      )}
       <nav className={styles.stAisles} aria-label="Aisles">
         {aisles.map(({ key, aisle, colour, count, bought }) => (
           <button
@@ -482,11 +506,19 @@ type FinishProps = {
   minutes: number;
   /** Null when the last action wasn't a tick. */
   onUndo: (() => void) | null;
+  isPast: boolean;
   onClose: () => void;
 };
 
 /** The end of the shopping. */
-function Finish({ weekName, totals, minutes, onUndo, onClose }: FinishProps) {
+function Finish({
+  weekName,
+  totals,
+  minutes,
+  onUndo,
+  isPast,
+  onClose,
+}: FinishProps) {
   const { money, signedPercent } = useAmounts();
   const { toBuy, unpriced, paid, estimate, priced, atHome } = totals;
   const gap = priced ? gapOf(totals) : 0;
@@ -539,7 +571,7 @@ function Finish({ weekName, totals, minutes, onUndo, onClose }: FinishProps) {
           onClick={onClose}
         >
           <Icon name="check" />
-          Back to the list
+          {isPast ? "Back to the list" : "Finish & add to Fridge"}
         </button>
       </div>
     </div>

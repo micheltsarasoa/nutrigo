@@ -7,7 +7,7 @@ import {
   type StockItem,
   weekDays,
 } from "@nutrigo/shared";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { navigate } from "../../router.ts";
 import ui from "../../shell/ui.module.css";
@@ -66,6 +66,16 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
   const isThisWeek = week === thisWeek;
   const days = weekDays(week);
   const fridge = useApi(`/api/fridge/${week}`, FridgeWeek);
+  // The phone and the computer change the same stock: read it when the page comes back to the front.
+  const reload = useRef(fridge.reload);
+  reload.current = fridge.reload;
+  useEffect(() => {
+    const onShow = () => {
+      if (!document.hidden && navigator.onLine) reload.current();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, []);
   const { foods, stock, meals: planned } = fridge.data ?? NOTHING;
   const byId = useMemo(
     () => new Map(foods.map((food) => [food.id, food])),
@@ -105,7 +115,14 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
     setFilter("All");
   }
 
-  const [open, setOpen] = useState<Open | null>(null);
+  /** "?add=12" comes from Ingredients. The window opens once the page has its data. */
+  const [open, setOpen] = useState<Open | null>(() => {
+    const id = Number(new URLSearchParams(location.search).get("add"));
+    return id ? { name: "stock", id, isAdding: true } : null;
+  });
+  useEffect(() => {
+    if (location.search) history.replaceState(null, "", location.pathname);
+  }, []);
   function close() {
     setOpen(null);
     setFailure(null);
@@ -158,7 +175,7 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
       result.meals.find(({ id }) => id === open.id));
   return (
     <>
-      <main className={ui.page}>
+      <main className={ui.page} data-page="fridge">
         <TopBar className={styles.topbar}>
           <PageTitle title="Fridge">
             {fridge.data &&

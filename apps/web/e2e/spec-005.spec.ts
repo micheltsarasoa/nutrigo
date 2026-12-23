@@ -138,8 +138,11 @@ const generate = async (page: import("@playwright/test").Page) => {
   await expect(first.or(again)).toBeVisible();
   if (await first.isVisible()) await first.click();
   else {
-    await again.click();
-    await page.getByRole("button", { name: "Update the list" }).click();
+    // Not by the button: after a wipe the ids start again, so the plan looks unchanged.
+    await page.request.post(`${LIST}/generate`, {
+      data: { mode: "regenerate" },
+    });
+    await page.reload();
   }
   await expect(page.getByLabel("Mark Oats as bought")).toBeVisible();
 };

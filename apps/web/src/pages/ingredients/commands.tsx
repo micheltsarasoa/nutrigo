@@ -78,7 +78,7 @@ export function ingredientCommands(query: string, on: Context): Command[] {
     .slice(0, 2)
     .map((food): Command => ({
       id: `ciqual-${food.externalId}`,
-      group: "Not in your pantry yet",
+      group: "Not in your ingredients yet",
       mark: <FoodThumb category={food.category ?? "others"} size="sm" />,
       label: <Marked text={food.name} word={word} />,
       detail: `CIQUAL · ${on.number(Math.round(food.kcal100g ?? 0))} kcal · ${on.number(food.protein100g ?? 0)} g protein`,

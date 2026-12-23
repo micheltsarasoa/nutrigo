@@ -38,7 +38,7 @@ test("SPEC-002 AC-1: adding Oats through the form shows it in the list", async (
 }) => {
   await page.goto("/ingredients");
   await expect(
-    page.getByText("No ingredients yet", { exact: true }),
+    page.getByRole("heading", { name: "No ingredients yet" }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "New ingredient" }).first().click();

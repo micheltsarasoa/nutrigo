@@ -20,10 +20,6 @@ export const PLACES: { key: Place; name: string }[] = [
 export const placeName = (place: Place) =>
   PLACES.find(({ key }) => key === place)!.name;
 
-/** Where a food usually goes. The owner can change it. */
-export const usualPlace = ({ category }: Ingredient): Place =>
-  category === "grains" || category === "others" ? "pantry" : "fridge";
-
 /** What the plan says of a food at home. */
 export const STATUSES = ["Covered", "Partial", "Missing"] as const;
 export type Status = (typeof STATUSES)[number] | "Unused";

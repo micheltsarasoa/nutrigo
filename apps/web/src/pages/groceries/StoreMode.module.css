@@ -156,6 +156,9 @@
 .stMoney .under {
   color: var(--hero-kcal);
 }
+.stFinish {
+  flex-shrink: 0;
+}
 .stAisles {
   display: grid;
   gap: 4px;

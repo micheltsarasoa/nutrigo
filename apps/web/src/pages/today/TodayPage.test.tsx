@@ -452,7 +452,9 @@ describe("TodayPage", () => {
     expect(item("Copy yesterday’s lunch").disabled).toBe(true);
     fireEvent.click(item("Mark all eaten"));
     await waitFor(() =>
-      expect(message()).toContain("Marked Chicken curry 1 serv. as eaten"),
+      expect(message()).toContain(
+        "Marked Chicken curry 1 serv. as eaten · fridge updated",
+      ),
     );
     await waitFor(() => expect(item("Clear lunch").disabled).toBe(false));
     fireEvent.click(item("Clear lunch"));

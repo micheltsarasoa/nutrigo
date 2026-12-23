@@ -4,6 +4,8 @@ import {
   type ShoppingItem,
   type ShoppingItemInput,
   type ShoppingList,
+  type ShopInput,
+  type StockRule,
   weekDays,
 } from "@nutrigo/shared";
 import { useEffect, useRef, useState } from "react";
@@ -229,6 +231,20 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
         },
       ]);
       return kept ? clientId : null;
+    },
+    /** Changes what the stock does to the list. It needs the network: false when it failed. */
+    put: async (
+      ...[path, body]: ["stock", StockRule] | ["shop", ShopInput]
+    ) => {
+      const url = `${listUrl(isoWeek)}/${path}`;
+      const res = await send("PUT", url, body).catch(() => null);
+      if (res?.status === 409) await refresh(); // changed on another device
+      if (!res?.ok) return false;
+      const list = (await res.json()) as ShoppingList;
+      const waiting = await queue.forWeek(isoWeek);
+      setView({ status: "ready", list: withChanges(list, waiting) });
+      setSaves((n) => n + 1);
+      return true;
     },
     /** Builds the list from the plan, or brings it up to date. Gives it, or null when it failed. */
     generate: async (mode: "create" | "regenerate") => {

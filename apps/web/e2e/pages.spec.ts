@@ -117,17 +117,19 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
   "groceries-regen": async (page) => {
     await VIEWS.groceries!(page);
     await page.keyboard.press("r");
-    await expect(page.getByText(/stay as they are/)).toBeVisible();
+    await expect(page.getByText(/^Nothing to update/)).toBeVisible();
   },
   "groceries-meals": async (page) => {
     await VIEWS["groceries-list"]!(page);
-    await page.getByRole("button", { name: "Actions for Myrtilles" }).click();
+    await page
+      .getByRole("button", { name: "Actions for Riz basmati cuit" })
+      .click();
     await page.getByRole("menuitem", { name: "Planned meals" }).click();
   },
   "groceries-select": async (page) => {
     await VIEWS["groceries-list"]!(page);
     await page.getByRole("button", { name: "Select", exact: true }).click();
-    await page.getByRole("checkbox", { name: "Select Courgette" }).check();
+    await page.getByRole("checkbox", { name: "Select Oignon" }).check();
     await page.mouse.move(0, 0);
   },
   "groceries-store": async (page) => {

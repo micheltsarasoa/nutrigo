@@ -78,13 +78,13 @@ export function Hero({
       <MacroTriangle foods={foods} {...triangle} />
       <div className={hero.rheroBody}>
         <div>
-          <p className={hero.eyebrow}>Your pantry · Week {weekNumber}</p>
+          <p className={hero.eyebrow}>Your ingredients · Week {weekNumber}</p>
           <h2 className={hero.heroTitle} id="hero-title">
             {!count
-              ? "An empty pantry, for now"
+              ? "No ingredients yet"
               : cheapest[0]
                 ? `${plural(count, "ingredient")}. ${cheapest[0].name} is your cheapest protein.`
-                : `${plural(count, "ingredient")} in your pantry`}
+                : `${plural(count, "ingredient")} in your list`}
           </h2>
         </div>
         <dl className={hero.kpis}>
