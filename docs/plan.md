@@ -10,7 +10,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | 1 | Today | `today.html` | [**Done**](pages/today.md) |
 | 2 | Meal plan | `plan.html` | [**Done**](pages/plan.md) |
 | 3 | Groceries | `groceries.html` | [**Done**](pages/groceries.md) |
-| 4 | Recipes | `recipes.html` | To do |
+| 4 | Recipes | `recipes.html` | [**Step 1 of 5**](pages/recipes.md) |
 | 5 | Ingredients | `ingredients.html` | To do |
 | 6 | Targets & settings | `settings.html` | To do |
 | 7 | One week of real use, then tag v1.0.0 | | To do |
