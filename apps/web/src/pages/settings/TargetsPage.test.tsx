@@ -321,6 +321,7 @@ it("says when the targets don't load, and tries again", async () => {
   broken = ["GET /api/targets"];
   render(<Page />);
   expect(await screen.findByText("Couldn’t load your targets")).toBeTruthy();
+  expect(screen.getByText("Not loaded")).toBeTruthy();
   broken = [];
   click("Try again");
   expect(await screen.findByRole("textbox", { name: "Calories" })).toBeTruthy();

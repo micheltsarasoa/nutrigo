@@ -8,7 +8,7 @@ Prototype: [`settings.html`](../../design/proposals/settings.html). Code: `apps/
 | 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
 | 4 Interactions | Done on 23 Dec 2026 |
-| 5 Lock | To do |
+| 5 Lock | Ready on 23 Dec 2026, to accept |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
@@ -126,12 +126,15 @@ The owner took the six advices on 23 Dec 2026.
 - "Nutrition sources" shows the tabs that Import will have (D6). A source that is off has no tab in Import.
 - "Leave with unsaved targets?" also opens with the browser's Back button.
 - Deleting a version is kept in the database at once; Undo puts it back.
+- In the light theme, the preview bar has white buttons: the prototype draws them dark on dark, so they can't be seen.
 - "Built" is the date of the web files that the server serves. In development there is none.
 
 ## Next step
 
 **Branch:** `feat/settings`, on top of `feat/ingredients`. No PR.
 
-Step 5 (lock): one e2e test per main action that has none yet (save, preset, restore, clear, delete a version), the views of the page in `VIEWS` of `e2e/pages.spec.ts`, axe on the windows. `settings.spec.ts` already covers the Settings window, the sources in Import and Back with a draft.
+The page is done, and waits for the owner. Then: one week of real use, and v1.0.0 (see [plan.md](../plan.md)).
+
+**Same as the prototype, to decide:** in "Protein per kg", the mark of the scale can cover the sentence above it ("160 g of protein at 72 kg").
 
 **The old `SettingsDialog`** of the design system is only in the playground now.

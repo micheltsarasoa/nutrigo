@@ -116,7 +116,13 @@ export function Designer(props: Props) {
           aria-live="polite"
         >
           <i />
-          <span>{phase === "ready" ? state.text : "Loading…"}</span>
+          <span>
+            {phase === "ready"
+              ? state.text
+              : phase === "failed"
+                ? "Not loaded"
+                : "Loading…"}
+          </span>
         </span>
         {isDirty && saved && !preview && (
           <button

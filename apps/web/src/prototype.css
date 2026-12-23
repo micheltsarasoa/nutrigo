@@ -584,6 +584,13 @@
   --hero-fat: #8e9180;
   --kcal-glow: rgb(108 147 24 / 0.28);
   --on-hero-ink: #ffffff;
+  --on-hero-ink-hover: #e9f3cd;
+  --on-hero-chip: rgb(255 255 255 / 0.1);
+  --on-hero-line: rgb(255 255 255 / 0.3);
+  --on-hero-hover: rgb(255 255 255 / 0.1);
+  --on-hero-kbd: rgb(255 255 255 / 0.14);
+  --on-hero-up: #ffa257;
+  --on-hero-down: #c2e66e;
   --on-hero-kcal: #ffffff;
   --on-hero-warn: #ffffff;
   --hero-danger: #a82418;
@@ -612,6 +619,13 @@
     --hero-fat: #8e9180;
     --kcal-glow: rgb(108 147 24 / 0.28);
     --on-hero-ink: #ffffff;
+    --on-hero-ink-hover: #e9f3cd;
+    --on-hero-chip: rgb(255 255 255 / 0.1);
+    --on-hero-line: rgb(255 255 255 / 0.3);
+    --on-hero-hover: rgb(255 255 255 / 0.1);
+    --on-hero-kbd: rgb(255 255 255 / 0.14);
+    --on-hero-up: #ffa257;
+    --on-hero-down: #c2e66e;
     --on-hero-kcal: #ffffff;
     --on-hero-warn: #ffffff;
     --hero-danger: #a82418;

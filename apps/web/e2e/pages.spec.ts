@@ -300,6 +300,93 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
     await page.locator("[role=radiogroup] label").first().click();
     await page.mouse.move(0, 0);
   },
+  settings: async (page) => {
+    // The size of the database and the date of the build change.
+    await page.route("**/api/settings/diagnostics", async (route) => {
+      const json = await (await route.fetch()).json();
+      json.builtAt = "2026-10-21T10:00:00Z";
+      json.database.bytes = 1.9e6;
+      await route.fulfill({ json });
+    });
+    await page.goto(`${DEMO}/targets`);
+    await expect(page.getByRole("textbox", { name: "Calories" })).toHaveValue(
+      "2200",
+    );
+    await expect(page.getByText(/built Wed 21 Oct/)).toBeVisible();
+    await expect(page.getByRole("img", { name: /^Sunday: / })).toBeVisible();
+    await holdStill(page);
+  },
+  "settings-draft": async (page) => {
+    await VIEWS.settings!(page);
+    await page.getByRole("textbox", { name: "Calories" }).fill("1900");
+    await page.getByRole("textbox", { name: "Body weight" }).fill("72");
+  },
+  "settings-preview": async (page) => {
+    await VIEWS.settings!(page);
+    await page.keyboard.press("2");
+  },
+  "settings-empty": async (page) => {
+    await page.route("**/api/targets", (route) =>
+      route.fulfill({ json: null }),
+    );
+    await page.goto(`${DEMO}/targets`);
+    await expect(page.getByText("No daily targets set")).toBeVisible();
+    await holdStill(page);
+  },
+  "settings-error": async (page) => {
+    await page.route("**/api/targets", (route) =>
+      route.fulfill({ status: 500, json: {} }),
+    );
+    await page.goto(`${DEMO}/targets`);
+    await expect(page.getByText("Couldn’t load your targets")).toBeVisible();
+    await holdStill(page);
+  },
+  "settings-day": async (page) => {
+    await VIEWS.settings!(page);
+    await scrollTo(page, "Impact on week 43");
+    await page.getByRole("img", { name: /^Saturday: / }).focus();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+  },
+  "settings-history": async (page) => {
+    await VIEWS.settings!(page);
+    await scrollTo(page, "Target history");
+    await page
+      .getByRole("button", { name: "More for Mon 28 Sep" })
+      .press("Enter");
+    await expect(
+      page.getByRole("menuitem", { name: "Copy as text" }),
+    ).toBeVisible();
+  },
+  "settings-about": async (page) => {
+    await VIEWS.settings!(page);
+    await scrollTo(page, "About this app");
+  },
+  "settings-display": async (page) => {
+    await VIEWS.settings!(page);
+    await page.keyboard.press("s");
+    await page.getByText("English (Ireland)").click();
+    await page.mouse.move(0, 0);
+  },
+  "settings-sources": async (page) => {
+    await VIEWS.settings!(page);
+    await page.getByRole("button", { name: "Edit Nutrition sources" }).click();
+    for (const name of ["Search CIQUAL", "Search Open Food Facts"])
+      await page.getByRole("switch", { name }).click();
+    await page.mouse.move(0, 0);
+  },
+  "settings-leave": async (page) => {
+    await VIEWS["settings-draft"]!(page);
+    await page.getByRole("link", { name: "Groceries" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  },
+  "settings-palette": async (page) => {
+    await VIEWS.settings!(page);
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox").fill("2350");
+    await expect(
+      page.getByRole("option", { name: /^Set calories/ }),
+    ).toBeVisible();
+  },
 };
 /** The row of an ingredient. */
 const food = (page: Page, name: string) =>
@@ -325,7 +412,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await open(page);
       await expect(page).toHaveScreenshot(
         `${name}-${colorScheme}.png`,
-        /^(groceries|recipes|ingredients)/.test(name) ? SMOOTHING : {},
+        /^(groceries|recipes|ingredients|settings)/.test(name) ? SMOOTHING : {},
       );
       await expectNoAxeViolations(page);
     });

@@ -866,6 +866,11 @@
   ],
   "settings-preview": [
     {
+      "reason": "The prototype's bar is dark on dark in the light theme: its buttons can't be seen",
+      "properties": ["background", "color"],
+      "classes": ["dchip", "up"]
+    },
+    {
       "reason": "The macros are 0.3% over: no arc for so little, and the prototype hides its mark",
       "properties": ["missing"],
       "classes": ["tOver", "tMark"]
