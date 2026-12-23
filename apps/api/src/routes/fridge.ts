@@ -21,14 +21,31 @@ type Entry = typeof mealEntry.$inferSelect;
 
 const orderOf = ({ ingredientId, place }: StockItem) =>
   ingredientId * 10 + Place.options.indexOf(place);
-const readStock = (db: Db): StockItem[] =>
+export const readStock = (db: Db): StockItem[] =>
   db
     .select()
     .from(stock)
     .all()
     .sort((a, b) => orderOf(a) - orderOf(b));
 
-function writeStock(db: Db, items: StockItem[]) {
+/** All there is now of some foods. False when one of them doesn't exist: nothing changes. */
+export function changeStock(
+  db: Db,
+  { ingredientIds, stock: items }: StockChange,
+) {
+  const ids = [...new Set(ingredientIds)];
+  const known = db
+    .select({ id: ingredient.id })
+    .from(ingredient)
+    .where(inArray(ingredient.id, ids))
+    .all();
+  if (known.length < ids.length) return false;
+  db.delete(stock).where(inArray(stock.ingredientId, ids)).run();
+  if (items.length) db.insert(stock).values(items).run();
+  return true;
+}
+
+export function writeStock(db: Db, items: StockItem[]) {
   db.delete(stock).run();
   if (items.length) db.insert(stock).values(items).run();
 }
@@ -154,18 +171,10 @@ export function fridgeRoutes(db: Db) {
     .put("/stock", async (c) => {
       const body = await parseBody(c, StockChange);
       if ("error" in body) return body.error;
-      const { ingredientIds, stock: items } = body.data;
-      const ids = [...new Set(ingredientIds)];
-      return db.transaction((tx) => {
-        const known = tx
-          .select({ id: ingredient.id })
-          .from(ingredient)
-          .where(inArray(ingredient.id, ids))
-          .all();
-        if (known.length < ids.length) return notFound(c, "Ingredient");
-        tx.delete(stock).where(inArray(stock.ingredientId, ids)).run();
-        if (items.length) tx.insert(stock).values(items).run();
-        return c.body(null, 204);
-      });
+      return db.transaction(() =>
+        changeStock(db, body.data)
+          ? c.body(null, 204)
+          : notFound(c, "Ingredient"),
+      );
     });
 }

@@ -21,3 +21,5 @@ The prototypes of 22 Dec 2026 add a seventh page. It compares what is at home wi
 - A meal can need more than there is: it takes what is left, without an error.
 - A meal eaten before the update, then deleted and put back with Undo, takes its food out like a new one.
 - A piece without a weight in grams can't be counted. A recipe already refuses it.
+- The server subtracts the stock from the grocery list, each time the list is read. A list made before the update waits until the owner regenerates it. `shopping_list.needs` keeps what the plan asked for, so a change of the stock doesn't look like a change of the plan.
+- Food put away stays in `shopping_item`, with `put_away_at`: the spending still counts it.

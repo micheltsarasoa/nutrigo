@@ -1,33 +1,54 @@
+import { isDeepStrictEqual } from "node:util";
 import {
+  addStock,
   apiError,
+  canConvert,
   changedMeals,
   GenerateInput,
+  grams,
   GroceryScope,
   isoWeekOf,
   IsoWeek,
   ItemPatchBatch,
+  lack,
   MealType,
   patchShoppingItem,
   regenerate,
   resolveConflict,
+  ShopInput,
   ShoppingItemInput,
+  StockRule,
+  usualPlace,
   type GroceryPreview,
   type ItemFood,
   type ListItem,
   type ListProgress,
   type ShoppingItem,
   type ShoppingList,
+  type StockItem,
+  type Unit,
 } from "@nutrigo/shared";
-import { and, asc, count, eq, gte, inArray, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+} from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import type { Db } from "../db/client.ts";
 import {
   ingredient,
   mealEntry,
   type PlannedMeal,
+  settings,
   shoppingItem,
   shoppingList,
 } from "../db/schema.ts";
+import { changeStock, readStock, writeStock } from "./fridge.ts";
 import { idParam, notFound, parseBody } from "./http.ts";
 import { itemsFor, mealsByFood, withNames } from "./planned-items.ts";
 
@@ -97,18 +118,30 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       }),
       400,
     );
+  const today = () => localDate(now());
+  /** This week or a next one: its list follows the stock. */
+  const isCurrent = (isoWeek: string) => isoWeek >= isoWeekOf(today());
+  const subtractsStock = () => db.select().from(settings).get()!.subtractsStock;
   const listOf = (isoWeek: string) =>
     db
       .select()
       .from(shoppingList)
       .where(eq(shoppingList.isoWeek, isoWeek))
       .get();
+  /** What is put away shows again once the week is over. */
   const rowsOf = (list: List | undefined) =>
     list
       ? db
           .select()
           .from(shoppingItem)
-          .where(eq(shoppingItem.listId, list.id))
+          .where(
+            and(
+              eq(shoppingItem.listId, list.id),
+              isCurrent(list.isoWeek)
+                ? isNull(shoppingItem.putAwayAt)
+                : undefined,
+            ),
+          )
           .orderBy(asc(shoppingItem.id))
           .all()
       : [];
@@ -122,8 +155,12 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
     return new Map(foods.map((food) => [food.id, food]));
   };
 
-  /** The planned meals of a week, in order. "remaining" is what is left to eat from today. */
-  const mealsOf = (isoWeek: string, scope: GroceryScope = "week") => {
+  /** The planned meals of a week, in order. */
+  const mealsOf = (
+    isoWeek: string,
+    /** Only those left to eat, from this day on if there is one. */
+    left?: { from: string | null },
+  ) => {
     const { date, slot, recipeId, ingredientId, servings } = mealEntry;
     const order = (meal: PlannedMeal) =>
       `${meal.date} ${MealType.options.indexOf(meal.slot)}`;
@@ -133,53 +170,167 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       .where(
         and(
           eq(mealEntry.isoWeek, isoWeek),
-          scope === "remaining"
-            ? and(gte(date, localDate(now())), isNull(mealEntry.eatenAt))
-            : undefined,
+          left && isNull(mealEntry.eatenAt),
+          left?.from ? gte(date, left.from) : undefined,
         ),
       )
       .orderBy(asc(mealEntry.position), asc(mealEntry.id))
       .all()
       .toSorted((a, b) => order(a).localeCompare(order(b)));
   };
+  /** The meals a list is for. "remaining" is what was left to eat the day it was made. */
+  const mealsToBuyFor = (isoWeek: string, scope: GroceryScope, day: string) =>
+    scope === "remaining"
+      ? mealsOf(isoWeek, { from: day })
+      : mealsOf(isoWeek, isCurrent(isoWeek) ? { from: null } : undefined);
+  /** What to buy for them, without what is at home. */
+  const toBuyFor = (
+    isoWeek: string,
+    meals: PlannedMeal[],
+    list: List | undefined,
+  ) =>
+    itemsFor(
+      db,
+      meals,
+      isCurrent(isoWeek) && subtractsStock()
+        ? { stock: readStock(db), inFull: list?.inFull ?? [] }
+        : undefined,
+    );
+  /** What the whole plan asks for. It doesn't move with the stock or the eaten meals. */
+  const needsOf = (isoWeek: string) =>
+    Object.fromEntries(
+      itemsFor(db, mealsOf(isoWeek)).items.map((item) => [
+        keyOf(item),
+        item.quantity,
+      ]),
+    );
 
-  /** True when the plan asks for other quantities than the list has. */
-  function asksForMore(isoWeek: string, rows: Row[]) {
-    const { items } = itemsFor(db, isoWeek, mealsOf(isoWeek));
-    const planned = new Map(items.map((i) => [keyOf(i), i.quantity]));
+  /** True when the plan asks for other quantities than when the list was made. */
+  function asksForMore({ isoWeek, needs }: List, rows: Row[]) {
+    const planned = needsOf(isoWeek);
+    const differs = (before: number, quantity: number | undefined) =>
+      Math.abs(before - (quantity ?? 0)) > 0.05;
+    if (needs)
+      return [
+        ...new Set([...Object.keys(needs), ...Object.keys(planned)]),
+      ].some((key) => differs(needs[key] ?? 0, planned[key]));
     const own = new Set(rows.map(keyOf));
     return (
-      items.some((item) => !own.has(keyOf(item))) ||
+      Object.keys(planned).some((key) => !own.has(key)) ||
       rows.some((row) => {
         if (row.ingredientId === null) return false;
-        const quantity = planned.get(keyOf(row));
+        const quantity = planned[keyOf(row)];
         if (quantity === undefined)
           return !row.purchasedAt && row.actualCostCents === null;
-        const before = row.planQuantity ?? row.quantity ?? 0;
-        return Math.abs(before - quantity) > 0.05;
+        return differs(row.planQuantity ?? row.quantity ?? 0, quantity);
       })
     );
   }
+  function changesOf(list: List, rows: Row[]) {
+    const meals = mealsOf(list.isoWeek);
+    // Older lists have no copy of their plan.
+    const changed = changedMeals(
+      withNames(db, list.plan ?? meals),
+      withNames(db, meals),
+    );
+    return {
+      changedMeals: changed,
+      isStale:
+        changed.length > 0 ||
+        (list.scope === "week" && asksForMore(list, rows)),
+    };
+  }
+
+  /** Writes the items a list has now, in place of `before`. */
+  function saveItems(listId: number, before: Row[], after: ListItem[]) {
+    const old = new Map(before.map((row) => [row.id, row]));
+    const stays = new Set(after.map((item) => item.id));
+    for (const { id } of before)
+      if (!stays.has(id))
+        db.delete(shoppingItem).where(eq(shoppingItem.id, id)).run();
+    for (const item of after) {
+      const values = asRow(item);
+      if (item.id === undefined)
+        db.insert(shoppingItem)
+          .values({ ...values, listId })
+          .run();
+      else if (!isDeepStrictEqual(values, asRow(asItem(old.get(item.id)!))))
+        db.update(shoppingItem)
+          .set(values)
+          .where(eq(shoppingItem.id, item.id))
+          .run();
+    }
+  }
+
+  /** Brings what is left to buy up to date with the stock. What is bought or at home stays. */
+  function followStock(list: List) {
+    const rows = rowsOf(list);
+    const left = rows.filter(
+      (row) => !row.removed && !row.atHome && !row.purchasedAt,
+    );
+    const settled = new Set(
+      rows.filter((row) => !left.includes(row)).map(keyOf),
+    );
+    const day = localDate(new Date(list.generatedAt));
+    const meals = mealsToBuyFor(list.isoWeek, list.scope, day);
+    const { items, estimate } = toBuyFor(list.isoWeek, meals, list);
+    const fresh = items.filter((item) => !settled.has(keyOf(item)));
+    saveItems(list.id, left, regenerate(left.map(asItem), fresh, estimate));
+  }
+  /** The same when the owner asked for it: the plan of now counts too. */
+  function rebuild(isoWeek: string) {
+    const values = { plan: mealsOf(isoWeek), needs: needsOf(isoWeek) };
+    const list = db
+      .update(shoppingList)
+      .set(values)
+      .where(eq(shoppingList.isoWeek, isoWeek))
+      .returning()
+      .get()!;
+    followStock(list);
+  }
+
+  const lastShopOf = (listId: number) => {
+    const away = db
+      .select()
+      .from(shoppingItem)
+      .where(
+        and(eq(shoppingItem.listId, listId), isNotNull(shoppingItem.putAwayAt)),
+      )
+      .all();
+    const at = away
+      .map((row) => row.putAwayAt!)
+      .sort()
+      .at(-1);
+    const last = away.filter((row) => row.putAwayAt === at);
+    if (!last.length) return null;
+    return {
+      items: last.length,
+      cents: last.reduce(
+        (sum, row) => sum + (row.actualCostCents ?? row.estCostCents ?? 0),
+        0,
+      ),
+    };
+  };
 
   const body = (isoWeek: string): ShoppingList | null => {
     const list = listOf(isoWeek);
     if (!list) return null;
+    const changes = changesOf(list, rowsOf(list));
+    // A list made before the stock existed waits for the owner (ADR-0021).
+    const follows = isCurrent(isoWeek) && list.needs !== null;
+    if (follows && !changes.isStale) db.transaction(() => followStock(list));
     const rows = rowsOf(list);
     const foods = foodsOf(rows);
-    const meals = mealsOf(isoWeek);
-    // Older lists have no copy of their plan.
-    const planThen = list.plan ?? meals;
+    const day = localDate(new Date(list.generatedAt));
     const mealsFor = mealsByFood(
       db,
-      planThen.filter(
-        (meal) =>
-          list.scope === "week" ||
-          meal.date >= localDate(new Date(list.generatedAt)),
-      ),
+      follows && !changes.isStale
+        ? mealsToBuyFor(isoWeek, list.scope, day)
+        : (list.plan ?? mealsOf(isoWeek)).filter(
+            (meal) => list.scope === "week" || meal.date >= day,
+          ),
     );
-    const inPlan = new Set(
-      itemsFor(db, isoWeek, mealsOf(isoWeek, list.scope)).items.map(keyOf),
-    );
+    const planned = needsOf(isoWeek);
     const items = rows.map((row): ShoppingItem => {
       const food = foods.get(row.ingredientId!);
       const isBought = row.purchasedAt || row.actualCostCents !== null;
@@ -188,12 +339,11 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
         ...(food && {
           food: asFood(food),
           meals: mealsFor.get(food.id) ?? [],
-          ...(isBought && !inPlan.has(keyOf(row)) && { noLongerInPlan: true }),
+          ...(isBought && !(keyOf(row) in planned) && { noLongerInPlan: true }),
         }),
       };
     });
     const toBuy = items.filter((item) => !item.atHome && !item.removed);
-    const changed = changedMeals(withNames(db, planThen), withNames(db, meals));
     return {
       isoWeek,
       generatedAt: list.generatedAt,
@@ -201,10 +351,14 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       estimatedCents: toBuy.reduce((sum, i) => sum + (i.estCostCents ?? 0), 0),
       actualCents: toBuy.reduce((sum, i) => sum + (i.actualCostCents ?? 0), 0),
       excludedCount: toBuy.filter((i) => i.estCostCents === null).length,
-      changedMeals: changed,
-      isStale:
-        changed.length > 0 ||
-        (list.scope === "week" && asksForMore(isoWeek, rows)),
+      ...changes,
+      ...(isCurrent(isoWeek) && {
+        stock: {
+          subtracts: follows && subtractsStock(),
+          inFull: list.inFull,
+          lastShop: lastShopOf(list.id),
+        },
+      }),
     };
   };
 
@@ -212,19 +366,46 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
   function build(isoWeek: string, wanted?: GroceryScope) {
     const list = listOf(isoWeek);
     const scope = wanted ?? list?.scope ?? "week";
-    const meals = mealsOf(isoWeek, scope);
+    const meals = mealsToBuyFor(isoWeek, scope, today());
     if (!meals.length && !list) return null;
+    // What is at home is in the stock, except on a list made before it existed.
+    const isInStock = (row: Row) =>
+      row.atHome && list!.needs !== null && isCurrent(isoWeek);
     const before = rowsOf(list)
-      .filter((row) => !row.removed)
+      .filter((row) => !row.removed && !isInStock(row))
       .map(asItem);
-    const { items, estimate } = itemsFor(db, isoWeek, meals);
+    const { items, savedCents, estimate } = toBuyFor(isoWeek, meals, list);
     return {
       list,
       scope,
       meals,
       before,
+      savedCents,
       after: regenerate(before, items, estimate),
     };
+  }
+
+  /** "At home" puts the item in the stock, in its usual place. Not at home any more: out of it. */
+  function moveHome(old: ListItem, next: ListItem, food: Food | undefined) {
+    if (!food || !canConvert(old.unit as Unit, food)) return;
+    const weigh = ({ atHome, quantity, unit }: ListItem) =>
+      atHome ? grams(quantity!, unit as Unit, food) : 0;
+    const more = weigh(next) - weigh(old);
+    if (!more) return;
+    const place = usualPlace(food.category);
+    const item = { ingredientId: food.id, place, grams: more, useBy: null };
+    const isThere = (one: StockItem) =>
+      one.ingredientId === food.id && one.place === place;
+    writeStock(
+      db,
+      more > 0
+        ? addStock(readStock(db), item)
+        : readStock(db).flatMap((one) => {
+            if (!isThere(one)) return one;
+            const rest = lack(one.grams, -more);
+            return rest ? { ...one, grams: rest } : [];
+          }),
+    );
   }
 
   return new Hono()
@@ -270,7 +451,7 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
           const food = foods.get(item.ingredientId!);
           return { ...item, ...(food && { food: asFood(food) }) };
         }),
-        meals: next.meals.length,
+        meals: (next.scope === "week" ? mealsOf(isoWeek) : next.meals).length,
         added: after.filter((item) => item.id === undefined).length,
         changed: before.filter((old) => {
           const item = after.find((one) => one.id === old.id);
@@ -285,6 +466,7 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
           (sum, item) => sum + (item.atHome ? 0 : (item.estCostCents ?? 0)),
           0,
         ),
+        savedCents: next.savedCents,
       };
       return c.json(preview);
     })
@@ -301,29 +483,28 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
           409,
         );
       const generatedAt = now().toISOString();
-      const plan = mealsOf(isoWeek);
-      const values = { isoWeek, generatedAt, scope: next.scope, plan };
-      db.transaction((tx) => {
-        const { id: listId } = tx
+      const values = {
+        isoWeek,
+        generatedAt,
+        scope: next.scope,
+        plan: mealsOf(isoWeek),
+        needs: needsOf(isoWeek),
+      };
+      db.transaction(() => {
+        const { id: listId } = db
           .insert(shoppingList)
           .values(values)
           .onConflictDoUpdate({ target: shoppingList.isoWeek, set: values })
           .returning()
           .get();
-        const stays = new Set(next.after.map((item) => item.id));
-        for (const { id } of rowsOf(next.list))
-          if (!stays.has(id))
-            tx.delete(shoppingItem).where(eq(shoppingItem.id, id)).run();
-        for (const item of next.after)
-          if (item.id === undefined)
-            tx.insert(shoppingItem)
-              .values({ ...asRow(item), listId, updatedAt: generatedAt })
-              .run();
-          else
-            tx.update(shoppingItem)
-              .set(asRow(item))
-              .where(eq(shoppingItem.id, item.id))
-              .run();
+        saveItems(
+          listId,
+          rowsOf(next.list),
+          next.after.map((item) => ({
+            ...item,
+            updatedAt: item.id === undefined ? generatedAt : item.updatedAt,
+          })),
+        );
       });
       return c.json(body(isoWeek));
     })
@@ -332,6 +513,61 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       if (!isoWeek) return badWeek(c);
       const list = body(isoWeek);
       return list ? c.json(list) : notFound(c, "Shopping list");
+    })
+    .put("/:isoWeek/stock", async (c) => {
+      const isoWeek = weekParam(c);
+      if (!isoWeek) return badWeek(c);
+      const input = await parseBody(c, StockRule);
+      if ("error" in input) return input.error;
+      const list = listOf(isoWeek);
+      if (!list) return notFound(c, "Shopping list");
+      const { subtracts, inFull } = input.data;
+      db.transaction(() => {
+        db.update(settings).set({ subtractsStock: subtracts }).run();
+        db.update(shoppingList)
+          .set({ inFull })
+          .where(eq(shoppingList.id, list.id))
+          .run();
+        rebuild(isoWeek);
+      });
+      return c.json(body(isoWeek));
+    })
+    .put("/:isoWeek/shop", async (c) => {
+      const isoWeek = weekParam(c);
+      if (!isoWeek) return badWeek(c);
+      const input = await parseBody(c, ShopInput);
+      if ("error" in input) return input.error;
+      const list = listOf(isoWeek);
+      if (!list) return notFound(c, "Shopping list");
+      const { itemIds, isPutAway, change, inFull } = input.data;
+      const isInShop = and(
+        eq(shoppingItem.listId, list.id),
+        inArray(shoppingItem.id, itemIds),
+        isNotNull(shoppingItem.purchasedAt),
+        isPutAway
+          ? isNull(shoppingItem.putAwayAt)
+          : isNotNull(shoppingItem.putAwayAt),
+      );
+      const ready = db.select().from(shoppingItem).where(isInShop).all();
+      if (ready.length < new Set(itemIds).size)
+        return c.json(
+          apiError("CONFLICT", "The list changed since it was opened"),
+          409,
+        );
+      return db.transaction(() => {
+        if (change && !changeStock(db, change))
+          return notFound(c, "Ingredient");
+        db.update(shoppingItem)
+          .set({ putAwayAt: isPutAway ? now().toISOString() : null })
+          .where(isInShop)
+          .run();
+        db.update(shoppingList)
+          .set({ inFull })
+          .where(eq(shoppingList.id, list.id))
+          .run();
+        rebuild(isoWeek);
+        return c.json(body(isoWeek));
+      });
     })
     .post("/:isoWeek/items", async (c) => {
       const isoWeek = weekParam(c);
@@ -376,7 +612,7 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
       if ("error" in input) return input.error;
       const list = listOf(isoWeek);
       if (!list) return notFound(c, "Shopping list");
-      const isPast = isoWeek < isoWeekOf(localDate(now()));
+      const isPast = !isCurrent(isoWeek);
       const rows = rowsOf(list);
       const foods = foodsOf(rows);
       const items = new Map(rows.map((row) => [row.id, asItem(row)]));
@@ -391,6 +627,8 @@ export function shoppingListRoutes(db: Db, now: () => Date = () => new Date()) {
             patchShoppingItem(stored, patch, updatedAt, food),
           );
           if (winner !== stored) {
+            if (!isPast)
+              moveHome(stored, winner, foods.get(stored.ingredientId!));
             items.set(id, winner as ReturnType<typeof asItem>);
             tx.update(shoppingItem)
               .set(asRow(winner))

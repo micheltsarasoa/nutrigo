@@ -153,6 +153,10 @@ export const settings = sqliteTable(
     aiProvider: text("ai_provider").notNull().default("anthropic"),
     aiModel: text("ai_model"),
     aiMonthlyCapCents: integer("ai_monthly_cap_cents"),
+    /** The grocery lists leave out what is at home. */
+    subtractsStock: integer("subtracts_stock", { mode: "boolean" })
+      .notNull()
+      .default(true),
   },
   (t) => [check("single_row", sql`${t.id} = 1`)],
 );
@@ -235,6 +239,13 @@ export const shoppingList = sqliteTable("shopping_list", {
   generatedAt: text("generated_at").notNull(),
   scope: text("scope").$type<"week" | "remaining">().notNull().default("week"),
   plan: text("plan", { mode: "json" }).$type<PlannedMeal[]>(),
+  /** What the whole plan asked for, by food and unit. Null: made before the stock existed. */
+  needs: text("needs", { mode: "json" }).$type<Record<string, number>>(),
+  /** The foods to buy in full, whatever is at home. */
+  inFull: text("in_full", { mode: "json" })
+    .$type<number[]>()
+    .notNull()
+    .default([]),
 });
 
 // ingredient_id is NULL for the owner's own items; quantity and unit are optional there.
@@ -262,6 +273,8 @@ export const shoppingItem = sqliteTable(
     clientId: text("client_id"),
     atHome: integer("at_home", { mode: "boolean" }).notNull().default(false),
     removed: integer("removed", { mode: "boolean" }).notNull().default(false),
+    /** Bought and put away: it is in the stock now, and off the list until the week is over. */
+    putAwayAt: text("put_away_at"),
     updatedAt: text("updated_at").notNull(),
   },
   (t) => [

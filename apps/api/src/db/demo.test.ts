@@ -38,28 +38,23 @@ it("gives the figures shown on the prototype", async () => {
 
   expect(await get("/api/ingredients")).toHaveLength(62);
 
-  // groceries.html: 58 items, 8 at home, about 173,63 €
+  // groceries.html: 12 items for 31,78 €, once the stock is subtracted
   const list = await get<ShoppingList>("/api/shopping-lists/2026-W43");
-  expect(list.items).toHaveLength(58);
-  const toBuy = list.items.filter((i) => !i.atHome);
-  expect(toBuy).toHaveLength(50);
-  const cost = toBuy.reduce((sum, i) => sum + (i.estCostCents ?? 0), 0);
-  expect(cost).toBe(17363);
-
-  expect(list.changedMeals.map(({ date, slot }) => `${date} ${slot}`)).toEqual([
-    "2026-10-24 lunch",
-    "2026-10-24 dinner",
-    "2026-10-25 breakfast",
-  ]);
+  expect(list).toMatchObject({
+    estimatedCents: 3178,
+    isStale: false,
+    stock: { subtracts: true, inFull: [], lastShop: null },
+  });
+  expect(list.items).toHaveLength(12);
   const weeks = await get<SpendWeek[]>("/api/spending");
   expect(weeks.map(({ kcal }) => Math.round(kcal))).toEqual([
-    14980, 15620, 14410, 15890, 14385, 14385, 14385, 13785,
+    14980, 15620, 14410, 15890, 14385, 14385, 14385, 1327,
   ]);
   expect(weeks.at(-1)).toMatchObject({
-    estimate: 17363,
-    paid: 12030,
-    unpaid: 5459,
-    estimateOfPaid: 11904,
+    estimate: 3178,
+    paid: 0,
+    unpaid: 3178,
+    estimateOfPaid: 0,
     inProgress: true,
   });
 

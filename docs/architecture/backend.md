@@ -29,7 +29,7 @@ All start with `/api`. The exact fields are in the Zod schemas of `packages/shar
 | `/fridge/stock` | replaces the stock of some foods. Undo sends the old one |
 | `/nutrition` | `/day/:date`, `/week/:week` |
 | `/shopping-lists` | the progress of each week |
-| `/shopping-lists/:week` | read · `/preview`, `/generate` · `/items` add, change, remove |
+| `/shopping-lists/:week` | read · `/preview`, `/generate` · `/items` add, change, remove · `/stock` subtract the Fridge or not, per food too · `/shop` bought items go to the Fridge, or come back |
 | `/spending` | the last 8 weeks: paid, estimated, by category |
 | `/targets` | read, save · `/history`, restore a version |
 | `/settings` | read, save · `/nutrition-sources`, `/diagnostics` |

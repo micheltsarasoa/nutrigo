@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IsoDate } from "./plan.ts";
-import { Ingredient, MealType } from "./recipes.ts";
-import { ItemMeal } from "./shopping-schema.ts";
+import { type Category, Ingredient, MealType } from "./recipes.ts";
+import { ItemMeal, StockRule } from "./shopping-schema.ts";
 import { packsFor, type PricedIngredient } from "./shopping.ts";
 
 // What is at home, and what the planned meals need of it. Weights are in grams.
@@ -37,6 +37,16 @@ export const StockChange = z
   );
 export type StockChange = z.infer<typeof StockChange>;
 
+/** PUT /shopping-lists/:week/shop: bought items leave the list for the Fridge, or come back. */
+export const ShopInput = z.object({
+  itemIds: z.array(z.number().int().positive()).min(1).max(1000),
+  isPutAway: z.boolean(),
+  /** The stock of the foods bought, once done. Null: nothing goes in the Fridge. */
+  change: StockChange.nullable(),
+  inFull: StockRule.shape.inFull,
+});
+export type ShopInput = z.infer<typeof ShopInput>;
+
 export const FridgeMeal = z.object({
   id: z.number().int(),
   date: z.string(),
@@ -65,7 +75,7 @@ export type FridgeWeek = z.infer<typeof FridgeWeek>;
 
 const sum = (values: number[]) => values.reduce((total, n) => total + n, 0);
 /** What is lacking. Floats leave crumbs behind: they don't count. */
-const lack = (need: number, have: number) =>
+export const lack = (need: number, have: number) =>
   need - have > 1e-7 ? need - have : 0;
 
 export const inStock = (stock: StockItem[], ingredientId: number) =>
@@ -74,6 +84,10 @@ export const inStock = (stock: StockItem[], ingredientId: number) =>
       .filter((item) => item.ingredientId === ingredientId)
       .map(({ grams }) => grams),
   );
+
+/** Where a food usually goes. The owner can change it. */
+export const usualPlace = (category: Category): Place =>
+  category === "grains" || category === "others" ? "pantry" : "fridge";
 
 /** Adds to a place. When it already has some, the earlier of the two dates stays. */
 export function addStock(stock: StockItem[], added: StockItem): StockItem[] {

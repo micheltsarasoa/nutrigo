@@ -176,6 +176,8 @@ erDiagram
         text generated_at
         text scope
         text plan "optional"
+        text needs "optional"
+        text in_full
     }
     shopping_list ||--o{ shopping_item : "list_id"
     ingredient |o--o{ shopping_item : "ingredient_id"
@@ -195,6 +197,7 @@ erDiagram
         text client_id "optional"
         integer at_home
         integer removed
+        text put_away_at "optional"
         text updated_at
     }
 ```
@@ -266,6 +269,7 @@ erDiagram
         text ai_provider
         text ai_model "optional"
         integer ai_monthly_cap_cents "optional"
+        integer subtracts_stock
     }
     ciqual_food {
         text external_id PK
