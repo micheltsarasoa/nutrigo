@@ -15,7 +15,7 @@ const product = z.object({
   code: z.string(),
   product_name: z.string().nullish(),
   product_name_fr: z.string().nullish(),
-  // The search gives a list, the product page a text: "Fage, Total".
+  // The search gives a list, ["xx:Fage"], and the product page a text, "Fage, Total".
   brands: z
     .union([z.string(), z.array(z.string())])
     .nullish()
@@ -46,7 +46,13 @@ function fromProduct(input: unknown): IngredientCandidate[] {
     name: name.slice(0, 100),
     category: "others",
     defaultUnit: "g",
-    brand: [p.brands ?? ""].flat().join().split(",")[0]!.trim() || undefined,
+    brand:
+      [p.brands ?? ""]
+        .flat()
+        .join()
+        .split(",")[0]!
+        .replace(/^\w\w:/, "")
+        .trim() || undefined,
     ...(p.product_quantity &&
       p.product_quantity_unit && {
         packQty: p.product_quantity,

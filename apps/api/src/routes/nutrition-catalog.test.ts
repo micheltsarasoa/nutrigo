@@ -86,7 +86,7 @@ describe("nutrition catalogue", () => {
           {
             code: "3017620422003",
             product_name: "Example spread",
-            brands: ["Example"],
+            brands: ["xx:Example"],
             product_quantity: 1,
             product_quantity_unit: "kg",
             nutriments: { sodium_100g: 0.1 },
