@@ -1831,6 +1831,18 @@ body.is-offline .topbar{box-shadow:var(--elev-1), inset 0 -2px 0 var(--net-warn)
   --elev-hero:0 0 0 1px rgb(22 25 18 / .06), 0 1px 2px rgb(22 25 18 / .05), 0 8px 24px -8px rgb(22 25 18 / .14);
 }
 }
+
+.stock-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;border-radius:var(--r-lg);padding:10px 16px;background:var(--surface);box-shadow:var(--elev-1)}
+.stock-note span{flex:1;min-width:170px}.stock-note b,.stock-note>.ic{color:var(--kcal-ink)}
+.stock-sw{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;font-weight:500}.stock-sw input{width:18px;height:18px;accent-color:var(--kcal-ink)}
+.putrow{display:grid;grid-template-columns:minmax(0,1.5fr) 112px 112px 142px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.putrow:first-child{border-top:0}.putname{display:flex;align-items:center;gap:10px;min-width:0}.putname b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.putname small,.buyrow small{display:block;font-size:11px;color:var(--ink-2)}
+.putrow .unitbox{position:relative}.putrow .unitbox em{position:absolute;right:12px;top:50%;translate:0 -50%;font-style:normal;font-size:12px;color:var(--ink-2)}
+.buyrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}.buyrow:first-child{border-top:0}.buyrow>span:nth-child(2){flex:1;min-width:0}.buyrow b{font-weight:600}
+#put-dlg,#stock-dlg{max-width:min(720px,calc(100vw - 16px));width:720px}#stock-dlg{width:520px}#put-dlg .dlg__pad,#stock-dlg .dlg__pad{overflow-y:auto}
+@media(max-width:700px){.putrow{grid-template-columns:1fr 1fr}.putname{grid-column:1/-1}.putrow label:last-child{grid-column:1/-1}}
+#checkout{flex-shrink:0}#checkout:disabled{display:none}
+@media(max-width:430px){.sidebar{gap:4px}.nav__link{width:40px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1839,6 +1851,7 @@ body.is-offline .topbar{box-shadow:var(--elev-1), inset 0 -2px 0 var(--net-warn)
     <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></symbol>
     <symbol id="i-recipes" viewBox="0 0 24 24"><path d="M5 5.5A2 2 0 0 1 7 3.5h11.5v14H7a2 2 0 0 0-2 2z"/><path d="M5 19.5a2 2 0 0 0 2 2h11.5v-4"/><path d="M9 8h6M9 11h4"/></symbol>
     <symbol id="i-ingredients" viewBox="0 0 24 24"><path d="M5 19c0-8.3 5.2-14 14-14 0 9-5.8 14-14 14z"/><path d="M5 19l7.5-7.5"/></symbol>
+    <symbol id="i-fridge" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M5 10h14M8.5 6v1.5m0 6V16M8 21.5v1m8-1v1"/></symbol>
     <symbol id="i-groceries" viewBox="0 0 24 24"><path d="M3.5 9h17l-1.7 9.3a2 2 0 0 1-2 1.7H7.2a2 2 0 0 1-2-1.7z"/><path d="M8.5 9 11 4M15.5 9 13 4M9.5 13v3M14.5 13v3"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -1955,12 +1968,13 @@ body.is-offline .topbar{box-shadow:var(--elev-1), inset 0 -2px 0 var(--net-warn)
       <span class="brand__word">Nutri<span>Go</span></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a class="nav__link" href="#today" data-today><svg class="ic"><use href="#i-today"/></svg><span>Today</span></a>
-      <a class="nav__link" href="#plan" data-plan><svg class="ic"><use href="#i-plan"/></svg><span>Meal plan</span></a>
-      <a class="nav__link" href="#recipes" data-recipes><svg class="ic"><use href="#i-recipes"/></svg><span>Recipes</span></a>
-      <a class="nav__link" href="#ingredients" data-ingredients><svg class="ic"><use href="#i-ingredients"/></svg><span>Ingredients</span></a>
-      <a class="nav__link is-active" href="#groceries" aria-current="page"><svg class="ic"><use href="#i-groceries"/></svg><span>Groceries</span></a>
-      <a class="nav__link" href="#settings" data-soon><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
+      <a class="nav__link" href="#today" data-today aria-label="Today"><svg class="ic"><use href="#i-today"/></svg><span>Today</span></a>
+      <a class="nav__link" href="#plan" data-plan aria-label="Meal plan"><svg class="ic"><use href="#i-plan"/></svg><span>Meal plan</span></a>
+      <a class="nav__link" href="#recipes" data-recipes aria-label="Recipes"><svg class="ic"><use href="#i-recipes"/></svg><span>Recipes</span></a>
+      <a class="nav__link" href="#ingredients" data-ingredients aria-label="Ingredients"><svg class="ic"><use href="#i-ingredients"/></svg><span>Ingredients</span></a>
+      <a class="nav__link" href="#fridge" data-fridge aria-label="Fridge"><svg class="ic"><use href="#i-fridge"/></svg><span>Fridge</span></a>
+      <a class="nav__link is-active" href="#groceries" aria-current="page" aria-label="Groceries"><svg class="ic"><use href="#i-groceries"/></svg><span>Groceries</span></a>
+      <a class="nav__link" href="#settings" data-soon aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
     </nav>
     <div class="sidebar__spacer"></div>
     <section class="goal" aria-label="Daily targets">
@@ -2009,7 +2023,8 @@ body.is-offline .topbar{box-shadow:var(--elev-1), inset 0 -2px 0 var(--net-warn)
     </header>
 
     <div class="content" id="content">
-      <div class="netban" id="netban" role="status" aria-live="polite" hidden></div>
+      <div class="stock-note" id="stock-note" hidden></div>
+      <div class="netban" id="netban"  role="status" aria-live="polite" hidden></div>
       <div class="banner banner--stale" id="stale" hidden></div>
 
       <section class="rhero ghero" id="hero" aria-labelledby="hero-title">
@@ -2207,6 +2222,14 @@ body.is-offline .topbar{box-shadow:var(--elev-1), inset 0 -2px 0 var(--net-warn)
 </dialog>
 
 <!-- copy fallback -->
+<dialog class="dlg" id="put-dlg" aria-labelledby="put-dlg-t"><form class="dlg__form" novalidate>
+  <header class="dlg__head"><div class="dlg__titlebox"><span class="insight__ic" aria-hidden="true"><svg class="ic"><use href="#i-fridge"/></svg></span><div><h2 class="dlg__title" id="put-dlg-t">Put away</h2><p class="dlg__sub">Check the amounts, choose a place, and add a date if there is one.</p></div></div>
+  <button type="button" class="icon-btn" data-x aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></header>
+  <div class="dlg__pad"></div><footer class="dlg__foot"><span class="err" role="alert"></span><span class="spacer"></span><button type="button" class="btn btn--ghost" data-x>Cancel</button><button class="btn btn--primary" type="submit"></button></footer></form></dialog>
+<dialog class="dlg" id="stock-dlg" aria-labelledby="stock-dlg-t"><form class="dlg__form" novalidate>
+  <header class="dlg__head"><div class="dlg__titlebox"><span class="insight__ic" aria-hidden="true"><svg class="ic"><use href="#i-fridge"/></svg></span><div><h2 class="dlg__title" id="stock-dlg-t">Planned foods you already have</h2><p class="dlg__sub">They are subtracted from the list. Choose the ones to buy in full anyway.</p></div></div>
+  <button type="button" class="icon-btn" data-x aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></header>
+  <div class="dlg__pad"></div><footer class="dlg__foot"><span class="spacer"></span><button type="button" class="btn btn--primary" data-x>Done</button></footer></form></dialog>
 <dialog class="dlg is-sm" id="copy-dlg" aria-labelledby="cp-title">
   <form class="dlg__form" method="dialog">
     <header class="dlg__head">
@@ -2229,7 +2252,8 @@ body.is-offline .topbar{box-shadow:var(--elev-1), inset 0 -2px 0 var(--net-warn)
       <h2 class="st__title" id="st-title">Week 43 shop</h2>
       <div class="st__ring" id="st-ring"></div>
       <div class="st__money" id="st-money"></div>
-      <nav class="st__aisles" id="st-aisles" aria-label="Aisles"></nav>
+      <button id="checkout" class="btn btn--primary" type="button"></button>
+      <nav class="st__aisles"  id="st-aisles" aria-label="Aisles"></nav>
       <div class="st__foot">
         <label class="nettog nettog--dark" for="st-net"><input type="checkbox" id="st-net" role="switch"><svg class="ic"><use href="#i-wifi-off"/></svg><span>Offline</span></label>
         <span class="st__net" id="st-net-state"></span>
@@ -2288,33 +2312,8 @@ body.is-offline .topbar{box-shadow:var(--elev-1), inset 0 -2px 0 var(--net-warn)
   </div>
 </dialog>
 
-<script>
-(() => {
-'use strict';
-
-/* ---------- helpers (same as Today) ---------- */
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-const reduced = () => mqReduce.matches;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nfInt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
-const fmt = n => nfInt.format(Math.round(n)).replace(/[  \s]/g, ' ');
-const fmtG = n => (n > 0 && n < 1) ? '<1' : fmt(n);
-const pct = x => Math.round(x * 100) + '%';
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
-const fq = n => (n % 1 ? n.toFixed(1) : String(n));
-const eurNum = c => (c / 100).toFixed(2).replace('.', ',');
-const eur = c => eurNum(c) + ' €';
-const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-const store = {
-  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked: fine */ } }
-};
-const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
-
-/* ---------- dates (UTC, ISO strings; weeks start Monday) ---------- */
+<script>// NutriGo · catalogue, recipes, demo clock and meal plan from the original proposals.
+window.NutriSeed = (() => {
 const TODAY = '2026-10-23';
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -2419,7 +2418,6 @@ const FOODS = [
   ['mozzarella', 'Mozzarella', 'mozzarella cheese', 'dairy', 250, 1, 18, 19, 0, 1, 400, 60, 199, 125]
 ].map(([id, name, alias, cat, k, c, p, f, fib, sug, na, portion, cents, pack, pc]) => ({ id, name, alias, cat, k, c, p, f, fib, sug, na, portion, cents, pack, pc: pc || 0 }));
 const FOOD = Object.fromEntries(FOODS.map(f => [f.id, f]));
-FOODS.forEach(f => { f.key = fold(f.name + ' ' + f.alias); f.nameKey = fold(f.name); });
 const MEATS = new Set(['poulet', 'saumon', 'boeuf', 'jambon', 'thon', 'cabillaud', 'lardons']);
 const CAT_NAME = { veggies: 'Veggies', fruits: 'Fruits', protein: 'Protein', dairy: 'Dairy', grains: 'Grains', others: 'Others' };
 
@@ -2514,7 +2512,268 @@ function seedRecipes() {
     };
   });
 }
+const CATS = ['grains', 'veggies', 'protein', 'fruits', 'dairy', 'others'];
+const LIQ = { lait: 1.03, huile: 0.92, vin: 0.99, soja: 1.15, coco: 0.97 }; // ml, grams per ml
+const ean13 = b => { const s = b.split('').reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0); return b + ((10 - s % 10) % 10); };
+const SRC = {
+  avoine: ['ciqual', '9310'], lentilles: ['ciqual', '20587'], riz: ['ciqual', '9104'], pdt: ['ciqual', '4003'], epinards: ['ciqual', '20061'],
+  banane: ['ciqual', '13005'], saumon: ['ciqual', '26036'], quinoa: ['ciqual', '9341'], patate: ['ciqual', '4101'], poischiches: ['ciqual', '20532'],
+  skyr: ['off', ean13('376013000412')], tofu: ['off', ean13('376008210107')], coco: ['off', ean13('871020500930')], chocolat: ['off', ean13('376014900251')],
+  gingembre: ['ai_estimate', null], dattes: ['ai_estimate', null]
+};
+const SRC_NAME = { manual: 'Added by hand', ciqual: 'CIQUAL', off: 'Open Food Facts', ai_estimate: 'AI estimate' };
+const UNIT_NAME = { g: 'grams', ml: 'millilitres', piece: 'pieces' };
+let fidN = 1;
+function mkFood(f, i) {
+  const liq = LIQ[f.id], [src, ext] = SRC[f.id] || ['manual', null], egg = f.id === 'oeuf';
+  return { id: f.id, name: f.name, alias: f.alias, cat: f.cat, k: f.k, c: f.c, p: f.p, f: f.f, fib: f.fib, sug: f.sug, na: f.na,
+    unit: f.pc ? 'piece' : liq ? 'ml' : 'g', gpu: f.pc || liq || null, portion: f.portion,
+    cents: f.cents, pack: egg ? 6 : f.pack, packU: egg ? 'piece' : liq ? 'ml' : 'g', src, ext, upd: addDays('2026-09-26', (i * 7) % 27) };
+}
+let uid = 1;
+const mk = (date, slot, ref, qty, eaten) => ({ id: 'e' + (uid++), date, slot, ref, qty, eaten: !!eaten });
+const W43 = [
+  { breakfast: [['r-oats', 1]], lunch: [['r-dahl', 1.5], ['riz', 120]], snacks: [['r-grecbanane', 1]], dinner: [['r-poulet', 1], ['r-soupe', 1]] },
+  { breakfast: [['r-skyr', 1], ['pain', 60]], lunch: [['r-nicoise', 1], ['baguette', 60]], snacks: [['r-pommeamandes', 1]], dinner: [['r-pates', 1]] },
+  { breakfast: [['r-tartine', 1], ['lait', 200]], lunch: [['r-crepes', 1], ['carottes', 120]], snacks: [['r-quiche', 1], ['chocolat', 30]], dinner: [['r-boeuf', 1], ['baguette', 80]] },
+  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-buddha', 1], ['pomme', 150]], snacks: [['r-energy', 1]], dinner: [['r-cabillaud', 1.5], ['r-soupe', 1]] },
+  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-poulentilles', 1], ['pain', 60], ['comte', 30], ['pomme', 150]], snacks: [], dinner: [['saumon', 140], ['riz', 160], ['haricots', 150], ['huile', 10]] },
+  { breakfast: [['r-omelette', 1], ['pain', 60]], lunch: [['r-curry', 1]], snacks: [], dinner: [['r-gratin', 1], ['r-ratatouille', 1]] },
+  { breakfast: [], lunch: [['r-poulet', 1.5], ['r-ratatouille', 1]], snacks: [['r-bowl', 1]], dinner: [['r-soupe', 1], ['r-quiche', 1]] }
+];
+const FILL = { 4: { snacks: [['r-energy', 1.5]] }, 5: { snacks: [['r-pommeamandes', 1]], dinner: [['r-poulet', 1]] }, 6: { breakfast: [['r-oats', 1]] } };
+function seed() {
+  const out = [];
+  weekDays(THIS_MON).forEach((d, i) => MEALS.forEach(m => W43[i][m.id].forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, d < TODAY || (d === TODAY && m.id !== 'dinner' && m.id !== 'snacks'))))));
+  for (let w = 1; w <= 3; w++) { // three past weeks, fully eaten: the W43 days, rotated and completed
+    weekDays(addDays(THIS_MON, -7 * w)).forEach((d, i) => {
+      const src = (i + w * 3) % 7, tpl = W43[src];
+      MEALS.forEach(m => ((FILL[src] && FILL[src][m.id]) || tpl[m.id]).forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, true))));
+    });
+  }
+  return out;
+}
 
+return {foods:FOODS.map(mkFood), recipes:seedRecipes(), entries:seed(), TODAY, THIS_MON, addDays, mondayOf, isoWeek, weekLabel, relWeek, fmtShort, CAT_NAME, MEAL};
+})();
+</script>
+<script>// Shared state for all NutriGo screens. Weights are stored in grams and prices in cents.
+window.Kitchen = (() => {
+  const {foods, recipes, entries, TODAY, THIS_MON, addDays, mondayOf} = NutriSeed;
+  const prefix = 'nutrigo:kitchen:1:';
+  let host=null;
+  try { if(window !== parent && parent.nutriRoute)host=parent; } catch {}
+  const fallback = host ? (host.nutriCache ||= {}) : {};
+  function read(key, def) {
+    try { return JSON.parse(localStorage.getItem(prefix + key) || 'null') ?? def; }
+    catch { return fallback[key] ?? def; }
+  }
+  function save(key, val) {
+    const raw = JSON.stringify(val);
+    try { if (localStorage.getItem(prefix + key) !== raw) localStorage.setItem(prefix + key, raw); }
+    catch { fallback[key] = JSON.parse(raw); }
+  }
+  const go = page => {
+    if (host) host.nutriRoute(page);
+    else location.href = page + '.html';
+  };
+  const index = a => Object.fromEntries(a.map(x => [x.id,x]));
+  const catalog = read('foods',foods), library = read('recipes',recipes);
+  const F = index(catalog), R = index(library);
+  const plan = () => read('entries', entries).filter(e=>F[e.ref] || R[e.ref]);
+  const unitG = (f, u=f.unit) => u === 'g' ? 1 : (f.gpu || 1);
+  const packG = f => (f.pack || 0) * unitG(f, f.packU || 'g');
+  const packs = (f, g) => packG(f) ? Math.ceil(g / packG(f) - 1e-9) : 0;
+  const cost = (f,g) => g <= 0 ? 0 : f.cents == null || !packG(f) ? null : packs(f,g)*f.cents;
+  const place = f => ['grains','others'].includes(f.cat) || ['ail','oignon','patate','pdt','banane','thon'].includes(f.id) ? 'Pantry' : 'Fridge';
+  const sample = {
+    Fridge:{tomates:3,oeuf:4,carottes:3,champignons:50,beurre:120,lait:500,skyr:450,creme:150,comte:85,courgette:2,chevre:100,grec:120,poireau:250,pomme:3,haricots:200,poivron:1},
+    Freezer:{saumon:140,poulet:200,myrtilles:150,pain:200},
+    Pantry:{avoine:450,huile:330,ail:6,miel:120,riz:90,amandes:60,farine:500,soja:120,pdt:4,oignon:2}
+  };
+  const initial = {};
+  for (const [loc, vals] of Object.entries(sample)) for(const [id,q] of Object.entries(vals)) {
+    if(F[id]) initial[id] = {[loc]:q*unitG(F[id])};
+  }
+  if(!read("stock",null))save("stock",initial);
+  const stock = () => read('stock', structuredClone(initial));
+  const sum = a => a.reduce((s,n)=>s+n,0);
+  // One optional use-by date per ingredient and place. A date disappears with the last of its stock.
+  const sampleDates={creme:-1,champignons:1,lait:2,haricots:3,skyr:5,chevre:6,grec:10,comte:20,beurre:30,poulet:60,farine:150};
+  if(!read('dates',null))save('dates',Object.fromEntries(Object.entries(sampleDates).filter(([id])=>initial[id]).map(([id,n])=>[id,{[Object.keys(initial[id])[0]]:addDays(TODAY,n)}])));
+  function dates(s=stock()) {
+    const out={};
+    for(const [id,bin] of Object.entries(read('dates',{})))for(const [loc,d] of Object.entries(bin))
+      if(d && s[id]?.[loc]>0)(out[id] ||= {})[loc]=d;
+    return out;
+  }
+  const earliest=(a,b)=>!a?b:!b?a:a<b?a:b;
+  // Stock added to a place that already holds some keeps the earlier of the two dates.
+  function put(s,d,id,loc,g,date) {
+    const bin=s[id] ||= {}, day=d[id] ||= {};
+    day[loc]=earliest(bin[loc]>0?day[loc]:null,date||null);
+    bin[loc]=(bin[loc]||0)+g;
+  }
+  const soonest=(d,id)=>Object.values(d[id]||{}).reduce(earliest,null);
+  const subtract=()=>read('subtract',true);
+  const fulls=mon=>read('full',{})[mon]||[];
+  const snap=()=>({stock:stock(),dates:dates(),subtract:subtract(),full:read('full',{})});
+  const restore=o=>{for(const k of ['stock','dates','subtract','full'])save(k,o[k]);};
+  const count = (s,id) => sum(Object.values(s[id]||{}));
+  const parts = e => R[e.ref] ? R[e.ref].ing.map(i=>[i.f,i.g*e.qty/R[e.ref].serv]) : [[e.ref,e.qty]];
+  const clean = g => Math.abs(g) < 1e-7 ? 0 : g;
+
+  // A meal is debited once. Record actual amounts withdrawn per location for undo.
+  function setPlan(next) {
+    const before = index(plan()), after = index(next), s=stock(), d=dates(s), journal=read('withdrawals',{});
+    const same=(a,b)=>a?.eaten && b?.eaten && a.ref===b.ref && a.qty===b.qty;
+    let changed=false;
+    for(const id in journal) {
+      if(same(before[id],after[id])) continue;
+      for(const [f,loc,g,day] of journal[id])put(s,d,f,loc,g,day);
+      delete journal[id]; changed=true;
+    }
+    for(const e of next) {
+      if(!e.eaten || same(before[e.id],e)) continue;
+      const used=journal[e.id]=[];
+      for(const [id,qty] of parts(e)) {
+        let left=qty;
+        for(const loc of ['Fridge','Pantry','Freezer'].sort((a,b)=>(d[id]?.[a]||'9').localeCompare(d[id]?.[b]||'9'))) {
+          const g=Math.min(s[id]?.[loc]||0,left);
+          if(g>0){ s[id][loc]=clean(s[id][loc]-g); left-=g; used.push([id,loc,g,d[id]?.[loc]||null]); }
+        }
+      }
+      changed=true;
+    }
+    if(changed){save('stock',s);save('dates',d);save('withdrawals',journal);}
+    save('entries',next);
+  }
+  function scope(mon) { return mon===THIS_MON ? read('scope','week') : 'week'; }
+  const week=()=>read('week',THIS_MON);
+  function range(mon,mode=scope(mon),all=plan()) {
+    return all.filter(e=>e.date>=mon && e.date<addDays(mon,7) && (mode==='week'||(!e.eaten && e.date>=TODAY)));
+  }
+  function budget(list,s=stock()) {
+    const rows = new Map(), meals = [];
+    // Count eaten servings as already supplied, never charge them to today's stock again.
+    const ordered=[...list].sort((a,b)=>a.date.localeCompare(b.date) ||
+      ['breakfast','lunch','snacks','dinner'].indexOf(a.slot)-['breakfast','lunch','snacks','dinner'].indexOf(b.slot));
+    for (const e of ordered) {
+      const breakdown=[];
+      for(const [id,g] of parts(e)){
+        const f=F[id]; if(!f) continue;
+        if(!rows.has(id)) rows.set(id,{f,need:0,used:0,have:count(s,id),src:[]});
+        const r=rows.get(id);
+        const available=e.eaten?g:Math.max(0,r.have-(r.need-r.used));
+        const short=clean(Math.max(0,g-available));
+        breakdown.push({f,g,short});
+        r.need+=g;
+        if(e.eaten)r.used+=g;
+        r.src.push({id:e.id,date:e.date,slot:e.slot,ref:e.ref,serv:e.qty,q:g,unit:'g',eaten:e.eaten,short});
+      }
+      meals.push({e,breakdown,missing:breakdown.filter(b=>b.short>0).length});
+    }
+    const all=[...rows.values()], full=list.length?fulls(mondayOf(list[0].date)):[], sub=subtract();
+    for(const r of all){
+      // short is what the stock lacks; g is what to buy, which can ignore the stock (Q269).
+      r.short=clean(Math.max(0,r.need-r.used-r.have));
+      r.whole=!sub||full.includes(r.f.id);
+      r.g=r.whole?clean(Math.max(0,r.need-r.used)):r.short;
+      r.packs=packs(r.f,r.g);
+      r.cents=cost(r.f,r.g);
+      r.full=cost(r.f,r.need-r.used);
+    }
+    const items=all.filter(r=>r.g>0);
+    const total=sum(items.map(r=>r.cents||0)), gross=sum(all.map(r=>r.full||0));
+    return {all,items,meals,total,gross,saved:gross-total,missing:items.filter(i=>i.cents===null)};
+  }
+  function dish(r) {
+    const ing=r.ing.map(i=>[i.f,i.g/r.serv]), portion=sum(ing.map(x=>x[1]))||1;
+    const n=Object.fromEntries(['k','c','p','f'].map(k=>[k,sum(ing.map(([id,g])=>(F[id]?.[k]||0)*g/100))]));
+    const min=(r.prep||0)+(r.cook||0);
+    return {...r,...n,min,portion,ing,type:'recipe',src:'Recipe',cat:F[ing[0]?.[0]]?.cat||'others',hp:n.p*4/n.k>=0.25,quick:min<20,
+      veg:!ing.some(([id])=>['poulet','saumon','boeuf','jambon','thon','cabillaud','lardons'].includes(id))};
+  }
+  const nextId=(list,prefix)=>1+Math.max(0,...list.map(x=>x.id.startsWith(prefix)?Number(x.id.slice(prefix.length))||0:0));
+  return {dates,put,soonest,subtract,fulls,snap,restore,TODAY,read,save,go,index,catalog,library,F,R,plan,setPlan,stock,count,place,unitG,packG,packs,cost,scope,week,range,budget,dish,nextId};
+})();
+</script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- helpers (same as Today) ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => mqReduce.matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nfInt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const fmt = n => nfInt.format(Math.round(n)).replace(/[  \s]/g, ' ');
+const fmtG = n => (n > 0 && n < 1) ? '<1' : fmt(n);
+const pct = x => Math.round(x * 100) + '%';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+const fq = n => (n % 1 ? n.toFixed(1) : String(n));
+const eurNum = c => (c / 100).toFixed(2).replace('.', ',');
+const eur = c => eurNum(c) + ' €';
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked: fine */ } }
+};
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
+
+/* ---------- dates (UTC, ISO strings; weeks start Monday) ---------- */
+const TODAY = '2026-10-23';
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toIso = dt => dt.toISOString().slice(0, 10);
+const addDays = (iso, n) => { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
+const dow = iso => (toDate(iso).getUTCDay() + 6) % 7;
+const mondayOf = iso => addDays(iso, -dow(iso));
+const dnum = iso => toDate(iso).getUTCDate();
+const fmtDate = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fmtShort = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const dayNum = iso => Math.round(toDate(iso).getTime() / 864e5);
+const weekDays = mon => Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+const THIS_MON = mondayOf(TODAY);
+function isoWeek(iso) { // ISO 8601: the week belongs to the year of its Thursday
+  const t = toDate(iso).getTime(), thu = t + (3 - dow(iso)) * 864e5, y = new Date(thu).getUTCFullYear();
+  return Math.floor((thu - Date.UTC(y, 0, 1)) / 864e5 / 7) + 1;
+}
+function weekLabel(mon) {
+  const a = toDate(mon), b = toDate(addDays(mon, 6));
+  const [ad, am, ay, bd, bm, by] = [a.getUTCDate(), MON[a.getUTCMonth()], a.getUTCFullYear(), b.getUTCDate(), MON[b.getUTCMonth()], b.getUTCFullYear()];
+  if (ay !== by) return `${ad} ${am} ${ay} – ${bd} ${bm} ${by}`;
+  if (am !== bm) return `${ad} ${am} – ${bd} ${bm} ${by}`;
+  return `${ad}–${bd} ${bm} ${by}`;
+}
+function relWeek(mon) {
+  const n = Math.round((dayNum(mon) - dayNum(THIS_MON)) / 7);
+  return n === 0 ? 'This week' : n === -1 ? 'Last week' : n === 1 ? 'Next week' : n < 0 ? `${-n} weeks ago` : `In ${n} weeks`;
+}
+const dayWord = iso => iso === TODAY ? 'Today' : iso === addDays(TODAY, 1) ? 'Tomorrow' : iso === addDays(TODAY, -1) ? 'Yesterday' : DOW_LONG[dow(iso)];
+
+/* ---------- data: goals + ingredient catalogue (CIQUAL-like, per 100 g; fibre and sugars in g, sodium in mg; price per pack in cents; pc = grams per piece) ---------- */
+const GOAL = { k: 2200, c: 240, p: 160, f: 75 };
+const MEALS = [{ id: 'breakfast', name: 'Breakfast' }, { id: 'lunch', name: 'Lunch' }, { id: 'snacks', name: 'Snacks' }, { id: 'dinner', name: 'Dinner' }];
+const MEAL = Object.fromEntries(MEALS.map(m => [m.id, m]));
+const MEAL_DOT = { breakfast: '--kcal', lunch: '--carbs', snacks: '--fat', dinner: '--protein' };
+const SLOT_I = { breakfast: 0, lunch: 1, snacks: 2, dinner: 3 };
+const NK = ['k', 'c', 'p', 'f', 'fib', 'sug', 'na'];
+const FOODS = Kitchen.catalog.map(f=>({...f,pc:f.unit==='piece'?f.gpu:null}));
+const FOOD = Object.fromEntries(FOODS.map(f => [f.id, f]));
+FOODS.forEach(f => { f.key = fold(f.name + ' ' + f.alias); f.nameKey = fold(f.name); });
+const MEATS = new Set(['poulet', 'saumon', 'boeuf', 'jambon', 'thon', 'cabillaud', 'lardons']);
+const CAT_NAME = { veggies: 'Veggies', fruits: 'Fruits', protein: 'Protein', dairy: 'Dairy', grains: 'Grains', others: 'Others' };
+
+/* recipes: whole-recipe grams (SPEC-002: nutrition = Σ grams × per-100 g ÷ 100 ÷ servings), titled steps, tools, notes.
+   Names, dishes and colours match the Meal plan recipe drawer. */
+let ridN = Kitchen.nextId(Kitchen.library,'r-new');
+const seedRecipes=()=>structuredClone(Kitchen.library);
 /* ---------- inline SVG dishes (colours are tokens) ---------- */
 const F = v => `style="fill:var(${v})"`;
 const S = (v, w = 2) => `style="fill:none;stroke:var(${v});stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"`;
@@ -2659,7 +2918,7 @@ const SRC = {
 };
 const SRC_NAME = { manual: 'Added by hand', ciqual: 'CIQUAL', off: 'Open Food Facts', ai_estimate: 'AI estimate' };
 const UNIT_NAME = { g: 'grams', ml: 'millilitres', piece: 'pieces' };
-let fidN = 1;
+let fidN = Kitchen.nextId(FOODS,'u');
 function mkFood(f, i) {
   const liq = LIQ[f.id], [src, ext] = SRC[f.id] || ['manual', null], egg = f.id === 'oeuf';
   return { id: f.id, name: f.name, alias: f.alias, cat: f.cat, k: f.k, c: f.c, p: f.p, f: f.f, fib: f.fib, sug: f.sug, na: f.na,
@@ -2671,18 +2930,7 @@ function mkFood(f, i) {
    v2.4 DATA: the week-43 plan (identical to the Meal plan proposal) and the shopping lists
    (SPEC-005; data-model.md SHOPPING_LIST / SHOPPING_ITEM; money in integer cents)
    ===================================================================== */
-const W43 = [
-  { breakfast: [['r-oats', 1]], lunch: [['r-dahl', 1.5], ['riz', 120]], snacks: [['r-grecbanane', 1]], dinner: [['r-poulet', 1], ['r-soupe', 1]] },
-  { breakfast: [['r-skyr', 1], ['pain', 60]], lunch: [['r-nicoise', 1], ['baguette', 60]], snacks: [['r-pommeamandes', 1]], dinner: [['r-pates', 1]] },
-  { breakfast: [['r-tartine', 1], ['lait', 200]], lunch: [['r-crepes', 1], ['carottes', 120]], snacks: [['r-quiche', 1], ['chocolat', 30]], dinner: [['r-boeuf', 1], ['baguette', 80]] },
-  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-buddha', 1], ['pomme', 150]], snacks: [['r-energy', 1]], dinner: [['r-cabillaud', 1.5], ['r-soupe', 1]] },
-  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-poulentilles', 1], ['pain', 60], ['comte', 30], ['pomme', 150]], snacks: [], dinner: [['saumon', 140], ['riz', 160], ['haricots', 150], ['huile', 10]] },
-  { breakfast: [['r-omelette', 1], ['pain', 60]], lunch: [['r-curry', 1]], snacks: [], dinner: [['r-gratin', 1], ['r-ratatouille', 1]] },
-  { breakfast: [], lunch: [['r-poulet', 1.5], ['r-ratatouille', 1]], snacks: [['r-bowl', 1]], dinner: [['r-soupe', 1], ['r-quiche', 1]] }
-];
-const FILL = { 4: { snacks: [['r-energy', 1.5]] }, 5: { snacks: [['r-pommeamandes', 1]], dinner: [['r-poulet', 1]] }, 6: { breakfast: [['r-oats', 1]] } };
-
-const ING = Object.fromEntries(FOODS.map(mkFood).map(f => [f.id, f]));
+const ING = Kitchen.F;
 const RECIPES = seedRecipes();
 const RECIPE = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 const CAT_ORDER = ['veggies', 'fruits', 'grains', 'protein', 'dairy', 'others']; // the walk through the shop
@@ -2693,7 +2941,7 @@ const SLOT_NAME = { breakfast: 'Breakfast', lunch: 'Lunch', snacks: 'Snacks', di
 /* weeks: W36 … W44 (Mondays) */
 const wkMon = n => addDays(THIS_MON, (n - isoWeek(TODAY)) * 7);
 const wkNum = mon => isoWeek(mon);
-const WEEK_MIN = 41, WEEK_MAX = 44, HIST_FROM = 36;
+const WEEK_MIN = 40, WEEK_MAX = 48, HIST_FROM = 36;
 
 /* simulated clock: Friday 23 Oct 2026, 18:32, then real seconds */
 const CLOCK0 = Date.UTC(2026, 9, 23, 18, 32), P0 = performance.now();
@@ -2703,24 +2951,15 @@ const hhmm = t => { const d = new Date(t); return `${String(d.getUTCHours()).pad
 const whenTxt = t => { const iso = toIso(new Date(t)); return `${iso === TODAY ? 'today' : fmtShort(iso)} ${hhmm(t)}`; };
 
 /* ---------- plans (as on the Meal plan page: W43 + three past weeks, rotated) ---------- */
-function seedPlans() {
-  const p = {};
-  p[THIS_MON] = weekDays(THIS_MON).flatMap((d, i) => MEALS.flatMap(m => W43[i][m.id].map(([ref, qty]) => ({ date: d, slot: m.id, ref, qty }))));
-  for (let w = 1; w <= 3; w++) {
-    p[addDays(THIS_MON, -7 * w)] = weekDays(addDays(THIS_MON, -7 * w)).flatMap((d, i) => {
-      const src = (i + w * 3) % 7, tpl = W43[src];
-      return MEALS.flatMap(m => ((FILL[src] && FILL[src][m.id]) || tpl[m.id]).map(([ref, qty]) => ({ date: d, slot: m.id, ref, qty })));
-    });
+function seedPlans(){
+  const p={};
+  for(const entry of Kitchen.plan()) {
+    const mon=mondayOf(entry.date);
+    (p[mon] ||= []).push(entry);
   }
+  for(const mon in p)p[mon]=Kitchen.range(mon,Kitchen.scope(mon),p[mon]);
+  p[THIS_MON] ||= [];
   return p;
-}
-/* the W43 plan as it was on Sunday, when the list was generated: on Thursday the owner swapped Saturday's
-   niçoise and salmon for a chickpea curry and a gratin, and dropped Sunday's shakshuka brunch */
-function stalePlan(entries) {
-  const sat = addDays(THIS_MON, 5), sun = addDays(THIS_MON, 6);
-  const out = entries.filter(e => !(e.date === sat && (e.ref === 'r-curry' || e.ref === 'r-gratin'))).map(e => ({ ...e }));
-  out.push({ date: sat, slot: 'lunch', ref: 'r-nicoise', qty: 1 }, { date: sat, slot: 'dinner', ref: 'r-saumon', qty: 1 }, { date: sun, slot: 'breakfast', ref: 'r-shakshuka', qty: 1 });
-  return out;
 }
 const planSig = entries => entries.map(e => `${e.date}|${e.slot}|${e.ref}|${e.qty}`).sort().join(';');
 
@@ -2734,6 +2973,11 @@ function planLines(e) {
   return [];
 }
 function buildList(entries) {
+  return Kitchen.budget(entries).items.map(({f,g,src,have,whole})=>({
+    f:f.id,label:f.name,cat:f.cat,qty:g,unit:'g',src:src.filter(s=>!s.eaten),have,whole
+  }));
+}
+function historyLines(entries) {
   const by = new Map();
   for (const e of entries) for (const line of planLines(e)) {
     const g = by.get(line.f) || { perUnit: new Map(), src: [] };
@@ -2765,7 +3009,7 @@ function regenerate(items, fresh) {
     const o = old.get(key(b));
     if (o) {
       old.delete(key(b));
-      const n = { ...o, qty: b.qty, src: b.src, orphan: false };
+      const n = { ...o, ...b, orphan: false };
       if (Math.abs(o.qty - b.qty) > 0.05) { diff.changed.push({ it: n, from: o.qty, to: b.qty }); n.upd = now(); }
       out.push(n);
     } else { const n = mkItem(b, { upd: now(), fresh: true }); diff.added.push({ it: n }); out.push(n); }
@@ -2785,7 +3029,7 @@ const formatEUR = c => eur(c); // fr-FR: 5740 → "57,40 €"
 /* ---------- items ---------- */
 let iid = 1;
 function mkItem(b, o = {}) {
-  return { id: 'i' + (iid++), kind: 'plan', f: b.f, label: b.label, cat: b.cat, qty: b.qty, unit: b.unit, src: b.src || [], adj: 0,
+  return { id: 'i' + (iid++), kind: 'plan', f: b.f, have:b.have||0, whole:!!b.whole, label: b.label, cat: b.cat, qty: b.qty, unit: b.unit, src: b.src || [], adj: 0,
     bought: false, home: false, actual: null, orphan: false, upd: 0, by: 'laptop', ...o };
 }
 function mkManual(o) {
@@ -2805,6 +3049,7 @@ function protOf(it) { const i = ingOf(it); return i && it.kind === 'plan' ? i.p 
 const statusOf = it => it.home ? 'home' : it.bought ? 'bought' : 'pending';
 const UNIT_LBL = { g: 'g', ml: 'ml', piece: 'pcs', pack: 'pack' };
 function qtyTxt(q, unit) {
+  if ((unit === 'g'||unit==='ml') && q%1) return Number(q.toFixed(2)).toLocaleString('fr-FR')+' '+unit;
   if (unit === 'g' || unit === 'ml') return q >= 1000 && unit === 'g' ? `${gfmt(q)} g` : `${fmt(q)} ${unit}`;
   if (unit === 'pack') return `${fq(Math.round(q * 10) / 10)} pack${q === 1 ? '' : 's'}`;
   return `${fq(Math.round(q * 10) / 10)} ${q === 1 ? 'piece' : 'pieces'}`;
@@ -2836,12 +3081,12 @@ const paidFor = (est, salt) => est == null ? null : Math.max(5, Math.round(est *
 
 /* ---------- the lists ---------- */
 function makeList(mon, entries, genAt, o = {}) {
-  return { mon, genAt, by: o.by || 'laptop', sig: planSig(entries), items: buildList(entries).map(b => mkItem(b, { home: STAPLES.includes(b.f), upd: genAt })) };
+  return { mon, genAt, by: o.by || 'laptop', sig: planSig(entries), items: (mon<THIS_MON?historyLines(entries):buildList(entries)).map(b => mkItem(b, { home: mon<THIS_MON && STAPLES.includes(b.f), upd: genAt })) };
 }
 function seedLists(plans) {
   const L = {};
   [3, 2, 1].forEach(w => { // W40-W42: done, all bought and priced (W42: two items skipped)
-    const mon = addDays(THIS_MON, -7 * w), l = makeList(mon, plans[mon], at(addDays(mon, -1), 17, 10)), extra = { 3: ['beurre'], 2: ['miel', 'huile'], 1: [] }[w];
+    const mon = addDays(THIS_MON, -7 * w), l = makeList(mon, plans[mon]||[], at(addDays(mon, -1), 17, 10)), extra = { 3: ['beurre'], 2: ['miel', 'huile'], 1: [] }[w];
     l.items.forEach(it => { if (extra.includes(it.f)) it.home = false; }); // ran out of these that week
     l.items.forEach((it, k) => {
       if (it.home) return;
@@ -2851,19 +3096,6 @@ function seedLists(plans) {
     if (w === 1) l.items.push(mkManual({ label: 'Kitchen paper', cat: 'others', qty: 1, unit: 'pack', cents: 289, bought: true, actual: 289, upd: at(mon, 18, 30) }));
     L[mon] = l;
   });
-  /* W43: generated on Sunday from the plan as it was then; the big shop was on Monday; the weekend top-up is left */
-  const l = makeList(THIS_MON, stalePlan(plans[THIS_MON]), at(addDays(THIS_MON, -1), 17, 20));
-  const LATER = ['pdt', 'courgette', 'potimarron', 'poireau', 'brisee', 'chevre', 'creme', 'champignons', 'poivron', 'patate', 'myrtilles', 'grec', 'amandes', 'thon', 'coco', 'riz'];
-  l.items.forEach((it, k) => {
-    if (it.home || LATER.includes(it.f)) return;
-    it.bought = true; it.by = 'phone'; it.upd = at(THIS_MON, 18, 5 + (k % 50));
-    if (k % 9 !== 4) it.actual = paidFor(estOf(it), it.f + THIS_MON); // a few ticks without a price
-  });
-  l.items.push(mkManual({ label: 'Coffee beans', cat: 'others', qty: 1000, unit: 'g', cents: 1290, bought: true, actual: 1290, upd: at(THIS_MON, 18, 40), by: 'phone' }));
-  l.items.push(mkManual({ label: 'Kitchen paper', cat: 'others', qty: 1, unit: 'pack', upd: at(addDays(THIS_MON, 1), 20, 12), note: 'The big pack' }));
-  l.items.push(mkManual({ label: 'Dish soap', cat: 'others', qty: 1, unit: 'piece', upd: at(addDays(THIS_MON, 2), 9, 3) }));
-  l.items.push(mkManual({ label: 'Basil plant', cat: 'veggies', qty: 1, unit: 'piece', upd: at(addDays(THIS_MON, 3), 19, 48), note: 'For the soup on Sunday' }));
-  L[THIS_MON] = l;
   return L;
 }
 
@@ -3037,13 +3269,33 @@ function toast(html, o = {}) {
    ===================================================================== */
 const PLANS = seedPlans();
 const state = {
-  mon: THIS_MON, plans: PLANS, lists: seedLists(PLANS),
+  mon: Kitchen.week(), plans: PLANS, lists: seedLists(PLANS),
   q: '', cat: 'all', sort: { key: 'aisle', dir: 1 }, hide: store.get('nutrigo-gro-hide') === '1',
   selMode: false, sel: new Set(), cur: null,
   offline: false, syncing: false, queue: [], laptop: null, conflict: null,
   hold: null, views: { cw: 'chart', cc: 'chart', ca: 'chart', ct: 'chart', ce: 'chart' }, ccPer: 'week', hlCat: null
 };
-state.lists[THIS_MON].planEntries = stalePlan(PLANS[THIS_MON]); // what the list was built from
+// Reconcile the current plan with the saved basket. Keep actual prices and hand-added rows.
+const previousLists=Kitchen.read('lists',{});
+iid=Math.max(iid,Kitchen.nextId(Object.values(previousLists).flatMap(l=>l.items),'i'));
+function synchronize(mon,force=false) {
+  const entries=state.plans[mon]||[], old=previousLists[mon];
+  if(mon<THIS_MON && state.lists[mon])return;
+  if(!old&&!entries.length&&mon!==THIS_MON)return;
+  const lines=buildList(entries), key=JSON.stringify(lines);
+  const known=(old?.items||[]).filter(x=>!x.f||ING[x.f]);
+  const items=old&&!force&&old.key===key ? known : regenerate(known,lines).items;
+  state.lists[mon]={mon,items,key,genAt:old?.genAt||now(),by:'laptop',sig:planSig(entries),planEntries:entries};
+}
+for(const mon of new Set([...Object.keys(PLANS),...Object.keys(previousLists)])){
+  synchronize(mon,Kitchen.read('rebuild','')===mon);
+}
+Kitchen.save('rebuild','');
+function persistShop(){
+  Kitchen.save('lists',Object.fromEntries(Object.entries(state.lists).filter(([mon])=>mon>=THIS_MON)));
+  Kitchen.save('foods',Object.values(ING));
+  Kitchen.save('week',state.mon);
+}
 const list = () => state.lists[state.mon] || null;
 const plan = () => state.plans[state.mon] || null;
 const isStale = () => !!(list() && plan() && list().sig !== planSig(plan()));
@@ -3066,10 +3318,10 @@ const weekTitle = mon => `Week ${wkNum(mon)}`;
 const weekShort = mon => { const a = toDate(mon), b = toDate(addDays(mon, 6)); return `${a.getUTCDate()}${a.getUTCMonth() === b.getUTCMonth() ? '' : ' ' + MON[a.getUTCMonth()]}–${b.getUTCDate()} ${MON[b.getUTCMonth()]}`; };
 
 /* ---------- snapshots: every change can be undone ---------- */
-const snapshot = () => JSON.stringify({ l: state.lists, p: state.plans, q: state.queue, ing: Object.values(ING).map(i => [i.id, i.cents, i.pack]) });
+const snapshot = () => JSON.stringify({ stock:Kitchen.snap(),l: state.lists, p: state.plans, q: state.queue, ing: Object.values(ING).map(i => [i.id, i.cents, i.pack]) });
 function restore(s) {
   const o = JSON.parse(s);
-  state.lists = o.l; state.plans = o.p; state.queue = state.offline ? o.q : state.queue;
+  Kitchen.restore(o.stock); state.lists = o.l; state.plans = o.p; state.queue = state.offline ? o.q : state.queue;
   o.ing.forEach(([id, c, p]) => { ING[id].cents = c; ING[id].pack = p; });
   pruneSel();
 }
@@ -3150,7 +3402,7 @@ function rowHTML(it, i, ts) {
   const name = t0 && fold(it.label).includes(t0) ? hl(it.label, t0) : esc(it.label);
   const vis = it.f ? thumb(ING[it.f], 'thumb--sm') : `<span class="thumb thumb--sm" data-cat="${it.cat}" aria-hidden="true">${icon(it.cat === 'others' ? 'i-basket' : 'c-' + it.cat)}</span>`;
   const badges = (it.kind === 'manual' ? '<span class="src src--man">MANUAL</span>' : '') + (it.orphan ? '<span class="pill pill--orph">No longer in plan</span>' : '') + (it.isNew ? '<span class="pill pill--new">New</span>' : '') + (it.swapNote ? `<span class="pill pill--plan">${esc(it.swapNote)}</span>` : '');
-  const sub = it.orphan ? `Kept because you bought it · ${CAT_NAME[it.cat]}` : it.kind === 'manual' ? `${esc(it.note || CAT_NAME[it.cat])}` : it.adj ? `${it.adj > 0 ? '+' : '−'}${qtyTxt(Math.abs(it.adj), it.unit)} on top of the plan` : `${CAT_NAME[it.cat]}${ingOf(it) && ingOf(it).alias ? ' · ' + esc(ingOf(it).alias) : ''}`;
+  const sub = it.have&&!it.orphan ? stockTxt(it) : it.orphan ? `Kept because you bought it · ${CAT_NAME[it.cat]}` : it.kind === 'manual' ? `${esc(it.note || CAT_NAME[it.cat])}` : it.adj ? `${it.adj > 0 ? '+' : '−'}${qtyTxt(Math.abs(it.adj), it.unit)} on top of the plan` : `${CAT_NAME[it.cat]}${ingOf(it) && ingOf(it).alias ? ' · ' + esc(ingOf(it).alias) : ''}`;
   const q = qOf(it), ph = pieceHint(it), w = wasteOf(it);
   const est = s === 'home' ? `<span class="est is-home"><s>${estTxt(e)}</s><small>at home</small></span>`
     : e == null ? `<span class="est is-none">–</span><button type="button" class="link-sm addprice" data-act="price" id="addprice-${it.id}" tabindex="-1">Add price</button>`
@@ -3231,7 +3483,7 @@ function renderTools(n) {
   $('#hide-bought').checked = state.hide;
   $('#sel-mode').setAttribute('aria-pressed', state.selMode ? 'true' : 'false');
   const tot = l.items.length, q = state.q.trim(), t = totals(l), hid = state.hide ? l.items.filter(x => (x.bought || x.home) && (state.cat === 'all' || x.cat === state.cat)).length : 0;
-  $('#res-line').innerHTML = `<span><b>${fmt(n)}</b> of ${plural(tot, 'item')}${q ? ` matching “${esc(q)}”` : ''}${state.cat !== 'all' ? ` · ${CAT_NAME[state.cat].toLowerCase()}` : ''}${hid ? ` · ${hid} purchased or at home hidden` : ''}</span>${q || state.cat !== 'all' ? '<button type="button" class="link-sm" id="clear-filters">Show all</button>' : ''}<span class="resline__sp"></span><span class="resline__k">${t.bought} of ${t.buy} purchased · ${t.home} at home</span>`;
+  $('#res-line').innerHTML = `<span><b>${fmt(n)}</b> of ${plural(tot, 'item')}${q ? ` matching “${esc(q)}”` : ''}${state.cat !== 'all' ? ` · ${CAT_NAME[state.cat].toLowerCase()}` : ''}${hid ? ` · ${hid} purchased or at home hidden` : ''}</span>${q || state.cat !== 'all' ? '<button type="button" class="link-sm" id="clear-filters">Show all</button>' : ''}<span class="resline__sp"></span><span class="resline__k">${t.bought} of ${t.buy} purchased · ${l.mon<THIS_MON?t.home:Kitchen.budget(state.plans[l.mon]||[]).all.filter(r=>r.need-r.used>1e-7&&!r.g).length} at home</span>`;
   $('#g-search-clear').hidden = !state.q;
   $('#g-search-kbd').hidden = !!state.q;
   $('#tbl-sub').textContent = `Built from the ${weekTitle(state.mon).toLowerCase()} plan on ${fmtShort(toIso(new Date(l.genAt)))} at ${hhmm(l.genAt)} · quantities merged per ingredient, rounded up to whole packs`;
@@ -3291,6 +3543,15 @@ function setSelMode(on) {
    ACTIONS on items (tick → price, stepper, at home, delete, swap, regenerate, generate)
    ===================================================================== */
 function renderAll(o = {}) {
+  persistShop();
+  const summary=Kitchen.budget(plan()||[]);
+  const ready=list()?.items.filter(x=>x.bought).length||0;
+  const note=$('#stock-note');
+  note.hidden=!list()||state.mon<THIS_MON;
+  $('#store-btn').disabled=!totals(list()).buy;
+  const last=Kitchen.read('receipt:'+state.mon,null);
+  const sub=Kitchen.subtract(), known=summary.all.filter(r=>r.have>0&&r.need-r.used>1e-7).length;
+  note.innerHTML=`<label class="stock-sw"><input type="checkbox" id="stock-sub" ${sub?'checked':''}><b>Subtract what I have</b></label><span>${sub?`${summary.items.length} foods to buy · ${eur(summary.saved)} saved`:`Full amounts · ${known} of these foods are already at home`}${last?` · Last shop: ${plural(last.n,'item')} (~${eur(last.total)})`:''}</span>${sub&&known?`<button class="link-sm" id="stock-review">Choose per food</button>`:''}<button class="link-sm" id="fridge-link">View fridge</button>${ready?`<button class="btn btn--primary btn--sm" id="finish-shop">Finish shop (${ready})</button>`:''}`;
   renderTop();
   const has = !!list();
   $('#hero').hidden = !has;
@@ -3377,7 +3638,13 @@ function announce(msg) { const r = $('#res-line'); r.setAttribute('data-say', ms
 function setHome(ids, on) {
   const its = ids.map(itemById).filter(x => x && x.kind === 'plan');
   if (!its.length) return;
-  commit(() => its.forEach(it => { it.home = on; if (on) { it.bought = false; it.actual = null; } touch(it, on ? 'at home' : 'to buy'); }),
+  commit(() => its.forEach(it => {
+    if(state.mon>=THIS_MON && on!==it.home){
+      const stock=Kitchen.stock(), days=Kitchen.dates(), f=ING[it.f], bin=stock[it.f] ||= {}, loc=Kitchen.place(f);
+      if(on)Kitchen.put(stock,days,it.f,loc,qOf(it)); else bin[loc]=Math.max(0,(bin[loc]||0)-qOf(it));
+      Kitchen.save('stock',stock);Kitchen.save('dates',days);
+    }
+    it.home = on; if (on) { it.bought = false; it.actual = null; } touch(it, on ? 'at home' : 'to buy'); }),
     on ? `${its.length === 1 ? `<b>${esc(its[0].label)}</b> is` : `<b>${its.length} items</b> are`} at home · not counted in the estimate` : `${its.length === 1 ? `<b>${esc(its[0].label)}</b>` : `<b>${its.length} items</b>`} back on the list`, { icon: 'i-home' });
 }
 function tickMany(ids, on) {
@@ -3424,8 +3691,8 @@ function renderTop() {
   const mon = state.mon, l = list(), n = wkNum(mon);
   $('#wk-num').textContent = 'W' + n;
   $('#wk-range').textContent = weekShort(mon);
-  $('#wk-prev').disabled = n <= WEEK_MIN;
-  $('#wk-next').disabled = n >= WEEK_MAX;
+  $('#wk-prev').disabled = false;
+  $('#wk-next').disabled = false;
   $('#g-count').textContent = l ? `${weekTitle(mon)} · ${relWeek(mon)} · ${plural(l.items.length, 'item')}` : `${weekTitle(mon)} · ${relWeek(mon)} · no list yet`;
 }
 function barcodeSVG(seed) {
@@ -3446,7 +3713,7 @@ function receiptHTML(l, t) {
     <div class="rc__row rc__tot"><span>ESTIMATE</span><i></i><b>~${eur(t.est)}</b></div>
     <div class="rc__row"><span>PAID SO FAR</span><i></i><b>${eur(t.actual)}</b></div>
     <div class="rc__row rc__left"><span>STILL TO BUY</span><i></i><b>~${eur(t.estLeft)}</b></div>
-    <p class="rc__small">${t.noPrice ? `Estimate excludes ${t.noPrice} unpriced · ` : ''}${t.home} at home</p>
+    <p class="rc__small">${t.noPrice ? `Estimate excludes ${t.noPrice} unpriced · ` : ''}${l.mon<THIS_MON?t.home:Kitchen.budget(state.plans[l.mon]||[]).all.filter(r=>r.need-r.used>1e-7&&!r.g).length} at home</p>
     ${barcodeSVG(l.mon + t.bought)}
     <p class="rc__thanks">${t.bought} / ${t.buy} IN THE BASKET${done ? ' · MERCI !' : ''}</p>
     ${done ? '<span class="rc__stamp">PAID</span>' : ''}
@@ -3465,7 +3732,7 @@ function renderHero() {
   const l = list(), t = totals(l), mon = state.mon, pm = addDays(mon, -7), pl = state.lists[pm], pt = pl ? totals(pl) : null, pw = wkNum(pm);
   const done = t.buy && t.bought === t.buy;
   $('#hero-eyebrow').textContent = `${weekTitle(mon)} · ${relWeek(mon).toLowerCase()} · ${weekLabel(mon)}`;
-  const title = done ? `All ${t.buy} items bought. You paid ${eur(t.actual)}.` : mon < THIS_MON ? `${t.bought} of ${t.buy} bought, ${plural(t.buy - t.bought, 'item')} skipped. You paid ${eur(t.actual)}.` : !t.bought ? `${plural(t.buy, 'item')} to buy, about ${eur(t.est)}.` : `${t.bought} of ${t.buy} in the basket. About ${eur(t.estLeft)} left to buy.`;
+  const title = !t.buy ? (plan()?.length?'Nothing left to buy.':'No meals planned yet.') : done ? `All ${t.buy} items bought. You paid ${eur(t.actual)}.` : mon < THIS_MON ? `${t.bought} of ${t.buy} bought, ${plural(t.buy - t.bought, 'item')} skipped. You paid ${eur(t.actual)}.` : !t.bought ? `${plural(t.buy, 'item')} to buy, about ${eur(t.est)}.` : `${t.bought} of ${t.buy} in the basket. About ${eur(t.estLeft)} left to buy.`;
   const ht = $('#hero-title');
   if (ht.textContent !== title) { ht.textContent = title; if (!reduced()) ht.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' }); }
   $('#receipt').innerHTML = receiptHTML(l, t);
@@ -3493,10 +3760,11 @@ function renderHero() {
   const waste = l.items.filter(x => x.kind === 'plan' && !x.home && estOf(x) != null).map(x => ({ x, w: wasteOf(x) * estOf(x) })).sort((a, b) => b.w - a.w)[0];
   const unpriced = l.items.find(x => !x.home && estOf(x) == null);
   let html, label, act;
-  if (done) { html = `<b>Basket complete.</b> ${eur(t.actual)} paid against ~${eur(t.est)} estimated: ${signPct(dev)}.`; label = 'See insights'; act = 'insights'; }
+  if (!t.buy) {html='Plan more meals or add items by hand.';label='View meal plan';act='plan';}
+  else if (done) { html = `<b>Basket complete.</b> ${eur(t.actual)} paid against ~${eur(t.est)} estimated: ${signPct(dev)}.`; label = 'See insights'; act = 'insights'; }
   else if (tr) { html = `<b>Pack trim saves ${eur(tr.save)}.</b> ${esc(tr.it.label)} needs ${qtyTxt(qOf(tr.it), tr.it.unit)}, only ${qtyTxt(tr.over, tr.it.unit)} over ${tr.fit === ingOf(tr.it).pack ? 'one pack' : 'whole packs'}. Buy ${qtyTxt(tr.fit, tr.it.unit)} and use a little less.`; label = `Trim to ${qtyTxt(tr.fit, tr.it.unit)}`; act = 'trim:' + tr.it.id; }
   else if (unpriced) { html = `<b>${plural(t.noPrice, 'item')}</b> ${t.noPrice === 1 ? 'has' : 'have'} no price, so the estimate leaves ${t.noPrice === 1 ? 'it' : 'them'} out. Add one now: ${esc(unpriced.label)}.`; label = 'Add a price'; act = 'price:' + unpriced.id; }
-  else if (waste && waste.w > 300) { html = `<b>${esc(waste.x.label)}</b>: you pay for ${packTxt(waste.x)} and the plan uses ${qtyTxt(qOf(waste.x), waste.x.unit)}. Plan another meal with it.`; label = 'Show it'; act = 'row:' + waste.x.id; }
+  else if (waste && waste.w > 300) { html = `<b>${esc(waste.x.label)}</b>: you pay for ${packTxt(waste.x)} and you only need ${qtyTxt(qOf(waste.x), waste.x.unit)} more. Plan another meal with it.`; label = 'Show it'; act = 'row:' + waste.x.id; }
   else { html = `Estimates ran ${signPct(dev)} against what you paid.`; label = 'See insights'; act = 'insights'; }
   if (txt.innerHTML !== html) { txt.innerHTML = html; txt.classList.remove('is-fresh'); void txt.offsetWidth; txt.classList.add('is-fresh'); }
   btn.textContent = label;
@@ -3630,6 +3898,7 @@ function renderCat(S) {
   const r = 70, C = 2 * Math.PI * r, gapL = 2.5;
   let acc = 0;
   const segs = cats.map(c => { const len = mix[c] / sum * C, s = `<circle class="dseg k-${c}${state.hlCat === c ? ' is-hl' : ''}" data-cat="${c}" cx="90" cy="90" r="${r}" style="stroke-dasharray:${Math.max(0, len - gapL).toFixed(2)} ${C.toFixed(2)};stroke-dashoffset:${(-acc).toFixed(2)}"/>`; acc += len; return s; }).join('');
+  if(!cats.length){el.innerHTML='<p class="icard__note">No priced items left on the list.</p>';return;}
   const top = cats.slice().sort((a, b) => mix[b] - mix[a])[0];
   el.innerHTML = `<div class="dnut"><div class="dnut__svg"><svg viewBox="0 0 180 180" id="cc-svg" role="img" aria-label="Spend by category">${segs}</svg><div class="dnut__mid"><b class="num">${eur0(sum)}</b><small>${per === 'week' ? 'this week' : '8 weeks'}</small></div></div>
     <ul class="dleg" id="cc-leg">${cats.map(c => `<li><button type="button" class="k-${c}${state.hlCat === c ? ' is-hl' : ''}" data-cat="${c}" id="ccl-${c}"><i></i><span>${CAT_NAME[c]}</span><b class="num">${eur(mix[c])}</b><em class="num">${pct(mix[c] / sum)}</em></button></li>`).join('')}</ul></div>
@@ -3679,7 +3948,8 @@ function lineChart(id, S, val, fmtV, label) {
 }
 function renderEff(S) {
   const el = $('#ce-body');
-  const perK = s => (s.paid + s.hatched) / (s.kcal / 1000), perP = s => (s.paid + s.hatched) / (s.prot / 100);
+  if(!S.at(-1)?.kcal||!S.at(-1)?.prot){el.innerHTML='<p class="icard__note">No food costs to compare this week.</p>';return;}
+  const perK = s => (s.paid + s.hatched) / (s.kcal / 1000 || 1), perP = s => (s.paid + s.hatched) / (s.prot / 100 || 1);
   if (state.views.ce === 'table') {
     el.innerHTML = `<div class="vtable-wrap"><table class="vtable"><thead><tr><th scope="col">Week</th><th scope="col">€ per 1 000 kcal</th><th scope="col">€ per 100 g protein</th></tr></thead><tbody>${S.map(s => `<tr><th scope="row">W${s.n}</th><td>${eur(Math.round(perK(s)))}</td><td>${eur(Math.round(perP(s)))}</td></tr>`).join('')}</tbody></table></div>`;
     return;
@@ -3688,7 +3958,7 @@ function renderEff(S) {
   const A = lineChart('ce-k', S, perK, f, 'Per 1 000 kcal'), Bc = lineChart('ce-p', S, perP, f, 'Per 100 g protein');
   const l = state.lists[THIS_MON], cheap = l.items.filter(x => x.kind === 'plan' && !x.home && ingOf(x).p >= 8 && estOf(x) != null).map(x => ({ x, v: ingOf(x).cents / grams(ingOf(x).pack, ingOf(x).packU, ingOf(x)) * 100 / ingOf(x).p * 10 })).sort((a, b) => a.v - b.v);
   const S0 = S[S.length - 1], avgK = S.slice(0, -1).reduce((a, s) => a + perK(s), 0) / (S.length - 1);
-  el.innerHTML = `<div class="lcs">${A.html}${Bc.html}</div><p class="icard__note">${icon('i-spark')}<span>${weekTitle(THIS_MON)} costs <b>${eur(Math.round(perK(S0)))}</b> per 1 000 kcal, ${perK(S0) > avgK ? 'above' : 'below'} the ${eur(Math.round(avgK))} average. Cheapest protein on the list: <b>${esc(cheap[0].x.label)}</b>, ${eur(Math.round(cheap[0].v))} per 10 g; priciest: ${esc(cheap[cheap.length - 1].x.label)}, ${eur(Math.round(cheap[cheap.length - 1].v))}.</span></p>`;
+  el.innerHTML = `<div class="lcs">${A.html}${Bc.html}</div><p class="icard__note">${icon('i-spark')}<span>${weekTitle(THIS_MON)} costs <b>${eur(Math.round(perK(S0)))}</b> per 1 000 kcal, ${perK(S0) > avgK ? 'above' : 'below'} the ${eur(Math.round(avgK))} average. ${!cheap.length?'':`Cheapest protein on the list: <b>${esc(cheap[0].x.label)}</b>, ${eur(Math.round(cheap[0].v))} per 10 g; priciest: ${esc(cheap[cheap.length - 1].x.label)}, ${eur(Math.round(cheap[cheap.length - 1].v))}.`}</span></p>`;
   [['ce-k', A, 'per 1 000 kcal'], ['ce-p', Bc, 'per 100 g protein']].forEach(([id, c, unit]) => {
     const svg = $('#' + id), cross = $('#' + id + '-x');
     const at = i => { const s = S[i], r = svg.getBoundingClientRect(), sx = r.width / 330; cross.setAttribute('x1', c.x(i)); cross.setAttribute('x2', c.x(i)); cross.setAttribute('visibility', 'visible'); chartTip(`<div class="ctip__h"><b>Week ${s.n}</b><span>${weekShort(s.mon)}</span></div>${tipRow('sw-paid', unit, eur(Math.round(c.vs[i])))}<p class="ctip__n">${fmt(s.kcal)} kcal · ${fmt(s.prot)} g protein planned</p>`, r.left + c.x(i) * sx, r.top + 20); svg._i = i; };
@@ -3705,7 +3975,7 @@ function renderEff(S) {
    ===================================================================== */
 function goWeek(mon, top) {
   const n = wkNum(mon);
-  if (n < WEEK_MIN || n > WEEK_MAX || mon === state.mon) return;
+  if (mon === state.mon) return;
   closePop();
   state.mon = mon; state.cat = 'all'; state.sel.clear(); state.cur = null; state.q = ''; state.hold = null; searchIn.value = '';
   $('#app').classList.add('is-boot');
@@ -3723,8 +3993,11 @@ function weekMenu(anchor) {
   menuAt(anchor, items, 'Switch week');
 }
 function copyPlanInto(mon) {
-  const src = state.plans[THIS_MON], shift = Math.round((dayNum(mon) - dayNum(THIS_MON)));
-  commit(() => { state.plans[mon] = src.map(e => ({ ...e, date: addDays(e.date, shift) })); }, `Copied ${plural(src.length, 'planned meal')} into ${weekTitle(mon).toLowerCase()} <small>(this preview only; the Meal plan page does it for real)</small>`, { icon: 'i-copy' });
+  const src = Kitchen.range(THIS_MON,'week'), shift = Math.round((dayNum(mon) - dayNum(THIS_MON)));
+  const current=Kitchen.plan();let id=Kitchen.nextId(current,'e');
+  state.plans[mon]=src.map(e=>({...e,id:'e'+id++,date:addDays(e.date,shift),eaten:false}));
+  Kitchen.setPlan(current.concat(state.plans[mon]));
+  generate();
   setTimeout(() => { const b = $('#gem-gen'); if (b) b.focus(); }, 60);
 }
 function generate() {
@@ -3734,7 +4007,7 @@ function generate() {
   const l = list(), t = totals(l);
   $('#app').classList.add('is-boot');
   setTimeout(() => $('#app').classList.remove('is-boot'), 1600);
-  toast(`List generated · <b>${plural(t.n, 'item')}</b>, ~${eur(t.est)} · ${t.home} staples marked at home`, { icon: 'i-gen', undo: undoLast() });
+  toast(`List generated · <b>${plural(t.n, 'item')}</b>, ~${eur(t.est)}${Kitchen.subtract()?' · your stock is subtracted':''}`, { icon: 'i-gen', undo: undoLast() });
   $('#hero').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
 }
 
@@ -3777,6 +4050,33 @@ mainEl.addEventListener('scroll', () => { if (popFor && Math.abs(mainEl.scrollTo
 /* =====================================================================
    MENUS: row, sort, copy
    ===================================================================== */
+const stockTxt=it=>homeQty(ING[it.f],it.have)+(it.whole?' at home · buying the full amount':' in stock · subtracted');
+const homeQty=(f,g)=>{const v=g/Kitchen.unitG(f);return v.toLocaleString('fr-FR',{maximumFractionDigits:f.unit==='piece'?1:0})+' '+(f.unit==='piece'?'pc':f.unit);};
+function rebuild(){
+  const l=list();if(!l)return;
+  const lines=buildList(plan()||[]);
+  l.items=regenerate(l.items,lines).items;l.key=JSON.stringify(lines);
+}
+function setSubtract(on){
+  commit(()=>{Kitchen.save('subtract',on);rebuild();},on?'Your stock is subtracted from the list':'The list shows the full amounts',{icon:'i-fridge'});
+}
+function setWhole(id,on){
+  const mon=state.mon,all=Kitchen.read('full',{}),f=ING[id];
+  commit(()=>{all[mon]=(all[mon]||[]).filter(x=>x!==id).concat(on?id:[]);Kitchen.save('full',all);rebuild();},
+    `<b>${esc(f.name)}</b> · ${on?'full amount on the list':'stock subtracted'}`,{icon:'i-fridge'});
+}
+const stockDlg=$('#stock-dlg'), putDlg=$('#put-dlg');
+function renderStockDlg(){
+  const rows=Kitchen.budget(plan()||[]).all.filter(r=>r.have>0&&r.need-r.used>1e-7);
+  $('.dlg__pad',stockDlg).innerHTML=rows.map(r=>`<div class="buyrow">${thumb(r.f,'thumb--sm')}<span><b>${esc(r.f.name)}</b><small>${homeQty(r.f,r.need-r.used)} needed · ${homeQty(r.f,r.have)} at home</small></span>
+    <label class="stock-sw"><input type="checkbox" data-whole="${r.f.id}" id="whole-${r.f.id}" ${r.whole?'checked':''} aria-label="Buy the full amount of ${esc(r.f.name)}">Buy in full</label></div>`).join('')||'<p>None of the planned foods are in your fridge.</p>';
+}
+stockDlg.addEventListener('change',e=>{const id=e.target.dataset.whole;if(!id)return;setWhole(id,e.target.checked);renderStockDlg();$('#whole-'+CSS.escape(id))?.focus();});
+[stockDlg,putDlg].forEach(d=>{
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close();});
+  d.addEventListener('close',()=>{const i=modals.indexOf(d);if(i>-1)modals.splice(i,1);hostToasts();});
+  $('form',d).addEventListener('submit',e=>e.preventDefault());
+});
 function rowMenu(anchor, id) {
   const it = itemById(id);
   if (!it) return;
@@ -3786,6 +4086,7 @@ function rowMenu(anchor, id) {
   ];
   if (it.kind === 'plan') {
     items.push({ icon: 'i-home', label: it.home ? 'I need to buy it' : 'I have it at home', run: () => setHome([id], !it.home) });
+    if(it.have&&Kitchen.subtract())items.push({icon:'i-fridge',label:it.whole?'Subtract what I have':'Buy the full amount',run:()=>setWhole(it.f,!it.whole)});
     items.push({ icon: 'i-undo', label: 'Back to the plan’s quantity', disabled: !it.adj, hint: it.adj ? `${it.adj > 0 ? '+' : '−'}${qtyTxt(Math.abs(it.adj), it.unit)}` : '', run: () => commit(() => { it.adj = 0; touch(it, 'quantity reset'); }, `<b>${esc(it.label)}</b> back to ${qtyTxt(it.qty, it.unit)}`, { icon: 'i-undo' }) });
     items.push({ icon: 'i-euro', label: 'Price per pack…', hint: ingOf(it) && ingOf(it).cents != null ? eur(ingOf(it).cents) : 'none', run: () => openPrice({ f: it.f }) });
     if (it.src.length) items.push({ icon: 'i-plan', label: 'Planned meals', run: () => { const b = $('#for-' + CSS.escape(id)); if (b) openPop(b, id); } });
@@ -3989,7 +4290,66 @@ $('#rg-form').addEventListener('submit', e => {
    ===================================================================== */
 const stMain = $('#st-main'), stPanel = $('#st-panel');
 const st = { pad: null, t0: 0, last: null, hide: false };
+function checkout(){
+  const l=list(), picked=l?.items.filter(x=>x.bought&&!x.home)||[];
+  if(!picked.length||state.mon<THIS_MON){closeStore();return;}
+  const stock=Kitchen.stock(), lines=[];
+  for(const x of picked){
+    const f=ING[x.f]||Object.values(ING).find(f=>fold(f.name)===fold(x.label));
+    if(!f || (x.unit==='piece' && f.unit!=='piece') || (x.unit==='ml' && f.unit!=='ml'))continue;
+    const g=x.unit==='pack'?qOf(x)*Kitchen.packG(f):qOf(x)*Kitchen.unitG(f,x.unit);
+    const added=x.kind==='plan'&&Kitchen.packG(f)?Kitchen.packs(f,g)*Kitchen.packG(f):g;
+    if(added>0)lines.push({f,g:added,loc:Object.keys(stock[f.id]||{}).find(k=>stock[f.id][k]>0)||Kitchen.place(f)});
+  }
+  const other=picked.length-lines.length;
+  $('.dlg__pad',putDlg).innerHTML='<div>'+lines.map(({f,g,loc},i)=>`<div class="putrow" data-i="${i}"><span class="putname">${thumb(f,'thumb--sm')}<span><b>${esc(f.name)}</b></span></span>
+    <label class="unitbox"><span class="sr-only">Amount of ${esc(f.name)}</span><input class="inp" name="g" inputmode="decimal" value="${+(g/Kitchen.unitG(f)).toFixed(1)}"><em>${f.unit==='piece'?'pc':f.unit}</em></label>
+    <label><span class="sr-only">Place for ${esc(f.name)}</span><select class="inp" name="loc">${['Fridge','Freezer','Pantry'].map(p=>`<option ${p===loc?'selected':''}>${p}</option>`).join('')}</select></label>
+    <label><span class="sr-only">Use-by date of ${esc(f.name)}, optional</span><input class="inp" type="date" name="date"></label></div>`).join('')+'</div>'+(other?`<p class="dlg__sub">${plural(other,'item')} not in your ingredients: left out of the fridge.</p>`:'');
+  $('.err',putDlg).textContent='';
+  $('[type=submit]',putDlg).textContent=lines.length?'Put away '+plural(lines.length,'food'):'Finish shop';
+  $('form',putDlg).onsubmit=e=>{
+    e.preventDefault();
+    const rows=$$('.putrow',putDlg).map((r,i)=>{const v=$('[name=g]',r).value.trim();return {f:lines[i].f,q:/^\d+([.,]\d+)?$/.test(v)?Number(v.replace(',','.')):NaN,r,loc:$('[name=loc]',r).value,date:$('[name=date]',r).value||null};});
+    rows.forEach(x=>$('[name=g]',x.r).setAttribute('aria-invalid',String(!(x.q>=0&&x.q<1e6))));
+    const bad=rows.find(x=>!(x.q>=0&&x.q<1e6));
+    if(bad){$('.err',putDlg).textContent=`Enter an amount for ${bad.f.name}, or 0 to leave it out.`;$('[name=g]',bad.r).focus();return;}
+    putAway(l,picked,rows.filter(x=>x.q>0));
+  };
+  openModal(putDlg);
+}
+function putAway(l,picked,rows){
+  const mon=state.mon, stock=Kitchen.stock(), days=Kitchen.dates(), before=Kitchen.snap(), original=structuredClone(l);
+  const oldReceipt=Kitchen.read('receipt:'+mon,null), total=picked.reduce((s,x)=>s+(x.actual??estOf(x)??0),0);
+  rows.forEach(x=>Kitchen.put(stock,days,x.f.id,x.loc,x.q*Kitchen.unitG(x.f),x.date));
+  Kitchen.save('stock',stock);Kitchen.save('dates',days);
+  // What was bought in full is done: the next list subtracts it again.
+  const full=Kitchen.read('full',{}), done=new Set(picked.map(x=>x.f));
+  full[mon]=(full[mon]||[]).filter(id=>!done.has(id));Kitchen.save('full',full);
+  Kitchen.save('receipt:'+mon,{n:picked.length,total,items:picked});
+  const lines=buildList(plan()||[]);
+  l.items=regenerate(l.items.filter(x=>!x.bought),lines).items;
+  l.key=JSON.stringify(lines);
+  st.last=null;st.pad=null;state.sel.clear();state.hold=null;
+  persistShop();
+  putDlg.close();
+  const finish=()=>{
+    renderAll({flip:false});
+    toast(`${plural(rows.length,'food')} put away`,{icon:'i-fridge',undo:()=>{
+      Kitchen.restore(before);Kitchen.save('receipt:'+mon,oldReceipt);state.lists[mon]=original;renderAll();
+    }});
+  };
+  if(sheetEl.open){sheetEl.addEventListener('close',finish,{once:true});closeStore();}else finish();
+}
+$('#checkout').onclick=checkout;
+$('#stock-note').onclick=e=>{
+  if(e.target.closest('#finish-shop'))checkout();
+  if(e.target.closest('#fridge-link')) Kitchen.go('fridge');
+  if(e.target.closest('#stock-review')){renderStockDlg();openModal(stockDlg);}
+  if(e.target.id==='stock-sub'){setSubtract(e.target.checked);$('#stock-sub')?.focus();}
+};
 function openStore() {
+  if(!totals(list()).buy){toast('Nothing left to buy');return;}
   if (!list()) { toast('Generate this week’s list first', { icon: 'i-gen' }); return; }
   if (sheetEl.open) return;
   closePop(); hideTip();
@@ -4010,6 +4370,12 @@ function closeStore() {
   stPanel.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.98) translateY(10px)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)' }).onfinish = done;
 }
 function renderStore() {
+  persistShop();
+  const button=$('#checkout');
+  const bought=totals(list()).bought;
+  button.textContent='Finish & add to Fridge ('+bought+')';
+  button.disabled=!bought || bought===totals(list()).buy || state.mon<THIS_MON;
+  button.title='Add purchased ingredients to Fridge';
   const l = list(), t = totals(l), p = t.buy ? t.bought / t.buy : 0, C = 2 * Math.PI * 58, dev = t.estOfPaid ? (t.actual - t.estOfPaid) / t.estOfPaid : 0;
   $('#st-title').textContent = `${weekTitle(state.mon)} shop`;
   $('#st-ring').innerHTML = `<svg viewBox="0 0 140 140" aria-hidden="true"><circle class="o-trk" cx="70" cy="70" r="58"/><circle class="st__arc" cx="70" cy="70" r="58" style="stroke-dasharray:${(p * C).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b class="num">${t.bought}<small>/${t.buy}</small></b><span>${Math.round(p * 100)} % done</span></div>`;
@@ -4051,7 +4417,7 @@ function finishHTML(t) {
   return `<div class="fin"><div class="fin__art" aria-hidden="true"><svg viewBox="0 0 200 160"><ellipse class="fa-sh" cx="100" cy="138" rx="70" ry="10"/><g class="fa-items"><circle class="fa-1" cx="74" cy="58" r="16"/><rect class="fa-2" x="92" y="30" width="22" height="40" rx="6"/><circle class="fa-3" cx="128" cy="56" r="14"/><path class="fa-4" d="M60 70c8-22 30-26 40-6"/></g><path class="fa-b" d="M40 70h120l-11 56a10 10 0 0 1-10 8H61a10 10 0 0 1-10-8z"/><path class="fa-h" d="M70 70 84 40M130 70l-14-30M80 92v22M100 92v22M120 92v22"/></svg></div>
     <p class="eyebrow">Store mode · ${weekTitle(state.mon)}</p><h3>Basket complete</h3><p class="fin__p">All ${t.buy} items in ${mins} min${t.noPrice ? ` · ${t.noPrice} without a price` : ''}.</p>
     <dl class="fin__k"><div><dt>Paid</dt><dd class="num">${eur(t.actual)}</dd></div><div><dt>Estimate</dt><dd class="num">~${eur(t.est)}</dd></div><div><dt>Priced items vs estimate</dt><dd class="num ${dev > 0 ? 'over' : 'under'}">${t.actualN ? signPct(dev) : '—'}</dd></div><div><dt>At home</dt><dd class="num">${t.home}</dd></div></dl>
-    <div class="banner__acts"><button type="button" class="btn btn--ghost" id="fin-undo">${icon('i-undo')}Undo the last tick</button><button type="button" class="btn btn--primary" id="fin-close">${icon('i-check')}Back to the list</button></div></div>`;
+    <div class="banner__acts"><button type="button" class="btn btn--ghost" id="fin-undo">${icon('i-undo')}Undo the last tick</button><button type="button" class="btn btn--primary" id="fin-close">${icon('i-check')}${state.mon<THIS_MON?'Back to the list':'Finish & add to Fridge'}</button></div></div>`;
 }
 function storeTick(id) {
   const x = itemById(id);
@@ -4085,7 +4451,7 @@ stMain.addEventListener('click', e => {
   if (e.target.closest('#st-pay-ok')) { padDone(true, $('#st-pay').value); return; }
   if (e.target.closest('#st-pay-est')) { padDone(true, eurNum(estOf(itemById(st.pad)))); return; }
   if (e.target.closest('#st-pay-skip')) { padDone(false); return; }
-  if (e.target.closest('#fin-close')) { closeStore(); return; }
+  if (e.target.closest('#fin-close')) { checkout(); return; }
   if (e.target.closest('#fin-undo')) { if (st.last) { restore(st.last); st.last = null; renderStore(); const r = $('.srow:not(.is-bought)', stMain); if (r) { r.tabIndex = 0; r.focus(); } } return; }
   if (e.target.closest('.spad')) return;
   const r = e.target.closest('.srow');
@@ -4292,8 +4658,8 @@ function setHide(on) { state.hide = on; store.set('nutrigo-gro-hide', on ? '1' :
 function revealList() { const s = $('#list-sec'); if (s.getBoundingClientRect().top > window.innerHeight * 0.6 || s.getBoundingClientRect().bottom < 120) s.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); }
 const themeCompact = window.matchMedia('(max-width:900px)');
 $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(themeCompact.matches ? (effectiveDark() ? 'light' : 'dark') : b.dataset.themeSet)));
-$$('.nav__link:not(.is-active)').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.href = a.getAttribute('href').slice(1) + '.html'; }));
-$$('.goal__head .link-sm').forEach(b => b.addEventListener('click', () => { location.href = 'settings.html'; }));
+$$('.nav__link:not(.is-active)').forEach(a => a.addEventListener('click', e => { e.preventDefault(); Kitchen.go(a.getAttribute('href').slice(1)); }));
+$$('.goal__head .link-sm').forEach(b => b.addEventListener('click', () => { Kitchen.go('settings'); }));
 $('.nav__link.is-active').addEventListener('click', e => e.preventDefault());
 $('.brand').addEventListener('click', e => { e.preventDefault(); mainEl.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); });
 $('#open-palette').addEventListener('click', openPalette);
@@ -4313,13 +4679,14 @@ $('#mixbar').addEventListener('click', e => { const b = e.target.closest('button
 $('#stale').addEventListener('click', e => { if (e.target.closest('#stale-review')) openRegen(); });
 $('#res-line').addEventListener('click', e => { if (e.target.closest('#clear-filters')) { state.q = ''; searchIn.value = ''; setCat('all'); } });
 $('#gempty').addEventListener('click', e => {
-  if (e.target.closest('#gem-plan')) toast('See the Meal plan proposal', { icon: 'i-plan' });
+  if (e.target.closest('#gem-plan')) Kitchen.go('plan');
   else if (e.target.closest('#gem-copy')) copyPlanInto(state.mon);
   else if (e.target.closest('#gem-gen')) generate();
 });
 $('#insight-btn').addEventListener('click', e => {
   const v = e.currentTarget.dataset.do || '';
-  if (v.startsWith('trim:')) trim(v.slice(5));
+  if(v==='plan')Kitchen.go('plan');
+  else if (v.startsWith('trim:')) trim(v.slice(5));
   else if (v.startsWith('price:')) openPrice({ id: v.slice(6) });
   else if (v.startsWith('row:')) jumpTo(v.slice(4));
   else $('#insights').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });

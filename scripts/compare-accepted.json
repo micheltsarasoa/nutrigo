@@ -341,9 +341,9 @@
   ],
   "plan-groceries": [
     {
-      "reason": "The demo buys other items",
+      "reason": "Opens on From today, as accepted; the new prototype opens on Whole week. The items differ",
       "properties": ["height"],
-      "classes": ["gcats", "gnote"]
+      "classes": ["gcats", "gnote", "glist"]
     }
   ],
   "groceries": [
@@ -395,6 +395,11 @@
       "reason": "The browser plays the opening animation, without a class that comes and goes",
       "properties": ["missing"],
       "classes": ["isFresh", "isBoot"]
+    },
+    {
+      "reason": "No price is paid in the demo: the small charts name their colours without this class",
+      "properties": ["missing"],
+      "classes": ["down", "dk"]
     }
   ],
   "groceries-regen": [
@@ -421,7 +426,7 @@
         "radius",
         "shadow"
       ],
-      "classes": ["mSnacks"]
+      "classes": ["mSnacks", "thumbXs"]
     }
   ],
   "groceries-select": [
@@ -446,14 +451,26 @@
     },
     {
       "reason": "Behind the window, the page follows the tick at once",
-      "properties": ["width", "height"],
+      "properties": ["width", "height", "background", "shadow", "color"],
       "classes": [
         "left",
         "insight",
         "insightText",
         "insightBtn",
         "resline",
-        "reslineK"
+        "reslineK",
+        "sectionTitle",
+        "sectionSub",
+        "btnSm",
+        "cName",
+        "cQty",
+        "cFor",
+        "cEst",
+        "cPaid",
+        "cSt",
+        "nm",
+        "est",
+        "isWaste"
       ]
     }
   ],
@@ -947,6 +964,73 @@
       "reason": "“±10%” without a space fits on one line at 1280 px",
       "properties": ["height"],
       "classes": ["imGrid", "imk"]
+    }
+  ],
+  "fridge": [
+    {
+      "reason": "The sidebar shows Ctrl K and writes [ and ] apart, as on every page",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color", "font"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "main",
+        "inventory",
+        "demand",
+        "useLabel",
+        "noUse",
+        "meals"
+      ]
+    }
+  ],
+  "groceries-put": [
+    {
+      "reason": "Owner’s decision: no Offline switch",
+      "properties": ["missing", "height"],
+      "classes": ["nettogDark", "nettogDark svg", "stFoot"]
+    },
+    {
+      "reason": "Behind the window, the page follows the tick at once",
+      "properties": ["width", "height", "background", "shadow", "color"],
+      "classes": [
+        "left",
+        "insight",
+        "insightText",
+        "insightBtn",
+        "resline",
+        "reslineK",
+        "sectionTitle",
+        "sectionSub",
+        "btnSm",
+        "cName",
+        "cQty",
+        "cFor",
+        "cEst",
+        "cPaid",
+        "cSt",
+        "nm",
+        "est",
+        "isWaste"
+      ]
+    },
+    {
+      "reason": "The cursor is in the first field, as in the other windows",
+      "properties": ["shadow"],
+      "classes": ["inp"]
     }
   ]
 }

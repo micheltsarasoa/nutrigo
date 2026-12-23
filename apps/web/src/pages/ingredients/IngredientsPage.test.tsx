@@ -279,7 +279,8 @@ it("invites to start when there is nothing, and tries again after a failed load"
   answers["/api/ingredients"] = [];
   click("Try again");
   await waitFor(() =>
-    expect(screen.getByText("No ingredients yet")).toBeTruthy(),
+    // In the green card and in the table.
+    expect(screen.getAllByText("No ingredients yet")).toHaveLength(2),
   );
 });
 
@@ -337,6 +338,32 @@ it("AC-1, AC-2: a new ingredient says what is missing, then is saved, and Undo e
   await isClosed();
   click("Undo");
   await waitFor(() => expect(sent("DELETE")).toHaveLength(1));
+});
+
+it("comes back to the Fridge with the ingredient it asked for", async () => {
+  await open("/ingredients/new?fridge");
+  await screen.findByRole("dialog", { name: "New ingredient" });
+  type("Name", "Rice");
+  type("Energy", "126");
+  type("Carbs", "28");
+  type("Protein", "2,7");
+  type("Fat", "0,3");
+  click("Add ingredient");
+  await waitFor(() => expect(location.pathname).toBe("/fridge"));
+  expect(location.search).toMatch(/^\?add=\d+$/);
+});
+
+it("offers to add an ingredient to the Fridge", async () => {
+  await open();
+  const menu = screen.getByRole("button", { name: "Actions for Oats" });
+  fireEvent.click(menu);
+  fireEvent.click(
+    within(menu.closest("tr")!).getByRole("menuitem", {
+      name: /^Add to Fridge/,
+      hidden: true,
+    }),
+  );
+  expect(location.pathname + location.search).toBe("/fridge?add=1");
 });
 
 it("edits an ingredient, and asks before losing the changes", async () => {

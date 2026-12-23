@@ -1,11 +1,18 @@
 import {
   buildList,
+  type BuiltItem,
+  canConvert,
   estimateCost,
   type FreshItem,
+  type FridgeMeal,
+  grams,
+  inStock,
   type ItemMeal,
+  lack,
+  type StockItem,
   type Unit,
 } from "@nutrigo/shared";
-import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, asc, eq, gte, inArray } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import {
   ingredient,
@@ -52,23 +59,6 @@ function dishesOf(db: Db, meals: PlannedMeal[]) {
   };
 }
 
-/** What the last list before this week had at home: it starts at home here too (D2). */
-function atHomeBefore(db: Db, isoWeek: string) {
-  const last = db
-    .select()
-    .from(shoppingList)
-    .where(lt(shoppingList.isoWeek, isoWeek))
-    .orderBy(desc(shoppingList.isoWeek))
-    .get();
-  if (!last) return new Set<number | null>();
-  const rows = db
-    .select()
-    .from(shoppingItem)
-    .where(and(eq(shoppingItem.listId, last.id), eq(shoppingItem.atHome, true)))
-    .all();
-  return new Set(rows.map((row) => row.ingredientId));
-}
-
 /** The estimate of a quantity of an ingredient, with its price of now. */
 export const priceOf =
   (foods: Map<number, Food>) =>
@@ -84,11 +74,15 @@ export const priceOf =
   };
 
 /** The items some planned meals need, with their estimate. */
-export function itemsFor(db: Db, isoWeek: string, meals: PlannedMeal[]) {
+export function itemsFor(
+  db: Db,
+  meals: PlannedMeal[],
+  /** What is at home, to leave out. The foods of `inFull` are bought anyway. */
+  home: { stock: StockItem[]; inFull: number[] } = { stock: [], inFull: [] },
+) {
   const { recipes, lines, foods } = dishesOf(db, meals);
-  const atHome = atHomeBefore(db, isoWeek);
   const estimate = priceOf(foods);
-  const items = buildList(
+  const all = buildList(
     meals.flatMap(({ recipeId, servings }) =>
       recipeId ? { recipeId, servings } : [],
     ),
@@ -108,12 +102,66 @@ export function itemsFor(db: Db, isoWeek: string, meals: PlannedMeal[]) {
           }
         : [],
     ),
-  ).map((item) => ({
-    ...item,
-    estCostCents: estimate(item),
-    atHome: atHome.has(item.ingredientId),
-  }));
-  return { items, estimate };
+  );
+  // A food can be on two lines, in units that don't convert.
+  const left = new Map<number, number>();
+  const toBuy = all.flatMap((item) => {
+    const { ingredientId: id, quantity, unit } = item;
+    const food = foods.get(id)!;
+    if (home.inFull.includes(id) || !canConvert(unit, food)) return item;
+    const have = left.get(id) ?? inStock(home.stock, id);
+    if (!have) return item;
+    const need = grams(quantity, unit, food);
+    left.set(id, Math.max(0, have - need));
+    const short = lack(need, have);
+    return short ? { ...item, quantity: short / grams(1, unit, food) } : [];
+  });
+  const priced = (some: BuiltItem[]) =>
+    some.map((item) => ({ ...item, estCostCents: estimate(item) }));
+  const costOf = (some: BuiltItem[]) =>
+    some.reduce((sum, item) => sum + (estimate(item) ?? 0), 0);
+  return {
+    items: priced(toBuy),
+    savedCents: costOf(all) - costOf(toBuy),
+    estimate,
+  };
+}
+
+const asDish = (dish: typeof recipe.$inferSelect) => ({
+  id: dish.id,
+  name: dish.name,
+  drawing: dish.drawing,
+  mealType: dish.mealTypes[0]!,
+  servings: dish.servings,
+});
+
+/** What each meal needs, in grams. A piece without a weight is left out. */
+export function gramsByMeal(
+  db: Db,
+  meals: PlannedMeal[],
+): Pick<FridgeMeal, "recipe" | "foods">[] {
+  const { recipes, lines } = dishesOf(db, meals);
+  return meals.map(({ recipeId, ingredientId, servings }) => {
+    const dish = recipes.get(recipeId!);
+    if (!dish)
+      return {
+        recipe: null,
+        foods: ingredientId ? [{ ingredientId, grams: servings }] : [],
+      };
+    return {
+      recipe: asDish(dish),
+      foods: lines
+        .filter(
+          ({ line, food }) =>
+            line.recipeId === recipeId && canConvert(line.unit, food),
+        )
+        .map(({ line, food }) => ({
+          ingredientId: food.id,
+          grams:
+            (grams(line.quantity, line.unit, food) * servings) / dish.servings,
+        })),
+    };
+  });
 }
 
 /** The planned meals that need each ingredient, in the order of the week. */
@@ -137,13 +185,7 @@ export function mealsByFood(db: Db, meals: PlannedMeal[]) {
       if (line.recipeId === recipeId)
         add(line.ingredientId, {
           ...meal,
-          recipe: {
-            id: dish.id,
-            name: dish.name,
-            drawing: dish.drawing,
-            mealType: dish.mealTypes[0]!,
-            servings: dish.servings,
-          },
+          recipe: asDish(dish),
           quantity: (line.quantity * servings) / dish.servings,
           unit: line.unit,
         });

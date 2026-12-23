@@ -44,7 +44,7 @@ type Context = {
   /** Reads the ingredients and the recipes again. */
   onSaved: () => void;
   onEdit: (id: number) => void;
-  onOpen: (id: number) => void;
+  onStock: (id: number) => void;
   /** It is not in the table any more. */
   onGone: (id: number) => void;
 };
@@ -54,7 +54,7 @@ export function useIngredientActions({
   foods,
   onSaved,
   onEdit,
-  onOpen,
+  onStock,
   onGone,
 }: Context) {
   const number = useNumber();
@@ -214,7 +214,7 @@ export function useIngredientActions({
           text: `Added **${food.name}** · ${kcal(food)}${origin ? ` · from ${SOURCES[origin.source].name}` : ""}${isHidden ? " (hidden by your filters)" : ""}`,
           icon: "add",
           undo: undoCreate(food.id),
-          action: { label: "Open", run: () => onOpen(food.id) },
+          action: { label: "Add to Fridge", run: () => onStock(food.id) },
         };
       }, true),
 

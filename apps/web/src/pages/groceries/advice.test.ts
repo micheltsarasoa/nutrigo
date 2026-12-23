@@ -64,7 +64,7 @@ describe("adviceFor", () => {
   it("then shows the pack that is mostly left over", () => {
     const some = item({ quantity: 10, estCostCents: 349 });
     expect(advise([some])).toMatchObject({
-      text: "**Myrtilles**: you pay for 1 pack of 250 g and the plan uses 10 g. Plan another meal with it.",
+      text: "**Myrtilles**: you pay for 1 pack of 250 g and you only need 10 g more. Plan another meal with it.",
       action: { kind: "show", item: some },
     });
   });
@@ -75,5 +75,11 @@ describe("adviceFor", () => {
       action: { kind: "insights" },
     });
     expect(advise([item({})], true).action.kind).toBe("insights");
+  });
+  it("sends to the plan when there is nothing to buy", () => {
+    expect(advise([])).toMatchObject({
+      text: "Plan more meals or add items by hand.",
+      action: { kind: "plan" },
+    });
   });
 });

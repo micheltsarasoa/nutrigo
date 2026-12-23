@@ -24,7 +24,7 @@ test("the proposal's nutrition panel precedes the diary and weekly sidebar", asy
   await expectNoHorizontalScroll(page);
 });
 
-test("SPEC-009 AC-1: the six desktop pages are reachable by keyboard at 1440 px", async ({
+test("SPEC-009 AC-1: the seven desktop pages are reachable by keyboard at 1440 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -39,7 +39,7 @@ test("SPEC-009 AC-1: the six desktop pages are reachable by keyboard at 1440 px"
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/ingredients$/);
   const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link")).toHaveCount(6);
+  await expect(nav.getByRole("link")).toHaveCount(7);
   await expect(nav.getByRole("link", { name: "Ingredients" })).toHaveAttribute(
     "aria-current",
     "page",

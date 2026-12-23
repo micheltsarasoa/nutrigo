@@ -62,6 +62,7 @@ describe("settings (SPEC-008 §6)", () => {
         ai_provider: "anthropic",
         ai_model: null,
         ai_monthly_cap_cents: null,
+        subtracts_stock: 1,
       },
     ]);
   });

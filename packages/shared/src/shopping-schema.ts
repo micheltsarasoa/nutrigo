@@ -117,6 +117,20 @@ export const ChangedMeal = z.object({
 });
 export type ChangedMeal = z.infer<typeof ChangedMeal>;
 
+/** PUT /shopping-lists/:week/stock: how the list uses what is at home. */
+export const StockRule = z.object({
+  /** For every list. */
+  subtracts: z.boolean(),
+  /** The foods of this list to buy in full anyway. */
+  inFull: z.array(z.number().int().positive()).max(500),
+});
+export type StockRule = z.infer<typeof StockRule>;
+
+const ListStock = StockRule.extend({
+  /** What was put away last. Paid, or else estimated. */
+  lastShop: z.object({ items: z.number(), cents }).nullable(),
+});
+
 export const ShoppingList = z.object({
   isoWeek: z.string(),
   generatedAt: z.string(),
@@ -127,6 +141,8 @@ export const ShoppingList = z.object({
   /** The plan asks for something else now. */
   isStale: z.boolean().default(false),
   changedMeals: z.array(ChangedMeal).default([]),
+  /** Not for a past week: the stock is the one of now. */
+  stock: ListStock.optional(),
 });
 export type ShoppingList = z.infer<typeof ShoppingList>;
 
@@ -143,6 +159,8 @@ export const GroceryPreview = z.object({
   removed: z.number(),
   /** Without what is at home. */
   estimatedCents: cents,
+  /** What the stock saves. */
+  savedCents: cents,
 });
 export type GroceryPreview = z.infer<typeof GroceryPreview>;
 

@@ -372,3 +372,11 @@
     display: none;
   }
 }
+@media (width <= 430px) {
+  .sidebar {
+    gap: 4px;
+  }
+  .navLink {
+    width: 40px;
+  }
+}

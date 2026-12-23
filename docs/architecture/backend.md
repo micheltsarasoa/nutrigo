@@ -25,9 +25,11 @@ All start with `/api`. The exact fields are in the Zod schemas of `packages/shar
 | `/plans/changes` | puts and removes entries in any week, in one go. Undo is a change too |
 | `/plans/:week` | read · `/entries` add, change, remove · `/entries/:id/eaten` tick, untick · `/copy-meal` from another day · `/days/:date` put a day back (Undo) · `/suggestions` for the empty meals, read only |
 | `/plans/frequent?date=` | what was eaten most in the 4 weeks up to that date |
+| `/fridge/:week` | the week's meals in grams, the stock and the foods |
+| `/fridge/stock` | replaces the stock of some foods. Undo sends the old one |
 | `/nutrition` | `/day/:date`, `/week/:week` |
 | `/shopping-lists` | the progress of each week |
-| `/shopping-lists/:week` | read · `/preview`, `/generate` · `/items` add, change, remove |
+| `/shopping-lists/:week` | read · `/preview`, `/generate` · `/items` add, change, remove · `/stock` subtract the Fridge or not, per food too · `/shop` bought items go to the Fridge, or come back |
 | `/spending` | the last 8 weeks: paid, estimated, by category |
 | `/targets` | read, save · `/history`, restore a version |
 | `/settings` | read, save · `/nutrition-sources`, `/diagnostics` |
@@ -51,6 +53,7 @@ Every error has the same shape:
 
 ## Rules
 
+- Every change to `meal_entry` in `plans.ts` goes through `withStock`: eaten meals take their food out of the stock.
 - A write that touches several rows runs in **one transaction**.
 - The database guards the data too: `CHECK`, `UNIQUE`, foreign keys.
 - Never edit a released migration. Add a new one.

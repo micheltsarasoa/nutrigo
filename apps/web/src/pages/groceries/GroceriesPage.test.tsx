@@ -144,6 +144,7 @@ describe("GroceriesPage", () => {
         changed: 0,
         removed: 0,
         estimatedCents: 210,
+        savedCents: 40,
       });
     routes[`POST ${W}/generate`] = () => json(list(ITEMS));
     page();
@@ -217,6 +218,7 @@ describe("GroceriesPage", () => {
         changed: 0,
         removed: 0,
         estimatedCents: 120,
+        savedCents: 0,
         items: [],
       });
     routes[`POST ${W}/generate`] = () => json(list(ITEMS));
@@ -507,5 +509,234 @@ describe("GroceriesPage offline", () => {
     expect(
       await screen.findByLabelText("Mark Oats as not bought"),
     ).toBeTruthy();
+  });
+});
+
+describe("the stock (ADR-0021)", () => {
+  const food = (id: number, name: string, over = {}) => ({
+    id,
+    name,
+    secondName: null,
+    category: "dairy",
+    defaultUnit: "g",
+    gramsPerUnit: null,
+    kcal100g: 60,
+    protein100g: 10,
+    carbs100g: 4,
+    fat100g: 0,
+    priceCents: 100,
+    pricePackQty: 500,
+    pricePackUnit: "g",
+    source: "manual",
+    externalId: null,
+    updatedAt: "2026-10-01T08:00:00.000Z",
+    archivedAt: null,
+    ...over,
+  });
+  const SKYR = { ingredientId: 7, place: "fridge", grams: 150, useBy: null };
+  const BOUGHT = item({
+    id: 1,
+    ingredientId: 7,
+    label: "Skyr",
+    category: "dairy",
+    quantity: 550,
+    purchasedAt: "2026-10-01T09:00:00.000Z",
+  });
+  const PAPER = item({
+    id: 3,
+    label: "Kitchen paper",
+    ingredientId: null,
+    quantity: 1,
+    unit: "piece",
+    purchasedAt: "2026-10-01T09:00:00.000Z",
+  });
+  const RULE = { subtracts: true, inFull: [7], lastShop: null };
+  const withStock = (items: ShoppingItem[], stock: object = RULE) => {
+    routes[`GET ${W}`] = () => json({ ...list(items), stock });
+    routes["GET /api/fridge/2026-W40"] = () =>
+      json({
+        foods: [food(7, "Skyr"), food(8, "Butter")],
+        stock: [SKYR, { ...SKYR, ingredientId: 8, grams: 200 }],
+        meals: [
+          {
+            id: 1,
+            date: "2026-10-01",
+            slot: "dinner",
+            servings: 1,
+            isEaten: false,
+            recipe: null,
+            foods: [
+              { ingredientId: 7, grams: 700 },
+              { ingredientId: 8, grams: 40 },
+            ],
+          },
+        ],
+      });
+  };
+  const puts = () => calls.filter(({ method }) => method === "PUT");
+  const button = (name: string | RegExp) =>
+    screen.findByRole("button", { name });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-01T12:00") });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("says what is subtracted, and turns it off", async () => {
+    withStock([{ ...BOUGHT, purchasedAt: null }], {
+      ...RULE,
+      inFull: [],
+      lastShop: { items: 12, cents: 3178 },
+    });
+    routes[`PUT ${W}/stock`] = () =>
+      json({ ...list([]), stock: { ...RULE, subtracts: false } });
+    page();
+    expect(
+      await screen.findByText(
+        "1 foods to buy · €1.00 saved · Last shop: 12 items (~€31.78)",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("150 g in stock · subtracted")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Subtract what I have"));
+    await screen.findByText("The list shows the full amounts");
+    expect(puts()[0]!.body).toEqual({ subtracts: false, inFull: [] });
+    expect(
+      screen.getByText("Full amounts · 2 of these foods are already at home"),
+    ).toBeTruthy();
+    fireEvent.click(await button("Undo"));
+    await screen.findByText("Undone");
+    expect(puts()[1]!.body).toEqual({ subtracts: true, inFull: [] });
+  });
+
+  it("buys one food in full", async () => {
+    withStock([{ ...BOUGHT, purchasedAt: null }]);
+    routes[`PUT ${W}/stock`] = () => json({ ...list([]), stock: RULE });
+    page();
+    expect(
+      await screen.findByText("150 g at home · buying the full amount"),
+    ).toBeTruthy();
+    fireEvent.click(await button("Choose per food"));
+    expect(screen.getByText("40 g needed · 200 g at home")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Buy the full amount of Butter"));
+    await waitFor(() =>
+      expect(puts()[0]!.body).toEqual({ subtracts: true, inFull: [7, 8] }),
+    );
+  });
+
+  it("puts the basket away, and brings it back", async () => {
+    withStock([BOUGHT, PAPER]);
+    routes[`PUT ${W}/shop`] = () => json({ ...list([]), stock: RULE });
+    page();
+    fireEvent.click(await button("Finish shop (2)"));
+    // Two packs, and paper is not food.
+    const amount = await screen.findByLabelText(/^Amount of Skyr/);
+    expect((amount as HTMLInputElement).value).toBe("1000");
+    expect(
+      screen.getByText(
+        "1 item not in your ingredients: left out of the fridge.",
+      ),
+    ).toBeTruthy();
+    fireEvent.change(amount, { target: { value: "" } });
+    fireEvent.click(await button("Put away 1 food"));
+    expect(
+      screen.getByText("Enter an amount for Skyr, or 0 to leave it out."),
+    ).toBeTruthy();
+    fireEvent.change(amount, { target: { value: "900" } });
+    fireEvent.click(await button("Put away 1 food"));
+    await screen.findByText("1 food put away");
+    expect(puts()[0]!.body).toEqual({
+      itemIds: [1, 3],
+      isPutAway: true,
+      change: { ingredientIds: [7], stock: [{ ...SKYR, grams: 1050 }] },
+      inFull: [],
+    });
+    expect(screen.queryByLabelText(/^Amount of Skyr/)).toBeNull();
+    fireEvent.click(await button("Undo"));
+    await screen.findByText("Undone");
+    expect(puts()[1]!.body).toEqual({
+      itemIds: [1, 3],
+      isPutAway: false,
+      change: { ingredientIds: [7], stock: [SKYR] },
+      inFull: [7],
+    });
+  });
+
+  it("waits for the network to put away, and says so (D3)", async () => {
+    withStock([BOUGHT]);
+    page();
+    await button("Finish shop (1)");
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    fireEvent(window, new Event("offline"));
+    fireEvent.click(await button("Finish shop (1)"));
+    expect(
+      await screen.findByText(
+        "It needs the connection. What you ticked is safe on this device.",
+      ),
+    ).toBeTruthy();
+    const save = (await button("Put away 1 food")) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    online.mockRestore();
+    fireEvent(window, new Event("online"));
+    await waitFor(() => expect(save.disabled).toBe(false));
+  });
+
+  it("keeps the form when the save fails", async () => {
+    withStock([BOUGHT]);
+    page();
+    fireEvent.click(await button("Finish shop (1)"));
+    fireEvent.click(await button("Put away 1 food"));
+    expect(await screen.findByText(/Couldn’t save the change/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Amount of Skyr/)).toBeTruthy();
+  });
+
+  it("reads the list again when another device changed it", async () => {
+    withStock([BOUGHT, PAPER]);
+    routes[`PUT ${W}/shop`] = () =>
+      json({ error: { code: "CONFLICT", message: "Changed" } }, 409);
+    page();
+    fireEvent.click(await button("Finish shop (2)"));
+    withStock([BOUGHT]);
+    fireEvent.click(await button("Put away 1 food"));
+    expect(await screen.findByText(/Couldn’t save the change/)).toBeTruthy();
+    expect(
+      await screen.findByRole("button", {
+        name: "Finish shop (1)",
+        hidden: true,
+      }),
+    ).toBeTruthy();
+  });
+
+  it("finishes from store mode", async () => {
+    withStock([BOUGHT, { ...ITEMS[1]!, id: 2 }]);
+    routes[`PUT ${W}/shop`] = () => json({ ...list([]), stock: RULE });
+    page();
+    fireEvent.click(await button(/^Store mode/));
+    fireEvent.click(await button("Finish & add to Fridge (1)"));
+    fireEvent.click(await button("Put away 1 food"));
+    await screen.findByText("1 food put away");
+    expect(screen.queryByText("Week 40 shop")).toBeNull();
+    const store = (await button(/^Store mode/)) as HTMLButtonElement;
+    expect(store.disabled).toBe(true);
+    expect(screen.getByText("Nothing left to buy.")).toBeTruthy();
+  });
+
+  it("shows no stock in a past week", async () => {
+    vi.setSystemTime(new Date("2026-10-08T12:00"));
+    withList();
+    page();
+    await screen.findByLabelText("Mark Oats as bought");
+    expect(screen.queryByLabelText("Subtract what I have")).toBeNull();
+    expect(calls.some(({ url }) => url.startsWith("/api/fridge"))).toBe(false);
+  });
+
+  it("has no axe violations: the note and both windows", async () => {
+    withStock([BOUGHT, PAPER]);
+    const { container } = page();
+    fireEvent.click(await button("Choose per food"));
+    expect(await axeViolations(container)).toEqual([]);
+    fireEvent.click(await button("Done"));
+    fireEvent.click(await button("Finish shop (2)"));
+    await screen.findByLabelText(/^Amount of Skyr/);
+    expect(await axeViolations(container)).toEqual([]);
   });
 });

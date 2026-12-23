@@ -14,6 +14,8 @@ type Props = {
   isoWeek: string;
   /** What the list would hold. Null without a planned meal. */
   preview: GroceryPreview | null;
+  /** The planned foods the list leaves out. */
+  atHome: number;
   saving: boolean;
   onGenerate: () => void;
   onPlan: () => void;
@@ -25,6 +27,7 @@ type Props = {
 export function EmptyWeek({
   isoWeek,
   preview,
+  atHome,
   saving,
   onGenerate,
   onPlan,
@@ -64,8 +67,8 @@ export function EmptyWeek({
             <dl className={styles.gemKpis}>
               <Figure label="Items">{totals.count}</Figure>
               <Figure label="Estimate">~{money(totals.estimate)}</Figure>
-              <Figure label="At home" note="as on your last list">
-                {totals.atHome}
+              <Figure label="At home" note="in your fridge">
+                {atHome}
               </Figure>
               <Figure label="kcal">{number(totals.kcal)}</Figure>
             </dl>

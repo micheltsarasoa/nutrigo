@@ -19,7 +19,7 @@ The owner took the five advices on 22 Dec 2026.
 | # | Question | Advice |
 |---|---|---|
 | D1 | You change 180 g to 250 g, then regenerate. The app goes back to the plan's quantity. The prototype keeps your +70 g | Keep your change, saved next to the plan's quantity |
-| D2 | Oil, honey and flour start "at home" in the prototype, from a fixed list. The app starts with everything to buy | What was at home on the last list starts at home on the next one. No new setting |
+| D2 | Oil, honey and flour start "at home" in the prototype, from a fixed list. The app starts with everything to buy | What was at home on the last list starts at home on the next one. No new setting. Replaced by the stock, 23 Dec 2026 ([ADR-0021](../architecture/adr/0021-fridge-stock.md)) |
 | D3 | The app fixes the estimate when the list is made. The prototype recalculates it when a quantity or a price changes | Recalculate this week's list and the next ones. Past weeks don't move |
 | D4 | The prototype names the meals that changed since the list was made ("Sat lunch"). The app doesn't remember that plan | Save a copy of the planned meals with the list |
 | D5 | Same item changed on two devices, one of them offline. The prototype shows both versions and lets you choose. In the app the newest wins, silently | Later: rare with one user, and the newest is nearly always right |

@@ -21,7 +21,7 @@ import {
   statusOf,
   type Totals,
 } from "./list.ts";
-import { askPrice } from "./row-menu.ts";
+import { askPrice, type RowHandlers } from "./row-menu.ts";
 import type { GroceryActions } from "./use-grocery-actions.ts";
 
 type Props = {
@@ -42,6 +42,10 @@ type Props = {
   actions: GroceryActions;
   onEdit: (item: ShoppingItem) => void;
   onPrice: (item: ShoppingItem) => void;
+  homeOf: RowHandlers["homeOf"];
+  onInFull: RowHandlers["onInFull"];
+  /** The foods at home. */
+  atHome: number;
   /** Adds the searched word to the list. */
   onAddWord: () => void;
   /** ↑ on the first row. */
@@ -67,6 +71,9 @@ export function ListSection({
   actions,
   onEdit,
   onPrice,
+  homeOf,
+  onInFull,
+  atHome,
   onAddWord,
   onLeaveTop,
   children,
@@ -185,8 +192,7 @@ export function ListSection({
             </button>
           )}
           <span className={styles.reslineK}>
-            {totals.bought} of {totals.toBuy} purchased · {totals.atHome} at
-            home
+            {totals.bought} of {totals.toBuy} purchased · {atHome} at home
           </span>
         </p>
       </div>
@@ -202,7 +208,7 @@ export function ListSection({
         waitingIds={waitingIds}
         newKeys={newKeys}
         addedKeys={addedKeys}
-        handlers={{ actions, onTick, onEdit, onPrice }}
+        handlers={{ actions, onTick, onEdit, onPrice, homeOf, onInFull }}
         onClearFilters={clearFilters}
         onAddWord={onAddWord}
         onLeaveTop={onLeaveTop}

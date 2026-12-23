@@ -9,3 +9,4 @@ export * from "./shopping.ts";
 export * from "./shopping-sync.ts";
 export * from "./shopping-schema.ts";
 export * from "./suggestions.ts";
+export * from "./fridge.ts";

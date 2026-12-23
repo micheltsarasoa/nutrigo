@@ -59,8 +59,8 @@ export function useDiary(
   const eat = (entries: MealEntry[]) =>
     save(
       entries.length === 1
-        ? `Marked ${named(entries[0]!)} as eaten`
-        : `${MEAL_NAMES[entries[0]!.slot]} marked as eaten · ${kcal(entries)}`,
+        ? `Marked ${named(entries[0]!)} as eaten · fridge updated`
+        : `${MEAL_NAMES[entries[0]!.slot]} marked as eaten · ${kcal(entries)} · fridge updated`,
       "check",
       ...entries.map(({ id }): Change => ({
         method: "POST",

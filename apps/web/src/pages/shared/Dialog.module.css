@@ -618,6 +618,17 @@
 .dlg.isSm .dlgForm {
   max-height: min(720px, calc(100dvh - 32px));
 }
+@media (width <= 640px) {
+  .dlg.isSm {
+    width: calc(100vw - 16px);
+  }
+  .dlg.isSm .dlgForm {
+    max-height: calc(100dvh - 16px);
+  }
+  .dlgPad {
+    padding: 16px;
+  }
+}
 .dlgTitlebox {
   display: flex;
   align-items: center;

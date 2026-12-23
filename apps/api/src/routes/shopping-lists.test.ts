@@ -472,36 +472,6 @@ describe("the owner's decisions", () => {
     });
   });
 
-  it("D2: what was at home on the last list starts at home on the next one", async () => {
-    const { db, send, generate } = thisWeek();
-    const oats = oatsOf(await json<List>(await generate()));
-    await send("PATCH", `${W}/items`, [
-      {
-        id: oats.id,
-        patch: { atHome: true },
-        updatedAt: "2099-01-01T00:00:00Z",
-      },
-    ]);
-    db.insert(planWeek).values({ isoWeek: "2026-W41" }).run();
-    db.insert(mealEntry)
-      .values({
-        isoWeek: "2026-W41",
-        date: "2026-10-05",
-        slot: "lunch",
-        recipeId: 1,
-        servings: 1,
-        position: 0,
-      })
-      .run();
-    const next = await json<List>(
-      await generate("create", "/api/shopping-lists/2026-W41"),
-    );
-    expect(next.items.map((i) => [i.label, i.atHome ?? false])).toEqual([
-      ["Oats", true],
-      ["Salt", false],
-    ]);
-  });
-
   it("D3: a new price or quantity moves the estimate of this week", async () => {
     const { send, generate, list } = thisWeek();
     const oats = oatsOf(await json<List>(await generate()));
@@ -631,5 +601,219 @@ describe("DELETE /items/:id", () => {
     expect((await send("DELETE", `${W}/items/${id}`)).status).toBe(204);
     expect((await send("DELETE", `${W}/items/${id}`)).status).toBe(404);
     expect((await list()).items).toHaveLength(1);
+  });
+});
+
+describe("the stock (ADR-0021)", () => {
+  // Wednesday of W40. The plan asks for 180 g of oats, in packs of 500 g, and 1 g of salt.
+  const OATS = 1;
+  const at = (now: string) => {
+    const app = setup(() => new Date(now));
+    const { db, send } = app;
+    const stock = (grams?: number) =>
+      send("PUT", "/api/fridge/stock", {
+        ingredientIds: [OATS],
+        stock: grams
+          ? [{ ingredientId: OATS, place: "pantry", grams, useBy: null }]
+          : [],
+      });
+    const inStock = () =>
+      db.$client
+        .prepare("select place, grams from stock where ingredient_id = 1")
+        .all();
+    let changes = 0;
+    const patch = async (id: number, change: object) => {
+      const updatedAt = new Date(Date.UTC(2099, 0, 1, 0, 0, changes++));
+      const body = [{ id, patch: change, updatedAt }];
+      return json<Item[]>(await send("PATCH", `${W}/items`, body));
+    };
+    const read = async () => json<ShoppingList>(await send("GET", W));
+    const rule = (subtracts: boolean, inFull: number[] = []) =>
+      send("PUT", `${W}/stock`, { subtracts, inFull });
+    const eat = (recipeId: number) =>
+      db.$client
+        .prepare("update meal_entry set eaten_at = 'x' where recipe_id = ?")
+        .run(recipeId);
+    return { ...app, stock, inStock, patch, read, rule, eat };
+  };
+  const now = () => at("2026-09-30T10:00:00");
+  const oatsOf = (list: ShoppingList) =>
+    list.items.find((i) => i.label === "Oats");
+
+  it("leaves out what is at home, and says what it saves", async () => {
+    const { stock, send, generate, read } = now();
+    await stock(100);
+    const preview = await send("GET", `${W}/preview`);
+    expect(await preview.json()).toMatchObject({
+      estimatedCents: 120,
+      savedCents: 0,
+    });
+    await generate();
+    expect(oatsOf(await read())).toMatchObject({ quantity: 80 });
+    await stock(200);
+    expect(await (await send("GET", `${W}/preview`)).json()).toMatchObject({
+      estimatedCents: 0,
+      savedCents: 120,
+    });
+  });
+
+  it("follows the stock and the eaten meals, without a warning", async () => {
+    const { stock, generate, read, eat } = now();
+    await generate();
+    await stock(100);
+    expect(await read()).toMatchObject({ isStale: false });
+    expect(oatsOf(await read())).toMatchObject({
+      quantity: 80,
+      planQuantity: 80,
+    });
+    await stock(180);
+    expect(oatsOf(await read())).toBeUndefined();
+    await stock();
+    eat(2); // its 80 g are eaten
+    const list = await read();
+    expect(list.isStale).toBe(false);
+    expect(oatsOf(list)).toMatchObject({ quantity: 100 });
+    expect(oatsOf(list)!.meals).toHaveLength(2);
+  });
+
+  it("keeps what is bought as it was bought", async () => {
+    const { stock, generate, read, patch, eat } = now();
+    const { items } = await json<List>(await generate());
+    await patch(items[0]!.id, { purchased: true });
+    await stock(100);
+    eat(1);
+    eat(2);
+    eat(3);
+    expect(oatsOf(await read())).toMatchObject({ quantity: 180 });
+    expect(oatsOf(await read())!.noLongerInPlan).toBeUndefined();
+  });
+
+  it("doesn't touch a past week", async () => {
+    const { stock, generate, read, eat } = at("2026-10-07T10:00:00");
+    await stock(100);
+    eat(1);
+    await generate();
+    const list = await read();
+    expect(oatsOf(list)).toMatchObject({ quantity: 180 });
+    expect(list.stock).toBeUndefined();
+  });
+
+  it("doesn't touch a list made before the stock existed, until it is asked", async () => {
+    const { db, stock, generate, read, rule } = now();
+    await generate();
+    db.$client.prepare("update shopping_list set needs = null").run();
+    await stock(100);
+    expect(await read()).toMatchObject({ stock: { subtracts: false } });
+    expect(oatsOf(await read())).toMatchObject({ quantity: 180 });
+    await rule(true);
+    expect(await read()).toMatchObject({ stock: { subtracts: true } });
+    expect(oatsOf(await read())).toMatchObject({ quantity: 80 });
+  });
+
+  it("buys everything in full, or one food", async () => {
+    const { stock, generate, read, rule } = now();
+    await stock(100);
+    await generate();
+    const res = await rule(false);
+    expect(res.status).toBe(200);
+    expect(oatsOf(await json<ShoppingList>(res))).toMatchObject({
+      quantity: 180,
+    });
+    expect(await read()).toMatchObject({
+      stock: { subtracts: false, inFull: [] },
+    });
+    await rule(true, [OATS]);
+    expect(oatsOf(await read())).toMatchObject({ quantity: 180 });
+    await rule(true);
+    expect(oatsOf(await read())).toMatchObject({ quantity: 80 });
+  });
+
+  it("puts what is at home in the stock, and takes it back", async () => {
+    const { generate, inStock, patch, read } = now();
+    const { items } = await json<List>(await generate());
+    const { id } = items[0]!;
+    await patch(id, { atHome: true });
+    expect(inStock()).toEqual([{ place: "pantry", grams: 180 }]);
+    expect(oatsOf(await read())).toMatchObject({ atHome: true, quantity: 180 });
+    await patch(id, { purchased: true }); // so it wasn't at home
+    expect(inStock()).toEqual([]);
+    await patch(id, { atHome: true });
+    await generate("regenerate"); // the stock covers it now
+    expect(oatsOf(await read())).toBeUndefined();
+  });
+
+  it("puts a shop away, remembers it, and takes it back", async () => {
+    const { generate, inStock, patch, read, send } = now();
+    const { items } = await json<List>(await generate());
+    const itemIds = items.map(({ id }) => id);
+    await patch(itemIds[0]!, { purchased: true, actualCostCents: 130 });
+    await patch(itemIds[1]!, { purchased: true });
+    const shop = (isPutAway: boolean, grams: number) =>
+      send("PUT", `${W}/shop`, {
+        itemIds,
+        isPutAway,
+        inFull: [],
+        change: {
+          ingredientIds: [OATS],
+          stock: grams
+            ? [{ ingredientId: OATS, place: "pantry", grams, useBy: null }]
+            : [],
+        },
+      });
+    // The salt wasn't put in the stock: it is still to buy.
+    const away = await json<ShoppingList>(await shop(true, 500));
+    expect(away.items.map((i) => [i.label, i.purchasedAt])).toEqual([
+      ["Salt", null],
+    ]);
+    expect(away.stock!.lastShop).toEqual({ items: 2, cents: 130 });
+    expect(inStock()).toEqual([{ place: "pantry", grams: 500 }]);
+    const [week] = await json<{ paid: number }[]>(
+      await send("GET", "/api/spending"),
+    );
+    expect(week!.paid).toBe(130);
+
+    await shop(false, 0);
+    const back = await read();
+    expect(back.items.map((i) => i.id)).toEqual(itemIds);
+    expect(back.items.every((i) => i.purchasedAt)).toBe(true);
+    expect(back.stock!.lastShop).toBeNull();
+    expect(inStock()).toEqual([]);
+  });
+
+  it("refuses to put away an item that is not bought, and changes nothing", async () => {
+    const { generate, inStock, send } = now();
+    const { items } = await json<List>(await generate());
+    const res = await send("PUT", `${W}/shop`, {
+      itemIds: [items[0]!.id],
+      isPutAway: true,
+      inFull: [],
+      change: {
+        ingredientIds: [OATS],
+        stock: [
+          { ingredientId: OATS, place: "pantry", grams: 500, useBy: null },
+        ],
+      },
+    });
+    expect(res.status).toBe(409);
+    expect(inStock()).toEqual([]);
+  });
+
+  it("shows what was put away once the week is over", async () => {
+    const { db, generate, patch, send } = now();
+    const { items } = await json<List>(await generate());
+    await patch(items[0]!.id, { purchased: true });
+    await send("PUT", `${W}/shop`, {
+      itemIds: [items[0]!.id],
+      isPutAway: true,
+      inFull: [],
+      change: null,
+    });
+    const later = createApp({
+      db,
+      version: "test",
+      now: () => new Date("2026-10-07T10:00:00"),
+    });
+    const list = await json<ShoppingList>(await later.request(W));
+    expect(list.items.filter((i) => i.purchasedAt)).toHaveLength(1);
   });
 });

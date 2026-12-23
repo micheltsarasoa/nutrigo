@@ -73,6 +73,7 @@ const routes = [
   "/plan/2026-W40",
   "/targets",
   "/groceries/2026-W40",
+  "/fridge/2026-W40",
   "/does-not-exist",
 ];
 

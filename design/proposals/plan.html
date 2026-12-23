@@ -989,6 +989,7 @@ body.dock-open .toasts{bottom:calc(var(--dock-h) + 30px)}
   --elev-hero:0 0 0 1px rgb(22 25 18 / .06), 0 1px 2px rgb(22 25 18 / .05), 0 8px 24px -8px rgb(22 25 18 / .14);
 }
 }
+@media(max-width:430px){.sidebar{gap:4px}.nav__link{width:40px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -997,6 +998,7 @@ body.dock-open .toasts{bottom:calc(var(--dock-h) + 30px)}
     <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></symbol>
     <symbol id="i-recipes" viewBox="0 0 24 24"><path d="M5 5.5A2 2 0 0 1 7 3.5h11.5v14H7a2 2 0 0 0-2 2z"/><path d="M5 19.5a2 2 0 0 0 2 2h11.5v-4"/><path d="M9 8h6M9 11h4"/></symbol>
     <symbol id="i-ingredients" viewBox="0 0 24 24"><path d="M5 19c0-8.3 5.2-14 14-14 0 9-5.8 14-14 14z"/><path d="M5 19l7.5-7.5"/></symbol>
+    <symbol id="i-fridge" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M5 10h14M8.5 6v1.5m0 6V16M8 21.5v1m8-1v1"/></symbol>
     <symbol id="i-groceries" viewBox="0 0 24 24"><path d="M3.5 9h17l-1.7 9.3a2 2 0 0 1-2 1.7H7.2a2 2 0 0 1-2-1.7z"/><path d="M8.5 9 11 4M15.5 9 13 4M9.5 13v3M14.5 13v3"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -1053,12 +1055,13 @@ body.dock-open .toasts{bottom:calc(var(--dock-h) + 30px)}
       <span class="brand__word">Nutri<span>Go</span></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a class="nav__link" href="#today" data-today><svg class="ic"><use href="#i-today"/></svg><span>Today</span></a>
-      <a class="nav__link is-active" href="#plan" aria-current="page"><svg class="ic"><use href="#i-plan"/></svg><span>Meal plan</span></a>
-      <a class="nav__link" href="#recipes" data-soon><svg class="ic"><use href="#i-recipes"/></svg><span>Recipes</span></a>
-      <a class="nav__link" href="#ingredients" data-soon><svg class="ic"><use href="#i-ingredients"/></svg><span>Ingredients</span></a>
-      <a class="nav__link" href="#groceries" data-soon><svg class="ic"><use href="#i-groceries"/></svg><span>Groceries</span></a>
-      <a class="nav__link" href="#settings" data-soon><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
+      <a class="nav__link" href="#today" data-today aria-label="Today"><svg class="ic"><use href="#i-today"/></svg><span>Today</span></a>
+      <a class="nav__link is-active" href="#plan" aria-current="page" aria-label="Meal plan"><svg class="ic"><use href="#i-plan"/></svg><span>Meal plan</span></a>
+      <a class="nav__link" href="#recipes" data-soon aria-label="Recipes"><svg class="ic"><use href="#i-recipes"/></svg><span>Recipes</span></a>
+      <a class="nav__link" href="#ingredients" data-soon aria-label="Ingredients"><svg class="ic"><use href="#i-ingredients"/></svg><span>Ingredients</span></a>
+      <a class="nav__link" href="#fridge" data-fridge aria-label="Fridge"><svg class="ic"><use href="#i-fridge"/></svg><span>Fridge</span></a>
+      <a class="nav__link" href="#groceries" data-soon aria-label="Groceries"><svg class="ic"><use href="#i-groceries"/></svg><span>Groceries</span></a>
+      <a class="nav__link" href="#settings" data-soon aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
     </nav>
     <div class="sidebar__spacer"></div>
     <section class="goal" aria-label="Daily targets">
@@ -1143,7 +1146,7 @@ body.dock-open .toasts{bottom:calc(var(--dock-h) + 30px)}
             <div class="kpi"><dt>Avg / day</dt><dd><b id="kpi-avg">0</b><span>kcal</span><small id="kpi-avg-sub">goal 2 200</small></dd></div>
             <div class="kpi"><dt>On target</dt><dd><b id="kpi-on">0</b><span>/ 7</span><small id="kpi-on-sub">days</small></dd></div>
             <div class="kpi"><dt>Meals</dt><dd><b id="kpi-meals">0</b><span>/ 28</span><small id="kpi-meals-sub">slots filled</small></dd></div>
-            <div class="kpi"><dt>Groceries</dt><dd><b id="kpi-cost">0</b><span>€</span><small id="kpi-cost-sub">estimate</small></dd></div>
+            <div class="kpi"><dt>To buy</dt><dd><b id="kpi-cost">0</b><span>€</span><small id="kpi-cost-sub">estimate</small></dd></div>
           </dl>
           <div class="msplit">
             <div class="msplit__head"><span>Energy split, week</span><span id="msplit-goal">goal 44 · 29 · 31 %</span></div>
@@ -1355,7 +1358,7 @@ body.dock-open .toasts{bottom:calc(var(--dock-h) + 30px)}
     </header>
     <div class="dlg__pad">
       <div class="seg" role="group" aria-label="Which days">
-        <button type="button" id="groc-scope-rest" data-scope="rest" aria-pressed="true">From today</button>
+        <button type="button" id="groc-scope-rest" data-scope="rest" aria-pressed="true">Remaining meals</button>
         <button type="button" id="groc-scope-week" data-scope="week" aria-pressed="false">Whole week</button>
       </div>
       <div class="gkpis">
@@ -1390,6 +1393,392 @@ body.dock-open .toasts{bottom:calc(var(--dock-h) + 30px)}
   </div>
 </dialog>
 
+<script>// NutriGo · catalogue, recipes, demo clock and meal plan from the original proposals.
+window.NutriSeed = (() => {
+const TODAY = '2026-10-23';
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toIso = dt => dt.toISOString().slice(0, 10);
+const addDays = (iso, n) => { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
+const dow = iso => (toDate(iso).getUTCDay() + 6) % 7;
+const mondayOf = iso => addDays(iso, -dow(iso));
+const dnum = iso => toDate(iso).getUTCDate();
+const fmtDate = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fmtShort = iso => { const d = toDate(iso); return `${DOW[dow(iso)]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const dayNum = iso => Math.round(toDate(iso).getTime() / 864e5);
+const weekDays = mon => Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+const THIS_MON = mondayOf(TODAY);
+function isoWeek(iso) { // ISO 8601: the week belongs to the year of its Thursday
+  const t = toDate(iso).getTime(), thu = t + (3 - dow(iso)) * 864e5, y = new Date(thu).getUTCFullYear();
+  return Math.floor((thu - Date.UTC(y, 0, 1)) / 864e5 / 7) + 1;
+}
+function weekLabel(mon) {
+  const a = toDate(mon), b = toDate(addDays(mon, 6));
+  const [ad, am, ay, bd, bm, by] = [a.getUTCDate(), MON[a.getUTCMonth()], a.getUTCFullYear(), b.getUTCDate(), MON[b.getUTCMonth()], b.getUTCFullYear()];
+  if (ay !== by) return `${ad} ${am} ${ay} – ${bd} ${bm} ${by}`;
+  if (am !== bm) return `${ad} ${am} – ${bd} ${bm} ${by}`;
+  return `${ad}–${bd} ${bm} ${by}`;
+}
+function relWeek(mon) {
+  const n = Math.round((dayNum(mon) - dayNum(THIS_MON)) / 7);
+  return n === 0 ? 'This week' : n === -1 ? 'Last week' : n === 1 ? 'Next week' : n < 0 ? `${-n} weeks ago` : `In ${n} weeks`;
+}
+const dayWord = iso => iso === TODAY ? 'Today' : iso === addDays(TODAY, 1) ? 'Tomorrow' : iso === addDays(TODAY, -1) ? 'Yesterday' : DOW_LONG[dow(iso)];
+
+/* ---------- data: goals + ingredient catalogue (CIQUAL-like, per 100 g; fibre and sugars in g, sodium in mg; price per pack in cents; pc = grams per piece) ---------- */
+const GOAL = { k: 2200, c: 240, p: 160, f: 75 };
+const MEALS = [{ id: 'breakfast', name: 'Breakfast' }, { id: 'lunch', name: 'Lunch' }, { id: 'snacks', name: 'Snacks' }, { id: 'dinner', name: 'Dinner' }];
+const MEAL = Object.fromEntries(MEALS.map(m => [m.id, m]));
+const MEAL_DOT = { breakfast: '--kcal', lunch: '--carbs', snacks: '--fat', dinner: '--protein' };
+const SLOT_I = { breakfast: 0, lunch: 1, snacks: 2, dinner: 3 };
+const NK = ['k', 'c', 'p', 'f', 'fib', 'sug', 'na'];
+const FOODS = [
+  ['skyr', 'Skyr nature', 'yogurt yaourt', 'dairy', 63, 4, 11, 0.2, 0, 4, 40, 150, 189, 450],
+  ['avoine', 'Flocons d’avoine', 'oats oatmeal porridge', 'grains', 370, 59, 13.5, 7, 10, 1, 5, 50, 139, 500],
+  ['myrtilles', 'Myrtilles', 'blueberries', 'fruits', 57, 12, 0.7, 0.3, 2.4, 10, 1, 80, 349, 250],
+  ['lait', 'Lait demi-écrémé', 'milk', 'dairy', 46, 4.8, 3.3, 1.6, 0, 4.8, 44, 200, 105, 1000],
+  ['pain', 'Pain complet', 'wholemeal bread', 'grains', 247, 41, 9, 3.4, 7, 4, 450, 60, 229, 500],
+  ['baguette', 'Baguette tradition', 'bread', 'grains', 270, 55, 9, 1.5, 2.5, 2, 560, 80, 125, 250],
+  ['beurre', 'Beurre doux', 'butter', 'dairy', 717, 0.7, 0.9, 81, 0, 0.7, 11, 10, 259, 250],
+  ['poulet', 'Poulet rôti', 'roast chicken', 'protein', 190, 0, 27, 9, 0, 0, 80, 140, 799, 1000],
+  ['lentilles', 'Lentilles corail cuites', 'red lentils', 'protein', 116, 18, 9, 0.4, 4, 1, 2, 200, 219, 500],
+  ['comte', 'Comté', 'cheese fromage', 'dairy', 410, 0.5, 27, 33, 0, 0, 300, 30, 449, 250],
+  ['pomme', 'Pomme', 'apple', 'fruits', 52, 12, 0.3, 0.2, 2.4, 10, 1, 150, 299, 1500, 150],
+  ['banane', 'Banane', 'banana', 'fruits', 89, 21, 1.1, 0.3, 2.6, 12, 1, 120, 199, 1000, 120],
+  ['saumon', 'Saumon', 'salmon fish', 'protein', 206, 0, 22, 13, 0, 0, 60, 140, 899, 400],
+  ['riz', 'Riz basmati cuit', 'rice', 'grains', 130, 28, 2.7, 0.3, 0.4, 0.1, 1, 160, 249, 1000],
+  ['haricots', 'Haricots verts', 'green beans', 'veggies', 31, 4.5, 1.8, 0.2, 3.4, 1.5, 6, 150, 299, 1000],
+  ['huile', 'Huile d’olive', 'olive oil', 'others', 900, 0, 0, 100, 0, 0, 0, 10, 899, 750],
+  ['amandes', 'Amandes', 'almonds nuts', 'others', 579, 9, 21, 50, 12, 4, 1, 30, 369, 200],
+  ['grec', 'Yaourt grec 2 %', 'greek yogurt', 'dairy', 73, 3.9, 9.9, 2, 0, 3.9, 35, 170, 229, 500],
+  ['fblanc', 'Fromage blanc 0 %', 'quark', 'dairy', 49, 4, 7.5, 0.2, 0, 4, 40, 150, 179, 500],
+  ['oeuf', 'Œuf', 'egg eggs', 'protein', 145, 0.7, 12.5, 10, 0, 0.7, 140, 60, 329, 360, 60],
+  ['avocat', 'Avocat', 'avocado', 'veggies', 160, 2, 2, 15, 6.7, 0.7, 7, 80, 129, 200, 160],
+  ['chocolat', 'Chocolat noir 70 %', 'dark chocolate', 'others', 580, 33, 8, 43, 11, 24, 10, 20, 229, 100],
+  ['carottes', 'Carottes', 'carrots', 'veggies', 36, 7, 0.8, 0.2, 2.8, 4.7, 69, 120, 149, 1000, 120],
+  ['patate', 'Patate douce', 'sweet potato', 'veggies', 90, 20, 2, 0.1, 3.3, 6.5, 36, 200, 299, 1000],
+  ['tofu', 'Tofu ferme', 'tofu', 'protein', 145, 2, 15, 9, 2, 0.6, 14, 120, 279, 400],
+  ['pates', 'Pâtes complètes cuites', 'pasta wholewheat', 'grains', 150, 28, 6, 1, 4, 1, 4, 180, 169, 500],
+  ['jambon', 'Jambon blanc', 'ham', 'protein', 115, 0.5, 21, 3, 0, 0.5, 1100, 40, 299, 160],
+  ['tomates', 'Tomates', 'tomatoes cherry', 'veggies', 20, 3, 0.9, 0.2, 1.2, 2.6, 5, 100, 249, 500, 100],
+  ['clementine', 'Clémentine', 'clementine mandarin', 'fruits', 47, 10, 0.8, 0.2, 1.7, 9, 1, 70, 349, 1000, 70],
+  ['chevre', 'Chèvre frais', 'goat cheese', 'dairy', 200, 2.5, 12, 16, 0, 2.5, 450, 40, 229, 150],
+  ['quinoa', 'Quinoa cuit', 'quinoa', 'grains', 120, 21, 4.4, 1.9, 2.8, 0.9, 7, 150, 349, 500],
+  ['miel', 'Miel', 'honey', 'others', 304, 82, 0.3, 0, 0.2, 82, 4, 15, 549, 500],
+  ['coco', 'Lait de coco', 'coconut milk', 'others', 197, 3, 2, 20, 0, 2.5, 13, 60, 189, 400],
+  ['oignon', 'Oignon', 'onion', 'veggies', 40, 9, 1.1, 0.1, 1.7, 4.2, 4, 80, 199, 1000, 80],
+  ['thon', 'Thon au naturel', 'tuna fish', 'protein', 116, 0, 26, 1, 0, 0, 340, 80, 279, 280],
+  ['poireau', 'Poireau', 'leek', 'veggies', 31, 6, 1.5, 0.3, 1.8, 3.9, 20, 120, 249, 1000],
+  ['brisee', 'Pâte brisée', 'shortcrust pastry', 'grains', 420, 45, 6, 24, 2, 2, 400, 50, 159, 230],
+  ['creme', 'Crème fraîche 15 %', 'cream', 'dairy', 163, 4, 3, 15, 0, 4, 40, 30, 189, 200],
+  ['courgette', 'Courgette', 'zucchini courgette', 'veggies', 17, 3, 1.2, 0.3, 1, 2.5, 8, 150, 249, 1000, 200],
+  ['poivron', 'Poivron rouge', 'red pepper', 'veggies', 31, 6, 1, 0.3, 2.1, 4.2, 4, 100, 299, 500, 160],
+  ['potimarron', 'Potimarron', 'red kuri squash pumpkin', 'veggies', 34, 7, 1, 0.1, 2, 3, 1, 250, 279, 1500],
+  ['sarrasin', 'Farine de sarrasin', 'buckwheat flour', 'grains', 343, 70, 13, 3.4, 10, 1, 1, 60, 289, 1000],
+  ['poischiches', 'Pois chiches cuits', 'chickpeas', 'protein', 139, 20, 7.5, 2.4, 7.6, 1, 24, 150, 129, 400],
+  ['dattes', 'Dattes', 'dates', 'fruits', 282, 66, 2.5, 0.4, 8, 63, 2, 30, 349, 500],
+  ['boeuf', 'Bœuf à braiser', 'beef', 'protein', 160, 0, 28, 5.5, 0, 0, 60, 180, 1290, 1000],
+  ['champignons', 'Champignons de Paris', 'mushrooms', 'veggies', 22, 0.5, 3, 0.3, 2, 0.5, 5, 100, 199, 250],
+  ['pdt', 'Pomme de terre', 'potato', 'veggies', 80, 17, 2, 0.1, 2.2, 0.8, 6, 200, 199, 2500, 150],
+  ['cabillaud', 'Cabillaud', 'cod fish', 'protein', 82, 0, 18, 0.7, 0, 0, 54, 160, 1199, 600],
+  ['epinards', 'Épinards', 'spinach', 'veggies', 23, 1.4, 2.9, 0.4, 2.2, 0.4, 79, 100, 249, 500],
+  ['citron', 'Citron', 'lemon', 'fruits', 29, 3, 1.1, 0.3, 2.8, 2.5, 2, 30, 249, 500, 100],
+  ['ail', 'Ail', 'garlic', 'veggies', 131, 23, 6, 0.5, 2.1, 1, 17, 5, 99, 100, 5],
+  ['gingembre', 'Gingembre frais', 'ginger', 'veggies', 80, 15, 1.8, 0.8, 2, 1.7, 13, 5, 199, 100],
+  ['feta', 'Feta AOP', 'feta cheese', 'dairy', 264, 4, 14, 21, 0, 4, 1100, 30, 299, 200],
+  ['parmesan', 'Parmesan', 'parmigiano cheese', 'dairy', 392, 0, 36, 27, 0, 0, 1500, 20, 399, 200],
+  ['soja', 'Sauce soja', 'soy sauce', 'others', 60, 6, 8, 0.1, 0.8, 1.7, 5500, 10, 249, 250],
+  ['lardons', 'Lardons fumés', 'bacon', 'protein', 270, 0.5, 16, 23, 0, 0.5, 1600, 50, 249, 200],
+  ['vin', 'Vin rouge', 'red wine', 'others', 85, 2.6, 0.1, 0, 0, 0.6, 4, 100, 699, 750],
+  ['farine', 'Farine de blé T55', 'wheat flour', 'grains', 350, 73, 10, 1.2, 3, 1, 2, 50, 99, 1000],
+  ['concombre', 'Concombre', 'cucumber', 'veggies', 12, 2, 0.7, 0.1, 0.7, 1.7, 2, 100, 99, 400, 300],
+  ['fraises', 'Fraises', 'strawberries', 'fruits', 32, 6, 0.7, 0.3, 2, 4.9, 1, 120, 399, 500],
+  ['noix', 'Cerneaux de noix', 'walnuts nuts', 'others', 654, 7, 15, 65, 6.7, 2.6, 2, 20, 449, 200],
+  ['mozzarella', 'Mozzarella', 'mozzarella cheese', 'dairy', 250, 1, 18, 19, 0, 1, 400, 60, 199, 125]
+].map(([id, name, alias, cat, k, c, p, f, fib, sug, na, portion, cents, pack, pc]) => ({ id, name, alias, cat, k, c, p, f, fib, sug, na, portion, cents, pack, pc: pc || 0 }));
+const FOOD = Object.fromEntries(FOODS.map(f => [f.id, f]));
+const MEATS = new Set(['poulet', 'saumon', 'boeuf', 'jambon', 'thon', 'cabillaud', 'lardons']);
+const CAT_NAME = { veggies: 'Veggies', fruits: 'Fruits', protein: 'Protein', dairy: 'Dairy', grains: 'Grains', others: 'Others' };
+
+/* recipes: whole-recipe grams (SPEC-002: nutrition = Σ grams × per-100 g ÷ 100 ÷ servings), titled steps, tools, notes.
+   Names, dishes and colours match the Meal plan recipe drawer. */
+const SEED = [
+  { id: 'r-skyr', name: 'Bol skyr, avoine & myrtilles', alias: 'skyr oats blueberries bowl', meals: 'breakfast snacks', serv: 1, prep: 5, cook: 0, diff: 'easy', rating: 5, fav: 1, art: 'bowl --f-white --f-berry --f-grain',
+    desc: 'Thick skyr, raw oats and blueberries. Five minutes, a proper protein start.', ing: 'skyr:150 avoine:50 myrtilles:80 miel:5',
+    steps: [['Base', 'Spoon the skyr into a wide bowl and smooth it out.'], ['Toppings', 'Scatter the oats and blueberries, then drizzle the honey.']], tools: 'Wide bowl', notes: 'Frozen blueberries work: thaw them in the fridge overnight.' },
+  { id: 'r-oats', name: 'Overnight oats banane', alias: 'overnight oats banana porridge', meals: 'breakfast', serv: 2, prep: 5, cook: 0, diff: 'easy', rating: 4, art: 'jar --f-cream --f-grain --f-yolk',
+    desc: 'Oats soaked overnight in milk and yogurt with mashed banana. Make two jars at once.', ing: 'avoine:120 lait:300 banane:140 grec:100',
+    steps: [['Mix', 'Mash half the banana, then stir in the oats, milk and yogurt.'], ['Jar it', 'Split between two jars and top with the sliced banana.'], ['Rest', 'Close and keep in the fridge overnight, up to 2 days.']], tools: '2 jars|Fork' },
+  { id: 'r-bowl', name: 'Bol yaourt grec, amandes & miel', alias: 'greek yogurt bowl honey', meals: 'breakfast snacks', serv: 1, prep: 5, cook: 0, diff: 'easy', rating: 4, art: 'bowl --f-white --f-bread --f-yolk', last: '2026-10-16',
+    desc: 'Greek yogurt, toasted almonds, blueberries and a thread of honey.', ing: 'grec:170 amandes:15 miel:15 myrtilles:40',
+    steps: [['Toast', 'Dry-toast the almonds 2 min in a small pan.'], ['Assemble', 'Yogurt first, then the blueberries, almonds and honey.']], tools: 'Small pan' },
+  { id: 'r-tartine', name: 'Tartine avocat & œuf', alias: 'avocado toast egg', meals: 'breakfast lunch', serv: 1, prep: 5, cook: 7, diff: 'easy', rating: 5, art: 'toast --f-avocado --f-yolk --f-herb',
+    desc: 'Wholemeal toast, smashed avocado with lemon, a soft-boiled egg.', ing: 'pain:60 avocat:80 oeuf:60 citron:5',
+    steps: [['Egg', 'Soft-boil the egg 6 min 30, then cool it in cold water.'], ['Smash', 'Mash the avocado with the lemon and a pinch of salt.'], ['Toast', 'Toast the bread, spread the avocado, top with the halved egg.']], tools: 'Small pot|Toaster' },
+  { id: 'r-omelette', name: 'Omelette aux champignons', alias: 'mushroom omelette eggs', meals: 'breakfast dinner', serv: 1, prep: 5, cook: 6, diff: 'easy', rating: 4, art: 'omelette --f-yolk --f-crust --f-herb', last: '2026-10-17',
+    desc: 'Two eggs folded over browned mushrooms and a little comté.', ing: 'oeuf:120 champignons:80 beurre:5 comte:15',
+    steps: [['Mushrooms', 'Slice and brown the mushrooms in half the butter.'], ['Eggs', 'Beat the eggs, pour them over, stir gently on low heat.'], ['Fold', 'Add the comté, fold and slide onto the plate.']], tools: 'Non-stick pan|Spatula' },
+  { id: 'r-shakshuka', name: 'Shakshuka', alias: 'shakshuka eggs tomato', meals: 'breakfast lunch dinner', serv: 2, prep: 10, cook: 15, diff: 'easy', rating: 5, fav: 1, art: 'pan --f-tomato --f-yolk --f-herb', last: '2026-10-11',
+    desc: 'Eggs poached in a spiced tomato and pepper sauce, feta on top.', ing: 'tomates:400 poivron:160 oignon:80 ail:6 huile:10 oeuf:240 feta:30 pain:80',
+    steps: [['Sauce', 'Soften onion, pepper and garlic in the oil, add the tomatoes, simmer 8 min.'], ['Eggs', 'Make 4 wells, crack in the eggs, cover and cook 5 to 6 min.'], ['Serve', 'Crumble the feta on top and serve with the bread.']], tools: 'Large pan with a lid', notes: 'A pinch of cumin and smoked paprika in the sauce.' },
+  { id: 'r-nicoise', name: 'Salade niçoise', alias: 'nicoise salad tuna', meals: 'lunch', serv: 2, prep: 15, cook: 15, diff: 'easy', rating: 4, art: 'salad --f-tomato --f-yolk --f-leaf',
+    desc: 'Tuna, eggs, potatoes, green beans and tomatoes with olive oil.', ing: 'thon:160 oeuf:120 tomates:200 haricots:160 pdt:200 huile:16',
+    steps: [['Cook', 'Boil the potatoes 15 min, the beans 6 min, the eggs 9 min.'], ['Cut', 'Quarter the tomatoes and eggs, slice the potatoes.'], ['Dress', 'Arrange everything with the tuna and drizzle the oil.']], tools: 'Pot|Salad bowl' },
+  { id: 'r-buddha', name: 'Buddha bowl quinoa & tofu', alias: 'buddha bowl quinoa tofu', meals: 'lunch dinner', serv: 2, prep: 15, cook: 15, diff: 'easy', rating: 4, art: 'buddha --f-grain --f-cream --f-avocado',
+    desc: 'Quinoa, seared tofu, grated carrot, avocado and spinach in sections.', ing: 'quinoa:300 tofu:240 avocat:80 carottes:120 tomates:120 epinards:60 soja:15',
+    steps: [['Tofu', 'Cube the tofu and sear it 6 min with the soy sauce.'], ['Veg', 'Grate the carrots, halve the tomatoes, slice the avocado.'], ['Build', 'Spinach and quinoa first, then everything else in sections.']], tools: 'Frying pan|Grater' },
+  { id: 'r-poulentilles', name: 'Poulet rôti & lentilles corail', alias: 'chicken red lentils', meals: 'lunch dinner', serv: 2, prep: 10, cook: 15, diff: 'easy', rating: 4, art: 'plate --f-meat --f-lentil --f-leaf',
+    desc: 'Leftover roast chicken over soft red lentils and wilted spinach.', ing: 'poulet:280 lentilles:400 oignon:60 epinards:100 huile:6',
+    steps: [['Lentils', 'Soften the onion in the oil, add the lentils and wilt the spinach.'], ['Chicken', 'Slice the chicken and warm it on top, covered, 3 min.']], tools: 'Sauté pan' },
+  { id: 'r-dahl', name: 'Dahl de lentilles corail', alias: 'dal dhal lentil curry', meals: 'lunch dinner', serv: 4, prep: 10, cook: 20, diff: 'easy', rating: 5, fav: 1, art: 'bowl --f-lentil --f-herb --f-cream',
+    desc: 'Red lentils simmered with coconut milk, ginger and spinach.', ing: 'lentilles:1000 coco:240 tomates:240 oignon:160 ail:10 gingembre:10 epinards:200',
+    steps: [['Aromatics', 'Soften the onion, garlic and ginger 5 min with the spices.'], ['Simmer', 'Add the lentils, tomatoes and coconut milk, simmer 15 min.'], ['Finish', 'Stir in the spinach until it wilts. Taste for salt.']], tools: 'Large pot|Wooden spoon', notes: 'Freezes well for 3 months. Spices: 1 tsp each of cumin, turmeric and garam masala.' },
+  { id: 'r-quiche', name: 'Quiche poireaux & chèvre', alias: 'leek quiche goat cheese', meals: 'lunch dinner snacks', serv: 6, prep: 20, cook: 30, diff: 'medium', rating: 5, fav: 1, art: 'pie --f-cream --f-leaf --f-crust',
+    desc: 'Melting leeks and fresh goat cheese in a short pastry. Six slices.', ing: 'brisee:230 poireau:480 chevre:150 oeuf:240 creme:200 lait:100',
+    steps: [['Leeks', 'Slice the leeks and sweat them 10 min, covered.'], ['Custard', 'Whisk the eggs, cream and milk; season.'], ['Bake', 'Line the tin, add leeks and goat cheese, pour the custard. 30 min at 190 °C.']], tools: '26 cm tart tin|Whisk', notes: 'Keeps 3 days in the fridge. Good cold for lunch boxes.' },
+  { id: 'r-crepes', name: 'Galette complète', alias: 'buckwheat galette ham egg cheese crepe', meals: 'lunch dinner', serv: 2, prep: 10, cook: 10, diff: 'medium', rating: 4, art: 'galette --f-bread --f-yolk --f-salmon',
+    desc: 'Buckwheat galette with ham, comté and an egg in the middle.', ing: 'sarrasin:120 oeuf:120 jambon:80 comte:60 beurre:10',
+    steps: [['Batter', 'Whisk the flour with 250 ml water and a pinch of salt; rest it 1 h if you can.'], ['Cook', 'Butter a hot pan, cook a thin galette, crack an egg in the middle.'], ['Fill', 'Add ham and comté, fold the edges, cook until the white sets.']], tools: 'Crêpe pan|Ladle' },
+  { id: 'r-poulet', name: 'Poulet rôti & patates douces', alias: 'chicken sweet potato traybake', meals: 'dinner lunch', serv: 4, prep: 15, cook: 30, diff: 'easy', rating: 4, art: 'plate --f-meat --f-pumpkin --f-leaf',
+    desc: 'One tray: chicken, sweet potato wedges and red onion.', ing: 'poulet:640 patate:880 oignon:120 ail:10 huile:30',
+    steps: [['Prep', 'Cube the sweet potatoes, quarter the onions, toss everything with the oil.'], ['Roast', '30 min at 200 °C, chicken on top for the last 15.']], tools: 'Roasting tray' },
+  { id: 'r-pates', name: 'Pâtes complètes, ratatouille & chèvre', alias: 'pasta ratatouille goat', meals: 'dinner lunch', serv: 2, prep: 10, cook: 20, diff: 'easy', rating: 3, art: 'pasta --f-grain --f-tomato --f-cream',
+    desc: 'Wholewheat pasta tossed with quick ratatouille and goat cheese.', ing: 'pates:360 courgette:200 tomates:160 poivron:100 chevre:80 huile:8',
+    steps: [['Veg', 'Dice and sauté the courgette and pepper, add the tomatoes, cook 10 min.'], ['Pasta', 'Cook the pasta and toss it with the vegetables.'], ['Serve', 'Crumble the goat cheese on top.']], tools: 'Pot|Sauté pan' },
+  { id: 'r-curry', name: 'Curry de pois chiches', alias: 'chickpea curry rice', meals: 'dinner lunch', serv: 4, prep: 10, cook: 20, diff: 'easy', rating: 4, art: 'bowl --f-yolk --f-chick --f-herb', last: '2026-10-14',
+    desc: 'Chickpeas in a coconut curry with spinach, on basmati rice.', ing: 'poischiches:800 coco:240 riz:480 oignon:160 tomates:200 epinards:100 gingembre:10',
+    steps: [['Base', 'Soften the onion and ginger with the curry paste.'], ['Simmer', 'Add the chickpeas, tomatoes and coconut milk, 15 min.'], ['Serve', 'Wilt in the spinach and serve on the rice.']], tools: 'Large pot' },
+  { id: 'r-cabillaud', name: 'Cabillaud & purée de patate douce', alias: 'cod sweet potato mash fish', meals: 'dinner', serv: 2, prep: 10, cook: 15, diff: 'easy', rating: 4, art: 'plate --f-fish --f-pumpkin --f-herb',
+    desc: 'Baked cod with lemon, sweet potato mash and green beans.', ing: 'cabillaud:320 patate:500 haricots:200 beurre:10 citron:20',
+    steps: [['Mash', 'Boil the sweet potato 12 min, mash it with the butter.'], ['Fish', 'Bake the cod 12 min at 200 °C with the lemon.'], ['Beans', 'Steam the beans 6 min.']], tools: 'Baking dish|Steamer' },
+  { id: 'r-boeuf', name: 'Bœuf bourguignon', alias: 'beef stew bourguignon', meals: 'dinner', serv: 6, prep: 30, cook: 150, diff: 'hard', rating: 5, fav: 1, art: 'stew --f-meat --f-pumpkin --f-herb',
+    desc: 'Beef braised in red wine with carrots, mushrooms and bacon.', ing: 'boeuf:1080 vin:500 carottes:480 champignons:360 oignon:240 lardons:120 farine:20 huile:15',
+    steps: [['Brown', 'Brown the beef in batches in the oil; set it aside.'], ['Base', 'Fry the bacon, onions and carrots, dust with the flour.'], ['Braise', 'Add the beef and wine, cover, 2 h 30 on low heat.'], ['Mushrooms', 'Add the browned mushrooms for the last 20 min.']], tools: 'Cast-iron casserole', notes: 'Better the next day. Plan it on Sunday and eat it twice.' },
+  { id: 'r-gratin', name: 'Gratin dauphinois', alias: 'potato gratin', meals: 'dinner', serv: 4, prep: 15, cook: 60, diff: 'medium', rating: 4, art: 'gratin --f-cream --f-crust --f-herb', last: '2026-10-04',
+    desc: 'Thin potatoes baked slowly in milk and cream, comté on top.', ing: 'pdt:1000 creme:200 lait:200 comte:40 beurre:10 ail:6',
+    steps: [['Slice', 'Slice the potatoes 3 mm thin. Rub the dish with garlic and butter.'], ['Layer', 'Layer the potatoes, pour over the milk and cream.'], ['Bake', '1 h at 170 °C, comté for the last 15 min.']], tools: 'Mandoline|Gratin dish' },
+  { id: 'r-ratatouille', name: 'Ratatouille', alias: 'ratatouille vegetables', meals: 'lunch dinner', serv: 4, prep: 15, cook: 25, diff: 'easy', rating: 4, art: 'stew --f-tomato --f-leaf --f-yolk', last: '2026-10-18',
+    desc: 'Courgette, pepper, tomato and onion, slowly stewed in olive oil.', ing: 'courgette:480 tomates:400 poivron:240 oignon:160 huile:20 ail:10',
+    steps: [['Cut', 'Dice every vegetable to the same size.'], ['Stew', 'Cook onion and pepper 5 min, add the rest, 20 min covered.']], tools: 'Large pan' },
+  { id: 'r-soupe', name: 'Velouté de potimarron', alias: 'pumpkin soup squash', meals: 'lunch dinner', serv: 4, prep: 10, cook: 25, diff: 'easy', rating: 5, art: 'soup --f-pumpkin --f-cream --f-herb',
+    desc: 'Silky red kuri squash soup. No peeling needed.', ing: 'potimarron:1000 oignon:120 lait:200 creme:80',
+    steps: [['Cut', 'Seed and cube the squash; no need to peel it.'], ['Cook', 'Simmer with the onion in 600 ml water, 20 min.'], ['Blend', 'Blend with the milk and cream until silky.']], tools: 'Pot|Hand blender' },
+  { id: 'r-pommeamandes', name: 'Pomme & amandes', alias: 'apple almonds snack', meals: 'snacks', serv: 1, prep: 2, cook: 0, diff: 'easy', rating: 0, art: 'snack --f-tomato --f-bread --f-leaf',
+    desc: 'A crisp apple and a handful of almonds.', ing: 'pomme:150 amandes:30',
+    steps: [['Slice', 'Slice the apple and serve it with the almonds.']], tools: '' },
+  { id: 'r-grecbanane', name: 'Yaourt grec & banane', alias: 'greek yogurt banana', meals: 'snacks breakfast', serv: 1, prep: 3, cook: 0, diff: 'easy', rating: 3, art: 'bowl --f-white --f-yolk --f-bread',
+    desc: 'Greek yogurt with a sliced banana.', ing: 'grec:170 banane:120',
+    steps: [['Serve', 'Slice the banana over the yogurt.']], tools: '' },
+  { id: 'r-energy', name: 'Energy balls dattes-amandes', alias: 'energy balls dates almonds', meals: 'snacks', serv: 8, prep: 15, cook: 0, diff: 'easy', rating: 5, fav: 1, art: 'balls --f-choc --f-cream --f-bread',
+    desc: 'Dates and almonds rolled in dark chocolate. Sixteen balls, two per serving.', ing: 'dattes:240 amandes:120 chocolat:20',
+    steps: [['Blend', 'Blitz the almonds, then add the dates until it holds together.'], ['Roll', 'Roll 16 balls and coat them in grated chocolate.'], ['Chill', '30 min in the fridge. Keeps 1 week.']], tools: 'Food processor' },
+  { id: 'r-saumon', name: 'Saumon, riz & haricots verts', alias: 'salmon rice green beans fish', meals: 'dinner lunch', serv: 2, prep: 5, cook: 20, diff: 'easy', rating: 0, art: 'plate --f-salmon --f-white --f-leaf',
+    desc: 'Oven salmon with lemon, basmati rice and soy green beans.', ing: 'saumon:280 riz:320 haricots:300 citron:20 soja:10',
+    steps: [['Rice', 'Cook the rice.'], ['Salmon', 'Bake the salmon 12 min at 200 °C with the lemon.'], ['Beans', 'Steam the beans 6 min and season with the soy sauce.']], tools: 'Baking dish|Pot' },
+  { id: 'r-pancakes', name: 'Pancakes sarrasin & myrtilles', alias: 'buckwheat pancakes blueberries', meals: 'breakfast', serv: 2, prep: 10, cook: 10, diff: 'easy', rating: 4, art: 'stack --f-bread --f-berry --f-yolk', last: '2026-10-18',
+    desc: 'Fluffy buckwheat pancakes with warm blueberries and honey.', ing: 'sarrasin:100 oeuf:60 lait:200 myrtilles:100 miel:15 beurre:5',
+    steps: [['Batter', 'Whisk the flour, egg and milk into a thick batter.'], ['Cook', 'Small ladles in a buttered pan, 2 min a side.'], ['Serve', 'Warm the blueberries with the honey and pour over.']], tools: 'Frying pan|Whisk' }
+];
+let ridN = 1;
+function seedRecipes() {
+  return SEED.map(r => {
+    const [t, a, b, c] = r.art.split(' ');
+    return {
+      id: r.id, name: r.name, alias: r.alias, desc: r.desc || '', meals: r.meals.split(' '), serv: r.serv, prep: r.prep, cook: r.cook, diff: r.diff,
+      rating: r.rating || null, fav: !!r.fav, art: { t, a, b, c },
+      ing: r.ing.split(' ').map(x => { const [f, g] = x.split(':'); return { f, g: Number(g) }; }),
+      steps: r.steps.map(([t2, b2]) => ({ t: t2, b: b2 })), tools: r.tools ? r.tools.split('|') : [], notes: r.notes || '', last: r.last || null
+    };
+  });
+}
+const CATS = ['grains', 'veggies', 'protein', 'fruits', 'dairy', 'others'];
+const LIQ = { lait: 1.03, huile: 0.92, vin: 0.99, soja: 1.15, coco: 0.97 }; // ml, grams per ml
+const ean13 = b => { const s = b.split('').reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0); return b + ((10 - s % 10) % 10); };
+const SRC = {
+  avoine: ['ciqual', '9310'], lentilles: ['ciqual', '20587'], riz: ['ciqual', '9104'], pdt: ['ciqual', '4003'], epinards: ['ciqual', '20061'],
+  banane: ['ciqual', '13005'], saumon: ['ciqual', '26036'], quinoa: ['ciqual', '9341'], patate: ['ciqual', '4101'], poischiches: ['ciqual', '20532'],
+  skyr: ['off', ean13('376013000412')], tofu: ['off', ean13('376008210107')], coco: ['off', ean13('871020500930')], chocolat: ['off', ean13('376014900251')],
+  gingembre: ['ai_estimate', null], dattes: ['ai_estimate', null]
+};
+const SRC_NAME = { manual: 'Added by hand', ciqual: 'CIQUAL', off: 'Open Food Facts', ai_estimate: 'AI estimate' };
+const UNIT_NAME = { g: 'grams', ml: 'millilitres', piece: 'pieces' };
+let fidN = 1;
+function mkFood(f, i) {
+  const liq = LIQ[f.id], [src, ext] = SRC[f.id] || ['manual', null], egg = f.id === 'oeuf';
+  return { id: f.id, name: f.name, alias: f.alias, cat: f.cat, k: f.k, c: f.c, p: f.p, f: f.f, fib: f.fib, sug: f.sug, na: f.na,
+    unit: f.pc ? 'piece' : liq ? 'ml' : 'g', gpu: f.pc || liq || null, portion: f.portion,
+    cents: f.cents, pack: egg ? 6 : f.pack, packU: egg ? 'piece' : liq ? 'ml' : 'g', src, ext, upd: addDays('2026-09-26', (i * 7) % 27) };
+}
+let uid = 1;
+const mk = (date, slot, ref, qty, eaten) => ({ id: 'e' + (uid++), date, slot, ref, qty, eaten: !!eaten });
+const W43 = [
+  { breakfast: [['r-oats', 1]], lunch: [['r-dahl', 1.5], ['riz', 120]], snacks: [['r-grecbanane', 1]], dinner: [['r-poulet', 1], ['r-soupe', 1]] },
+  { breakfast: [['r-skyr', 1], ['pain', 60]], lunch: [['r-nicoise', 1], ['baguette', 60]], snacks: [['r-pommeamandes', 1]], dinner: [['r-pates', 1]] },
+  { breakfast: [['r-tartine', 1], ['lait', 200]], lunch: [['r-crepes', 1], ['carottes', 120]], snacks: [['r-quiche', 1], ['chocolat', 30]], dinner: [['r-boeuf', 1], ['baguette', 80]] },
+  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-buddha', 1], ['pomme', 150]], snacks: [['r-energy', 1]], dinner: [['r-cabillaud', 1.5], ['r-soupe', 1]] },
+  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-poulentilles', 1], ['pain', 60], ['comte', 30], ['pomme', 150]], snacks: [], dinner: [['saumon', 140], ['riz', 160], ['haricots', 150], ['huile', 10]] },
+  { breakfast: [['r-omelette', 1], ['pain', 60]], lunch: [['r-curry', 1]], snacks: [], dinner: [['r-gratin', 1], ['r-ratatouille', 1]] },
+  { breakfast: [], lunch: [['r-poulet', 1.5], ['r-ratatouille', 1]], snacks: [['r-bowl', 1]], dinner: [['r-soupe', 1], ['r-quiche', 1]] }
+];
+const FILL = { 4: { snacks: [['r-energy', 1.5]] }, 5: { snacks: [['r-pommeamandes', 1]], dinner: [['r-poulet', 1]] }, 6: { breakfast: [['r-oats', 1]] } };
+function seed() {
+  const out = [];
+  weekDays(THIS_MON).forEach((d, i) => MEALS.forEach(m => W43[i][m.id].forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, d < TODAY || (d === TODAY && m.id !== 'dinner' && m.id !== 'snacks'))))));
+  for (let w = 1; w <= 3; w++) { // three past weeks, fully eaten: the W43 days, rotated and completed
+    weekDays(addDays(THIS_MON, -7 * w)).forEach((d, i) => {
+      const src = (i + w * 3) % 7, tpl = W43[src];
+      MEALS.forEach(m => ((FILL[src] && FILL[src][m.id]) || tpl[m.id]).forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, true))));
+    });
+  }
+  return out;
+}
+
+return {foods:FOODS.map(mkFood), recipes:seedRecipes(), entries:seed(), TODAY, THIS_MON, addDays, mondayOf, isoWeek, weekLabel, relWeek, fmtShort, CAT_NAME, MEAL};
+})();
+</script>
+<script>// Shared state for all NutriGo screens. Weights are stored in grams and prices in cents.
+window.Kitchen = (() => {
+  const {foods, recipes, entries, TODAY, THIS_MON, addDays, mondayOf} = NutriSeed;
+  const prefix = 'nutrigo:kitchen:1:';
+  let host=null;
+  try { if(window !== parent && parent.nutriRoute)host=parent; } catch {}
+  const fallback = host ? (host.nutriCache ||= {}) : {};
+  function read(key, def) {
+    try { return JSON.parse(localStorage.getItem(prefix + key) || 'null') ?? def; }
+    catch { return fallback[key] ?? def; }
+  }
+  function save(key, val) {
+    const raw = JSON.stringify(val);
+    try { if (localStorage.getItem(prefix + key) !== raw) localStorage.setItem(prefix + key, raw); }
+    catch { fallback[key] = JSON.parse(raw); }
+  }
+  const go = page => {
+    if (host) host.nutriRoute(page);
+    else location.href = page + '.html';
+  };
+  const index = a => Object.fromEntries(a.map(x => [x.id,x]));
+  const catalog = read('foods',foods), library = read('recipes',recipes);
+  const F = index(catalog), R = index(library);
+  const plan = () => read('entries', entries).filter(e=>F[e.ref] || R[e.ref]);
+  const unitG = (f, u=f.unit) => u === 'g' ? 1 : (f.gpu || 1);
+  const packG = f => (f.pack || 0) * unitG(f, f.packU || 'g');
+  const packs = (f, g) => packG(f) ? Math.ceil(g / packG(f) - 1e-9) : 0;
+  const cost = (f,g) => g <= 0 ? 0 : f.cents == null || !packG(f) ? null : packs(f,g)*f.cents;
+  const place = f => ['grains','others'].includes(f.cat) || ['ail','oignon','patate','pdt','banane','thon'].includes(f.id) ? 'Pantry' : 'Fridge';
+  const sample = {
+    Fridge:{tomates:3,oeuf:4,carottes:3,champignons:50,beurre:120,lait:500,skyr:450,creme:150,comte:85,courgette:2,chevre:100,grec:120,poireau:250,pomme:3,haricots:200,poivron:1},
+    Freezer:{saumon:140,poulet:200,myrtilles:150,pain:200},
+    Pantry:{avoine:450,huile:330,ail:6,miel:120,riz:90,amandes:60,farine:500,soja:120,pdt:4,oignon:2}
+  };
+  const initial = {};
+  for (const [loc, vals] of Object.entries(sample)) for(const [id,q] of Object.entries(vals)) {
+    if(F[id]) initial[id] = {[loc]:q*unitG(F[id])};
+  }
+  if(!read("stock",null))save("stock",initial);
+  const stock = () => read('stock', structuredClone(initial));
+  const sum = a => a.reduce((s,n)=>s+n,0);
+  // One optional use-by date per ingredient and place. A date disappears with the last of its stock.
+  const sampleDates={creme:-1,champignons:1,lait:2,haricots:3,skyr:5,chevre:6,grec:10,comte:20,beurre:30,poulet:60,farine:150};
+  if(!read('dates',null))save('dates',Object.fromEntries(Object.entries(sampleDates).filter(([id])=>initial[id]).map(([id,n])=>[id,{[Object.keys(initial[id])[0]]:addDays(TODAY,n)}])));
+  function dates(s=stock()) {
+    const out={};
+    for(const [id,bin] of Object.entries(read('dates',{})))for(const [loc,d] of Object.entries(bin))
+      if(d && s[id]?.[loc]>0)(out[id] ||= {})[loc]=d;
+    return out;
+  }
+  const earliest=(a,b)=>!a?b:!b?a:a<b?a:b;
+  // Stock added to a place that already holds some keeps the earlier of the two dates.
+  function put(s,d,id,loc,g,date) {
+    const bin=s[id] ||= {}, day=d[id] ||= {};
+    day[loc]=earliest(bin[loc]>0?day[loc]:null,date||null);
+    bin[loc]=(bin[loc]||0)+g;
+  }
+  const soonest=(d,id)=>Object.values(d[id]||{}).reduce(earliest,null);
+  const subtract=()=>read('subtract',true);
+  const fulls=mon=>read('full',{})[mon]||[];
+  const snap=()=>({stock:stock(),dates:dates(),subtract:subtract(),full:read('full',{})});
+  const restore=o=>{for(const k of ['stock','dates','subtract','full'])save(k,o[k]);};
+  const count = (s,id) => sum(Object.values(s[id]||{}));
+  const parts = e => R[e.ref] ? R[e.ref].ing.map(i=>[i.f,i.g*e.qty/R[e.ref].serv]) : [[e.ref,e.qty]];
+  const clean = g => Math.abs(g) < 1e-7 ? 0 : g;
+
+  // A meal is debited once. Record actual amounts withdrawn per location for undo.
+  function setPlan(next) {
+    const before = index(plan()), after = index(next), s=stock(), d=dates(s), journal=read('withdrawals',{});
+    const same=(a,b)=>a?.eaten && b?.eaten && a.ref===b.ref && a.qty===b.qty;
+    let changed=false;
+    for(const id in journal) {
+      if(same(before[id],after[id])) continue;
+      for(const [f,loc,g,day] of journal[id])put(s,d,f,loc,g,day);
+      delete journal[id]; changed=true;
+    }
+    for(const e of next) {
+      if(!e.eaten || same(before[e.id],e)) continue;
+      const used=journal[e.id]=[];
+      for(const [id,qty] of parts(e)) {
+        let left=qty;
+        for(const loc of ['Fridge','Pantry','Freezer'].sort((a,b)=>(d[id]?.[a]||'9').localeCompare(d[id]?.[b]||'9'))) {
+          const g=Math.min(s[id]?.[loc]||0,left);
+          if(g>0){ s[id][loc]=clean(s[id][loc]-g); left-=g; used.push([id,loc,g,d[id]?.[loc]||null]); }
+        }
+      }
+      changed=true;
+    }
+    if(changed){save('stock',s);save('dates',d);save('withdrawals',journal);}
+    save('entries',next);
+  }
+  function scope(mon) { return mon===THIS_MON ? read('scope','week') : 'week'; }
+  const week=()=>read('week',THIS_MON);
+  function range(mon,mode=scope(mon),all=plan()) {
+    return all.filter(e=>e.date>=mon && e.date<addDays(mon,7) && (mode==='week'||(!e.eaten && e.date>=TODAY)));
+  }
+  function budget(list,s=stock()) {
+    const rows = new Map(), meals = [];
+    // Count eaten servings as already supplied, never charge them to today's stock again.
+    const ordered=[...list].sort((a,b)=>a.date.localeCompare(b.date) ||
+      ['breakfast','lunch','snacks','dinner'].indexOf(a.slot)-['breakfast','lunch','snacks','dinner'].indexOf(b.slot));
+    for (const e of ordered) {
+      const breakdown=[];
+      for(const [id,g] of parts(e)){
+        const f=F[id]; if(!f) continue;
+        if(!rows.has(id)) rows.set(id,{f,need:0,used:0,have:count(s,id),src:[]});
+        const r=rows.get(id);
+        const available=e.eaten?g:Math.max(0,r.have-(r.need-r.used));
+        const short=clean(Math.max(0,g-available));
+        breakdown.push({f,g,short});
+        r.need+=g;
+        if(e.eaten)r.used+=g;
+        r.src.push({id:e.id,date:e.date,slot:e.slot,ref:e.ref,serv:e.qty,q:g,unit:'g',eaten:e.eaten,short});
+      }
+      meals.push({e,breakdown,missing:breakdown.filter(b=>b.short>0).length});
+    }
+    const all=[...rows.values()], full=list.length?fulls(mondayOf(list[0].date)):[], sub=subtract();
+    for(const r of all){
+      // short is what the stock lacks; g is what to buy, which can ignore the stock (Q269).
+      r.short=clean(Math.max(0,r.need-r.used-r.have));
+      r.whole=!sub||full.includes(r.f.id);
+      r.g=r.whole?clean(Math.max(0,r.need-r.used)):r.short;
+      r.packs=packs(r.f,r.g);
+      r.cents=cost(r.f,r.g);
+      r.full=cost(r.f,r.need-r.used);
+    }
+    const items=all.filter(r=>r.g>0);
+    const total=sum(items.map(r=>r.cents||0)), gross=sum(all.map(r=>r.full||0));
+    return {all,items,meals,total,gross,saved:gross-total,missing:items.filter(i=>i.cents===null)};
+  }
+  function dish(r) {
+    const ing=r.ing.map(i=>[i.f,i.g/r.serv]), portion=sum(ing.map(x=>x[1]))||1;
+    const n=Object.fromEntries(['k','c','p','f'].map(k=>[k,sum(ing.map(([id,g])=>(F[id]?.[k]||0)*g/100))]));
+    const min=(r.prep||0)+(r.cook||0);
+    return {...r,...n,min,portion,ing,type:'recipe',src:'Recipe',cat:F[ing[0]?.[0]]?.cat||'others',hp:n.p*4/n.k>=0.25,quick:min<20,
+      veg:!ing.some(([id])=>['poulet','saumon','boeuf','jambon','thon','cabillaud','lardons'].includes(id))};
+  }
+  const nextId=(list,prefix)=>1+Math.max(0,...list.map(x=>x.id.startsWith(prefix)?Number(x.id.slice(prefix.length))||0:0));
+  return {dates,put,soonest,subtract,fulls,snap,restore,TODAY,read,save,go,index,catalog,library,F,R,plan,setPlan,stock,count,place,unitG,packG,packs,cost,scope,week,range,budget,dish,nextId};
+})();
+</script>
 <script>
 (() => {
 'use strict';
@@ -1455,88 +1844,8 @@ const MEALS = [{ id: 'breakfast', name: 'Breakfast' }, { id: 'lunch', name: 'Lun
 const MEAL = Object.fromEntries(MEALS.map(m => [m.id, m]));
 const SHARE = { breakfast: 0.22, lunch: 0.34, snacks: 0.12, dinner: 0.32 };
 const MAXSHARE = { breakfast: 0.32, lunch: 0.42, snacks: 0.2, dinner: 0.42 };
-const FOODS = [
-  ['skyr', 'Skyr nature', 'yogurt yaourt', 'dairy', 63, 4, 11, 0.2, 150, 189, 450],
-  ['avoine', 'Flocons d’avoine', 'oats oatmeal porridge', 'grains', 370, 59, 13.5, 7, 50, 139, 500],
-  ['myrtilles', 'Myrtilles', 'blueberries', 'fruits', 57, 12, 0.7, 0.3, 80, 349, 250],
-  ['lait', 'Lait demi-écrémé', 'milk', 'dairy', 46, 4.8, 3.3, 1.6, 200, 105, 1000],
-  ['cafe', 'Café noir', 'coffee espresso', 'others', 2, 0.3, 0.1, 0, 150, 0, 0],
-  ['pain', 'Pain complet', 'wholemeal bread', 'grains', 247, 41, 9, 3.4, 60, 229, 500],
-  ['baguette', 'Baguette tradition', 'bread', 'grains', 270, 55, 9, 1.5, 80, 125, 250],
-  ['beurre', 'Beurre doux', 'butter', 'dairy', 717, 0.7, 0.9, 81, 10, 259, 250],
-  ['confiture', 'Confiture d’abricot', 'jam apricot', 'others', 240, 59, 0.5, 0.1, 20, 249, 370],
-  ['poulet', 'Poulet rôti', 'roast chicken', 'protein', 190, 0, 27, 9, 140, 799, 1000],
-  ['lentilles', 'Lentilles corail cuites', 'red lentils', 'protein', 116, 18, 9, 0.4, 200, 219, 500],
-  ['comte', 'Comté', 'cheese fromage', 'dairy', 410, 0.5, 27, 33, 30, 449, 250],
-  ['pomme', 'Pomme', 'apple', 'fruits', 52, 12, 0.3, 0.2, 150, 299, 1500],
-  ['banane', 'Banane', 'banana', 'fruits', 89, 21, 1.1, 0.3, 120, 199, 1000],
-  ['saumon', 'Saumon au four', 'salmon fish', 'protein', 206, 0, 22, 13, 140, 899, 400],
-  ['riz', 'Riz basmati cuit', 'rice', 'grains', 130, 28, 2.7, 0.3, 160, 249, 1000],
-  ['haricots', 'Haricots verts', 'green beans', 'veggies', 31, 4.5, 1.8, 0.2, 150, 299, 1000],
-  ['huile', 'Huile d’olive', 'olive oil', 'others', 900, 0, 0, 100, 10, 899, 750],
-  ['amandes', 'Amandes', 'almonds nuts', 'others', 579, 9, 21, 50, 30, 369, 200],
-  ['grec', 'Yaourt grec 2 %', 'greek yogurt', 'dairy', 73, 3.9, 9.9, 2, 170, 229, 500],
-  ['fblanc', 'Fromage blanc 0 %', 'quark', 'dairy', 49, 4, 7.5, 0.2, 150, 179, 500],
-  ['oeuf', 'Œuf', 'egg eggs', 'protein', 145, 0.7, 12.5, 10, 60, 329, 360],
-  ['avocat', 'Avocat', 'avocado', 'veggies', 160, 2, 2, 15, 80, 129, 200],
-  ['chocolat', 'Chocolat noir 70 %', 'dark chocolate', 'others', 580, 33, 8, 43, 20, 229, 100],
-  ['carottes', 'Carottes', 'carrots', 'veggies', 36, 7, 0.8, 0.2, 120, 149, 1000],
-  ['patate', 'Patate douce', 'sweet potato', 'veggies', 90, 20, 2, 0.1, 200, 299, 1000],
-  ['tofu', 'Tofu ferme', 'tofu', 'protein', 145, 2, 15, 9, 120, 279, 400],
-  ['pates', 'Pâtes complètes cuites', 'pasta wholewheat', 'grains', 150, 28, 6, 1, 180, 169, 500],
-  ['jambon', 'Jambon blanc', 'ham', 'protein', 115, 0.5, 21, 3, 40, 299, 160],
-  ['tomates', 'Tomates', 'tomatoes cherry', 'veggies', 20, 3, 0.9, 0.2, 100, 249, 500],
-  ['clementine', 'Clémentine', 'clementine mandarin', 'fruits', 47, 10, 0.8, 0.2, 70, 349, 1000],
-  ['chevre', 'Chèvre frais', 'goat cheese', 'dairy', 200, 2.5, 12, 16, 40, 229, 150],
-  ['quinoa', 'Quinoa cuit', 'quinoa', 'grains', 120, 21, 4.4, 1.9, 150, 349, 500],
-  ['miel', 'Miel', 'honey', 'others', 304, 82, 0.3, 0, 15, 0, 0],
-  ['coco', 'Lait de coco', 'coconut milk', 'others', 197, 3, 2, 20, 60, 189, 400],
-  ['oignon', 'Oignon', 'onion', 'veggies', 40, 9, 1.1, 0.1, 80, 199, 1000],
-  ['thon', 'Thon au naturel', 'tuna fish', 'protein', 116, 0, 26, 1, 80, 279, 280],
-  ['poireau', 'Poireau', 'leek', 'veggies', 31, 6, 1.5, 0.3, 120, 249, 1000],
-  ['brisee', 'Pâte brisée', 'shortcrust pastry', 'grains', 420, 45, 6, 24, 50, 159, 230],
-  ['creme', 'Crème fraîche 15 %', 'cream', 'dairy', 163, 4, 3, 15, 30, 189, 200],
-  ['courgette', 'Courgette', 'zucchini courgette', 'veggies', 17, 3, 1.2, 0.3, 150, 249, 1000],
-  ['poivron', 'Poivron rouge', 'red pepper', 'veggies', 31, 6, 1, 0.3, 100, 299, 500],
-  ['potimarron', 'Potimarron', 'red kuri squash pumpkin', 'veggies', 34, 7, 1, 0.1, 250, 279, 1500],
-  ['sarrasin', 'Farine de sarrasin', 'buckwheat flour', 'grains', 343, 70, 13, 3.4, 60, 289, 1000],
-  ['poischiches', 'Pois chiches cuits', 'chickpeas', 'protein', 139, 20, 7.5, 2.4, 150, 129, 400],
-  ['dattes', 'Dattes', 'dates', 'fruits', 282, 66, 2.5, 0.4, 30, 349, 500],
-  ['boeuf', 'Bœuf à braiser', 'beef', 'protein', 160, 0, 28, 5.5, 180, 1290, 1000],
-  ['champignons', 'Champignons de Paris', 'mushrooms', 'veggies', 22, 0.5, 3, 0.3, 100, 199, 250],
-  ['pdt', 'Pomme de terre', 'potato', 'veggies', 80, 17, 2, 0.1, 200, 199, 2500],
-  ['cabillaud', 'Cabillaud', 'cod fish', 'protein', 82, 0, 18, 0.7, 160, 1199, 600]
-].map(([id, name, alias, cat, k, c, p, f, portion, cents, pack]) => ({ id, name, alias, cat, k, c, p, f, portion, cents, pack, type: 'food' }));
-
-/* recipes: nutrition per serving, an inline-SVG dish, ingredients per serving (for the grocery estimate) */
-const RECIPES = [
-  ['r-skyr', 'Bol skyr, avoine & myrtilles', 'skyr oats blueberries bowl', 'breakfast snacks', 5, 1, [325, 45, 24, 4], 'bowl --f-white --f-berry --f-grain', [['skyr', 150], ['avoine', 50], ['myrtilles', 80]]],
-  ['r-oats', 'Overnight oats banane', 'overnight oats banana porridge', 'breakfast', 5, 1, [420, 62, 17, 11], 'jar --f-cream --f-grain --f-yolk', [['avoine', 60], ['lait', 150], ['banane', 70]]],
-  ['r-bowl', 'Bol yaourt grec, amandes & miel', 'greek yogurt bowl honey', 'breakfast snacks', 5, 1, [312, 24, 20, 15], 'bowl --f-white --f-bread --f-yolk', [['grec', 170], ['amandes', 15], ['miel', 15]]],
-  ['r-tartine', 'Tartine avocat & œuf', 'avocado toast egg', 'breakfast lunch', 10, 1, [360, 30, 16, 19], 'toast --f-avocado --f-yolk --f-herb', [['pain', 60], ['avocat', 80], ['oeuf', 60]]],
-  ['r-omelette', 'Omelette aux champignons', 'mushroom omelette eggs', 'breakfast dinner', 10, 1, [310, 4, 22, 23], 'omelette --f-yolk --f-crust --f-herb', [['oeuf', 120], ['champignons', 80], ['beurre', 5]]],
-  ['r-shakshuka', 'Shakshuka', 'shakshuka eggs tomato', 'breakfast lunch dinner', 25, 1, [380, 24, 22, 22], 'pan --f-tomato --f-yolk --f-herb', [['oeuf', 120], ['tomates', 200], ['poivron', 80], ['pain', 40]]],
-  ['r-nicoise', 'Salade niçoise', 'nicoise salad tuna', 'lunch', 15, 0, [399, 23, 30, 23], 'salad --f-tomato --f-yolk --f-leaf', [['thon', 80], ['oeuf', 60], ['tomates', 100], ['haricots', 80], ['huile', 8]]],
-  ['r-buddha', 'Buddha bowl quinoa & tofu', 'buddha bowl quinoa tofu', 'lunch dinner', 15, 1, [520, 55, 28, 19], 'buddha --f-grain --f-cream --f-avocado', [['quinoa', 150], ['tofu', 120], ['avocat', 40], ['carottes', 60], ['tomates', 60]]],
-  ['r-poulentilles', 'Poulet rôti & lentilles corail', 'chicken red lentils', 'lunch dinner', 25, 0, [498, 36, 56, 13], 'plate --f-meat --f-lentil --f-leaf', [['poulet', 140], ['lentilles', 200]]],
-  ['r-dahl', 'Dahl de lentilles corail', 'dal dhal lentil curry', 'lunch dinner', 30, 1, [437, 56, 21, 14], 'bowl --f-lentil --f-herb --f-cream', [['lentilles', 250], ['coco', 60], ['oignon', 40], ['tomates', 60]]],
-  ['r-quiche', 'Quiche poireaux & chèvre', 'leek quiche goat cheese', 'lunch dinner snacks', 50, 1, [432, 31, 16, 27], 'pie --f-cream --f-leaf --f-crust', [['brisee', 50], ['poireau', 80], ['chevre', 30], ['oeuf', 40], ['creme', 30]]],
-  ['r-crepes', 'Galette complète', 'buckwheat galette ham egg cheese crepe', 'lunch dinner', 20, 0, [520, 48, 30, 22], 'galette --f-bread --f-yolk --f-salmon', [['sarrasin', 60], ['oeuf', 60], ['jambon', 40], ['comte', 30]]],
-  ['r-poulet', 'Poulet rôti & patates douces', 'chicken sweet potato traybake', 'dinner lunch', 45, 0, [567, 42, 50, 21], 'plate --f-meat --f-pumpkin --f-leaf', [['poulet', 160], ['patate', 220], ['huile', 8]]],
-  ['r-pates', 'Pâtes complètes, ratatouille & chèvre', 'pasta ratatouille goat', 'dinner lunch', 30, 1, [560, 74, 22, 18], 'pasta --f-grain --f-tomato --f-cream', [['pates', 180], ['courgette', 100], ['tomates', 80], ['chevre', 40]]],
-  ['r-curry', 'Curry de pois chiches', 'chickpea curry rice', 'dinner lunch', 30, 1, [540, 72, 18, 18], 'bowl --f-yolk --f-chick --f-herb', [['poischiches', 200], ['coco', 60], ['riz', 120], ['oignon', 40]]],
-  ['r-cabillaud', 'Cabillaud & purée de patate douce', 'cod sweet potato mash fish', 'dinner', 25, 0, [430, 42, 38, 10], 'plate --f-fish --f-pumpkin --f-herb', [['cabillaud', 160], ['patate', 250]]],
-  ['r-boeuf', 'Bœuf bourguignon', 'beef stew bourguignon', 'dinner', 180, 0, [560, 18, 42, 32], 'stew --f-meat --f-pumpkin --f-herb', [['boeuf', 180], ['carottes', 80], ['oignon', 40], ['champignons', 60]]],
-  ['r-gratin', 'Gratin dauphinois', 'potato gratin', 'dinner', 75, 1, [420, 38, 12, 24], 'gratin --f-cream --f-crust --f-herb', [['pdt', 250], ['creme', 50], ['lait', 50]]],
-  ['r-ratatouille', 'Ratatouille', 'ratatouille vegetables', 'lunch dinner', 40, 1, [150, 18, 4, 8], 'stew --f-tomato --f-leaf --f-yolk', [['courgette', 120], ['tomates', 100], ['poivron', 60], ['huile', 5]]],
-  ['r-soupe', 'Velouté de potimarron', 'pumpkin soup squash', 'lunch dinner', 35, 1, [156, 21, 4, 6], 'soup --f-pumpkin --f-cream --f-herb', [['potimarron', 250], ['creme', 20], ['oignon', 30]]],
-  ['r-pommeamandes', 'Pomme & amandes', 'apple almonds snack', 'snacks', 2, 1, [252, 21, 7, 15], 'snack --f-tomato --f-bread --f-leaf', [['pomme', 150], ['amandes', 30]]],
-  ['r-grecbanane', 'Yaourt grec & banane', 'greek yogurt banana', 'snacks breakfast', 3, 1, [231, 32, 18, 4], 'bowl --f-white --f-yolk --f-bread', [['grec', 170], ['banane', 120]]],
-  ['r-energy', 'Energy balls dattes-amandes', 'energy balls dates almonds', 'snacks', 15, 1, [190, 22, 5, 9], 'balls --f-choc --f-cream --f-bread', [['dattes', 30], ['amandes', 15]]]
-].map(([id, name, alias, meals, min, veg, [k, c, p, f], art, ing]) => {
-  const [t, a, b, cc] = art.split(' ');
-  return { id, name, alias, meals: meals.split(' '), min, veg: !!veg, k, c, p, f, art: { t, a, b, c: cc }, ing, type: 'recipe', hp: p * 4 / k >= 0.25, quick: min < 20 };
-});
+const FOODS=Kitchen.catalog.map(f=>({...f,type:'food',src:'Ingredient'}));
+const RECIPES=Kitchen.library.map(Kitchen.dish);
 const ITEMS = RECIPES.concat(FOODS);
 const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 ITEMS.forEach(i => { i.key = fold(i.name + ' ' + i.alias); i.nameKey = fold(i.name); });
@@ -1605,33 +1914,11 @@ function status(k) {
 }
 
 /* ---------- sample plan ---------- */
-let uid = 1;
+let uid = Kitchen.nextId(Kitchen.plan(),'e');
 const mk = (date, slot, ref, qty, eaten) => ({ id: 'e' + (uid++), date, slot, ref, qty, eaten: !!eaten });
-const W43 = [
-  { breakfast: [['r-oats', 1]], lunch: [['r-dahl', 1.5], ['riz', 120]], snacks: [['r-grecbanane', 1]], dinner: [['r-poulet', 1], ['r-soupe', 1]] },
-  { breakfast: [['r-skyr', 1], ['pain', 60]], lunch: [['r-nicoise', 1], ['baguette', 60]], snacks: [['r-pommeamandes', 1]], dinner: [['r-pates', 1]] },
-  { breakfast: [['r-tartine', 1], ['lait', 200]], lunch: [['r-crepes', 1], ['carottes', 120]], snacks: [['r-quiche', 1], ['chocolat', 30]], dinner: [['r-boeuf', 1], ['baguette', 80]] },
-  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-buddha', 1], ['pomme', 150]], snacks: [['r-energy', 1]], dinner: [['r-cabillaud', 1.5], ['r-soupe', 1]] },
-  { breakfast: [['r-skyr', 1], ['lait', 200]], lunch: [['r-poulentilles', 1], ['pain', 60], ['comte', 30], ['pomme', 150]], snacks: [], dinner: [['saumon', 140], ['riz', 160], ['haricots', 150], ['huile', 10]] },
-  { breakfast: [['r-omelette', 1], ['pain', 60]], lunch: [['r-curry', 1]], snacks: [], dinner: [['r-gratin', 1], ['r-ratatouille', 1]] },
-  { breakfast: [], lunch: [['r-poulet', 1.5], ['r-ratatouille', 1]], snacks: [['r-bowl', 1]], dinner: [['r-soupe', 1], ['r-quiche', 1]] }
-];
-const FILL = { 4: { snacks: [['r-energy', 1.5]] }, 5: { snacks: [['r-pommeamandes', 1]], dinner: [['r-poulet', 1]] }, 6: { breakfast: [['r-oats', 1]] } };
-function seed() {
-  const out = [];
-  weekDays(THIS_MON).forEach((d, i) => MEALS.forEach(m => W43[i][m.id].forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, d < TODAY || (d === TODAY && m.id !== 'dinner' && m.id !== 'snacks'))))));
-  for (let w = 1; w <= 3; w++) { // three past weeks, fully eaten: the W43 days, rotated and completed
-    weekDays(addDays(THIS_MON, -7 * w)).forEach((d, i) => {
-      const src = (i + w * 3) % 7, tpl = W43[src];
-      MEALS.forEach(m => ((FILL[src] && FILL[src][m.id]) || tpl[m.id]).forEach(([ref, q]) => out.push(mk(d, m.id, ref, q, true))));
-    });
-  }
-  return out;
-}
-
 /* ---------- state ---------- */
 const state = {
-  week: THIS_MON, entries: seed(), suggest: null, confirmId: null, clearAsk: false, place: null, hl: null,
+  week: Kitchen.week(), entries: Kitchen.plan(), suggest: null, confirmId: null, clearAsk: false, place: null, hl: null,
   dock: window.innerWidth >= 900 && window.innerHeight >= 940, f: { q: '', meal: 'all', hp: false, quick: false, veg: false }
 };
 const fresh = new Set();
@@ -1658,24 +1945,10 @@ function sugDelta(d) {
 }
 
 /* ---------- groceries (SPEC-005: whole packs, rounded up; no price = excluded) ---------- */
-function grocery(mon, scope) {
-  const need = new Map();
-  let meals = 0;
-  for (const e of weekEntries(mon)) {
-    if (scope === 'rest' && (e.date < TODAY || e.eaten)) continue;
-    meals++;
-    const it = BY_ID[e.ref];
-    const parts = it.type === 'recipe' ? it.ing.map(([f, g]) => [f, g * e.qty]) : [[it.id, e.qty]];
-    parts.forEach(([f, g]) => need.set(f, (need.get(f) || 0) + g));
-  }
-  const items = [...need].map(([id, g]) => {
-    const f = BY_ID[id], packs = f.cents ? Math.ceil(g / f.pack) : 0;
-    return { f, g, packs, cents: f.cents ? packs * f.cents : null };
-  }).sort((a, b) => (b.cents || 0) - (a.cents || 0));
-  const total = items.reduce((s, i) => s + (i.cents || 0), 0);
-  return { items, total, meals, missing: items.filter(i => i.cents === null) };
+function grocery(mon,scope) {
+  const b=Kitchen.budget(Kitchen.range(mon,scope,state.entries));
+  return {...b,meals:b.meals.length,items:b.items.sort((a,b)=>b.cents-a.cents)};
 }
-
 /* ---------- motion helpers (as on Today) ---------- */
 function tween(el, to, format = fmt, dur = 900) {
   if (!el) return;
@@ -1715,6 +1988,8 @@ const boardEl = $('#board'), mainEl = $('#main');
 let builtWeek = null;
 
 function render(o = {}) {
+  Kitchen.setPlan(state.entries);
+  Kitchen.save('week',state.week);
   if (builtWeek !== state.week) { buildBoard(o.dir || 0); builtWeek = state.week; renderCells(false); }
   else renderCells(o.flip !== false);
   renderHeads();
@@ -1958,7 +2233,7 @@ function renderHero() {
   const avg = filled.length ? sum.k / filled.length : 0;
   const on = ks.filter(k => status(k) === 'on').length;
   const slots = tots.reduce((s, t) => s + MEALS.filter(m => t.slots[m.id].n).length, 0);
-  const cost = grocery(state.week, 'week');
+  const cost = grocery(state.week, Kitchen.scope(state.week));
   tween($('#kpi-avg'), avg);
   tween($('#kpi-on'), on);
   tween($('#kpi-meals'), slots);
@@ -1968,7 +2243,7 @@ function renderHero() {
   sub.textContent = !filled.length ? 'goal 2 200' : Math.abs(diff) <= GOAL.k * 0.05 ? 'on target' : diff > 0 ? `▲ ${fmt(diff)} over goal` : `${fmt(-diff)} under goal`;
   $('#kpi-on-sub').textContent = ks.some(k => status(k) === 'over') ? `${ks.filter(k => status(k) === 'over').length} over` : 'days';
   $('#kpi-meals-sub').textContent = `${28 - slots} empty`;
-  $('#kpi-cost-sub').textContent = `${cost.items.length} items`;
+  $('#kpi-cost-sub').textContent = `${cost.items.length} to buy`;
   $('#hero-eyebrow').textContent = `Week ${isoWeek(state.week)} · ${relWeek(state.week)}`;
   const title = !filled.length ? 'Nothing planned yet' : on === 7 ? 'Every day on target' : `${on} of 7 days on target`;
   const ht = $('#hero-title');
@@ -2198,14 +2473,14 @@ function setEaten(id, on) {
   const e = findEntry(id);
   if (!e || e.date > TODAY) return;
   fresh.add(id);
-  commit(() => { e.eaten = on; }, on ? `Marked <b>${esc(nameOf(e))}</b> as eaten` : `<b>${esc(nameOf(e))}</b> is back to planned`, { icon: on ? 'i-check' : 'i-undo' });
+  commit(() => { e.eaten = on; }, on ? `Marked <b>${esc(nameOf(e))}</b> as eaten · fridge updated` : `<b>${esc(nameOf(e))}</b> is back to planned`, { icon: on ? 'i-check' : 'i-undo' });
 }
 function dayEaten(d) {
   const list = state.entries.filter(e => e.date === d && !e.eaten);
   if (!list.length || d > TODAY) return;
   list.forEach(e => fresh.add(e.id));
   const k = list.reduce((s, e) => s + nutr(e.ref, e.qty).k, 0);
-  commit(() => list.forEach(e => { e.eaten = true; }), `${dayWord(d)} marked as eaten · ${plural(list.length, 'item')}, ${fmt(k)} kcal`);
+  commit(() => list.forEach(e => { e.eaten = true; }), `${dayWord(d)} marked as eaten · ${plural(list.length, 'item')}, ${fmt(k)} kcal · fridge updated`);
 }
 function clearDay(d) {
   const n = state.entries.filter(e => e.date === d).length;
@@ -2901,8 +3176,8 @@ function openGrocery() {
   closeMenu(false);
   if (palEl.open) palEl.close();
   rememberFocus();
-  grocScope = inWeek(TODAY) ? 'rest' : 'week';
-  $('#groc-scope-rest').disabled = weekDays(state.week)[6] < TODAY;
+  grocScope = Kitchen.scope(state.week);
+  $('#groc-scope-rest').disabled = state.week !== THIS_MON;
   $('#groc-sub').textContent = `Week ${isoWeek(state.week)} · ${weekLabel(state.week)}`;
   renderGrocery();
   grocEl.showModal();
@@ -2918,8 +3193,8 @@ function renderGrocery() {
   const byCat = CATS.map(([id, name]) => { const l = g.items.filter(i => i.f.cat === id); return { id, name, n: l.length, c: l.reduce((s, i) => s + (i.cents || 0), 0) }; }).filter(x => x.n);
   const max = Math.max(1, ...byCat.map(x => x.c));
   $('#groc-cats').innerHTML = byCat.map(x => `<div class="gcat"><span class="thumb thumb--sm" data-cat="${x.id}" aria-hidden="true">${icon('c-' + x.id)}</span><span>${x.name}<i><s style="width:${(x.c / max * 100).toFixed(0)}%"></s></i></span><small>${plural(x.n, 'item')}</small><b>${eur(x.c)}</b></div>`).join('');
-  $('#groc-list').innerHTML = g.items.length ? g.items.map(i => `<div class="gitem" role="listitem">${thumb(i.f, 'thumb--xs')}<span>${esc(i.f.name)}</span><small>${fmt(i.g)} g${i.packs ? ` · ${plural(i.packs, 'pack')}` : ''}</small><b>${i.cents === null ? '–' : eur(i.cents)}</b></div>`).join('') : '<div class="gitem"><span></span><span>Nothing left to buy for these days.</span></div>';
-  $('#groc-note').textContent = `Rounded up to whole packs, from ingredient prices.${g.missing.length ? ` The estimate excludes ${plural(g.missing.length, 'item')} without a price (${g.missing.map(i => i.f.name).join(', ')}).` : ''}`;
+  $('#groc-list').innerHTML = g.items.length ? g.items.map(i => `<div class="gitem" role="listitem">${thumb(i.f, 'thumb--xs')}<span>${esc(i.f.name)}</span><small>${Number(i.g.toFixed(2)).toLocaleString('fr-FR')} g${i.packs ? ` · ${plural(i.packs, 'pack')}` : ''}</small><b>${i.cents === null ? '–' : eur(i.cents)}</b></div>`).join('') : '<div class="gitem"><span></span><span>Nothing left to buy for these days.</span></div>';
+  $('#groc-note').textContent = `Fridge stock saves ${eur(g.saved)}. Eaten meals excluded. Whole packs only.${g.missing.length ? ` The estimate excludes ${plural(g.missing.length, 'item')} without a price (${g.missing.map(i => i.f.name).join(', ')}).` : ''}`;
   $('#groc-go').disabled = !g.items.length;
 }
 $$('[data-scope]', grocEl).forEach(b => b.addEventListener('click', () => { grocScope = b.dataset.scope; renderGrocery(); }));
@@ -2927,7 +3202,9 @@ $('#groc-form').addEventListener('submit', e => {
   e.preventDefault();
   const g = grocery(state.week, grocScope);
   closeDialog(grocEl);
-  toast(`Grocery list ready · ${plural(g.items.length, 'item')}, ~${eur(g.total)} (next proposal)`, { icon: 'i-groceries' });
+  Kitchen.save('scope',grocScope);
+  Kitchen.save('rebuild',state.week);
+  Kitchen.go('groceries');
 });
 
 /* shared wiring for the two small dialogs */
@@ -3064,8 +3341,8 @@ function scrollToDay(d) {
 }
 const themeCompact = window.matchMedia('(max-width:900px)');
 $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(themeCompact.matches ? (effectiveDark() ? 'light' : 'dark') : b.dataset.themeSet)));
-$$('.nav__link:not(.is-active)').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.href = a.getAttribute('href').slice(1) + '.html'; }));
-$$('.goal__head .link-sm').forEach(b => b.addEventListener('click', () => { location.href = 'settings.html'; }));
+$$('.nav__link:not(.is-active)').forEach(a => a.addEventListener('click', e => { e.preventDefault(); Kitchen.go(a.getAttribute('href').slice(1)); }));
+$$('.goal__head .link-sm').forEach(b => b.addEventListener('click', () => { Kitchen.go('settings'); }));
 $('.nav__link.is-active').addEventListener('click', e => e.preventDefault());
 $('.brand').addEventListener('click', e => { e.preventDefault(); goWeek(THIS_MON); mainEl.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); });
 $('#prev-week').addEventListener('click', () => goWeek(addDays(state.week, -7)));

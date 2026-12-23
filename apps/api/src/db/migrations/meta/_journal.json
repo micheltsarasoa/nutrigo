@@ -127,6 +127,20 @@
       "when": 1798038801065,
       "tag": "0017_target_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798058472788,
+      "tag": "0018_fridge_stock",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798059562019,
+      "tag": "0019_groceries_stock",
+      "breakpoints": true
     }
   ]
 }

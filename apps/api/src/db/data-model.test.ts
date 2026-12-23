@@ -7,6 +7,6 @@ it("docs/architecture/data-model.md matches schema.ts (npm run docs:data-model)"
     new URL("../../../../docs/architecture/data-model.md", import.meta.url),
     "utf8",
   );
-  expect(doc.match(/er:\w+/g)).toHaveLength(4);
+  expect(doc.match(/er:\w+/g)).toHaveLength(5);
   expect(withDiagrams(doc)).toBe(doc);
 });

@@ -14,8 +14,8 @@ const SIZES = [
   { width: 1440, theme: "light", port: 4181 },
   { width: 1440, theme: "dark", port: 4182 },
 ];
-/** Views that save something: they run last. */
-const SAVES = ["today-toast", "groceries-pay"];
+/** Views that save something: they run last, one by one. */
+const SAVES = ["today-toast", "groceries-pay", "groceries-put", "fridge-toast"];
 const PAGES = {
   today: "/",
   plan: "/plan/2026-W43",
@@ -23,6 +23,7 @@ const PAGES = {
   recipes: "/recipes",
   ingredients: "/ingredients",
   settings: "/targets",
+  fridge: "/fridge/2026-W43",
 };
 const ACCEPTED = JSON.parse(
   readFileSync(new URL("compare-accepted.json", import.meta.url), "utf8"),
@@ -125,16 +126,16 @@ const OPENED = {
     await page.getByRole("textbox", { name: "Item" }).fill("lait");
   },
   "groceries-price": async (page) => {
-    await openRowMenu(page, "Myrtilles");
+    await openRowMenu(page, "Riz basmati cuit");
     await page.getByRole("menuitem", { name: /^Price per pack/ }).click();
   },
   "groceries-regen": async (page) => {
-    await page.getByRole("button", { name: /^Review changes/ }).click();
+    await page.getByRole("button", { name: /^Regenerate/ }).click();
     await page.mouse.move(0, 0);
   },
-  "groceries-menu": (page) => openRowMenu(page, "Myrtilles"),
+  "groceries-menu": (page) => openRowMenu(page, "Riz basmati cuit"),
   "groceries-meals": async (page) => {
-    await openRowMenu(page, "Myrtilles");
+    await openRowMenu(page, "Riz basmati cuit");
     await page.getByRole("menuitem", { name: "Planned meals" }).click();
   },
   "groceries-select": async (page) => {
@@ -148,7 +149,7 @@ const OPENED = {
   "groceries-store": async (page) => {
     await page.getByRole("button", { name: /^Store mode/ }).click();
     await page
-      .getByRole("checkbox", { name: /^Myrtilles/ })
+      .getByRole("checkbox", { name: /^Riz basmati/ })
       .scrollIntoViewIfNeeded();
   },
   "groceries-palette": async (page) => {
@@ -157,7 +158,19 @@ const OPENED = {
   },
   "groceries-pay": async (page) => {
     await page.getByRole("button", { name: /^Store mode/ }).click();
-    await page.getByRole("checkbox", { name: /^Myrtilles/ }).click();
+    await page.getByRole("checkbox", { name: /^Riz basmati/ }).click();
+  },
+  "groceries-choose": (page) =>
+    page.getByRole("button", { name: "Choose per food" }).click(),
+  "groceries-put": async (page) => {
+    await page.getByRole("button", { name: /^Store mode/ }).click();
+    const row = page.getByRole("checkbox", { name: /^Riz basmati/ });
+    // In the app, the view before has ticked it.
+    if (!(await row.isChecked())) {
+      await row.click();
+      await page.getByRole("button", { name: /^Skip/ }).click();
+    }
+    await page.getByRole("button", { name: /^Finish & add/ }).click();
   },
   "recipes-library": (page) => scrollToLibrary(page),
   "recipes-list": async (page) => {
@@ -259,6 +272,45 @@ const OPENED = {
   "ingredients-palette": async (page) => {
     await page.getByRole("button", { name: /^Commands/ }).click();
     await page.keyboard.type("lentil");
+  },
+  "fridge-buy": (page) => page.getByRole("button", { name: /^To buy/ }).click(),
+  "fridge-covered": (page) =>
+    page
+      .getByRole("button", { name: /Covered$/ })
+      .first()
+      .click(),
+  "fridge-empty": (page) => page.getByRole("searchbox").fill("pizza"),
+  "fridge-needed": (page) =>
+    page
+      .locator("[aria-haspopup=dialog]", { hasText: "recipes" })
+      .first()
+      .click(),
+  "fridge-pick": async (page) => {
+    await page.getByRole("button", { name: /^Add to stock/ }).click();
+    await page
+      .getByRole("searchbox", { name: "Find an ingredient" })
+      .fill("la");
+  },
+  "fridge-add": async (page) => {
+    await page.getByRole("button", { name: /^Add to stock/ }).click();
+    await page
+      .getByRole("searchbox", { name: "Find an ingredient" })
+      .fill("lentilles corail");
+    await page.keyboard.press("Enter");
+    await page.getByRole("textbox", { name: "Amount" }).fill("500");
+  },
+  "fridge-edit": (page) =>
+    page.getByRole("button", { name: /^Edit Skyr/ }).click(),
+  "fridge-meal": (page) =>
+    page
+      .getByRole("button", { name: /^Curry de pois chiches/ })
+      .first()
+      .click(),
+  "fridge-budget": (page) =>
+    page.getByRole("button", { name: /^Whole plan/ }).click(),
+  "fridge-toast": async (page) => {
+    await page.getByRole("button", { name: /^Edit Skyr/ }).click();
+    await page.getByRole("button", { name: "Remove" }).click();
   },
   "settings-impact": (page) => scrollTo(page, /^Impact on week/),
   "settings-history": (page) => scrollTo(page, "Target history"),
@@ -398,7 +450,7 @@ try {
   );
   mkdirSync("compare", { recursive: true });
   await compareAll(names.filter((name) => !SAVES.includes(name)));
-  await compareAll(names.filter((name) => SAVES.includes(name)));
+  for (const name of SAVES) if (names.includes(name)) await compareAll([name]);
 } finally {
   await browser.close();
   for (const server of servers) server.kill();

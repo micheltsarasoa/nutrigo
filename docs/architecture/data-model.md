@@ -1,6 +1,6 @@
 # Data model
 
-One SQLite file, 14 tables, one user. The code is [`schema.ts`](../../apps/api/src/db/schema.ts).
+One SQLite file, 16 tables, one user. The code is [`schema.ts`](../../apps/api/src/db/schema.ts).
 
 **Changed the schema?** Run `npm run docs:data-model`. The diagrams below are drawn from the code, and a test fails if they are out of date.
 
@@ -15,6 +15,7 @@ flowchart LR
     meal["📅 meal_entry<br/>planned, then eaten"]
     list["🛒 shopping_list<br/>one per week"]
     targets["🎯 targets<br/>daily goals"]
+    stock["🧊 stock<br/>what is at home"]
     ciqual["📚 ciqual_food<br/>French reference table"]
 
     ciqual -. "copied on import" .-> ingredient
@@ -22,6 +23,8 @@ flowchart LR
     recipe --> meal
     ingredient -- "eaten on its own" --> meal
     meal -- "adds up to" --> list
+    ingredient --> stock
+    meal -- "eaten: takes out" --> stock
     targets -. "compared with" .-> meal
 ```
 
@@ -173,6 +176,8 @@ erDiagram
         text generated_at
         text scope
         text plan "optional"
+        text needs "optional"
+        text in_full
     }
     shopping_list ||--o{ shopping_item : "list_id"
     ingredient |o--o{ shopping_item : "ingredient_id"
@@ -192,6 +197,7 @@ erDiagram
         text client_id "optional"
         integer at_home
         integer removed
+        text put_away_at "optional"
         text updated_at
     }
 ```
@@ -204,6 +210,35 @@ erDiagram
 - `removed` hides an item until the next generation, so it can be undone.
 - `updated_at` decides which edit wins after working offline: the latest one.
 - `client_id` stops an item added offline from being added twice.
+
+## Fridge
+
+What is at home, in grams ([ADR-0021](adr/0021-fridge-stock.md)).
+
+<!-- er:fridge -->
+```mermaid
+erDiagram
+    ingredient ||--o{ stock : "ingredient_id"
+    stock {
+        integer ingredient_id PK, FK
+        text place PK
+        real grams
+        text use_by "optional"
+    }
+    ingredient ||--o{ stock_use : "ingredient_id"
+    stock_use {
+        integer meal_entry_id PK
+        integer ingredient_id PK, FK
+        text place PK
+        real grams
+        text use_by "optional"
+    }
+```
+<!-- /er -->
+
+- One row per food and place, with one amount and one optional use-by date. A food that is finished has no row.
+- `stock_use` holds what each eaten meal took, so unticking it puts the same thing back.
+- `meal_entry_id` is not a foreign key: some changes replace a meal by a row with the same id.
 
 ## Tables on their own
 
@@ -234,6 +269,7 @@ erDiagram
         text ai_provider
         text ai_model "optional"
         integer ai_monthly_cap_cents "optional"
+        integer subtracts_stock
     }
     ciqual_food {
         text external_id PK

@@ -12,6 +12,7 @@ const DIAGRAMS = {
   ],
   diary: ["plan_week", "meal_entry"],
   groceries: ["shopping_list", "shopping_item"],
+  fridge: ["stock", "stock_use"],
   standalone: ["targets", "target_version", "settings", "ciqual_food", "meta"],
 };
 

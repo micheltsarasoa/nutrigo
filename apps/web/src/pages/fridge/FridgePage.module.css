@@ -1,0 +1,681 @@
+/* Copied from design/proposals/fridge.html. */
+.topbar.topbar {
+  gap: 20px;
+}
+.lsearch.lsearch {
+  margin-left: auto;
+  max-width: 480px;
+}
+.topbar .tbActs {
+  margin: 0;
+}
+.tbActs.tbActs > button {
+  padding: 0 16px;
+}
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: 0 2px 120px;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 32%);
+  gap: 22px;
+  align-items: start;
+}
+.invHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 38px;
+  margin: 0 4px 12px;
+}
+.invHead h2 {
+  font: 700 23px/1.1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.invHead svg {
+  width: 16px;
+  height: 16px;
+}
+.invHead .linkSm {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab svg,
+.toolbar svg,
+.invHead svg,
+.tag svg,
+.callout svg,
+.stockrow svg,
+.recipe > svg,
+.details > svg {
+  stroke-width: 1.8;
+}
+.jump.jump {
+  display: none;
+}
+.seg button {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.panel {
+  overflow: hidden;
+  border-radius: var(--r-2xl);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
+.toolbar,
+.mealTabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 64px;
+  padding: 14px 16px;
+}
+.toolbar svg {
+  width: 16px;
+  height: 16px;
+}
+.tabs,
+.mealTabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mealTabs {
+  justify-content: flex-start;
+  gap: 3px;
+}
+.tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.tab:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.tab[aria-pressed="true"] {
+  background: var(--kcal-soft);
+  color: var(--kcal-ink);
+  font-weight: 600;
+  box-shadow: var(--elev-1);
+}
+.tab small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.loc {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.loc svg {
+  width: 16px;
+  height: 16px;
+}
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+}
+.tag svg {
+  width: 14px;
+  height: 14px;
+}
+.good {
+  color: var(--kcal-ink);
+  background: var(--kcal-soft);
+}
+.low {
+  color: var(--carbs-ink);
+  background: var(--carbs-soft);
+}
+.past {
+  color: var(--on-danger);
+  background: var(--danger);
+}
+.empty {
+  padding: 40px 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.empty h3 {
+  margin-bottom: 6px;
+  font: 700 20px var(--font-display);
+  color: var(--ink);
+}
+.empty button {
+  margin: 15px auto 0;
+}
+
+/* The table keeps every column and scrolls sideways when it runs out of room. */
+.table {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.rowhead,
+.rowitem {
+  display: grid;
+  grid-template-columns:
+    minmax(138px, 1.8fr) minmax(76px, 1fr) minmax(62px, 0.8fr)
+    minmax(92px, 1fr) minmax(62px, 0.8fr) 114px 86px 16px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 736px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-size: 12px;
+}
+.rowitem {
+  position: relative;
+  min-height: 68px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.rowitem [popover] {
+  cursor: auto;
+}
+.rowitem [popover] li b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rowitem [popover] li small {
+  color: var(--ink-2);
+}
+.rowitem:hover,
+.recipe:hover,
+.details:hover {
+  background: var(--surface-hover);
+}
+.rowitem > span,
+.rowname > span:last-child,
+.recipe > span,
+.details span {
+  min-width: 0;
+}
+.rowname b,
+.rowitem > span b,
+.recipe b,
+.details b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rowname small,
+.rowitem > span small,
+.recipe small,
+.details small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.rowhead,
+.dayline {
+  padding-block: 10px;
+  background: var(--surface-2);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.rowname {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+.rowname > span:first-child {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.rowname > span:first-child svg {
+  width: 18px;
+  height: 18px;
+}
+.rowitem > svg,
+.recipe > svg {
+  width: 16px;
+  height: 20px;
+  stroke-width: 1.8;
+  color: var(--ink-3);
+  justify-self: end;
+}
+.rowitem:hover > svg,
+.recipe:hover > svg {
+  color: var(--kcal-ink);
+}
+.none {
+  color: var(--ink-3);
+}
+.noUse {
+  padding-left: 9px;
+  color: var(--ink-3);
+}
+.used {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 9px 0 4px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow var(--dur-2);
+}
+.used:hover {
+  box-shadow: inset 0 0 0 1px var(--kcal-ink);
+}
+.used[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--kcal-ink);
+}
+.stk {
+  display: flex;
+}
+.stk > span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--m-soft);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.stk > span + span {
+  margin-left: -8px;
+}
+.stk svg {
+  width: 18px;
+  height: 18px;
+}
+.stk > span > span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.stk > span > span svg {
+  width: 14px;
+  height: 14px;
+}
+
+.stk > span:has(> span) {
+  background: none;
+  box-shadow: none;
+}
+.stk > span > span {
+  background: none;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* The week's meals */
+.dayline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 18px;
+  border-top: 1px solid var(--line);
+}
+.recipe,
+.details {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.recipe > span:first-child {
+  flex: none;
+  width: 50px;
+}
+.recipe > span:first-child > svg {
+  display: block;
+  width: 100%;
+}
+.recipe > span:first-child > span {
+  margin: auto;
+  border-radius: 50%;
+}
+.recipe > span:nth-child(2),
+.details > span:nth-child(2) {
+  flex: 1;
+}
+.recipe small {
+  display: flex;
+  align-items: center;
+  margin: 2px 0 5px;
+}
+.recipe .tag {
+  padding: 3px 8px;
+  font-size: 10px;
+}
+
+/* Dialogs */
+.details {
+  padding-inline: 6px;
+}
+.details svg {
+  width: 18px;
+}
+.details > svg {
+  height: 20px;
+}
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.callout svg {
+  width: 16px;
+  height: 16px;
+}
+.pad > p:empty {
+  display: none;
+}
+.pad h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pastDate {
+  display: inline;
+  color: var(--danger-ink);
+}
+.choices {
+  max-height: 335px;
+  overflow-y: auto;
+}
+.muted {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.inputs small {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.stockrow {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+  align-items: center;
+}
+.stockrow .loc {
+  font-size: 13px;
+  color: var(--ink);
+}
+.stockrow.stockhead {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.qtybox {
+  position: relative;
+  display: block;
+}
+.qtybox input {
+  padding-right: 36px;
+}
+.qtybox em {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--ink-2);
+}
+.calc > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.calc > div:last-child {
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--kcal-ink);
+}
+
+@media (width >= 1550px) {
+  .rowname b,
+  .rowitem > span b,
+  .recipe b {
+    font-size: 14px;
+  }
+  .rowitem {
+    font-size: 13px;
+  }
+  .rowname small,
+  .rowitem > span small,
+  .recipe small {
+    font-size: 12px;
+  }
+}
+@media (width <= 1470px) {
+  .tbActs kbd {
+    display: none;
+  }
+}
+@media (width <= 1340px) {
+  .wkRange {
+    display: none;
+  }
+}
+@media (width <= 1300px) {
+  .topbar.topbar {
+    gap: 12px;
+  }
+  .work {
+    grid-template-columns: minmax(0, 1fr) 304px;
+    gap: 16px;
+  }
+  .toolbar,
+  .mealTabs {
+    padding: 12px 10px;
+  }
+  .tab {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .tag {
+    padding: 4px 7px;
+  }
+}
+@media (width <= 1160px) {
+  .topbar.topbar {
+    flex-wrap: wrap;
+  }
+  .topbar .tbActs {
+    margin-left: auto;
+  }
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jump.jump {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    margin-right: auto;
+    background: var(--surface);
+  }
+}
+@media (width <= 850px) {
+  .lsearch.lsearch {
+    order: 6;
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+}
+@media (width <= 700px) {
+  .content {
+    gap: 16px;
+  }
+  .pad.pad {
+    padding: 16px;
+  }
+  .pad + footer {
+    padding: 10px;
+  }
+  .pad + footer button {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .stockrow .loc svg {
+    display: none;
+  }
+  .invHead {
+    margin-bottom: 6px;
+  }
+  .invHead h2 {
+    font-size: 21px;
+  }
+  .toolbar {
+    gap: 4px;
+  }
+  .toolbar .tab svg,
+  .sort span {
+    display: none;
+  }
+  .sort.sort {
+    width: 30px;
+    padding: 0;
+  }
+  .tabs {
+    gap: 0;
+  }
+  .tab {
+    font-size: 11px;
+  }
+  .rowhead,
+  .rowitem {
+    min-width: 716px;
+    grid-template-columns: 118px 70px 66px 96px 66px 114px 88px 16px;
+    padding-block: 10px;
+  }
+  .rowname b,
+  .rowitem > span b {
+    font-size: 12px;
+  }
+  .rowitem .tag {
+    font-size: 10px;
+  }
+  .rowname small {
+    font-size: 10px;
+  }
+  .rowname > span:first-child {
+    display: none;
+  }
+  .rowname,
+  .rowhead span:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    align-self: stretch;
+    margin-block: -10px;
+    margin-left: -12px;
+    padding-block: 10px;
+    padding-left: 12px;
+    box-shadow: 1px 0 0 var(--line);
+  }
+  .rowname {
+    background: var(--surface);
+  }
+  .rowhead span:first-child {
+    background: var(--surface-2);
+  }
+}
+@media (width <= 490px) {
+  .lsearch.lsearch {
+    order: 4;
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .lsearch kbd {
+    display: none;
+  }
+  .topbar.topbar {
+    gap: 8px;
+  }
+  .tab {
+    padding: 0 6px;
+  }
+}
+@media (width <= 395px) {
+  .invHead {
+    gap: 4px;
+  }
+  .invHead h2 {
+    font-size: 19px;
+  }
+  .seg button {
+    padding-inline: 7px;
+  }
+}
+@media (width <= 380px) {
+  .lsearch.lsearch {
+    flex-basis: 100%;
+  }
+  .stockrow {
+    grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 6px;
+  }
+}

@@ -16,6 +16,10 @@ const EXPECTED: IconName[] = [
   "globe",
   "lock",
 
+  "fridge",
+  "freezer",
+  "pantry",
+
   "today",
   "plan",
   "recipes",

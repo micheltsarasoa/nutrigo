@@ -204,7 +204,7 @@ export function usePlanner({
   const setEaten = (entry: MealEntry, eaten: boolean) =>
     save(
       eaten
-        ? `Marked **${entry.recipeName}** as eaten`
+        ? `Marked **${entry.recipeName}** as eaten · fridge updated`
         : `**${entry.recipeName}** is back to planned`,
       eaten ? "check" : "undo",
       { put: [withEaten(entry, eaten)] },
@@ -218,7 +218,7 @@ export function usePlanner({
   function eatDay(date: string) {
     const planned = on(date).filter((entry) => !entry.eatenAt);
     return save(
-      `${dayName(date, today)} marked as eaten · ${plural(planned.length, "item")}, ${kcalOf(planned)}`,
+      `${dayName(date, today)} marked as eaten · ${plural(planned.length, "item")}, ${kcalOf(planned)} · fridge updated`,
       "check",
       { put: planned.map((entry) => withEaten(entry, true)) },
     );

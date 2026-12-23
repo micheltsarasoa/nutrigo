@@ -21,6 +21,8 @@ type Props = {
   list: ShoppingList;
   items: ShoppingItem[];
   totals: Totals;
+  /** The foods at home. */
+  atHome: number;
   /** Last week's, or null without a list. */
   before: Totals | null;
   thisWeek: string;
@@ -34,6 +36,7 @@ export function Hero({
   list,
   items,
   totals,
+  atHome,
   before,
   thisWeek,
   category,
@@ -60,6 +63,7 @@ export function Hero({
           isoWeek={isoWeek}
           generatedAt={list.generatedAt}
           totals={totals}
+          atHome={atHome}
         />
       </div>
       <div className={styles.rheroBody}>
@@ -102,13 +106,15 @@ function Title({ totals, isPast }: { totals: Totals; isPast: boolean }) {
   const items = (n: number) => plural(n, "item");
   return (
     <h2 className={hero.heroTitle} id="hero-title">
-      {totals.isDone
-        ? `All ${items(toBuy)} bought. You paid ${money(paid)}.`
-        : isPast
-          ? `${bought} of ${toBuy} bought, ${items(toBuy - bought)} skipped. You paid ${money(paid)}.`
-          : bought === 0
-            ? `${items(toBuy)} to buy, about ${money(estimate)}.`
-            : `${bought} of ${toBuy} in the basket. About ${money(left)} left to buy.`}
+      {!toBuy
+        ? "Nothing left to buy."
+        : totals.isDone
+          ? `All ${items(toBuy)} bought. You paid ${money(paid)}.`
+          : isPast
+            ? `${bought} of ${toBuy} bought, ${items(toBuy - bought)} skipped. You paid ${money(paid)}.`
+            : bought === 0
+              ? `${items(toBuy)} to buy, about ${money(estimate)}.`
+              : `${bought} of ${toBuy} in the basket. About ${money(left)} left to buy.`}
     </h2>
   );
 }

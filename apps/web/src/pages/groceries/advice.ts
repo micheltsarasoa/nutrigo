@@ -12,7 +12,8 @@ export type Advice = {
   action:
     | { kind: "trim"; item: ShoppingItem; quantity: number }
     | { kind: "price" | "show"; item: ShoppingItem }
-    | { kind: "insights" };
+    | { kind: "insights" }
+    | { kind: "plan" };
 };
 
 /** Just over a whole pack: one pack less would nearly do. */
@@ -33,6 +34,12 @@ export function adviceFor(
     label: "See insights",
     action: { kind: "insights" },
   } as const;
+  if (!totals.toBuy)
+    return {
+      text: "Plan more meals or add items by hand.",
+      label: "View meal plan",
+      action: { kind: "plan" },
+    };
   if (totals.isDone)
     return {
       text: `**Basket complete.** ${money(totals.paid)} paid against ~${money(totals.estimate)} estimated: ${signedPercent(gap)}.`,
@@ -66,7 +73,7 @@ export function adviceFor(
     if (wasted) {
       const packs = packsOf(wasted)!;
       return {
-        text: `**${wasted.label}**: you pay for ${plural(packs.count, "pack")} of ${quantity(packs.quantity, packs.unit)} and the plan uses ${quantity(wasted.quantity!, wasted.unit)}. Plan another meal with it.`,
+        text: `**${wasted.label}**: you pay for ${plural(packs.count, "pack")} of ${quantity(packs.quantity, packs.unit)} and you only need ${quantity(wasted.quantity!, wasted.unit)} more. Plan another meal with it.`,
         label: "Show it",
         action: { kind: "show", item: wasted },
       };

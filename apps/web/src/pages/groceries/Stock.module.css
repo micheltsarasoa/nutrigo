@@ -1,0 +1,99 @@
+/* Copied from design/proposals/groceries.html. */
+.stockNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  border-radius: var(--r-lg);
+  padding: 10px 16px;
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
+.stockNote > span {
+  flex: 1;
+  min-width: 170px;
+}
+.stockNote b {
+  color: var(--kcal-ink);
+}
+.stockSw {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.stockSw input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--kcal-ink);
+}
+.isPut.isPut {
+  width: min(720px, calc(100vw - 16px));
+}
+.isChoice.isChoice {
+  width: min(520px, calc(100vw - 16px));
+}
+.putrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 112px 112px 142px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.putrow:first-child,
+.buyrow:first-child {
+  border-top: 0;
+}
+.putname {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.putname b {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.putrow .unitbox em {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.buyrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.buyrow > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.buyrow b {
+  font-weight: 600;
+}
+.buyrow small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+@media (width <= 700px) {
+  .putrow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .putname,
+  .putrow label:last-child {
+    grid-column: 1 / -1;
+  }
+}

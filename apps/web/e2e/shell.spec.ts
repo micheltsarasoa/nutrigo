@@ -16,7 +16,7 @@ test("the sidebar is a column, then an icon rail up to 900 px, then a top bar up
 }) => {
   const nav = page.getByRole("navigation", { name: "Main" });
   await page.goto("/");
-  await expect(nav.getByRole("link")).toHaveCount(6);
+  await expect(nav.getByRole("link")).toHaveCount(7);
   for (const [width, column] of [
     [1280, 236],
     [901, 236],

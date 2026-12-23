@@ -4,13 +4,17 @@ import {
   type RefObject,
   useContext,
 } from "react";
+import { isoWeekOf, weekDays } from "@nutrigo/shared";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
+import { addDays } from "./dates.ts";
 import styles from "./TopBar.module.css";
 
-export const TopBar = ({ children }: { children: ReactNode }) => (
-  <header className={styles.topbar}>{children}</header>
+type TopBarProps = { className?: string; children: ReactNode };
+
+export const TopBar = ({ className = "", children }: TopBarProps) => (
+  <header className={`${styles.topbar} ${className}`}>{children}</header>
 );
 
 type DateNavProps = {
@@ -107,6 +111,7 @@ export const PageTitle = ({ title, children }: PageTitleProps) => (
 
 type SearchFieldProps = {
   ref: RefObject<HTMLInputElement | null>;
+  className?: string;
   label: string;
   placeholder: string;
   query: string;
@@ -119,6 +124,7 @@ type SearchFieldProps = {
 /** The page's own search. The / key goes to it, Esc empties it. */
 export function SearchField({
   ref,
+  className = "",
   label,
   placeholder,
   query,
@@ -134,7 +140,7 @@ export function SearchField({
     event.preventDefault();
   }
   return (
-    <label className={`${ui.field} ${styles.lsearch}`}>
+    <label className={`${ui.field} ${styles.lsearch} ${className}`}>
       <Icon name="search" />
       <input
         ref={ref}
@@ -200,3 +206,34 @@ export const BarButton = ({
     </kbd>
   </button>
 );
+
+type WeekSwitchProps = {
+  isoWeek: string;
+  onWeek: (isoWeek: string) => void;
+  /** The button with the week's name, `styles.wkbtn`. */
+  children: ReactNode;
+};
+
+/** The week shown, between two arrows. */
+export function WeekSwitch({ isoWeek, onWeek, children }: WeekSwitchProps) {
+  const arrow = (weeks: 1 | -1) => (
+    <button
+      type="button"
+      className={ui.iconBtn}
+      aria-label={weeks < 0 ? "Previous week" : "Next week"}
+      aria-keyshortcuts={weeks < 0 ? "[" : "]"}
+      onClick={() =>
+        onWeek(isoWeekOf(addDays(weekDays(isoWeek)[0]!, 7 * weeks)))
+      }
+    >
+      <Icon name={weeks < 0 ? "prev" : "next"} />
+    </button>
+  );
+  return (
+    <div className={styles.wksw} role="group" aria-label="Week">
+      {arrow(-1)}
+      {children}
+      {arrow(1)}
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { apiError } from "@nutrigo/shared";
 import type { Db } from "./db/client.ts";
 import { meta } from "./db/schema.ts";
+import { fridgeRoutes } from "./routes/fridge.ts";
 import { ingredientRoutes } from "./routes/ingredients.ts";
 import { nutritionRoutes } from "./routes/nutrition.ts";
 import { planRoutes } from "./routes/plans.ts";
@@ -35,6 +36,7 @@ export function createApp({
     }
   });
 
+  app.route("/api/fridge", fridgeRoutes(db));
   app.route("/api/ingredients", ingredientRoutes(db, now));
   app.route("/api/nutrition", nutritionRoutes(db, now));
   app.route("/api/plans", planRoutes(db, now));
