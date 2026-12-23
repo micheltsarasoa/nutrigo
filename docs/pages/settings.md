@@ -5,7 +5,7 @@ Prototype: [`settings.html`](../../design/proposals/settings.html). Code: `apps/
 | Step | Status |
 |---|---|
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
-| 2 Look | Waiting for the owner |
+| 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | To do |
 | 4 Interactions | To do |
 | 5 Lock | To do |
@@ -126,7 +126,7 @@ The owner took the six advices on 23 Dec 2026.
 
 **Branch:** `feat/settings`, on top of `feat/ingredients`. No PR.
 
-The owner looks at the images of step 2. Then step 3 (data):
+Step 3 (data):
 
 - Notes of the versions: a column, filled by the app (D3). Today: `demo.ts`, and only the prototype's versions have one.
 - "Clear targets": a route, and a version without targets (D2).
