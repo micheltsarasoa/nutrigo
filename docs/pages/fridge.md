@@ -5,7 +5,7 @@ Prototype: [`fridge.html`](../../design/proposals/fridge.html), 22 Dec 2026. Cod
 | Step | Status |
 |---|---|
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
-| 2 Look | In progress |
+| 2 Look | Waiting for the owner. 0 open differences on 11 views, 3 sizes |
 | 3 Data | |
 | 4 Interactions | |
 | 5 Lock | |
@@ -103,4 +103,12 @@ From the "NutriGo project reference" artifact, 22 Dec 2026 (Q259 to Q279).
 
 ## Next step
 
-Step 2 (look), once the owner has approved this list and D1 to D4. An ADR goes with step 3: it adds the stock tables, and the Fridge to the scope of v1.0.0 (ADR-0014).
+The owner looks at `compare/fridge-1440.png` and `compare/fridge-1280.png`. Then step 3 (data):
+
+1. An ADR: the stock tables, and the Fridge in the scope of v1.0.0 (amends ADR-0014).
+2. The stock table and the withdrawals per meal entry, then `GET /api/fridge/:isoWeek` and the writes. `toGrams` throws for a piece without `gramsPerUnit`.
+3. Move the stock of `apps/web/src/pages/fridge/demo.json` to `apps/api/src/db/demo.json` and delete the first file. Its meals are those of week 43 in the demo database.
+
+`npm run compare -- groceries` stops until step 4: the new prototype subtracts the stock, so "Myrtilles" is not in its list.
+
+Kept differences: the sidebar shows Ctrl K and writes [ and ] apart, as on every page.
