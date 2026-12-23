@@ -16,6 +16,7 @@ React + TypeScript + Vite (`apps/web`) · Hono + SQLite + Drizzle on Node 24, no
 | App with demo data | `npm run demo` |
 | Install / dev | `npm ci` / `npm run dev` |
 | Gates | `npm run lint`, `npm run typecheck`, `npm test` |
+| Every check, in 10 lines | `npm run checks -- ingredients` (add `--fast` to stop after the unit tests). Logs in `checks/` |
 | One test file | `npx vitest run <file>` |
 | E2E | `npm run build`, then `npm run test:e2e` |
 | Migration | `npm run db:generate`, then `npm run db:migrate` (also runs at boot), then `npm run docs:data-model` |
@@ -39,12 +40,17 @@ React + TypeScript + Vite (`apps/web`) · Hono + SQLite + Drizzle on Node 24, no
 
 ## Save tokens
 
+- One step of a page per session: start with `/clear`, not `/compact`. The page's file in `docs/pages/` says what comes next.
+- Before you stop, write what the next step needs in that file, under "Next step".
+- Run `npm run checks` instead of the separate commands: it prints the errors only.
 - Locate code with `docs/code-map.md` (generated, never edit).
 - Grep, never read whole: `design/**/*.html`, `docs/design-system/*.html`. Never read `support.js` or `image-slot.js`.
 - Work inline. Subagents only for a wide search or when the owner asks.
 - Don't subscribe to PR events or poll unless asked.
 
 ## Replies
+
+In French, with the `i-have-adhd` skill. Code, docs and commits stay in English; code follows `ponytail`. Send a push notification when the owner must decide.
 
 Lead with what the owner must do or decide. Plain words, no preamble, no recap.
 

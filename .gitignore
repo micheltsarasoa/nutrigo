@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-playground/
 coverage/
+checks/
 playwright-report/
 test-results/
 .env

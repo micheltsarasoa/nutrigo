@@ -27,6 +27,7 @@
     "design:export": "node scripts/design-system-export.mjs",
     "docs:data-model": "node apps/api/scripts/data-model.ts",
     "demo": "npm run build && node apps/api/scripts/demo.ts",
+    "checks": "node scripts/checks.mjs",
     "compare": "npm run build && node scripts/compare.mjs"
   },
   "devDependencies": {

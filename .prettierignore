@@ -6,6 +6,7 @@ docs/
 .github/
 package-lock.json
 coverage/
+checks/
 dist/
 playwright-report/
 test-results/
