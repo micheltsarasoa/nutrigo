@@ -1,5 +1,12 @@
-import { GroceryPreview, isoWeekOf, weekDays } from "@nutrigo/shared";
-import { useEffect, useState } from "react";
+import {
+  GroceryPreview,
+  isoWeekOf,
+  type ShoppingList,
+  SpendWeek,
+  weekDays,
+} from "@nutrigo/shared";
+import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { OfflineBanner } from "../../design-system/molecules/OfflineBanner/index.ts";
 import { GroceryPreview as ReviewChanges } from "../../design-system/organisms/GroceryPreview/index.ts";
@@ -11,6 +18,7 @@ import {
   addDays,
   relativeWeek,
   shortDate,
+  weekday,
   weekNumberOf,
   weekRange,
 } from "../shared/dates.ts";
@@ -19,20 +27,20 @@ import { plural } from "../shared/plural.ts";
 import { SearchButton, TopBar } from "../shared/TopBar.tsx";
 import { useApi } from "../shared/use-api.ts";
 import { builtAt } from "./built-at.ts";
-import { CHANGED_MEALS, DETAILS, WEEKS } from "./demo.ts";
 import { EmptyWeek } from "./EmptyWeek.tsx";
 import styles from "./GroceriesPage.module.css";
 import { Hero } from "./Hero.tsx";
 import { Insights } from "./Insights.tsx";
-import { type Filters, type GroceryItem, statusOf, totalsOf } from "./list.ts";
+import { type Filters, statusOf, totalsOf } from "./list.ts";
 import { ListSection } from "./ListSection.tsx";
 import { AddForm, CopiedText, PhoneList } from "./OldForms.tsx";
 import { useAmounts } from "./use-amounts.ts";
 import { useGroceries } from "./use-groceries.ts";
 
+const SpendWeeks = z.array(SpendWeek);
 const goToWeek = (isoWeek: string) => navigate(`/groceries/${isoWeek}`);
-const withDetails = (items: GroceryItem[]) =>
-  items.map((item) => ({ ...item, detail: DETAILS[item.label] }));
+const onList = (list: ShoppingList | null) =>
+  list?.items.filter((item) => !item.removed) ?? [];
 
 type Props = {
   /** "2026-W43" */
@@ -53,15 +61,20 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
   const groceries = useGroceries(isoWeek, queue);
   const { view, connection, problem } = groceries;
   const list = view.status === "ready" ? view.list : null;
-  const canCompare = view.status === "ready" && connection === "idle";
+  const [reviewing, setReviewing] = useState(false);
   const plan = useApi(
-    canCompare ? `/api/shopping-lists/${isoWeek}/preview` : null,
+    view.status === "ready" && (!list || reviewing)
+      ? `/api/shopping-lists/${isoWeek}/preview`
+      : null,
     GroceryPreview,
   );
-  const isStale =
-    list !== null &&
-    plan.data !== null &&
-    plan.data.added + plan.data.changed + plan.data.removed > 0;
+  const spending = useApi("/api/spending", SpendWeeks);
+  // The columns follow what was just ticked or priced.
+  const reloadSpending = useRef(spending.reload);
+  reloadSpending.current = spending.reload;
+  useEffect(() => {
+    if (groceries.saves) reloadSpending.current();
+  }, [groceries.saves]);
 
   const [filters, setFilters] = useState<Filters>({
     query: "",
@@ -72,22 +85,17 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
     setFilters((all) => ({ ...all, ...change }));
   const [storeMode, setStoreMode] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [reviewing, setReviewing] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const { quantity } = useAmounts();
 
-  const items = withDetails(list?.items ?? []);
+  const items = onList(list);
   const totals = totalsOf(items);
   const before = groceries.previous;
 
-  function openReview() {
-    plan.reload();
-    setReviewing(true);
-  }
+  const openReview = () => setReviewing(true);
   async function generate(mode: "create" | "regenerate") {
     if (!(await groceries.generate(mode))) return;
     setReviewing(false);
-    plan.reload();
   }
   async function copyList() {
     const text = items
@@ -233,14 +241,14 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
             />
           )}
         {problem && <p role="alert">{problem}</p>}
-        {isStale && !reviewing && !storeMode && (
+        {list?.isStale && !reviewing && !storeMode && (
           <div className={`${banner.banner} ${styles.bannerStale}`}>
             <Icon name="repeat" />
             <p>
               <b>The plan changed since this list was built</b> on{" "}
               {shortDate(builtAt(list.generatedAt).date)} at{" "}
-              {builtAt(list.generatedAt).time}: {CHANGED_MEALS}. Ticks, prices
-              and your own items stay when you update it.
+              {builtAt(list.generatedAt).time}: {changedMeals(list)}. Ticks,
+              prices and your own items stay when you update it.
             </p>
             <div className={banner.bannerActs}>
               <button
@@ -290,8 +298,9 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
         {list && !storeMode && (
           <Hero
             list={list}
+            items={items}
             totals={totals}
-            before={before && totalsOf(withDetails(before.items))}
+            before={before && totalsOf(onList(before))}
             thisWeek={thisWeek}
             category={filters.category}
             onCategory={(category) => changeFilters({ category })}
@@ -317,7 +326,7 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
               </button>
               <button
                 type="button"
-                className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm} ${isStale ? styles.isDue : ""}`}
+                className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm} ${list.isStale ? styles.isDue : ""}`}
                 aria-keyshortcuts="R"
                 onClick={openReview}
               >
@@ -339,9 +348,9 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
             onAdd={() => setAdding(true)}
           />
         )}
-        {list && !storeMode && (
+        {list && !storeMode && !!spending.data?.length && (
           <Insights
-            weeks={WEEKS}
+            weeks={spending.data}
             items={items}
             isoWeek={isoWeek}
             onCategory={(category) => {
@@ -354,6 +363,11 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
     </main>
   );
 }
+
+/** "Sat lunch, Sat dinner" */
+const changedMeals = ({ changedMeals }: ShoppingList) =>
+  changedMeals.map(({ date, slot }) => `${weekday(date)} ${slot}`).join(", ") ||
+  "quantities";
 
 /** /groceries has no week yet: go to this one, and replace it so Back works. */
 export function CurrentGroceries() {

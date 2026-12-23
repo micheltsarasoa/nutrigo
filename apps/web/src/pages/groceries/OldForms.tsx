@@ -1,6 +1,7 @@
 // The forms and the phone list of before. Step 4 replaces them with the prototype's dialogs.
 import {
   Category,
+  type ItemPatch,
   type ShoppingItem,
   type ShoppingItemInput,
 } from "@nutrigo/shared";
@@ -12,7 +13,6 @@ import { Select } from "../../design-system/atoms/Select/index.ts";
 import { GroceryList } from "../../design-system/organisms/GroceryList/index.ts";
 import { useLocale } from "../../locale.tsx";
 import { categoryInfo } from "./categories.ts";
-import type { ItemPatch } from "./ItemRow.tsx";
 import styles from "./OldForms.module.css";
 
 const UNITS = [

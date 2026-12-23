@@ -1,6 +1,7 @@
 import {
+  isoWeekOf,
   patchShoppingItem,
-  type ItemPatchBatch,
+  type ItemPatch,
   type ShoppingItem,
   type ShoppingItemInput,
 } from "@nutrigo/shared";
@@ -12,7 +13,7 @@ export type QueueOp =
       kind: "patch";
       isoWeek: string;
       id: number;
-      patch: ItemPatchBatch[number]["patch"];
+      patch: ItemPatch;
       updatedAt: string;
     }
   | {
@@ -90,6 +91,7 @@ export function memoryStore(): QueueStore {
 const url = (isoWeek: string) => `/api/shopping-lists/${isoWeek}/items`;
 
 export function withPendingItems(items: ShoppingItem[], ops: QueueOp[]) {
+  const thisWeek = isoWeekOf(new Date().toLocaleDateString("en-CA"));
   const rows = new Map(items.map((item) => [item.id, item]));
   const serverIds = new Map(
     items.flatMap((item) => (item.clientId ? [[item.clientId, item.id]] : [])),
@@ -106,7 +108,7 @@ export function withPendingItems(items: ShoppingItem[], ops: QueueOp[]) {
           ingredientId: null,
           quantity: op.input.quantity ?? null,
           unit: op.input.unit ?? null,
-          estCostCents: null,
+          estCostCents: op.input.estCostCents ?? null,
           actualCostCents: null,
           purchasedAt: null,
           updatedAt: op.updatedAt,
@@ -116,7 +118,9 @@ export function withPendingItems(items: ShoppingItem[], ops: QueueOp[]) {
       const previous = rows.get(id);
       if (!previous) continue;
       const { patch, updatedAt } = op;
-      rows.set(id, patchShoppingItem(previous, patch, updatedAt));
+      // A past week keeps its estimates.
+      const food = op.isoWeek < thisWeek ? undefined : previous.food;
+      rows.set(id, patchShoppingItem(previous, patch, updatedAt, food));
     }
   }
   return [...rows.values()];

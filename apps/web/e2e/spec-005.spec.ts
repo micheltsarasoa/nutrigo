@@ -336,16 +336,19 @@ test("SPEC-005 AC-10: insights show the weekly spend and the category donut", as
       data: { mode: "regenerate" },
     });
   }
-  await page.goto(`/groceries/${W}/insights`);
+  await page.goto(`/groceries/${W}`);
+  const spend = page.getByRole("article", { name: "Weekly spend" });
   await expect(
-    page.getByRole("img", { name: /Weekly grocery spend/ }),
-  ).toBeVisible();
-  await expect(page.getByTestId("column")).toHaveCount(8);
-  await expect(page.getByText("Grains")).toBeVisible();
-  await page.getByRole("button", { name: "Table" }).first().click();
+    spend.getByRole("img", { name: /^Week 3|^Week 40/ }),
+  ).toHaveCount(8);
   await expect(
-    page.getByRole("table", { name: "Spend per week" }),
+    page.getByRole("img", { name: "Spend by category" }),
   ).toBeVisible();
+  await spend.getByRole("button", { name: "Table" }).click();
+  // The heading and the 8 weeks.
+  await expect(
+    spend.getByRole("table", { name: "Weekly spend" }).getByRole("row"),
+  ).toHaveCount(9);
   await expectNoAxeViolations(page);
 });
 

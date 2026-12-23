@@ -1,3 +1,4 @@
+import type { ShoppingList } from "@nutrigo/shared";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import {
@@ -21,6 +22,7 @@ type Item = {
   purchasedAt: string | null;
   updatedAt: string;
   noLongerInPlan?: boolean;
+  atHome?: boolean;
 };
 type List = {
   isoWeek: string;
@@ -33,9 +35,9 @@ const json = <T>(res: Response) => res.json() as Promise<T>;
 const W = "/api/shopping-lists/2026-W40";
 
 // W40 plan: oats 60 g + 80 g + 40 g (3 recipes, priced €1.20 per 500 g) and salt 1 g (no price).
-const setup = () => {
+const setup = (now?: () => Date) => {
   const db = freshDb();
-  const app = createApp({ db, version: "test" });
+  const app = createApp({ db, version: "test", now });
   const ing = (id: number, name: string, price?: boolean) =>
     db
       .insert(ingredient)
@@ -150,7 +152,7 @@ describe("POST /generate", () => {
     );
   });
 
-  it("freezes est_cost_cents: a later price change does not rewrite it", async () => {
+  it("keeps the estimate when a price changes behind its back", async () => {
     const { db, generate, list } = setup();
     await generate();
     db.$client
@@ -398,6 +400,206 @@ describe("PATCH /items (batch, last-write-wins)", () => {
     ]);
     expect(await json<Item[]>(res)).toEqual([]);
   });
+});
+
+describe("removing an item", () => {
+  it("takes it out of the totals, and can be undone until the next generation", async () => {
+    const { send, generate, list } = setup();
+    const { items } = await json<List>(await generate());
+    const oats = items.find((i) => i.label === "Oats")!;
+    const remove = (removed: boolean, updatedAt: string) =>
+      send("PATCH", `${W}/items`, [
+        { id: oats.id, patch: { removed }, updatedAt },
+      ]);
+    await remove(true, "2099-01-01T00:00:00Z");
+    expect((await list()).estimatedCents).toBe(0);
+    await remove(false, "2099-01-02T00:00:00Z");
+    expect((await list()).estimatedCents).toBe(120);
+    await remove(true, "2099-01-03T00:00:00Z");
+    await generate("regenerate"); // still planned: it comes back, as a new item
+    const again = (await list()).items.filter((i) => i.label === "Oats");
+    expect(again).toHaveLength(1);
+    expect(again[0]!.id).not.toBe(oats.id);
+  });
+});
+
+describe("the owner's decisions", () => {
+  // Wednesday of W40: the list is this week's.
+  const thisWeek = () => setup(() => new Date("2026-09-30T10:00:00"));
+  const oatsOf = (list: List) => list.items.find((i) => i.label === "Oats")!;
+
+  it("D1: an own quantity stays on top of the plan's after Regenerate", async () => {
+    const { db, send, generate } = thisWeek();
+    const oats = oatsOf(await json<List>(await generate()));
+    await send("PATCH", `${W}/items`, [
+      {
+        id: oats.id,
+        patch: { quantity: 480 },
+        updatedAt: "2099-01-01T00:00:00Z",
+      },
+    ]);
+    // 80 g more in the plan: 260 g + 300 g of the owner = 2 packs.
+    db.$client
+      .prepare("update meal_entry set servings = 2 where recipe_id = 2")
+      .run();
+    expect(
+      oatsOf(await json<List>(await generate("regenerate"))),
+    ).toMatchObject({
+      quantity: 560,
+      planQuantity: 260,
+      estCostCents: 240,
+    });
+  });
+
+  it("D2: what was at home on the last list starts at home on the next one", async () => {
+    const { db, send, generate } = thisWeek();
+    const oats = oatsOf(await json<List>(await generate()));
+    await send("PATCH", `${W}/items`, [
+      {
+        id: oats.id,
+        patch: { atHome: true },
+        updatedAt: "2099-01-01T00:00:00Z",
+      },
+    ]);
+    db.insert(planWeek).values({ isoWeek: "2026-W41" }).run();
+    db.insert(mealEntry)
+      .values({
+        isoWeek: "2026-W41",
+        date: "2026-10-05",
+        slot: "lunch",
+        recipeId: 1,
+        servings: 1,
+        position: 0,
+      })
+      .run();
+    const next = await json<List>(
+      await generate("create", "/api/shopping-lists/2026-W41"),
+    );
+    expect(next.items.map((i) => [i.label, i.atHome ?? false])).toEqual([
+      ["Oats", true],
+      ["Salt", false],
+    ]);
+  });
+
+  it("D3: a new price or quantity moves the estimate of this week", async () => {
+    const { send, generate, list } = thisWeek();
+    const oats = oatsOf(await json<List>(await generate()));
+    await send("PATCH", "/api/ingredients/1", {
+      priceCents: 200,
+      pricePackQty: 500,
+      pricePackUnit: "g",
+    });
+    expect(oatsOf(await list()).estCostCents).toBe(200);
+    await send("PATCH", `${W}/items`, [
+      {
+        id: oats.id,
+        patch: { quantity: 501 },
+        updatedAt: "2099-01-01T00:00:00Z",
+      },
+    ]);
+    expect(oatsOf(await list()).estCostCents).toBe(400);
+  });
+
+  it("D3: a past week doesn't move", async () => {
+    const { send, generate, list } = setup(
+      () => new Date("2026-10-07T10:00:00"),
+    );
+    const oats = oatsOf(await json<List>(await generate()));
+    await send("PATCH", "/api/ingredients/1", {
+      priceCents: 200,
+      pricePackQty: 500,
+      pricePackUnit: "g",
+    });
+    await send("PATCH", `${W}/items`, [
+      {
+        id: oats.id,
+        patch: { quantity: 501 },
+        updatedAt: "2099-01-01T00:00:00Z",
+      },
+    ]);
+    expect(oatsOf(await list())).toMatchObject({
+      quantity: 501,
+      estCostCents: 120,
+    });
+  });
+
+  it("D4: names the meals that changed since the list was built", async () => {
+    const { db, generate, list } = thisWeek();
+    await generate();
+    expect(await list()).toMatchObject({ isStale: false, changedMeals: [] });
+    db.$client.prepare("delete from meal_entry where recipe_id = 1").run();
+    expect(await list()).toMatchObject({
+      isStale: true,
+      changedMeals: [
+        {
+          date: "2026-09-28",
+          slot: "lunch",
+          before: ["R1", "R2", "R3"],
+          after: ["R2", "R3"],
+        },
+      ],
+    });
+    await generate("regenerate");
+    expect(await list()).toMatchObject({ isStale: false, changedMeals: [] });
+  });
+
+  it("is stale too when a recipe asks for more", async () => {
+    const { db, generate, list } = thisWeek();
+    await generate();
+    db.$client
+      .prepare("update recipe_ingredient set quantity = 99 where recipe_id = 3")
+      .run();
+    expect(await list()).toMatchObject({ isStale: true, changedMeals: [] });
+  });
+});
+
+it("gives each item its food and the planned meals that need it", async () => {
+  const { generate } = setup();
+  const { items } = await json<ShoppingList>(await generate());
+  const salt = items.find((i) => i.label === "Salt")!;
+  expect(salt.food).toMatchObject({ kcal100g: 1, priceCents: null });
+  expect(salt.meals).toEqual([
+    {
+      date: "2026-09-28",
+      slot: "lunch",
+      recipe: {
+        id: 1,
+        name: "R1",
+        drawing: null,
+        mealType: "lunch",
+        servings: 1,
+      },
+      servings: 1,
+      quantity: 1,
+      unit: "g",
+    },
+  ]);
+});
+
+it("keeps the price, the note and the packs of an own item, and edits them", async () => {
+  const { send, generate, list } = setup();
+  await generate();
+  const input = {
+    label: "Kitchen paper",
+    category: "others",
+    quantity: 1,
+    unit: "pack",
+    note: "The big pack",
+    estCostCents: 289,
+  };
+  const { id } = await json<Item>(await send("POST", `${W}/items`, input));
+  const own = async () => (await list()).items.find((i) => i.id === id);
+  expect(await own()).toMatchObject(input);
+  const patch = {
+    label: "Paper",
+    unit: "piece",
+    note: null,
+    estCostCents: 300,
+  };
+  await send("PATCH", `${W}/items`, [
+    { id, patch, updatedAt: "2099-01-01T00:00:00Z" },
+  ]);
+  expect(await own()).toMatchObject(patch);
 });
 
 describe("DELETE /items/:id", () => {

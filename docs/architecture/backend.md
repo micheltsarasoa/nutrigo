@@ -27,7 +27,7 @@ All start with `/api`. The exact fields are in the Zod schemas of `packages/shar
 | `/plans/frequent?date=` | what was eaten most in the 4 weeks up to that date |
 | `/nutrition` | `/day/:date`, `/week/:week` |
 | `/shopping-lists/:week` | read · `/preview`, `/generate` · `/items` add, change, remove |
-| `/spending` | per week · `/details/:week` |
+| `/spending` | the last 8 weeks: paid, estimated, by category |
 | `/targets` | read, save · `/history`, restore a version |
 | `/settings` | read, save · `/nutrition-sources`, `/diagnostics` |
 | `/health` | is the app running, is the database open |

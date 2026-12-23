@@ -3,7 +3,7 @@ import type { Category, Unit } from "./recipes.ts";
 
 // SPEC-005 §7. Money is integer cents; quantities are never rounded here.
 type Weighable = { gramsPerUnit?: number | null };
-type PricedIngredient = Weighable & {
+export type PricedIngredient = Weighable & {
   priceCents?: number | null;
   pricePackQty?: number | null;
   pricePackUnit?: Unit | null;
@@ -21,7 +21,7 @@ export type BuiltItem = {
   unit: Unit;
 };
 
-const grams = (q: number, unit: Unit, i: Weighable) =>
+export const grams = (q: number, unit: Unit, i: Weighable) =>
   toGrams(q, unit, {
     ...i,
     kcal100g: 0,
@@ -29,7 +29,7 @@ const grams = (q: number, unit: Unit, i: Weighable) =>
     protein100g: 0,
     fat100g: 0,
   });
-const canConvert = (unit: Unit, i: Weighable) =>
+export const canConvert = (unit: Unit, i: Weighable) =>
   unit !== "piece" || Boolean(i.gramsPerUnit);
 
 export function buildList(
@@ -72,20 +72,35 @@ export function buildList(
   );
 }
 
-/** Whole packs only (AC-3). Null when there is no price or the units cannot be converted (AC-4). */
+/**
+ * Whole packs to buy (AC-3), and the share of them left over (0 to 1).
+ * Null when there is no price or the units cannot be converted (AC-4).
+ */
+export function packsFor(
+  quantity: number,
+  unit: Unit,
+  { priceCents, pricePackQty, pricePackUnit, ...weight }: PricedIngredient,
+) {
+  if (priceCents == null || !pricePackQty || !pricePackUnit) return null;
+  if (!canConvert(unit, weight) || !canConvert(pricePackUnit, weight))
+    return null;
+  const inPackUnit =
+    unit === pricePackUnit
+      ? quantity
+      : grams(quantity, unit, weight) / grams(1, pricePackUnit, weight);
+  // The epsilon absorbs float noise from summed fractions, so 500.0000000001 g is one pack.
+  const count = Math.ceil(inPackUnit / pricePackQty - 1e-9);
+  return {
+    count,
+    unused: Math.max(0, 1 - inPackUnit / (count * pricePackQty)),
+  };
+}
+
 export function estimateCost(
   quantity: number,
   unit: Unit,
   ingredient: PricedIngredient,
 ) {
-  const { priceCents, pricePackQty, pricePackUnit } = ingredient;
-  if (priceCents == null || !pricePackQty || !pricePackUnit) return null;
-  if (!canConvert(unit, ingredient) || !canConvert(pricePackUnit, ingredient))
-    return null;
-  const inPackUnit =
-    unit === pricePackUnit
-      ? quantity
-      : grams(quantity, unit, ingredient) / grams(1, pricePackUnit, ingredient);
-  // The epsilon absorbs float noise from summed fractions, so 500.0000000001 g is one pack.
-  return Math.ceil(inPackUnit / pricePackQty - 1e-9) * priceCents;
+  const packs = packsFor(quantity, unit, ingredient);
+  return packs && packs.count * ingredient.priceCents!;
 }

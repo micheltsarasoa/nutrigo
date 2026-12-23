@@ -30,10 +30,12 @@ export function useAmounts() {
     signedPercent,
     /** "13 785" */
     number,
+    /** "+70" */
+    signed: format({ signDisplay, maximumFractionDigits: 0 }),
     /** "250 g", "3 pieces" */
     quantity: (quantity: number, unit: string | null) =>
-      unit === "piece"
-        ? `${number(quantity)} piece${quantity === 1 ? "" : "s"}`
+      unit === "piece" || unit === "pack"
+        ? `${number(quantity)} ${unit}${quantity === 1 ? "" : "s"}`
         : `${number(quantity)} ${unit ?? ""}`,
   };
 }

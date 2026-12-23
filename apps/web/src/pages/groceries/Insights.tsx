@@ -1,4 +1,4 @@
-import type { Category } from "@nutrigo/shared";
+import type { Category, ShoppingItem, SpendWeek } from "@nutrigo/shared";
 import { type ReactNode, useId, useState } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { FoodThumb } from "../../shell/FoodThumb.tsx";
@@ -9,13 +9,12 @@ import { plural } from "../shared/plural.ts";
 import { CATEGORIES } from "./categories.ts";
 import { LineChart, SpendColumns } from "./charts.tsx";
 import styles from "./Insights.module.css";
-import { costOf, type GroceryItem } from "./list.ts";
+import { costOf, packsOf } from "./list.ts";
 import {
   costPer1000Kcal,
   costPer100gProtein,
   gapOf,
   mean,
-  type SpendWeek,
   spent,
 } from "./spending.ts";
 import { useAmounts } from "./use-amounts.ts";
@@ -24,7 +23,7 @@ type Props = {
   /** The last eight, oldest first. */
   weeks: SpendWeek[];
   /** The list on the page. */
-  items: GroceryItem[];
+  items: ShoppingItem[];
   isoWeek: string;
   onCategory: (category: Category) => void;
 };
@@ -376,7 +375,7 @@ function Biggest({
   items,
   isoWeek,
 }: {
-  items: GroceryItem[];
+  items: ShoppingItem[];
   isoWeek: string;
 }) {
   const { money } = useAmounts();
@@ -389,7 +388,7 @@ function Biggest({
       item,
       cents: costOf(item),
       isPaid: item.actualCostCents !== null,
-      unused: item.detail?.packs?.unused ?? 0,
+      unused: packsOf(item)?.unused ?? 0,
     }));
   const estimate = toBuy.reduce((sum, i) => sum + (i.estCostCents ?? 0), 0);
   const share = biggest.reduce((sum, { cents }) => sum + cents, 0);
@@ -473,10 +472,13 @@ function FoodCost({ weeks }: { weeks: SpendWeek[] }) {
           values={weeks.map(costPer100gProtein)}
         />
       </div>
-      <Note icon="spark">
-        Week {weekNumberOf(last.isoWeek)} costs <b>{money(cost)}</b> per 1 000
-        kcal, {cost > average ? "above" : "below"} the {money(average)} average.
-      </Note>
+      {average > 0 && (
+        <Note icon="spark">
+          Week {weekNumberOf(last.isoWeek)} costs <b>{money(cost)}</b> per 1 000
+          kcal, {cost > average ? "above" : "below"} the {money(average)}{" "}
+          average.
+        </Note>
+      )}
     </Card>
   );
 }

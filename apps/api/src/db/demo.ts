@@ -25,7 +25,9 @@ export function seedDemo(db: Db) {
   db.insert(t.mealEntry)
     .values(data.meals as Rows<typeof t.mealEntry>)
     .run();
-  db.insert(t.shoppingList).values(data.lists).run();
+  db.insert(t.shoppingList)
+    .values(data.lists as Rows<typeof t.shoppingList>)
+    .run();
   db.insert(t.shoppingItem)
     .values(data.items as Rows<typeof t.shoppingItem>)
     .run();

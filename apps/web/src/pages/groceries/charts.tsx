@@ -1,6 +1,7 @@
+import type { SpendWeek } from "@nutrigo/shared";
 import { weekNumberOf } from "../shared/dates.ts";
 import styles from "./Insights.module.css";
-import { axisTop, type SpendWeek, spent } from "./spending.ts";
+import { axisTop, spent } from "./spending.ts";
 import { useAmounts } from "./use-amounts.ts";
 
 type SpendColumnsProps = {

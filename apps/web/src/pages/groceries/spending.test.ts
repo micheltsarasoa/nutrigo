@@ -1,11 +1,6 @@
+import type { SpendWeek } from "@nutrigo/shared";
 import { describe, expect, it } from "vitest";
-import {
-  axisTop,
-  costPer1000Kcal,
-  gapOf,
-  type SpendWeek,
-  spent,
-} from "./spending.ts";
+import { axisTop, costPer1000Kcal, gapOf, spent } from "./spending.ts";
 
 const WEEK: SpendWeek = {
   isoWeek: "2026-W43",

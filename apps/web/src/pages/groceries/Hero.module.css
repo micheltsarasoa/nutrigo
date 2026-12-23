@@ -386,7 +386,11 @@
   overflow: hidden;
   background: var(--hero-track);
 }
-.mixbar button {
+.mixbarLight {
+  background: var(--surface-sunken);
+  max-width: 520px;
+}
+.mixbar > * {
   display: block;
   height: 100%;
   min-width: 4px;

@@ -36,7 +36,7 @@ Generate the week's shopping list from the meal plan, with quantities merged per
 | Route | Desktop (from design) | Mobile (derived) |
 |---|---|---|
 | `/groceries/:isoWeek` | KPI row (Estimated cost, Total items, Total kcal) · GroceryTable with category tabs, search, sort, qty stepper, cost, actual, status | Summary card (items, estimated €, progress) · one card per category with CheckRows · add item |
-| `/groceries/:isoWeek/insights` | Expense Overview (weekly columns) + Expense Breakdown (donut) + Grocery Category (stacked bar) | Same charts stacked in one column |
+| `/groceries/:isoWeek`, below the list | Expense Overview (weekly columns) + Expense Breakdown (donut) + Grocery Category (stacked bar) | Same charts stacked in one column |
 
 **Changes from the design:** EUR instead of $. Expense Overview is weekly, not monthly. The "Filter" button is replaced by category tabs (already in the design). Pagination is replaced by a single scroll (a list is 30–60 items). The "Purchased / Pending" status is driven by the tick. The KPI deltas compare with the previous week and say so. User menu and bell removed.
 
@@ -69,7 +69,7 @@ sequenceDiagram
 | Organism | GroceryList (mobile), GroceryTable (desktop) | new | empty (no plan), generated, all purchased |
 | Organism | ColumnChart | exists (S3) | dataviz states |
 | Organism | Donut, StackedBar, Legend, ChartTable | new | dataviz states |
-| Page | GroceriesPage, GroceryInsightsPage | new | n/a |
+| Page | GroceriesPage | new | n/a |
 
 ## 5. API
 | Method | Path | Request | Response | Errors |
@@ -77,9 +77,9 @@ sequenceDiagram
 | POST | `/api/shopping-lists/:isoWeek/generate` | `{ mode: "create" \| "regenerate" }` | `ShoppingList` | 404 (no plan), 409 (exists and mode = create) |
 | GET | `/api/shopping-lists/:isoWeek` | n/a | `ShoppingList` with items and totals | 404 |
 | POST | `/api/shopping-lists/:isoWeek/items` | `{ label, quantity?, unit?, category }` | 201 item | 400 |
-| PATCH | `/api/shopping-lists/:isoWeek/items` | `[{ id, patch: { purchased?, actualCostCents?, quantity? }, updatedAt }]` | resolved items | 400 |
+| PATCH | `/api/shopping-lists/:isoWeek/items` | `[{ id, patch: { purchased?, actualCostCents?, quantity?, atHome?, removed? }, updatedAt }]` | resolved items | 400 |
 | DELETE | `/api/shopping-lists/:isoWeek/items/:id` | n/a | 204 | 404 |
-| GET | `/api/spending?weeks=8` | n/a | `{ weeks: [{ isoWeek, estimatedCents, actualCents }], byCategory: [...] }` | n/a |
+| GET | `/api/spending?weeks=8` | n/a | `[{ isoWeek, estimate, paid, unpaid, estimateOfPaid, kcal, protein, byCategory, inProgress }]` | n/a |
 
 ## 6. Data
 The `shopping_list` and `shopping_item` tables and the ingredient price fields are defined in data-model.md. Money is stored in integer cents.
@@ -89,7 +89,8 @@ The `shopping_list` and `shopping_item` tables and the ingredient price fields a
 |---|---|---|
 | `buildList(plan, recipes)` | Σ over entries (recipe quantity × entry servings ÷ recipe servings), merged by ingredient via `toGrams` when possible | AC-1 |
 | `estimateCost(qty, ingredient)` | `ceil(qtyInPackUnit ÷ packQty) × priceCents`; null when there's no price | 180 g at €1.20/500 g → 120 cents |
-| `regenerate(old, fresh)` | Keep ticks, actual prices and manual items; update quantities; flag orphans | AC-5 |
+| `regenerate(old, fresh)` | Keep ticks, actual prices, manual items and the owner's change of quantity; update the rest; flag orphans | AC-5 |
+| `changedMeals(before, after)` | The meals whose dishes differ between the plan of the list and the plan of now | "Sat lunch" |
 | `resolveConflict(stored, incoming)` | last-write-wins on `updated_at` per item | AC-8 |
 | `formatEUR(cents, locale)` | locale from Settings, `fr-FR` by default (PRD §5.9, SPEC-008) | 5740 → "57,40 €" (fr-FR) or "€57.40" (en-IE) |
 
@@ -107,6 +108,6 @@ Multiple stores, price history per store, barcode scanning, sharing the list, an
 ## 10. Decisions
 **Decided (owner, 2026-10-16):**
 - The estimated cost rounds up to whole packs (AC-3).
-- Insights is a section under the list on desktop and a tab on mobile, so there is one route per list plus `/insights`.
+- Insights is a section under the list, on the same page.
 - The mobile list (AC-11, GroceryList, CheckRow) ships in S4: see ADR-0016.
 - Sketches: `docs/design-system/sketches/sprint-4-groceries.html`. Category Tabs reuse FilterTabs.

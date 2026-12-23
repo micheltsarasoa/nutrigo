@@ -1,22 +1,22 @@
-import type { Category } from "@nutrigo/shared";
+import type { Category, ItemPatch, ShoppingItem } from "@nutrigo/shared";
 import { Fragment } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import { plural } from "../shared/plural.ts";
-import { type ItemPatch, ItemRow } from "./ItemRow.tsx";
+import { ItemRow } from "./ItemRow.tsx";
 import styles from "./List.module.css";
-import type { GroceryItem, Totals } from "./list.ts";
+import type { Totals } from "./list.ts";
 import { useAmounts } from "./use-amounts.ts";
 
 type Props = {
   /** The rows to show, in order. */
-  items: GroceryItem[];
+  items: ShoppingItem[];
   /** Of the whole list. */
   totals: Totals;
   /** A heading before each category. */
   byAisle: boolean;
   word: string;
-  onChange: (items: GroceryItem[], patch: ItemPatch) => void;
+  onChange: (items: ShoppingItem[], patch: ItemPatch) => void;
   onClearFilters: () => void;
 };
 

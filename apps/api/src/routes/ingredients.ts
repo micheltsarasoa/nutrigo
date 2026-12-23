@@ -3,6 +3,7 @@ import {
   IngredientImportInput,
   IngredientInput,
   IngredientPatch,
+  isoWeekOf,
   toGrams,
   type NutritionSource,
 } from "@nutrigo/shared";
@@ -21,9 +22,10 @@ import {
 } from "../db/schema.ts";
 import { idParam, isUniqueViolation, notFound, parseBody } from "./http.ts";
 import { searchNutrition } from "./nutrition-catalog.ts";
+import { repriceLists } from "./planned-items.ts";
 
 // SPEC-002 §5.
-export function ingredientRoutes(db: Db) {
+export function ingredientRoutes(db: Db, now: () => Date = () => new Date()) {
   const nameTaken = (c: Context) =>
     c.json(apiError("CONFLICT", "An ingredient with this name exists"), 409);
   const sourceSettings = () =>
@@ -263,7 +265,9 @@ export function ingredientRoutes(db: Db) {
           .where(eq(ingredient.id, id))
           .returning()
           .get();
-        return row ? c.json(row) : notFound(c, "Ingredient");
+        if (!row) return notFound(c, "Ingredient");
+        repriceLists(db, row, isoWeekOf(now().toLocaleDateString("en-CA")));
+        return c.json(row);
       } catch (err) {
         if (isUniqueViolation(err)) return nameTaken(c);
         throw err;

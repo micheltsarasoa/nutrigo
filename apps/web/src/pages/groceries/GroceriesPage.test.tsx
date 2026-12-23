@@ -25,6 +25,8 @@ const list = (items: ShoppingItem[]): ShoppingList => ({
   items,
   estimatedCents: items.reduce((n, i) => n + (i.estCostCents ?? 0), 0),
   actualCents: 0,
+  isStale: false,
+  changedMeals: [],
   excludedCount: items.filter((i) => i.estCostCents === null).length,
 });
 const ITEMS = [
@@ -81,6 +83,20 @@ describe("GroceriesPage", () => {
     expect(screen.getByLabelText("Mark Carrots as bought")).toBeTruthy();
     expect(screen.getByText("~2.10")).toBeTruthy();
     expect(screen.getByText("estimate excludes 1 item")).toBeTruthy();
+  });
+
+  it("reads the spending when it opens and after a change, no more", async () => {
+    withList();
+    routes["GET /api/spending"] = () => json([]);
+    routes[`PATCH ${W}/items`] = () => json([]);
+    const reads = () => calls.filter((c) => c.url === "/api/spending").length;
+    page();
+    const box = await screen.findByLabelText("Mark Oats as bought");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const before = reads();
+    expect(before).toBe(1);
+    fireEvent.click(box);
+    await waitFor(() => expect(reads()).toBe(before + 1));
   });
 
   it("writes money in the saved locale (C-1)", async () => {

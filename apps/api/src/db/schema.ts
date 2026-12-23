@@ -1,6 +1,7 @@
 import type {
   Category,
   Difficulty,
+  ItemUnit,
   MealType,
   Source,
   Unit,
@@ -40,6 +41,7 @@ export const meta = sqliteTable("meta", {
 export const ingredient = sqliteTable("ingredient", {
   id: integer("id").primaryKey(),
   name: text("name").notNull().unique(),
+  secondName: text("second_name"),
   category: text("category").$type<Category>().notNull(),
   source: text("source").$type<Source>().notNull(),
   externalId: text("external_id"),
@@ -195,7 +197,13 @@ export const targetVersion = sqliteTable("target_version", {
   fatG: real("fat_g"),
 });
 
-// SPEC-005 §6. Money is integer cents; est_cost_cents is frozen at generation.
+/** A meal of the plan a list was built from. */
+export type PlannedMeal = Pick<
+  typeof mealEntry.$inferSelect,
+  "date" | "slot" | "recipeId" | "ingredientId" | "servings"
+>;
+
+// SPEC-005 §6. `plan` is a copy of the week's meals when the list was built, to say what changed since.
 export const shoppingList = sqliteTable("shopping_list", {
   id: integer("id").primaryKey(),
   isoWeek: text("iso_week")
@@ -204,9 +212,12 @@ export const shoppingList = sqliteTable("shopping_list", {
     .references(() => planWeek.isoWeek, { onDelete: "cascade" }),
   generatedAt: text("generated_at").notNull(),
   scope: text("scope").$type<"week" | "remaining">().notNull().default("week"),
+  plan: text("plan", { mode: "json" }).$type<PlannedMeal[]>(),
 });
 
-// ingredient_id is NULL for manual items; quantity and unit are optional there.
+// ingredient_id is NULL for the owner's own items; quantity and unit are optional there.
+// Money is integer cents. `quantity` is what to buy, `plan_quantity` what the plan asks for.
+// A removed item stays until the next generation, so the removal can be undone.
 export const shoppingItem = sqliteTable(
   "shopping_item",
   {
@@ -220,12 +231,15 @@ export const shoppingItem = sqliteTable(
     label: text("label").notNull(),
     category: text("category").$type<Category>().notNull(),
     quantity: real("quantity"),
-    unit: text("unit").$type<Unit>(),
+    planQuantity: real("plan_quantity"),
+    unit: text("unit").$type<ItemUnit>(),
+    note: text("note"),
     estCostCents: integer("est_cost_cents"),
     actualCostCents: integer("actual_cost_cents"),
     purchasedAt: text("purchased_at"),
     clientId: text("client_id"),
     atHome: integer("at_home", { mode: "boolean" }).notNull().default(false),
+    removed: integer("removed", { mode: "boolean" }).notNull().default(false),
     updatedAt: text("updated_at").notNull(),
   },
   (t) => [

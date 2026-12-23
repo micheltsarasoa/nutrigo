@@ -5,7 +5,6 @@ import {
   CurrentGroceries,
   GroceriesPage,
 } from "./pages/groceries/GroceriesPage.tsx";
-import { GroceryInsightsPage } from "./pages/GroceryInsightsPage.tsx";
 import { IngredientsPage } from "./pages/IngredientsPage.tsx";
 import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
 import { RecipeEditPage } from "./pages/RecipeEditPage.tsx";
@@ -67,11 +66,6 @@ const ROUTES: Route[] = [
     path: /^(\/ingredients(?:\/new|\/\d+)?)$/,
     nav: "/ingredients",
     page: (path) => <IngredientsPage path={path!} />,
-  },
-  {
-    path: /^\/groceries\/(\d{4}-W\d{2})\/insights$/,
-    nav: "/groceries",
-    page: (week) => <GroceryInsightsPage isoWeek={week!} />,
   },
   {
     path: /^\/groceries(?:\/(\d{4}-W\d{2}))?$/,

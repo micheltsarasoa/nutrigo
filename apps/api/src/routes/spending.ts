@@ -1,5 +1,11 @@
-import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
-import { IsoWeek, nutritionPerServing } from "@nutrigo/shared";
+import {
+  Category,
+  isoWeekOf,
+  nutritionPerServing,
+  type SpendWeek,
+  type Unit,
+} from "@nutrigo/shared";
+import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.ts";
@@ -10,139 +16,95 @@ const Query = z.object({
   weeks: z.coerce.number().int().min(1).max(52).default(8),
 });
 
-// SPEC-005 §5 (AC-10): the N most recent weeks that have a list, oldest first.
-// By category, an item counts at its actual price when known, else its estimate.
-export function spendingRoutes(db: Db) {
-  const recentWeeks = (count: number) =>
-    db
-      .select({ isoWeek: shoppingList.isoWeek })
-      .from(shoppingList)
-      .orderBy(desc(shoppingList.isoWeek))
-      .limit(count)
-      .all()
-      .map((row) => row.isoWeek);
+type Line = {
+  item: typeof shoppingItem.$inferSelect;
+  food: typeof ingredient.$inferSelect | null;
+};
 
-  return new Hono()
-    .get("/details/:isoWeek", (c) => {
-      const isoWeek = IsoWeek.safeParse(c.req.param("isoWeek"));
-      if (!isoWeek.success) return validationFailed(c, isoWeek.error);
-      const weeks = recentWeeks(8).reverse();
-      const rows = db
-        .select({
-          week: shoppingList.isoWeek,
-          item: shoppingItem,
-          food: ingredient,
-        })
-        .from(shoppingItem)
-        .innerJoin(shoppingList, eq(shoppingList.id, shoppingItem.listId))
-        .leftJoin(ingredient, eq(ingredient.id, shoppingItem.ingredientId))
-        .where(
-          inArray(shoppingList.isoWeek, [...new Set([...weeks, isoWeek.data])]),
-        )
-        .all();
-      const biggest = rows
-        .filter(({ week, item }) => week === isoWeek.data && !item.atHome)
-        .flatMap(({ item }) => {
-          const cents = item.actualCostCents ?? item.estCostCents;
-          return cents === null
-            ? []
-            : [
-                {
-                  label: item.label,
-                  cents,
-                  paid: item.actualCostCents !== null,
-                },
-              ];
-        })
-        .sort((a, b) => b.cents - a.cents || a.label.localeCompare(b.label))
-        .slice(0, 6);
-      return c.json({
-        biggest,
-        weeks: weeks.map((week) => {
-          let totalCents = 0;
-          let estimatedCount = 0;
-          let paidCents = 0;
-          let estimateOfPaidCents = 0;
-          let kcal = 0;
-          let protein = 0;
-          for (const { item, food } of rows.filter(
-            (row) => row.week === week,
-          )) {
-            if (!item.atHome) {
-              totalCents += item.actualCostCents ?? item.estCostCents ?? 0;
-              if (item.actualCostCents === null && item.estCostCents !== null)
-                estimatedCount++;
-              if (item.actualCostCents !== null && item.estCostCents !== null) {
-                paidCents += item.actualCostCents;
-                estimateOfPaidCents += item.estCostCents;
-              }
-            }
-            if (
-              food &&
-              item.quantity !== null &&
-              item.unit &&
-              (item.unit !== "piece" || food.gramsPerUnit)
-            ) {
-              const value = nutritionPerServing({
-                servings: 1,
-                ingredients: [
-                  {
-                    ingredient: food,
-                    quantity: item.quantity,
-                    unit: item.unit,
-                  },
-                ],
-              });
-              kcal += value.kcal;
-              protein += value.protein;
-            }
-          }
-          return {
-            isoWeek: week,
-            totalCents,
-            estimatedCount,
-            paidCents,
-            estimateOfPaidCents,
-            kcal,
-            protein,
-          };
-        }),
-      });
-    })
-    .get("/", (c) => {
-      const query = Query.safeParse(c.req.query());
-      if (!query.success) return validationFailed(c, query.error);
-      const recent = recentWeeks(query.data.weeks);
-      if (!recent.length) return c.json({ weeks: [], byCategory: [] });
-      const inRecent = inArray(shoppingList.isoWeek, recent);
-      const weeks = db
-        .select({
-          isoWeek: shoppingList.isoWeek,
-          estimatedCents: sql<number>`coalesce(sum(${shoppingItem.estCostCents}), 0)`,
-          actualCents: sql<number>`coalesce(sum(${shoppingItem.actualCostCents}), 0)`,
-        })
-        .from(shoppingList)
-        .leftJoin(
-          shoppingItem,
-          and(
-            eq(shoppingItem.listId, shoppingList.id),
-            eq(shoppingItem.atHome, false),
+/** What a quantity on the list holds. Your own items have no food. */
+function nutritionOf({ item, food }: Line) {
+  if (!food || item.quantity === null) return null;
+  if (item.unit === "piece" && !food.gramsPerUnit) return null;
+  const { quantity } = item;
+  const unit = item.unit as Unit;
+  return nutritionPerServing({
+    servings: 1,
+    ingredients: [{ ingredient: food, quantity, unit }],
+  });
+}
+
+const sum = <T>(all: T[], value: (one: T) => number | null | undefined) =>
+  all.reduce((total, one) => total + (value(one) ?? 0), 0);
+
+function spendWeek(isoWeek: string, lines: Line[], isPast: boolean): SpendWeek {
+  const toBuy = lines.filter(({ item }) => !item.atHome);
+  const isPaid = ({ item }: Line) => item.actualCostCents !== null;
+  const estimate = ({ item }: Line) => item.estCostCents;
+  const paid = toBuy.filter(isPaid);
+  return {
+    isoWeek,
+    estimate: sum(toBuy, estimate),
+    paid: sum(paid, ({ item }) => item.actualCostCents),
+    unpaid: sum(
+      toBuy.filter((l) => !isPaid(l) && (!isPast || l.item.purchasedAt)),
+      estimate,
+    ),
+    // Without an estimate, it can't be over or under it.
+    estimateOfPaid: sum(
+      paid,
+      ({ item }) => item.estCostCents ?? item.actualCostCents,
+    ),
+    kcal: sum(lines, (line) => nutritionOf(line)?.kcal),
+    protein: sum(lines, (line) => nutritionOf(line)?.protein),
+    byCategory: Object.fromEntries(
+      Category.options.map((category) => [
+        category,
+        sum(
+          toBuy.filter(({ item }) => item.category === category),
+          ({ item }) => item.actualCostCents ?? item.estCostCents,
+        ),
+      ]),
+    ) as SpendWeek["byCategory"],
+    inProgress: !isPast && toBuy.some(({ item }) => !item.purchasedAt),
+  };
+}
+
+// SPEC-005 §5 (AC-10): the last weeks that have a list, up to this one, oldest first.
+export function spendingRoutes(db: Db, now: () => Date = () => new Date()) {
+  return new Hono().get("/", (c) => {
+    const query = Query.safeParse(c.req.query());
+    if (!query.success) return validationFailed(c, query.error);
+    const thisWeek = isoWeekOf(now().toLocaleDateString("en-CA"));
+    const lists = db
+      .select()
+      .from(shoppingList)
+      .where(lte(shoppingList.isoWeek, thisWeek))
+      .orderBy(desc(shoppingList.isoWeek))
+      .limit(query.data.weeks)
+      .all()
+      .reverse();
+    const lines = db
+      .select({ item: shoppingItem, food: ingredient })
+      .from(shoppingItem)
+      .leftJoin(ingredient, eq(ingredient.id, shoppingItem.ingredientId))
+      .where(
+        and(
+          inArray(
+            shoppingItem.listId,
+            lists.map(({ id }) => id),
           ),
-        )
-        .where(inRecent)
-        .groupBy(shoppingList.isoWeek)
-        .orderBy(shoppingList.isoWeek)
-        .all();
-      const cents = sql<number>`sum(coalesce(${shoppingItem.actualCostCents}, ${shoppingItem.estCostCents}, 0))`;
-      const byCategory = db
-        .select({ category: shoppingItem.category, cents })
-        .from(shoppingItem)
-        .innerJoin(shoppingList, eq(shoppingList.id, shoppingItem.listId))
-        .where(and(inRecent, eq(shoppingItem.atHome, false)))
-        .groupBy(shoppingItem.category)
-        .having(gt(cents, 0))
-        .orderBy(desc(cents), shoppingItem.category)
-        .all();
-      return c.json({ weeks, byCategory });
-    });
+          eq(shoppingItem.removed, false),
+        ),
+      )
+      .all();
+    return c.json(
+      lists.map(({ id, isoWeek }) =>
+        spendWeek(
+          isoWeek,
+          lines.filter(({ item }) => item.listId === id),
+          isoWeek < thisWeek,
+        ),
+      ),
+    );
+  });
 }

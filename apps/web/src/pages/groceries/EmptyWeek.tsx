@@ -6,6 +6,8 @@ import { weekNumberOf, weekRange } from "../shared/dates.ts";
 import hero from "../shared/hero.module.css";
 import { plural } from "../shared/plural.ts";
 import styles from "./EmptyWeek.module.css";
+import mix from "./Hero.module.css";
+import { totalsOf } from "./list.ts";
 import { useAmounts } from "./use-amounts.ts";
 
 type Props = {
@@ -25,7 +27,11 @@ export function EmptyWeek({
   onGenerate,
   onPlan,
 }: Props) {
-  const { money } = useAmounts();
+  const { money, number } = useAmounts();
+  // A new item has no id yet: the totals don't need it.
+  const totals = totalsOf(
+    preview?.items.map((item) => ({ id: 0, ...item })) ?? [],
+  );
   const openPlan = (
     <button
       type="button"
@@ -53,9 +59,27 @@ export function EmptyWeek({
               prices it.
             </p>
             <dl className={styles.gemKpis}>
-              <Figure label="Items">{preview.items.length}</Figure>
-              <Figure label="Estimate">~{money(preview.estimatedCents)}</Figure>
+              <Figure label="Items">{totals.count}</Figure>
+              <Figure label="Estimate">~{money(totals.estimate)}</Figure>
+              <Figure label="At home" note="as on your last list">
+                {totals.atHome}
+              </Figure>
+              <Figure label="kcal">{number(totals.kcal)}</Figure>
             </dl>
+            <div
+              className={`${mix.mixbar} ${mix.mixbarLight}`}
+              aria-hidden="true"
+            >
+              {totals.aisles
+                .filter(({ estimate }) => estimate > 0)
+                .map(({ key, colour, estimate }) => (
+                  <i
+                    key={key}
+                    className={colour}
+                    style={{ flexGrow: estimate }}
+                  />
+                ))}
+            </div>
             <div className={styles.gemActs}>
               <button
                 type="button"
@@ -83,10 +107,13 @@ export function EmptyWeek({
   );
 }
 
-const Figure = (props: { label: string; children: ReactNode }) => (
+type FigureProps = { label: string; note?: string; children: ReactNode };
+
+const Figure = ({ label, note, children }: FigureProps) => (
   <div>
-    <dt>{props.label}</dt>
-    <dd>{props.children}</dd>
+    <dt>{label}</dt>
+    <dd>{children}</dd>
+    {note && <small>{note}</small>}
   </div>
 );
 

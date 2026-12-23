@@ -2,6 +2,7 @@ import type {
   Plan,
   RecipeSummary,
   ShoppingList,
+  SpendWeek,
   SuggestedMeal,
 } from "@nutrigo/shared";
 import { expect, it } from "vitest";
@@ -37,6 +38,23 @@ it("gives the figures shown on the prototype", async () => {
   expect(toBuy).toHaveLength(50);
   const cost = toBuy.reduce((sum, i) => sum + (i.estCostCents ?? 0), 0);
   expect(cost).toBe(17363);
+
+  expect(list.changedMeals.map(({ date, slot }) => `${date} ${slot}`)).toEqual([
+    "2026-10-24 lunch",
+    "2026-10-24 dinner",
+    "2026-10-25 breakfast",
+  ]);
+  const weeks = await get<SpendWeek[]>("/api/spending");
+  expect(weeks.map(({ kcal }) => Math.round(kcal))).toEqual([
+    14980, 15620, 14410, 15890, 14385, 14385, 14385, 13785,
+  ]);
+  expect(weeks.at(-1)).toMatchObject({
+    estimate: 17363,
+    paid: 12030,
+    unpaid: 5459,
+    estimateOfPaid: 11904,
+    inProgress: true,
+  });
 
   // plan.html: 3 gaps from today on
   const gaps = await get<SuggestedMeal[]>("/api/plans/2026-W43/suggestions");

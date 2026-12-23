@@ -9,7 +9,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | 0 | Base: demo data, comparison, sidebar | shared by all pages | **Done** |
 | 1 | Today | `today.html` | [**Done**](pages/today.md) |
 | 2 | Meal plan | `plan.html` | [**Done**](pages/plan.md) |
-| 3 | Groceries | `groceries.html` | **Step 3 of 5**: [real data](pages/groceries.md) in progress |
+| 3 | Groceries | `groceries.html` | **Step 4 of 5**: [interactions](pages/groceries.md) in progress |
 | 4 | Recipes | `recipes.html` | To do |
 | 5 | Ingredients | `ingredients.html` | To do |
 | 6 | Targets & settings | `settings.html` | To do |

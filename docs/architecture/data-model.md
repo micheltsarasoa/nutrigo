@@ -47,6 +47,7 @@ erDiagram
     ingredient {
         integer id PK
         text name UK
+        text second_name "optional"
         text category
         text source
         text external_id "optional"
@@ -167,6 +168,7 @@ erDiagram
         text iso_week FK, UK
         text generated_at
         text scope
+        text plan "optional"
     }
     shopping_list ||--o{ shopping_item : "list_id"
     ingredient |o--o{ shopping_item : "ingredient_id"
@@ -177,19 +179,25 @@ erDiagram
         text label
         text category
         real quantity "optional"
+        real plan_quantity "optional"
         text unit "optional"
+        text note "optional"
         integer est_cost_cents "optional"
         integer actual_cost_cents "optional"
         text purchased_at "optional"
         text client_id "optional"
         integer at_home
+        integer removed
         text updated_at
     }
 ```
 <!-- /er -->
 
 - Prices are whole **cents**, in EUR.
-- `est_cost_cents` is fixed when the list is built, so later price changes don't rewrite past weeks.
+- `est_cost_cents` follows the price and the quantity for this week and the next ones. Past weeks don't move.
+- `quantity` is what to buy, `plan_quantity` what the plan asks for. The difference is the owner's, and survives Regenerate.
+- `shopping_list.plan` is a copy of the planned meals when the list was built, to say what changed since.
+- `removed` hides an item until the next generation, so it can be undone.
 - `updated_at` decides which edit wins after working offline: the latest one.
 - `client_id` stops an item added offline from being added twice.
 

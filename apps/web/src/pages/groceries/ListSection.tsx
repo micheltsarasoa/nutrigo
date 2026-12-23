@@ -1,4 +1,4 @@
-import type { ShoppingList } from "@nutrigo/shared";
+import type { ItemPatch, ShoppingItem, ShoppingList } from "@nutrigo/shared";
 import { type ReactNode, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
@@ -8,12 +8,10 @@ import { plural } from "../shared/plural.ts";
 import { builtAt } from "./built-at.ts";
 import { CATEGORIES } from "./categories.ts";
 import { GroceryTable } from "./GroceryTable.tsx";
-import type { ItemPatch } from "./ItemRow.tsx";
 import styles from "./List.module.css";
 import {
   type Filters,
   filterItems,
-  type GroceryItem,
   type Sort,
   sortItems,
   SORTS,
@@ -23,11 +21,11 @@ import {
 
 type Props = {
   list: ShoppingList;
-  items: GroceryItem[];
+  items: ShoppingItem[];
   totals: Totals;
   filters: Filters;
   onFilters: (change: Partial<Filters>) => void;
-  onChange: (items: GroceryItem[], patch: ItemPatch) => void;
+  onChange: (items: ShoppingItem[], patch: ItemPatch) => void;
   /** Copy list and Regenerate. */
   children: ReactNode;
 };

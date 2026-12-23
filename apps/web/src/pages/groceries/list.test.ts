@@ -1,13 +1,19 @@
+import type { ShoppingItem } from "@nutrigo/shared";
 import { describe, expect, it } from "vitest";
 import {
   filterItems,
-  type GroceryItem,
+  kcalOf,
   nextQuantity,
+  packsOf,
+  piecesOf,
   sortItems,
   totalsOf,
 } from "./list.ts";
 
-const item = (label: string, over: Partial<GroceryItem> = {}): GroceryItem => ({
+const item = (
+  label: string,
+  over: Partial<ShoppingItem> = {},
+): ShoppingItem => ({
   id: 1,
   ingredientId: 1,
   label,
@@ -21,25 +27,52 @@ const item = (label: string, over: Partial<GroceryItem> = {}): GroceryItem => ({
   ...over,
 });
 const BOUGHT = { purchasedAt: "2026-10-19T18:00:00.000Z" };
-const detail = {
+const food = {
   secondName: null,
-  kcal: 50,
-  packs: null,
-  pieces: null,
-  meals: 1,
-  alone: false,
-  recipes: [],
-  note: null,
-};
-const names = (items: GroceryItem[]) => items.map(({ label }) => label);
+  kcal100g: 50,
+  defaultUnit: "g",
+  gramsPerUnit: null,
+  priceCents: null,
+  pricePackQty: null,
+  pricePackUnit: null,
+} as const;
+const names = (items: ShoppingItem[]) => items.map(({ label }) => label);
+
+describe("what an item is made of", () => {
+  const eggs = item("Eggs", {
+    quantity: 150,
+    food: {
+      ...food,
+      defaultUnit: "piece",
+      gramsPerUnit: 55,
+      priceCents: 300,
+      pricePackQty: 6,
+      pricePackUnit: "piece",
+    },
+  });
+  it("counts kcal, pieces and packs", () => {
+    expect(kcalOf(eggs)).toBe(75);
+    expect(piecesOf(eggs)).toBe(3);
+    expect(packsOf(eggs)).toMatchObject({ count: 1, quantity: 6 });
+    expect(packsOf(eggs)!.unused).toBeCloseTo(0.545, 3);
+  });
+  it("knows none of it for an item of your own", () => {
+    const paper = item("Paper", { ingredientId: null });
+    expect([kcalOf(paper), piecesOf(paper), packsOf(paper)]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+});
 
 describe("totalsOf", () => {
   const totals = totalsOf([
-    item("Oats", { ...BOUGHT, actualCostCents: 120, detail }),
+    item("Oats", { ...BOUGHT, actualCostCents: 120, food }),
     item("Milk", { category: "dairy", ...BOUGHT }),
     item("Paper", { category: "others", estCostCents: null }),
     item("Leek", { category: "veggies", estCostCents: 250 }),
-    item("Oil", { atHome: true, estCostCents: 900, detail }),
+    item("Oil", { atHome: true, estCostCents: 900, food }),
   ]);
 
   it("leaves what is at home out of the money and the progress", () => {
@@ -77,7 +110,7 @@ describe("totalsOf", () => {
 describe("filterItems", () => {
   const items = [
     item("Bœuf", { category: "protein" }),
-    item("Flocons d’avoine", { detail: { ...detail, secondName: "Oats" } }),
+    item("Flocons d’avoine", { food: { ...food, secondName: "Oats" } }),
     item("Kitchen paper", { ...BOUGHT, category: "others" }),
   ];
   const all = { query: "", category: null, hideDone: false };

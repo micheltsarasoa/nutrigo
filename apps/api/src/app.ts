@@ -35,13 +35,13 @@ export function createApp({
     }
   });
 
-  app.route("/api/ingredients", ingredientRoutes(db));
+  app.route("/api/ingredients", ingredientRoutes(db, now));
   app.route("/api/nutrition", nutritionRoutes(db, now));
   app.route("/api/plans", planRoutes(db, now));
   app.route("/api/recipes", recipeRoutes(db));
   app.route("/api/settings", settingsRoutes(db, version));
   app.route("/api/shopping-lists", shoppingListRoutes(db, now));
-  app.route("/api/spending", spendingRoutes(db));
+  app.route("/api/spending", spendingRoutes(db, now));
   app.route("/api/targets", targetsRoutes(db));
 
   if (webRoot) {

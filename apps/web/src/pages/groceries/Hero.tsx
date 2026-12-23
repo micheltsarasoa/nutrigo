@@ -1,4 +1,9 @@
-import { type Category, type ShoppingList, weekDays } from "@nutrigo/shared";
+import {
+  type Category,
+  type ShoppingItem,
+  type ShoppingList,
+  weekDays,
+} from "@nutrigo/shared";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import { relativeWeek, weekNumberOf, weekRange } from "../shared/dates.ts";
@@ -6,7 +11,7 @@ import { percent } from "../shared/day.ts";
 import hero from "../shared/hero.module.css";
 import { plural } from "../shared/plural.ts";
 import { Rich } from "../shared/Rich.tsx";
-import { ADVICE } from "./demo.ts";
+import { adviceFor } from "./advice.ts";
 import styles from "./Hero.module.css";
 import type { Totals } from "./list.ts";
 import { Receipt } from "./Receipt.tsx";
@@ -14,6 +19,7 @@ import { useAmounts } from "./use-amounts.ts";
 
 type Props = {
   list: ShoppingList;
+  items: ShoppingItem[];
   totals: Totals;
   /** Last week's, or null without a list. */
   before: Totals | null;
@@ -25,6 +31,7 @@ type Props = {
 /** The green card: the receipt, the basket and where the money goes. */
 export function Hero({
   list,
+  items,
   totals,
   before,
   thisWeek,
@@ -32,6 +39,8 @@ export function Hero({
   onCategory,
 }: Props) {
   const { isoWeek } = list;
+  const isPast = isoWeek < thisWeek;
+  const advice = adviceFor(items, isPast, useAmounts());
   const days = weekDays(isoWeek);
   const when = relativeWeek(days[0]!, weekDays(thisWeek)[0]!).toLowerCase();
   return (
@@ -56,7 +65,7 @@ export function Hero({
           <p className={hero.eyebrow}>
             Week {weekNumberOf(isoWeek)} · {when} · {weekRange(days)}
           </p>
-          <Title totals={totals} isPast={isoWeek < thisWeek} />
+          <Title totals={totals} isPast={isPast} />
         </div>
         <Basket totals={totals} />
         <Figures
@@ -70,10 +79,10 @@ export function Hero({
             <Icon name="spark" />
           </span>
           <p className={hero.insightText}>
-            <Rich text={ADVICE.text} />
+            <Rich text={advice.text} />
           </p>
           <button type="button" className={hero.insightBtn}>
-            {ADVICE.action}
+            {advice.label}
           </button>
         </div>
       </div>

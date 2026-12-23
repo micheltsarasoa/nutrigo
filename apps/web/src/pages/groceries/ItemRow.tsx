@@ -1,4 +1,4 @@
-import type { ItemPatchBatch } from "@nutrigo/shared";
+import type { ItemPatch, ShoppingItem } from "@nutrigo/shared";
 import type { CSSProperties } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
@@ -11,15 +11,16 @@ import { plural } from "../shared/plural.ts";
 import { categoryInfo } from "./categories.ts";
 import styles from "./List.module.css";
 import {
-  type GroceryItem,
+  kcalOf,
   nextQuantity,
+  ownChangeOf,
+  packsOf,
+  piecesOf,
   type Status,
   statusOf,
 } from "./list.ts";
 import { PriceInput } from "./PriceInput.tsx";
 import { useAmounts } from "./use-amounts.ts";
-
-export type ItemPatch = ItemPatchBatch[number]["patch"];
 
 const STATUS: Record<Status, { label: string; icon: IconName; row: string }> = {
   pending: { label: "Pending", icon: "time", row: styles.stPending! },
@@ -28,7 +29,7 @@ const STATUS: Record<Status, { label: string; icon: IconName; row: string }> = {
 };
 
 type Props = {
-  item: GroceryItem;
+  item: ShoppingItem;
   /** Its place in the list: the rows appear one after the other. */
   position: number;
   /** The searched word, in green in the name. */
@@ -39,6 +40,7 @@ type Props = {
 export function ItemRow({ item, position, word, onChange }: Props) {
   const { number, signedMoney } = useAmounts();
   const { label, estCostCents: estimate, actualCostCents: paid } = item;
+  const kcal = kcalOf(item);
   const status = STATUS[statusOf(item)];
   const gap = paid !== null && estimate !== null ? paid - estimate : 0;
   return (
@@ -66,7 +68,7 @@ export function ItemRow({ item, position, word, onChange }: Props) {
         <NeededFor item={item} />
       </td>
       <td className={styles.cKcal}>
-        {item.detail?.kcal == null ? <Nothing /> : number(item.detail.kcal)}
+        {kcal === null ? <Nothing /> : number(kcal)}
       </td>
       <td className={styles.cEst}>
         <Estimate item={item} />
@@ -114,9 +116,11 @@ export function ItemRow({ item, position, word, onChange }: Props) {
 
 const Nothing = () => <span className={styles.mutedCell}>—</span>;
 
-function Name({ item, word }: { item: GroceryItem; word: string }) {
-  const { label, category, ingredientId, noLongerInPlan, detail } = item;
+function Name({ item, word }: { item: ShoppingItem; word: string }) {
+  const { label, category, ingredientId, noLongerInPlan } = item;
   const isOwn = ingredientId === null;
+  const { signed } = useAmounts();
+  const ownChange = ownChangeOf(item);
   const categoryName = categoryInfo(category).name;
   return (
     <div className={styles.nm}>
@@ -144,8 +148,12 @@ function Name({ item, word }: { item: GroceryItem; word: string }) {
         <small>
           {noLongerInPlan
             ? `Kept because you bought it · ${categoryName}`
-            : (detail?.note ??
-              [categoryName, detail?.secondName].filter(Boolean).join(" · "))}
+            : (item.note ??
+              (ownChange
+                ? `${signed(ownChange)} ${item.unit} on top of the plan`
+                : [categoryName, item.food?.secondName]
+                    .filter(Boolean)
+                    .join(" · ")))}
         </small>
       </span>
     </div>
@@ -153,13 +161,14 @@ function Name({ item, word }: { item: GroceryItem; word: string }) {
 }
 
 type QuantityProps = {
-  item: GroceryItem;
+  item: ShoppingItem;
   onChange: (quantity: number) => void;
 };
 
 function Quantity({ item, onChange }: QuantityProps) {
   const text = useAmounts();
-  const { label, quantity, unit, detail } = item;
+  const { label, quantity, unit } = item;
+  const pieces = piecesOf(item);
   if (quantity === null) return <Nothing />;
   const step = (way: 1 | -1, name: string, icon: IconName) => {
     const next = nextQuantity(quantity, unit, way);
@@ -182,13 +191,13 @@ function Quantity({ item, onChange }: QuantityProps) {
         <span className={styles.qv}>{text.quantity(quantity, unit)}</span>
         {step(1, "More", "add")}
       </div>
-      {detail?.pieces && <small>≈ {plural(detail.pieces, "piece")}</small>}
+      {pieces && <small>≈ {plural(pieces, "piece")}</small>}
     </div>
   );
 }
 
-function NeededFor({ item }: { item: GroceryItem }) {
-  const { ingredientId, noLongerInPlan, detail, category } = item;
+function NeededFor({ item }: { item: ShoppingItem }) {
+  const { ingredientId, noLongerInPlan, category } = item;
   if (ingredientId === null)
     return (
       <span className={styles.forNone}>
@@ -203,14 +212,20 @@ function NeededFor({ item }: { item: GroceryItem }) {
         Not planned now
       </span>
     );
-  if (!detail) return <Nothing />;
-  const { recipes, meals } = detail;
+  const meals = item.meals ?? [];
+  if (!meals.length) return <Nothing />;
+  const recipes = [
+    ...new Map(
+      meals.flatMap(({ recipe }) => (recipe ? [[recipe.id, recipe]] : [])),
+    ).values(),
+  ];
+  const isAlone = meals.some(({ recipe }) => !recipe);
   return (
     <button type="button" className={styles.used} aria-haspopup="dialog">
       <span className={styles.stk} aria-hidden="true">
-        {recipes.slice(0, 3).map(({ drawing, meal }, i) => (
-          <span key={i} className={MEAL_COLOUR[meal]}>
-            <DishDrawing drawing={drawing} meal={meal} />
+        {recipes.slice(0, 3).map(({ id, drawing, mealType }) => (
+          <span key={id} className={MEAL_COLOUR[mealType]}>
+            <DishDrawing drawing={drawing} meal={mealType} />
           </span>
         ))}
         {!recipes.length && (
@@ -221,15 +236,15 @@ function NeededFor({ item }: { item: GroceryItem }) {
       </span>
       <span className={styles.forW}>for </span>
       {recipes.length
-        ? `${plural(recipes.length, "recipe")}${detail.alone ? " +1" : ""}`
-        : plural(meals, "meal")}
+        ? `${plural(recipes.length, "recipe")}${isAlone ? " +1" : ""}`
+        : plural(meals.length, "meal")}
     </button>
   );
 }
 
-function Estimate({ item }: { item: GroceryItem }) {
+function Estimate({ item }: { item: ShoppingItem }) {
   const { money, quantity } = useAmounts();
-  const { estCostCents: cents, atHome, detail, ingredientId } = item;
+  const { estCostCents: cents, atHome, ingredientId } = item;
   if (cents === null)
     return (
       <>
@@ -250,7 +265,7 @@ function Estimate({ item }: { item: GroceryItem }) {
         <small>at home</small>
       </span>
     );
-  const packs = detail?.packs;
+  const packs = packsOf(item);
   return (
     <>
       <span className={styles.est}>~{money(cents)}</span>

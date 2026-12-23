@@ -1,6 +1,6 @@
 import {
   isoWeekOf,
-  type ItemPatchBatch,
+  type ItemPatch,
   type ShoppingItem,
   type ShoppingItemInput,
   type ShoppingList,
@@ -52,6 +52,8 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState(0);
+  /** How many times changes reached the server. */
+  const [saves, setSaves] = useState(0);
   const [connection, setConnection] = useState<Connection>(
     navigator.onLine ? "idle" : "offline",
   );
@@ -111,6 +113,7 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
       return setConnection(navigator.onLine ? "error" : "offline");
     }
     setConnection("idle");
+    setSaves((n) => n + 1);
     if (stale.current || done.added > 0) {
       stale.current = false;
       const res = await fetch(listUrl(isoWeek)).catch(() => null);
@@ -165,10 +168,11 @@ export function useGroceries(isoWeek: string, queue: SyncQueue = defaultQueue) {
     problem,
     saving,
     pending,
+    saves,
     connection,
     sync,
     reload: () => setAttempt((n) => n + 1),
-    change: (items: ShoppingItem[], patch: ItemPatchBatch[number]["patch"]) =>
+    change: (items: ShoppingItem[], patch: ItemPatch) =>
       apply(
         items.map(({ id }) => ({
           kind: "patch",

@@ -1,16 +1,13 @@
+import type { SpendWeek } from "@nutrigo/shared";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import { planWeek } from "../db/schema.ts";
 import { freshDb } from "../test-db.ts";
 
-type Spending = {
-  weeks: { isoWeek: string; estimatedCents: number; actualCents: number }[];
-  byCategory: { category: string; cents: number }[];
-};
-
-const setup = () => {
+// The Friday of W40.
+const setup = (now = () => new Date("2026-10-02T12:00:00")) => {
   const db = freshDb();
-  const app = createApp({ db, version: "test" });
+  const app = createApp({ db, version: "test", now });
   // [week, category, est, actual]
   const rows: [string, string, number | null, number | null][] = [
     ["2026-W38", "grains", 100, null],
@@ -39,72 +36,64 @@ const setup = () => {
       .run(lists.get(week), category, est, actual);
   }
   const get = (q = "") => app.request(`/api/spending${q}`);
-  return { get };
+  const weeks = async (q = "") => (await get(q)).json() as Promise<SpendWeek[]>;
+  return { db, get, weeks };
 };
 
 describe("GET /api/spending", () => {
-  it("AC-10: estimated and actual cents per week, oldest first", async () => {
-    const res = await setup().get("?weeks=8");
-    expect(res.status).toBe(200);
-    expect(((await res.json()) as Spending).weeks).toEqual([
-      { isoWeek: "2026-W38", estimatedCents: 100, actualCents: 0 },
-      { isoWeek: "2026-W39", estimatedCents: 250, actualCents: 300 },
-      { isoWeek: "2026-W40", estimatedCents: 400, actualCents: 350 },
+  it("AC-10: paid, to pay and estimated per week, oldest first", async () => {
+    expect(await setup().weeks()).toMatchObject([
+      // Not bought in a past week: nothing to pay any more.
+      { isoWeek: "2026-W38", estimate: 100, paid: 0, unpaid: 0 },
+      { isoWeek: "2026-W39", estimate: 250, paid: 300, estimateOfPaid: 200 },
+      { isoWeek: "2026-W40", estimate: 400, paid: 350, inProgress: true },
     ]);
   });
 
-  it("totals by category use the actual price, else the estimate", async () => {
-    const { byCategory } = (await (
-      await setup().get("?weeks=8")
-    ).json()) as Spending;
-    expect(byCategory).toEqual([
-      { category: "dairy", cents: 400 }, // 50 (est) + 350 (actual)
-      { category: "grains", cents: 400 }, // 100 + 300
+  it("splits by category what was paid, or else estimated", async () => {
+    const [, w39] = await setup().weeks();
+    expect(w39!.byCategory).toEqual({
+      grains: 300,
+      dairy: 50,
+      veggies: 0,
+      fruits: 0,
+      protein: 0,
+      others: 0,
+    });
+  });
+
+  it("leaves out the cost of what is at home, not its kcal", async () => {
+    const { db, weeks } = setup();
+    db.$client.exec(`
+      insert into ingredient (id, name, category, source, kcal_100g, carbs_100g, protein_100g, fat_100g, default_unit, updated_at)
+        values (1, 'Oats', 'grains', 'manual', 370, 60, 13, 7, 'g', 'x');
+      insert into shopping_item (list_id, ingredient_id, label, category, quantity, unit, est_cost_cents, at_home, updated_at)
+        values (3, 1, 'Oats', 'grains', 200, 'g', 120, 1, 'x')`);
+    expect((await weeks()).at(-1)).toMatchObject({
+      estimate: 400,
+      kcal: 740,
+      protein: 26,
+    });
+  });
+
+  it("keeps only the last weeks, up to this one", async () => {
+    const names = (all: SpendWeek[]) => all.map((week) => week.isoWeek);
+    expect(names(await setup().weeks("?weeks=2"))).toEqual([
+      "2026-W39",
+      "2026-W40",
     ]);
+    const lastWeek = setup(() => new Date("2026-09-25T12:00:00"));
+    expect(names(await lastWeek.weeks())).toEqual(["2026-W38", "2026-W39"]);
   });
 
-  it("keeps only the N most recent weeks", async () => {
-    const body = (await (await setup().get("?weeks=2")).json()) as Spending;
-    expect(body.weeks.map((w) => w.isoWeek)).toEqual(["2026-W39", "2026-W40"]);
-    expect(body.byCategory.find((c) => c.category === "grains")?.cents).toBe(
-      300,
-    );
-  });
-
-  it("defaults to 8 weeks and is empty without lists", async () => {
-    const db = freshDb();
-    const res = await createApp({ db, version: "test" }).request(
-      "/api/spending",
-    );
-    expect(await res.json()).toEqual({ weeks: [], byCategory: [] });
+  it("is empty without lists", async () => {
+    const app = createApp({ db: freshDb(), version: "test" });
+    expect(await (await app.request("/api/spending")).json()).toEqual([]);
   });
 
   it("400 for weeks outside 1 to 52", async () => {
     const { get } = setup();
     for (const q of ["?weeks=0", "?weeks=53", "?weeks=x", "?weeks=1.5"])
       expect((await get(q)).status).toBe(400);
-  });
-
-  it("compares actual and estimated costs for the same items", async () => {
-    const { get } = setup();
-    const res = await get("/details/2026-W39");
-    expect(await res.json()).toMatchObject({
-      weeks: [
-        { isoWeek: "2026-W38", totalCents: 100, estimatedCount: 1 },
-        {
-          isoWeek: "2026-W39",
-          totalCents: 350,
-          estimatedCount: 1,
-          paidCents: 300,
-          estimateOfPaidCents: 200,
-        },
-        { isoWeek: "2026-W40", totalCents: 350, estimatedCount: 0 },
-      ],
-      biggest: [
-        { cents: 300, paid: true },
-        { cents: 50, paid: false },
-      ],
-    });
-    expect((await get("/details/not-a-week")).status).toBe(400);
   });
 });
