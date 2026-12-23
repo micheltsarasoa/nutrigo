@@ -141,7 +141,87 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
       page.getByRole("option", { name: /Add “lait”/ }),
     ).toBeVisible();
   },
+  recipes: async (page) => {
+    await page.goto(`${DEMO}/recipes`);
+    await expect(dahl(page)).toBeVisible();
+    await holdStill(page);
+  },
+  "recipes-library": async (page) => {
+    await VIEWS.recipes!(page);
+    await scrollToRecipes(page);
+  },
+  "recipes-list": async (page) => {
+    await VIEWS.recipes!(page);
+    await page.getByRole("button", { name: "List", exact: true }).click();
+    await scrollToRecipes(page);
+  },
+  "recipes-empty": async (page) => {
+    await VIEWS.recipes!(page);
+    await page.getByRole("searchbox").fill("pizza");
+    await scrollToRecipes(page);
+  },
+  "recipes-select": async (page) => {
+    await VIEWS.recipes!(page);
+    await page.keyboard.press("s");
+    await scrollToRecipes(page);
+    await page.getByRole("button", { name: /^Bœuf bourguignon\./ }).click();
+    await page.mouse.move(0, 0);
+  },
+  "recipes-menu": async (page) => {
+    await VIEWS.recipes!(page);
+    await page
+      .getByRole("button", { name: /^Actions for Dahl de lentilles/ })
+      .press("Enter");
+    await expect(
+      page.getByRole("menuitem", { name: /^Duplicate/ }),
+    ).toBeVisible();
+  },
+  "recipes-palette": async (page) => {
+    await VIEWS.recipes!(page);
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox").fill("lentil");
+    await expect(
+      page.getByRole("option", { name: /Recipes with Lentil/ }).first(),
+    ).toBeVisible();
+  },
+  "recipes-open": async (page) => {
+    await VIEWS.recipes!(page);
+    await dahl(page).click();
+    await expect(
+      page.getByRole("dialog").getByText("Health score").first(),
+    ).toBeVisible();
+    await page.mouse.move(0, 0);
+  },
+  "recipes-plan": async (page) => {
+    await VIEWS.recipes!(page);
+    await dahl(page).press("p");
+    await expect(page.getByRole("dialog")).toBeVisible();
+  },
+  "recipes-delete": async (page) => {
+    await VIEWS.recipes!(page);
+    await dahl(page).press("Delete");
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+  },
+  "recipes-edit": async (page) => {
+    await VIEWS.recipes!(page);
+    await dahl(page).press("e");
+    await expect(
+      page.getByRole("textbox", { name: "Step 1 title" }),
+    ).toBeVisible();
+  },
+  "recipes-new": async (page) => {
+    await VIEWS.recipes!(page);
+    await page.keyboard.press("n");
+    await page.getByRole("button", { name: "Create recipe" }).click();
+  },
 };
+const dahl = (page: Page) =>
+  page.getByRole("button", { name: /^Dahl de lentilles corail\./ });
+const scrollToRecipes = (page: Page) =>
+  page
+    .getByRole("button", { name: /^Sort/ })
+    .first()
+    .evaluate((button) => button.scrollIntoView());
 const scrollTo = (page: Page, name: string) =>
   page
     .getByRole("heading", { name })
@@ -156,7 +236,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await open(page);
       await expect(page).toHaveScreenshot(
         `${name}-${colorScheme}.png`,
-        name.startsWith("groceries") ? SMOOTHING : {},
+        /^(groceries|recipes)/.test(name) ? SMOOTHING : {},
       );
       await expectNoAxeViolations(page);
     });

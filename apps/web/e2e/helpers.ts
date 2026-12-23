@@ -63,10 +63,10 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-/** The browser smooths some text of the groceries table differently each time: 20 to 60 pixels in a capture. */
+/** The browser smooths some small text of Groceries and Recipes differently each time: 20 to 90 pixels in a capture. */
 export const SMOOTHING = { maxDiffPixels: 100 };
 
-/** Before a capture of the groceries table: its transitions change this smoothing even more. */
+/** Before a capture of these pages: their transitions change this smoothing even more. */
 export const holdStill = (page: Page) =>
   page.addStyleTag({
     content: "* { transition: none !important; animation: none !important; }",

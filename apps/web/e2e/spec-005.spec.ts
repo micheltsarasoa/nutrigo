@@ -152,9 +152,12 @@ const hideInsights = (page: import("@playwright/test").Page) =>
 
 /** The server's clock is the real one: these two texts change at each run. */
 async function hideBuildTimes(page: import("@playwright/test").Page) {
-  for (const text of [/^Built from the week/, /BUILT .* \d\d:\d\d/i])
-    for (const found of await page.getByText(text).all())
-      await found.evaluate((node) => (node.style.visibility = "hidden"));
+  // A rule, because a full-page capture may draw the list again.
+  await page.addStyleTag({
+    content: "#list-title + p { visibility: hidden; }",
+  });
+  for (const found of await page.getByText(/BUILT .* \d\d:\d\d/i).all())
+    await found.evaluate((node) => (node.style.visibility = "hidden"));
 }
 
 test("SPEC-005 AC-1, AC-3, AC-4: merged quantity, priced estimate, excluded items", async ({
@@ -542,7 +545,11 @@ test("Groceries: add from the palette, and copy as text", async ({
   await expect(page.getByLabel("Mark Pain as bought")).toBeVisible();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy list" }).click();
-  await page.getByRole("menuitem", { name: /left to buy/ }).click();
+  // Not a click: while the menu opens, Playwright may scroll and miss it.
+  await expect(
+    page.getByRole("menuitem", { name: /left to buy/ }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByText("Copied what’s left")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("☐ Oats · 180 g (1 pack of 500 g)");

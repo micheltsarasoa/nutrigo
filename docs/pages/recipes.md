@@ -6,9 +6,9 @@ Prototype: [`recipes.html`](../../design/proposals/recipes.html). Code: `apps/we
 |---|---|
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
 | 2 Look | Approved on 23 Dec 2026 |
-| 3 Data | Done |
-| 4 Interactions | Done |
-| 5 Lock | To do |
+| 3 Data | Done on 23 Dec 2026 |
+| 4 Interactions | Done on 23 Dec 2026 |
+| 5 Lock | Done on 23 Dec 2026, waiting for the owner |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 

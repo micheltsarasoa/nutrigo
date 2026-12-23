@@ -525,6 +525,89 @@ test("SPEC-002: from its card, a recipe is planned, then deleted with its meal, 
   expect((await request.get(`/api/recipes/${recipe.id}`)).status()).toBe(200);
 });
 
+test("SPEC-002: a recipe is duplicated from its card, and Undo erases the copy", async ({
+  page,
+  request,
+}) => {
+  await seedTurkey(request);
+  await page.goto("/recipes");
+  await cards(page).getByRole("button").first().press("d");
+  await expect(cards(page)).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: /^Grilled turkey \(copy\)\./ }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(cards(page)).toHaveCount(1);
+  expect(await (await request.get("/api/recipes")).json()).toHaveLength(1);
+});
+
+test("SPEC-002: Mark cooked saves today, and Undo takes it off", async ({
+  page,
+  request,
+}) => {
+  const { id } = await seedTurkey(request);
+  const lastCooked = async () =>
+    (await (await request.get(`/api/recipes/${id}`)).json()).lastCooked;
+  await page.clock.setFixedTime(new Date("2026-10-23T16:10:00"));
+  await page.goto(`/recipes/${id}`);
+  await panel(page).getByRole("button", { name: "Mark cooked" }).click();
+  await expect.poll(lastCooked).toBe("2026-10-23");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(lastCooked).toBeNull();
+});
+
+test("SPEC-002: several recipes become favourites, then are deleted, and Undo brings them back", async ({
+  page,
+  request,
+}) => {
+  await seedLibrary(request);
+  await page.goto("/recipes");
+  await expect(cards(page)).toHaveCount(10);
+  await page.keyboard.press("s");
+  const card = (n: number) => cards(page).nth(n).getByRole("button").first();
+  await card(0).click();
+  await card(2).click({ modifiers: ["Shift"] });
+  const bar = page.getByRole("region", { name: "Selection" });
+  await expect(bar).toContainText("3recipes selected");
+  await bar.getByRole("button", { name: "Favourite" }).click();
+  await expect
+    .poll(async () => {
+      const all = await (await request.get("/api/recipes")).json();
+      return all.filter((r: { favourite: boolean }) => r.favourite).length;
+    })
+    .toBe(3);
+
+  await bar.getByRole("button", { name: "Delete" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: /^Delete/ })
+    .click();
+  await expect(cards(page)).toHaveCount(7);
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(cards(page)).toHaveCount(10);
+});
+
+test("SPEC-002: the palette finds a recipe by its ingredient and opens it", async ({
+  page,
+  request,
+}) => {
+  const { id } = await seedTurkey(request);
+  await seedLibrary(request);
+  await page.goto("/recipes");
+  await expect(cards(page)).toHaveCount(11);
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("turkey");
+  await page.getByRole("option", { name: /Recipes with Turkey/ }).click();
+  await expect(cards(page)).toHaveCount(2); // one by its name, one by its ingredient
+
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("grilled tur");
+  await page.getByRole("option", { name: /^Grilled turkey/ }).click();
+  await expect(page).toHaveURL(`/recipes/${id}`);
+  await expect(panel(page)).toBeVisible();
+});
+
 test("SPEC-002: a recipe opens over the library where it was; Esc and Back close it", async ({
   page,
   request,
