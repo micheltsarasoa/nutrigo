@@ -7,6 +7,7 @@ import { createWriteStream, mkdirSync, readFileSync, rmSync } from "node:fs";
 
 const args = process.argv.slice(2);
 const pages = args.filter((arg) => !arg.startsWith("--"));
+const isFast = args.includes("--fast");
 const web = "apps/web";
 let hasFailed = false;
 mkdirSync("checks", { recursive: true });
@@ -46,15 +47,14 @@ const stopIfFailed = () => hasFailed && process.exit(1);
 await Promise.all([
   check("lint", ["npm", "run", "lint"], { errors: /error|warn|✖/ }),
   check("types", ["npm", "run", "typecheck"], { errors: /error TS/ }),
+  isFast || check("build", ["npm", "run", "build"], { errors: /error/i }),
 ]);
 await check("unit", ["npm", "test"], {
   errors: /FAIL|Error:/,
   summary: /^\s*Tests /,
 });
 stopIfFailed();
-if (args.includes("--fast")) process.exit();
-await check("build", ["npm", "run", "build"], { errors: /error/i });
-stopIfFailed();
+if (isFast) process.exit();
 
 rmSync(`${web}/.e2e-data`, { recursive: true, force: true });
 const servers = [
