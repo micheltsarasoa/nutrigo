@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { interceptLinks, navigate, subscribe } from "./router.ts";
+import { guardLeaving, interceptLinks, navigate, subscribe } from "./router.ts";
 
 function link(href: string, attrs: Record<string, string> = {}) {
   const a = document.createElement("a");
@@ -32,6 +32,34 @@ describe("router", () => {
   afterEach(() => {
     document.body.replaceChildren();
     history.replaceState(null, "", "/");
+  });
+
+  it("asks before leaving a guarded page, by a link or by Back", async () => {
+    history.replaceState(null, "", "/plan");
+    history.pushState(null, "", "/targets");
+    const listener = vi.fn(() => location.pathname);
+    const unsubscribe = subscribe(listener);
+    const ask = vi.fn<(to: string, go: () => void) => void>();
+    const stopGuard = guardLeaving(ask);
+
+    navigate("/recipes");
+    expect(location.pathname).toBe("/targets");
+    expect(ask.mock.lastCall![0]).toBe("/recipes");
+    navigate("/targets?x", true);
+    expect(ask).toHaveBeenCalledTimes(1);
+
+    history.back();
+    await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(2));
+    expect(ask.mock.lastCall![0]).toBe("/plan");
+    expect(location.pathname).toBe("/targets");
+
+    ask.mock.lastCall![1]();
+    expect(location.pathname).toBe("/plan");
+    expect(listener).toHaveLastReturnedWith("/plan");
+    stopGuard();
+    navigate("/recipes");
+    expect(location.pathname).toBe("/recipes");
+    unsubscribe();
   });
 
   it("navigate() pushes the path and notifies subscribers", () => {

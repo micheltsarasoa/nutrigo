@@ -589,6 +589,28 @@ const ICONS = {
       <circle cx="16.5" cy="16.5" r="2.4" />
     </>,
   ],
+  eye: [
+    1.8,
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </>,
+  ],
+  leaf: [
+    1.8,
+    <>
+      <path d="M5 19c0-8.3 5.2-14 14-14 0 9-5.8 14-14 14z" />
+      <path d="M5 19l7.5-7.5" />
+    </>,
+  ],
+  offline: [
+    1.8,
+    <>
+      <path d="M3 3l18 18" />
+      <path d="M8.5 16.2a5 5 0 0 1 7 0M5.3 12.9a9.5 9.5 0 0 1 4.2-2.3M14.6 10.7a9.5 9.5 0 0 1 4.1 2.2M2 9.5a14 14 0 0 1 4-2.6M10.5 5.6a14 14 0 0 1 11.5 3.9" />
+      <circle cx="12" cy="19.5" r=".8" fill="currentColor" />
+    </>,
+  ],
 } satisfies Record<string, [number, ReactNode]>;
 
 export type IconName = keyof typeof ICONS;

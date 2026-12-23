@@ -277,11 +277,50 @@ const OPENED = {
     await page.getByRole("textbox", { name: "Protein" }).fill("120");
     await page.getByRole("heading", { name: "Presets" }).click();
   },
+  "settings-dialog": (page) => openSettings(page),
+  "settings-dialog-changed": async (page) => {
+    await openSettings(page);
+    await page.locator("label", { hasText: "English (Ireland)" }).click();
+    await page.mouse.move(0, 0);
+  },
+  "settings-dialog-sources": async (page) => {
+    await openSettings(page);
+    await page.getByRole("tab", { name: /^Nutrition sources/ }).click();
+    await page.mouse.move(0, 0);
+  },
+  "settings-leave": async (page) => {
+    await page.getByRole("textbox", { name: "Calories" }).fill("1900");
+    await page.getByRole("link", { name: /^Groceries/ }).click();
+  },
+  "settings-tip": async (page) => {
+    await scrollTo(page, /^Impact on week/);
+    await page.locator("[aria-label^='Saturday: ']").focus();
+  },
+  "settings-menu": async (page) => {
+    await scrollTo(page, "Target history");
+    await page.waitForTimeout(300);
+    const button = page.getByRole("button", { name: /^More for Mon 28 Sep/ });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitem", { name: /^Copy as text/ }).waitFor();
+  },
+  "settings-palette": async (page) => {
+    await page.getByRole("button", { name: /^Commands/ }).click();
+    await page.keyboard.type("preview");
+  },
   "settings-preview": async (page) => {
     await page.getByRole("button", { name: /Lean cut/ }).click();
     await page.mouse.move(0, 0);
   },
 };
+async function openSettings(page) {
+  await page
+    .locator("main")
+    .getByRole("button", { name: /^Settings/ })
+    .first()
+    .click();
+  await page.getByText("Live preview").waitFor();
+}
 async function rowKey(page, name, key) {
   await page.getByRole("searchbox").first().fill(name);
   await page.keyboard.press("ArrowDown");

@@ -525,3 +525,26 @@
 .imk > dl {
   display: contents;
 }
+
+.tip [style] {
+  grid-template-columns: 52px minmax(0, 1fr) 104px;
+}
+.tipFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--kcal-soft);
+  color: var(--kcal-ink);
+}
+.tipFlag.isOver {
+  background: var(--protein-soft);
+  color: var(--over-ink);
+}
+.tipFlag.isUnder {
+  background: var(--carbs-soft);
+  color: var(--carbs-ink);
+}

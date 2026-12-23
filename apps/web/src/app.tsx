@@ -1,6 +1,5 @@
-import { Targets } from "@nutrigo/shared";
+import { type Locale, Targets } from "@nutrigo/shared";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import { SettingsDialog } from "./design-system/organisms/SettingsDialog/index.ts";
 import {
   CurrentGroceries,
   GroceriesPage,
@@ -12,7 +11,9 @@ import { TodayPage } from "./pages/today/TodayPage.tsx";
 import { TargetsPage } from "./pages/settings/TargetsPage.tsx";
 import { Shell } from "./shell/Shell.tsx";
 import { LocaleProvider } from "./locale.tsx";
-import { useSettings } from "./use-settings.ts";
+import type { Section } from "./pages/settings/SettingsDialog.tsx";
+import { navigate } from "./router.ts";
+import { useLocaleSetting } from "./use-settings.ts";
 
 // Dev and preview builds only (ADR-0006). In production this is a constant false,
 // so the bundler drops the playground chunk entirely.
@@ -25,7 +26,9 @@ type Context = {
   wide: boolean;
   targets?: Targets | null;
   setTargets: (targets: Targets | null) => void;
-  onSettings: () => void;
+  settingsAt: Section | null;
+  setSettingsAt: (section: Section | null) => void;
+  setLocale: (locale: Locale) => void;
 };
 type Route = {
   path: RegExp;
@@ -87,8 +90,13 @@ const ROUTES: Route[] = [
   {
     path: /^\/targets$/,
     nav: "/targets",
-    page: (_, { setTargets, onSettings }) => (
-      <TargetsPage onTargetsChange={setTargets} onSettings={onSettings} />
+    page: (_, { setTargets, ...settings }) => (
+      <TargetsPage
+        onTargetsChange={setTargets}
+        onLocale={settings.setLocale}
+        settingsAt={settings.settingsAt}
+        onSettings={settings.setSettingsAt}
+      />
     ),
   },
 ];
@@ -108,7 +116,9 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
 }
 
 function ProductApp({ path, wide }: { path: string; wide: boolean }) {
-  const { locale, onSettings, dialogProps } = useSettings();
+  const [locale, setLocale] = useLocaleSetting();
+  /** The Settings window belongs to its page: from another one, the page opens first. */
+  const [settingsAt, setSettingsAt] = useState<Section | null>(null);
   const [targets, setTargets] = useState<Targets | null>();
   useEffect(() => {
     void fetch("/api/targets")
@@ -120,18 +130,30 @@ function ProductApp({ path, wide }: { path: string; wide: boolean }) {
 
   const route = ROUTES.find((r) => r.path.test(path));
   const id = route?.path.exec(path)?.[1];
+  // Back closes it with its page.
+  useEffect(() => {
+    if (route?.nav !== "/targets") setSettingsAt(null);
+  }, [route?.nav]);
   const context = {
     wide,
     targets,
     setTargets,
-    onSettings,
+    settingsAt,
+    setSettingsAt,
+    setLocale,
   };
   return (
     <LocaleProvider value={locale ?? null}>
-      <Shell current={route?.nav} targets={targets} onSettings={onSettings}>
+      <Shell
+        current={route?.nav}
+        targets={targets}
+        onSettings={() => {
+          if (route?.nav !== "/targets") navigate("/targets");
+          setSettingsAt("display");
+        }}
+      >
         {route ? route.page(id, context) : <NotFound />}
       </Shell>
-      <SettingsDialog {...dialogProps} />
     </LocaleProvider>
   );
 }

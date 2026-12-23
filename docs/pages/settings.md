@@ -7,7 +7,7 @@ Prototype: [`settings.html`](../../design/proposals/settings.html). Code: `apps/
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
 | 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
-| 4 Interactions | To do |
+| 4 Interactions | Done on 23 Dec 2026 |
 | 5 Lock | To do |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
@@ -122,12 +122,16 @@ The owner took the six advices on 23 Dec 2026.
 - The settings card says "one tab each in Import" instead of "merged, ranked" (D6).
 - The backups line has no "Daily at 03:00" (D5). A day without a backup has a grey mark.
 - Undo adds a line to the history ("Restored from 20 Oct") instead of removing one: the history only grows.
+- The Settings window has no "What Save sends" (raw data for developers) and no AI line in its preview.
+- "Nutrition sources" shows the tabs that Import will have (D6). A source that is off has no tab in Import.
+- "Leave with unsaved targets?" also opens with the browser's Back button.
+- Deleting a version is kept in the database at once; Undo puts it back.
 - "Built" is the date of the web files that the server serves. In development there is none.
 
 ## Next step
 
 **Branch:** `feat/settings`, on top of `feat/ingredients`. No PR.
 
-Step 4: the new settings dialog, "Leave with unsaved targets?", the palette, the tooltip of the days, the keys in the fields, the curve lit with its line, delete and copy a version, diagnostics, "How to restore".
+Step 5 (lock): one e2e test per main action that has none yet (save, preset, restore, clear, delete a version), the views of the page in `VIEWS` of `e2e/pages.spec.ts`, axe on the windows. `settings.spec.ts` already covers the Settings window, the sources in Import and Back with a draft.
 
-**Until step 4:** "Settings" opens the old dialog (number format only). The nutrition sources can't be changed from the page.
+**The old `SettingsDialog`** of the design system is only in the playground now.

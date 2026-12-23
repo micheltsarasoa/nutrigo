@@ -40,6 +40,9 @@ export function History({
 }: Props) {
   const number = useNumber();
   const first = versions?.at(-1);
+  /** The version pointed at, in the list or on the curve. */
+  const [lit, setLit] = useState<number | null>(null);
+  const list = useRef<HTMLOListElement>(null);
   return (
     <PageCard
       icon="history"
@@ -51,9 +54,18 @@ export function History({
       }
     >
       {versions?.some(({ targets }) => targets) && (
-        <Curve versions={versions} />
+        <Curve
+          versions={versions}
+          lit={lit}
+          onLight={setLit}
+          onPick={(id) =>
+            list.current
+              ?.querySelector(`[data-id="${id}"]`)
+              ?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+          }
+        />
       )}
-      <ol className={styles.tl}>
+      <ol ref={list} className={styles.tl} onPointerLeave={() => setLit(null)}>
         {versions?.map((version, i) => {
           const isCurrent = i === 0;
           const { note, targets } = version;
@@ -63,7 +75,9 @@ export function History({
           return (
             <li
               key={version.id}
-              className={`${styles.tlIt} ${isCurrent ? styles.isCurrent : ""} ${targets ? "" : styles.isCleared}`}
+              data-id={version.id}
+              onPointerEnter={() => setLit(version.id)}
+              className={`${lit === version.id ? styles.isHl : ""} ${styles.tlIt} ${isCurrent ? styles.isCurrent : ""} ${targets ? "" : styles.isCleared}`}
             >
               <span className={styles.tlDot} aria-hidden="true" />
               <div className={styles.tlB}>
@@ -167,7 +181,17 @@ const PAD = { left: 30, right: 8, top: 10, bottom: 18 };
 const DAY = 86_400_000;
 
 /** The kcal target over time, in steps. */
-function Curve({ versions }: { versions: Version[] }) {
+function Curve({
+  versions,
+  lit,
+  onLight,
+  onPick,
+}: {
+  versions: Version[];
+  lit: number | null;
+  onLight: (id: number | null) => void;
+  onPick: (id: number) => void;
+}) {
   const number = useNumber();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
@@ -249,10 +273,13 @@ function Curve({ versions }: { versions: Version[] }) {
         {points.map(({ id, at, kcal }) => (
           <circle
             key={id}
-            className={`${styles.spDot} ${kcal === null ? styles.isCleared : ""}`}
+            className={`${styles.spDot} ${kcal === null ? styles.isCleared : ""} ${id === lit ? styles.isHl : ""}`}
+            onPointerEnter={() => onLight(id)}
+            onPointerLeave={() => onLight(null)}
+            onClick={() => onPick(id)}
             cx={x(at)}
             cy={kcal === null ? floor : y(kcal)}
-            r="4.5"
+            r={id === lit ? 6.5 : 4.5}
           />
         ))}
       </svg>

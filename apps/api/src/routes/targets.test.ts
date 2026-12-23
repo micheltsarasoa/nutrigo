@@ -81,6 +81,31 @@ describe("/api/targets", () => {
     ]);
   });
 
+  it("deletes an old version and puts it back, but never the current one", async () => {
+    const send = setup();
+    await send("PUT", { kcal: 2150, note: "First" });
+    await send("PUT", { kcal: 2300 });
+    const history = async () =>
+      (await (await send("GET", undefined, "/history")).json()) as {
+        id: number;
+      }[];
+    const before = await history();
+    const [current, old] = before;
+    expect(
+      (await send("DELETE", undefined, `/history/${old!.id}`)).status,
+    ).toBe(204);
+    expect(await history()).toEqual([current]);
+    expect(
+      (await send("DELETE", undefined, `/history/${old!.id}`)).status,
+    ).toBe(404);
+    expect(
+      (await send("DELETE", undefined, `/history/${current!.id}`)).status,
+    ).toBe(409);
+
+    expect((await send("PUT", old, `/history/${old!.id}`)).status).toBe(204);
+    expect(await history()).toEqual(before);
+  });
+
   it.each([
     ["negative macro", { kcal: 2000, carbs: -1 }],
     ["non-numeric macro", { kcal: 2000, fat: "lots" }],

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const shown = (button: HTMLButtonElement) =>
+const shown = (button: HTMLButtonElement | HTMLInputElement) =>
   !button.disabled &&
   button.getAttribute("aria-disabled") !== "true" &&
   button.getClientRects().length > 0;
@@ -9,7 +9,8 @@ const FIELDS =
   "input:not([type=checkbox]), textarea, select, [contenteditable=true]";
 
 /**
- * Pressing a key clicks the page's button or switch that declares it in aria-keyshortcuts.
+ * Pressing a key clicks the page's button or switch that declares it in aria-keyshortcuts,
+ * or goes to the field that does.
  * Ctrl K (or Cmd K) and / open the command palette, unless the page has its own field for /.
  * With a dialog open, only its own buttons count, and with two of them none.
  */
@@ -43,8 +44,8 @@ export function useShortcuts(openPalette: () => void) {
       const shortcut = `${event.metaKey ? "meta+" : ""}${event.ctrlKey ? "control+" : ""}${key}`;
       const root = dialogs[0] ?? document.querySelector("main");
       const buttons =
-        root?.querySelectorAll<HTMLButtonElement>(
-          "button[aria-keyshortcuts], input[role=switch][aria-keyshortcuts]",
+        root?.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+          "button[aria-keyshortcuts], input[aria-keyshortcuts]",
         ) ?? [];
       const button = [...buttons].find(
         (b) =>
@@ -57,7 +58,10 @@ export function useShortcuts(openPalette: () => void) {
       );
       if (button) {
         event.preventDefault();
-        button.click();
+        if (button.matches(FIELDS)) {
+          button.focus();
+          (button as HTMLInputElement).select();
+        } else button.click();
       }
     }
     addEventListener("keydown", onKeyDown);

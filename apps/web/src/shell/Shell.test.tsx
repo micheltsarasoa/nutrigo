@@ -108,6 +108,18 @@ it("a key clicks the page button that declares it, but not while typing", () => 
   expect(onClick).toHaveBeenCalledOnce();
 });
 
+it("a key goes to the field that declares it", () => {
+  show({
+    children: (
+      <main>
+        <input aria-label="Calories" aria-keyshortcuts="T" />
+      </main>
+    ),
+  });
+  fireEvent.keyDown(document.body, { key: "t" });
+  expect(document.activeElement).toBe(screen.getByRole("textbox"));
+});
+
 it("has no axe violations", async () => {
   const { container } = show();
   expect(await axeViolations(container)).toEqual([]);

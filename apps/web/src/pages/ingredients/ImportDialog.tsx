@@ -2,6 +2,7 @@ import {
   IngredientCandidate,
   type Macros,
   type NutritionSource,
+  NutritionSources,
 } from "@nutrigo/shared";
 import {
   type KeyboardEvent,
@@ -67,7 +68,12 @@ export function ImportDialog({
   onOpen,
   onClose,
 }: Props) {
-  const [source, setSource] = useState(start.source);
+  const [wish, setSource] = useState(start.source);
+  const on = useApi("/api/settings/nutrition-sources", NutritionSources);
+  const tabs = TABS.filter((tab) => on.data?.[tab.source] ?? true);
+  const source = tabs.some((tab) => tab.source === wish)
+    ? wish
+    : (tabs[0]?.source ?? wish);
   const [query, setQuery] = useState(start.query);
   /** Open Food Facts is far: it is asked on demand. */
   const [asked, setAsked] = useState("");
@@ -155,8 +161,15 @@ export function ImportDialog({
           </button>
         </>
       );
-    if (found?.manualOnly)
-      return `${SOURCES[source].name} is turned off in your settings.`;
+    if (found?.manualOnly || !tabs.length)
+      return (
+        <>
+          {tabs.length
+            ? `${SOURCES[source].name} is turned off in your settings. `
+            : "Both food databases are off in your settings. "}
+          {newButton}
+        </>
+      );
     if (found && !items.length)
       return (
         <>
@@ -185,7 +198,7 @@ export function ImportDialog({
           role="group"
           aria-label="Source"
         >
-          {TABS.map((tab) => (
+          {tabs.map((tab) => (
             <button
               key={tab.source}
               type="button"

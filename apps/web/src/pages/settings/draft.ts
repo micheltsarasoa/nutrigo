@@ -79,6 +79,15 @@ export function typed(
   };
 }
 
+/** The text of a field after ↑ or ↓. `isBig`: with Shift. */
+export function stepped(key: Key, text: string, way: 1 | -1, isBig: boolean) {
+  const isKcal = key === "kcal";
+  const step = (isKcal ? 10 : 1) * (isBig ? 10 : 1);
+  const value = read(text);
+  const from = Number.isFinite(value) ? value : isKcal ? 2000 : 0;
+  return String(Math.max(0, Math.round((from + way * step) / step) * step));
+}
+
 /** The same grams, written another way. */
 export const retyped = ({ text, values }: Draft, mode: Mode): Draft => ({
   values,

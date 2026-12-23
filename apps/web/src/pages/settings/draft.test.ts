@@ -7,6 +7,7 @@ import {
   isDirty,
   problemOf,
   retyped,
+  stepped,
   typed,
 } from "./draft.ts";
 
@@ -109,3 +110,18 @@ describe("the balance of the macros", () => {
     ).toMatchObject({ protein: 150, carbs: 50 });
   });
 });
+
+it.each([
+  ["kcal", "2200", 1, false, "2210"],
+  ["kcal", "2 200", -1, true, "2100"],
+  ["kcal", "2205", 1, false, "2220"],
+  ["kcal", "", 1, false, "2010"],
+  ["fat", "43,5", 1, false, "45"],
+  ["fat", "0", -1, false, "0"],
+  ["protein", "abc", 1, true, "10"],
+] as const)(
+  "%s %j moves by %i (shift: %s) to %s",
+  (key, text, way, big, to) => {
+    expect(stepped(key, text, way, big)).toBe(to);
+  },
+);

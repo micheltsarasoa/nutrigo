@@ -17,6 +17,7 @@ import { navigate } from "../../router.ts";
 import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
 import type { SyncQueue } from "../../sync-queue.ts";
+import { CopyDialog } from "../shared/CopyDialog.tsx";
 import banner from "../shared/Banner.module.css";
 import {
   addDays,
@@ -34,7 +35,6 @@ import type { Advice } from "./advice.ts";
 import { builtAt } from "./built-at.ts";
 import { groceryCommands } from "./commands.tsx";
 import { copyPlan, removeMeals } from "./copy-plan.ts";
-import { CopyDialog } from "./CopyDialog.tsx";
 import { diffOf } from "./diff.ts";
 import { EmptyWeek } from "./EmptyWeek.tsx";
 import styles from "./GroceriesPage.module.css";
@@ -574,7 +574,12 @@ export function GroceriesPage({ isoWeek, wide, queue }: Props) {
         />
       )}
       {dialog?.kind === "copy" && (
-        <CopyDialog text={dialog.text} onClose={closeDialog} />
+        <CopyDialog
+          title="Copy the list"
+          label="List as text"
+          text={dialog.text}
+          onClose={closeDialog}
+        />
       )}
       <Toasts toasts={actions.toasts} onClose={actions.closeToast} />
     </>

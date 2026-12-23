@@ -7,6 +7,9 @@ import { Icon, ICON_NAMES, type IconName } from "./Icon.tsx";
 const EXPECTED: IconName[] = [
   "run",
   "percent",
+  "eye",
+  "leaf",
+  "offline",
   "weight",
   "history",
   "balance",

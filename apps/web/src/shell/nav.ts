@@ -66,6 +66,10 @@ export const NAV: readonly NavItem[] = [
     href: "/targets",
     label: "Settings",
     icon: "sliders",
-    shortcuts: [{ keys: ["Ctrl S"], label: "Save the targets" }],
+    shortcuts: [
+      { keys: ["T"], label: "Edit the targets" },
+      { keys: ["Ctrl S"], label: "Save the targets" },
+      { keys: ["S"], label: "Settings" },
+    ],
   },
 ];

@@ -871,6 +871,65 @@
       "classes": ["tOver", "tMark"]
     }
   ],
+  "settings-dialog": [
+    {
+      "reason": "Demo switches, raw data for developers, and the trial search (D6): not in the app",
+      "properties": ["missing"],
+      "classes": ["payload", "sdemo", "sdemoH", "swtog"]
+    },
+    {
+      "reason": "No AI line in the preview (D1)",
+      "properties": ["height"],
+      "classes": ["ssecSide", "pvw", "pvl"]
+    }
+  ],
+  "settings-dialog-changed": [
+    {
+      "reason": "Demo switches, raw data for developers, and the trial search (D6): not in the app",
+      "properties": ["missing"],
+      "classes": ["payload", "sdemo", "sdemoH", "swtog"]
+    },
+    {
+      "reason": "No AI line in the preview (D1)",
+      "properties": ["height"],
+      "classes": ["ssecSide", "pvw", "pvl"]
+    }
+  ],
+  "settings-dialog-sources": [
+    {
+      "reason": "Demo switches, raw data for developers, and the trial search (D6): not in the app",
+      "properties": ["missing"],
+      "classes": [
+        "payload",
+        "sdemo",
+        "sdemoH",
+        "swtog",
+        "sq",
+        "sq svg",
+        "pvwCnt",
+        "srTier"
+      ]
+    },
+    {
+      "reason": "Lists the tabs of Import instead of a trial search (D6)",
+      "properties": ["width", "height"],
+      "classes": ["ssec", "ssecSide", "pvw", "pvwH", "sres", "sr", "srB", "srE"]
+    }
+  ],
+  "settings-palette": [
+    {
+      "reason": "The prototype's first active element is the sidebar link, named otherwise here",
+      "properties": ["width", "height", "padding", "background"],
+      "classes": ["isActive"]
+    }
+  ],
+  "settings-leave": [
+    {
+      "reason": "“±10%” without a space fits on one line at 1280 px",
+      "properties": ["height"],
+      "classes": ["imGrid", "imk"]
+    }
+  ],
   "settings-draft": [
     {
       "reason": "“±10%” without a space fits on one line at 1280 px",

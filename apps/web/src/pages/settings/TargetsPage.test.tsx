@@ -1,13 +1,30 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { axeViolations } from "../../axe.ts";
+import { navigate } from "../../router.ts";
+import {
+  type PageCommands,
+  PaletteContext,
+} from "../../shell/palette-commands.ts";
+import type { Section } from "./SettingsDialog.tsx";
 import { TargetsPage } from "./TargetsPage.tsx";
+
+// jsdom has no modal dialogs and no popovers.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
+HTMLElement.prototype.hidePopover = () => {};
 
 const SAVED = { kcal: 2200, carbs: 240, protein: 160, fat: 75 };
 const OLD = { kcal: 2000, carbs: 220, protein: 120, fat: 70 };
@@ -41,6 +58,8 @@ let about: typeof ABOUT;
 let broken: string[];
 let requests: { method: string; url: string; body: unknown }[];
 beforeEach(() => {
+  history.replaceState(null, "", "/targets");
+  vi.stubGlobal("scrollTo", vi.fn());
   vi.useFakeTimers({ now: new Date("2026-10-23T16:10:00"), toFake: ["Date"] });
   localStorage.clear();
   saved = SAVED;
@@ -56,6 +75,7 @@ beforeEach(() => {
       if (method !== "GET") {
         const body = init?.body ? JSON.parse(init.body as string) : undefined;
         requests.push({ method, url, body });
+        if (url !== "/api/targets") return Response.json(null);
         const { kcal, carbs, protein, fat } = body ?? {};
         saved = method === "DELETE" ? null : { kcal, carbs, protein, fat };
         return Response.json(saved);
@@ -87,6 +107,7 @@ beforeEach(() => {
             day(`2026-10-${19 + i}`, kcal, i < 4),
           ),
         });
+      if (url === "/api/settings") return Response.json({ locale: "fr-FR" });
       return Response.json({ ciqual: true, off: true });
     }),
   );
@@ -97,10 +118,28 @@ afterEach(() => {
 });
 
 const onTargetsChange = vi.fn();
-async function open() {
-  const view = render(
-    <TargetsPage onTargetsChange={onTargetsChange} onSettings={() => {}} />,
+const onLocale = vi.fn();
+let commands: PageCommands | null;
+const palette = {
+  open: () => {},
+  query: "",
+  setPageCommands: (next: PageCommands | null) => void (commands = next),
+};
+function Page() {
+  const [settingsAt, setSettingsAt] = useState<Section | null>(null);
+  return (
+    <PaletteContext value={palette}>
+      <TargetsPage
+        onTargetsChange={onTargetsChange}
+        onLocale={onLocale}
+        settingsAt={settingsAt}
+        onSettings={setSettingsAt}
+      />
+    </PaletteContext>
   );
+}
+async function open() {
+  const view = render(<Page />);
   await screen.findByRole("textbox", { name: "Calories" });
   return view;
 }
@@ -280,9 +319,170 @@ it("starts empty, with a preset to begin", async () => {
 
 it("says when the targets don't load, and tries again", async () => {
   broken = ["GET /api/targets"];
-  render(<TargetsPage onTargetsChange={() => {}} onSettings={() => {}} />);
+  render(<Page />);
   expect(await screen.findByText("Couldn’t load your targets")).toBeTruthy();
   broken = [];
   click("Try again");
   expect(await screen.findByRole("textbox", { name: "Calories" })).toBeTruthy();
+});
+
+const key = (name: string, press: string, shiftKey = false) =>
+  fireEvent.keyDown(field(name), { key: press, shiftKey });
+const settingsWindow = () =>
+  within(screen.getByRole("dialog", { name: "Settings" }));
+
+it("moves a field with the arrows, and Enter goes to the next one, then saves", async () => {
+  await open();
+  key("Calories", "ArrowUp");
+  key("Calories", "ArrowDown", true);
+  expect(field("Calories").value).toBe("2100");
+  key("Calories", "Enter");
+  expect(document.activeElement).toBe(field("Carbs"));
+  expect(requests).toEqual([]);
+  key("Fat", "Enter");
+  await waitFor(() => expect(requests).toHaveLength(1));
+});
+
+it("shows the macros of a day while it has the focus", async () => {
+  await open();
+  const day = await screen.findByRole("img", { name: /^Sunday: 2600 kcal/ });
+  fireEvent.focus(day);
+  const tip = screen.getByRole("tooltip", { hidden: true });
+  expect(tip.textContent).toContain("▲ Over");
+  expect(tip.textContent).toContain("200 / 240 g");
+  fireEvent.blur(day);
+  expect(screen.queryByRole("tooltip", { hidden: true })).toBeNull();
+});
+
+it("deletes an old version, then puts it back", async () => {
+  await open();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "More for Mon 10 Aug" }),
+  );
+  fireEvent.click(
+    screen.getAllByRole("menuitem", { name: "Delete", hidden: true })[0]!,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  await screen.findByText("Undone");
+  expect(requests).toEqual([
+    { method: "DELETE", url: "/api/targets/history/1", body: undefined },
+    {
+      method: "PUT",
+      url: "/api/targets/history/1",
+      body: { savedAt: "2026-08-10T12:02:00.000Z", note: null, targets: OLD },
+    },
+  ]);
+});
+
+it("shows the diagnostics to copy by hand when the browser refuses", async () => {
+  await open();
+  click("Copy diagnostics");
+  const text = (await screen.findByRole<HTMLTextAreaElement>("textbox", {
+    name: "Text to copy",
+  }))!.value;
+  expect(text).toContain("Targets: 2200 kcal · carbs 240 g");
+  expect(text).toContain("CIQUAL + Open Food Facts");
+});
+
+it("saves the format and the sources together, then can undo it", async () => {
+  await open();
+  click("Settings");
+  const dialog = settingsWindow();
+  fireEvent.click(await dialog.findByRole("radio", { name: /Ireland/ }));
+  fireEvent.click(dialog.getByRole("tab", { name: /Nutrition sources/ }));
+  fireEvent.click(dialog.getByRole("switch", { name: "Search CIQUAL" }));
+  expect(dialog.getByText("2 unsaved changes")).toBeTruthy();
+  expect(dialog.getByText("1 tab")).toBeTruthy();
+  expect(await axeViolations(document.body)).toEqual([]);
+  fireEvent.click(dialog.getByRole("button", { name: "Save settings" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  await waitFor(() => expect(requests).toHaveLength(4));
+  const sources = "/api/settings/nutrition-sources";
+  expect(requests.map(({ url, body }) => [url, body])).toEqual([
+    [sources, { ciqual: false, off: true }],
+    ["/api/settings", { locale: "en-IE" }],
+    [sources, { ciqual: true, off: true }],
+    ["/api/settings", { locale: "fr-FR" }],
+  ]);
+  expect(onLocale).toHaveBeenCalledWith("en-IE");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("keeps the settings after a failed save, and brings them back after Cancel", async () => {
+  broken = ["PUT /api/settings"];
+  await open();
+  click("Settings");
+  fireEvent.click(
+    await settingsWindow().findByRole("radio", { name: /Ireland/ }),
+  );
+  fireEvent.click(
+    settingsWindow().getByRole("button", { name: "Save settings" }),
+  );
+  await settingsWindow().findByRole("button", { name: "Retry save" });
+  fireEvent.click(settingsWindow().getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  click("Bring back");
+  expect(
+    (
+      await settingsWindow().findByRole<HTMLInputElement>("radio", {
+        name: /Ireland/,
+      })
+    ).checked,
+  ).toBe(true);
+});
+
+it("says when the settings don't load, and tries again", async () => {
+  await open();
+  broken = ["GET /api/settings"];
+  click("Settings");
+  expect(
+    await settingsWindow().findByText("Couldn’t load the settings"),
+  ).toBeTruthy();
+  broken = [];
+  fireEvent.click(settingsWindow().getByRole("button", { name: "Try again" }));
+  expect(
+    await settingsWindow().findByRole("radio", { name: /France/ }),
+  ).toBeTruthy();
+});
+
+it("asks before leaving with a draft", async () => {
+  await open();
+  type("Calories", "2100");
+  act(() => navigate("/groceries"));
+  const question = () => within(screen.getByRole("dialog"));
+  expect(question().getByText(/heading to Groceries/)).toBeTruthy();
+  expect(question().getByRole("listitem").textContent).toBe(
+    "Calories2200 kcal → 2100 kcal",
+  );
+  fireEvent.click(question().getByRole("button", { name: "Keep editing" }));
+  expect(location.pathname).toBe("/targets");
+
+  act(() => navigate("/groceries"));
+  fireEvent.click(question().getByRole("button", { name: "Save and leave" }));
+  await waitFor(() => expect(location.pathname).toBe("/groceries"));
+  expect(requests[0]!.body).toMatchObject({ kcal: 2100 });
+});
+
+it("leaves without the draft", async () => {
+  await open();
+  type("Calories", "");
+  act(() => navigate("/"));
+  fireEvent.click(screen.getByRole("button", { name: "Discard and leave" }));
+  expect(location.pathname).toBe("/");
+  expect(requests).toEqual([]);
+});
+
+it("sets the calories from the command palette", async () => {
+  await open();
+  const [set] = commands!("2 350");
+  expect(set!.label).toBe("Set calories to 2350 kcal");
+  act(() => set!.run());
+  expect(field("Calories").value).toBe("2350");
+  const labels = commands!("").map(({ label }) => label);
+  expect(labels.slice(0, 2)).toEqual(["Save the targets", "Discard the draft"]);
+  expect(commands!("restore targets")).toHaveLength(1);
+  act(() => commands!("turn ciqual")[0]!.run());
+  await waitFor(() =>
+    expect(requests[0]!.body).toEqual({ ciqual: false, off: true }),
+  );
 });

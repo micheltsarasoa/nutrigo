@@ -13,6 +13,8 @@ type Props = {
     label: string;
     icon?: IconName;
     disabled: boolean;
+    /** Like "Control+S Meta+S". */
+    shortcut?: string;
     /** In red. */
     isDanger?: boolean;
   };
@@ -22,7 +24,7 @@ type Props = {
   warning?: boolean;
   /** On the right of the title. */
   headEnd?: ReactNode;
-  cancel?: string;
+  cancel?: ReactNode;
   /** The other button. Closes unless given. */
   onCancel?: () => void;
   /** A failed save. */
@@ -151,6 +153,7 @@ export function Dialog({
           <button
             type="submit"
             className={`${ui.btn} ${danger || action.isDanger ? ui.btnDanger : ui.btnPrimary}`}
+            aria-keyshortcuts={action.shortcut}
             disabled={action.disabled}
           >
             {action.icon && <Icon name={action.icon} />}

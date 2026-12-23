@@ -1,4 +1,4 @@
-import type { Macros, Targets } from "@nutrigo/shared";
+import type { Locale, Macros, Targets } from "@nutrigo/shared";
 import type { CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { useEUR, useLocale, useNumber } from "../../locale.tsx";
@@ -250,6 +250,11 @@ export function TodayCard({
   );
 }
 
+export const megabytes = (bytes: number, locale: Locale) =>
+  `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1e6)} MB`;
+export const backupBytes = ({ backups }: Diagnostics) =>
+  backups.reduce((sum, { bytes }) => sum + bytes, 0);
+
 type AboutProps = {
   /** Null while they load. */
   facts: Diagnostics | null;
@@ -269,8 +274,6 @@ export function About({
   const locale = useLocale();
   const number = useNumber();
   const money = useEUR();
-  const megabytes = (bytes: number) =>
-    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1e6)} MB`;
   const backups = facts?.backups ?? [];
   const [latest] = backups;
   const latestDay =
@@ -293,7 +296,8 @@ export function About({
       "Database",
       facts ? (
         <>
-          <code>{facts.database.file}</code> · {megabytes(facts.database.bytes)}
+          <code>{facts.database.file}</code> ·{" "}
+          {megabytes(facts.database.bytes, locale)}
         </>
       ) : (
         missing
@@ -314,7 +318,7 @@ export function About({
     [
       "Kept",
       facts
-        ? `${plural(backups.length, "backup")} · ${megabytes(backups.reduce((sum, { bytes }) => sum + bytes, 0))}`
+        ? `${plural(backups.length, "backup")} · ${megabytes(backupBytes(facts), locale)}`
         : missing,
     ],
     ["Format", `${locale} · ${number(1240)} kcal · ${money(5740)}`],

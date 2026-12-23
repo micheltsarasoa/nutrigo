@@ -1,5 +1,11 @@
 import type { Targets } from "@nutrigo/shared";
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import {
+  type KeyboardEvent,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
@@ -23,6 +29,7 @@ import {
   type Preview,
   REFERENCE,
   shareOf,
+  stepped,
   signed,
   signedPercent,
   type Values,
@@ -57,6 +64,7 @@ type Props = {
   onMode: (mode: Mode) => void;
   onType: (key: Key, text: string, isLeft?: boolean) => void;
   onLeave: (key: Key) => void;
+  onSave: () => void;
   onBalance: () => void;
   onUseMacros: () => void;
   onDiscard: () => void;
@@ -209,6 +217,7 @@ function Row({
   problems,
   onType,
   onLeave,
+  onSave,
 }: Props & { name: Key }) {
   const number = useNumber();
   const id = `target-${key}`;
@@ -239,6 +248,19 @@ function Row({
       ),
       true,
     );
+  /** ↑ ↓ change the value, with Shift by more. Enter goes to the next field, then saves. */
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    const way = { ArrowUp: 1, ArrowDown: -1 }[event.key] as 1 | -1 | undefined;
+    if (preview || (!way && event.key !== "Enter")) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (way) return onType(key, stepped(key, text, way, event.shiftKey));
+    const next = KEYS[KEYS.indexOf(key) + 1];
+    if (!next) return onSave();
+    const field = document.getElementById(`target-${next}`) as HTMLInputElement;
+    field.focus();
+    field.select();
+  }
   const stepper = (by: number) => (
     <button
       type="button"
@@ -281,7 +303,9 @@ function Row({
           readOnly={Boolean(preview)}
           value={text}
           onChange={(event) => onType(key, event.target.value)}
+          aria-keyshortcuts={isKcal ? "T" : undefined}
           onBlur={() => onLeave(key)}
+          onKeyDown={onKeyDown}
         />
         <span className={styles.tinpU}>{isKcal ? "" : unit}</span>
         {isKcal && stepper(50)}

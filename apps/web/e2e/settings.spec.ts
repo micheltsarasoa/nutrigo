@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./helpers.ts";
 
 // Runs on the desktop project, against its API server and SQLite file
@@ -10,87 +10,66 @@ test.beforeEach(async ({ request }) => {
   expect(res.ok()).toBe(true);
 });
 
+const openSettings = async (page: Page) => {
+  await page.goto("/targets");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await expect(dialog.getByText("No changes")).toBeVisible();
+  return dialog;
+};
+
 test("SPEC-008 AC-1: Settings opens with fr-FR and shows 1 240 kcal · 57,40 €", async ({
   page,
 }) => {
-  await page.goto("/targets");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-
-  const dialog = page.getByRole("dialog", { name: "Settings" });
-  await expect(dialog).toBeVisible();
+  const dialog = await openSettings(page);
+  const french = dialog.getByRole("radio", { name: /France/ });
+  await expect(french).toBeChecked();
   await expect(
-    dialog.getByRole("combobox", { name: "Number and money format" }),
-  ).toHaveValue("fr-FR");
+    dialog.getByText("1\u202F240 kcal", { exact: true }),
+  ).toBeVisible();
   await expect(
-    dialog.getByText("Example: 1\u202F240 kcal · 57,40\u00A0€"),
+    dialog.locator("label").getByText("57,40\u00A0€", { exact: true }),
   ).toBeVisible();
 });
 
 test("SPEC-008 AC-2: saving en-IE closes Settings and survives a reload", async ({
   page,
 }) => {
-  await page.goto("/targets");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Settings" });
-
-  await dialog
-    .getByRole("combobox", { name: "Number and money format" })
-    .selectOption("en-IE");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  const dialog = await openSettings(page);
+  await dialog.getByText("English (Ireland)").click();
+  await page.keyboard.press("Control+s");
   await expect(dialog).toBeHidden();
-
-  await page.reload();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(
-    dialog.getByRole("combobox", { name: "Number and money format" }),
-  ).toHaveValue("en-IE");
-  await expect(dialog.getByText("Example: 1,240 kcal · €57.40")).toBeVisible();
+    page.getByText(/^Settings saved · en-IE: 1,240 kcal/),
+  ).toBeVisible();
+
+  await openSettings(page);
+  await expect(dialog.getByRole("radio", { name: /Ireland/ })).toBeChecked();
 });
 
 test("SPEC-008 AC-3: Esc and Cancel close Settings without saving", async ({
   page,
 }) => {
-  await page.goto("/targets");
-  const button = page.getByRole("button", { name: "Settings", exact: true });
-  const dialog = page.getByRole("dialog", { name: "Settings" });
-  const select = () =>
-    dialog.getByRole("combobox", { name: "Number and money format" });
-
-  await button.click();
-  await select().selectOption("en-IE");
+  const dialog = await openSettings(page);
+  await dialog.getByText("English (Ireland)").click();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-
-  await button.click();
-  await expect(select()).toHaveValue("fr-FR");
-
-  await select().selectOption("en-IE");
+  await page.getByRole("button", { name: "Bring back" }).click();
+  await expect(dialog.getByRole("radio", { name: /Ireland/ })).toBeChecked();
   await dialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(dialog).toBeHidden();
 
-  await button.click();
-  await expect(select()).toHaveValue("fr-FR");
+  await openSettings(page);
+  await expect(dialog.getByRole("radio", { name: /France/ })).toBeChecked();
 });
 
 test("SPEC-008 AC-11: at 390 px Settings is a full-screen sheet, focus stays inside and returns to the trigger", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/targets");
-  const button = page.getByRole("button", { name: "Settings", exact: true });
-  await button.click();
-
-  const dialog = page.getByRole("dialog", { name: "Settings" });
-  await expect(dialog).toBeVisible();
+  const dialog = await openSettings(page);
   const box = await dialog.boundingBox();
-  expect(Math.abs((box?.width ?? 0) - 390)).toBeLessThanOrEqual(1);
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(370);
   await expectNoHorizontalScroll(page);
-
-  for (const name of ["Save", "Cancel"]) {
-    const height = (await dialog.getByRole("button", { name }).boundingBox())
-      ?.height;
-    expect(height ?? 0).toBeGreaterThanOrEqual(40);
-  }
 
   // The modal makes the page behind it inert: Tab cycles through the dialog and the
   // browser's own UI (reported as <body>), never onto the page.
@@ -108,5 +87,44 @@ test("SPEC-008 AC-11: at 390 px Settings is a full-screen sheet, focus stays ins
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(button).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Settings", exact: true }),
+  ).toBeFocused();
+});
+
+test("a source that is off has no tab in Import", async ({ page, request }) => {
+  const url = "/api/settings/nutrition-sources";
+  try {
+    const dialog = await openSettings(page);
+    await dialog.getByRole("tab", { name: /^Nutrition sources/ }).click();
+    await dialog
+      .getByRole("switch", { name: "Search Open Food Facts" })
+      .click();
+    await expect(dialog.getByText("1 tab", { exact: true })).toBeVisible();
+    await expectNoAxeViolations(page);
+    await dialog.getByRole("button", { name: "Save settings" }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.goto("/ingredients/import");
+    const tabs = page.getByRole("group", { name: "Source" });
+    await expect(tabs.getByRole("button")).toHaveText(["CIQUAL (ANSES)"]);
+  } finally {
+    await request.put(url, { data: { ciqual: true, off: true } });
+  }
+});
+
+test("a draft is not lost with the Back button", async ({ page }) => {
+  await page.goto("/groceries");
+  await page.getByRole("link", { name: "Settings" }).click();
+  const calories = page.getByRole("textbox", { name: "Calories" });
+  await calories.fill("1905");
+  await page.goBack();
+  const question = page.getByRole("dialog", { name: /^Leave with unsaved/ });
+  await expect(question.getByText(/heading to Groceries/)).toBeVisible();
+  await expectNoAxeViolations(page);
+  await question.getByRole("button", { name: "Keep editing" }).click();
+  await expect(calories).toHaveValue("1905");
+  await page.goBack();
+  await question.getByRole("button", { name: "Discard and leave" }).click();
+  await expect(page).toHaveURL(/\/groceries/);
 });

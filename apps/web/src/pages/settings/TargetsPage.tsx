@@ -1,10 +1,22 @@
-import { isoWeekOf, type Targets } from "@nutrigo/shared";
-import { type CSSProperties, useState } from "react";
+import {
+  formatEUR,
+  formatNumber,
+  isoWeekOf,
+  type Locale,
+  type Targets,
+} from "@nutrigo/shared";
+import { type CSSProperties, useContext, useEffect, useState } from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { useEUR, useLocale, useNumber } from "../../locale.tsx";
+import { guardLeaving } from "../../router.ts";
+import { NAV } from "../../shell/nav.ts";
+import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
-import { shortDate, weekNumberOf } from "../shared/dates.ts";
+import { useTheme } from "../../theme.ts";
+import { CopyDialog } from "../shared/CopyDialog.tsx";
+import { fullDate, shortDate, weekNumberOf } from "../shared/dates.ts";
 import type { MenuItem } from "../shared/MenuButton.tsx";
+import { plural } from "../shared/plural.ts";
 import page from "../shared/Page.module.css";
 import { Toasts } from "../shared/Toasts.tsx";
 import bar from "../shared/TopBar.module.css";
@@ -19,16 +31,27 @@ import { useStored } from "../shared/use-stored.ts";
 import { useToasts } from "../shared/use-toasts.ts";
 import {
   clearTargets,
+  deleteVersion,
   Diagnostics,
+  type Preferences,
+  putVersionBack,
   SavedTargets,
+  savePreferences,
   saveTargets,
   Sources,
+  sourcesText,
   type Version,
   Versions,
   Week,
 } from "./api.ts";
 import card from "./Card.module.css";
-import { About, SettingsCard, TodayCard } from "./Cards.tsx";
+import {
+  About,
+  backupBytes,
+  megabytes,
+  SettingsCard,
+  TodayCard,
+} from "./Cards.tsx";
 import { Designer } from "./Designer.tsx";
 import {
   balanced,
@@ -50,16 +73,26 @@ import {
   type Values,
   valuesOf,
 } from "./draft.ts";
-import { dayOf, History } from "./History.tsx";
-import { Impact } from "./Impact.tsx";
+import { dayOf, History, timeOf } from "./History.tsx";
+import { Impact, kcalDays } from "./Impact.tsx";
 import { Presets } from "./Presets.tsx";
 import { ProteinPerKg, weightOf } from "./ProteinPerKg.tsx";
+import { targetCommands } from "./commands.tsx";
+import { LeaveDialog } from "./LeaveDialog.tsx";
 import { SaveBar } from "./SaveBar.tsx";
+import {
+  changesIn,
+  type Example,
+  type Section,
+  SettingsDialog,
+} from "./SettingsDialog.tsx";
 
 type Props = {
   onTargetsChange: (targets: Targets | null) => void;
-  /** Opens the number and money format dialog. */
-  onSettings: () => void;
+  onLocale: (locale: Locale) => void;
+  /** The part of the Settings window on screen. Null: it is closed. */
+  settingsAt: Section | null;
+  onSettings: (section: Section | null) => void;
 };
 /** `from`: "the Lean cut preset". */
 type Edit = Draft & { from: string | null };
@@ -68,7 +101,12 @@ const restoredFrom = (version?: Version) =>
   version && `Restored from ${shortDate(dayOf(version.savedAt))}`;
 
 /** The daily targets, and the settings of the app. */
-export function TargetsPage({ onTargetsChange, onSettings }: Props) {
+export function TargetsPage({
+  onTargetsChange,
+  onLocale,
+  settingsAt,
+  onSettings,
+}: Props) {
   const today = new Date().toLocaleDateString("en-CA");
   const isoWeek = isoWeekOf(today);
   const loaded = useApi("/api/targets", SavedTargets);
@@ -111,8 +149,24 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
   const [isSaving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
-  // What is missing comes in step 4 of docs/pages/settings.md.
-  const later = () => say("Not ready yet: it comes in step 4", "tool");
+  /** The page asked for while the draft isn't saved. */
+  const [leaving, setLeaving] = useState<{ to: string; go: () => void }>();
+  useEffect(
+    () =>
+      dirty ? guardLeaving((to, go) => setLeaving({ to, go })) : undefined,
+    [dirty],
+  );
+  const { theme } = useTheme();
+  /** The text the browser refused to copy. */
+  const [toCopy, setToCopy] = useState<{ title: string; text: string }>();
+  async function copy(title: string, text: string, message: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      say(message, "copy");
+    } catch {
+      setToCopy({ title, text });
+    }
+  }
 
   function change(next: Edit | null) {
     setEdit(next);
@@ -147,6 +201,8 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
     change(null);
     say("Draft discarded · back to the saved targets", "undo", undoTo(edit));
   }
+  const previewPreset = (preset: (typeof PRESETS)[number]) =>
+    setPreview({ ...preset, from: `the ${preset.name} preset` });
   function apply() {
     if (!preview) return;
     fill(preview.values, preview.from);
@@ -197,21 +253,26 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
         icon,
         canUndo ? () => void store(undo, "Undone", "undo", false) : undefined,
       );
+      return true;
     } catch {
       setFailure("Your draft is kept: try again.");
-      say("Couldn’t save the targets", "alert");
+      say("Couldn’t save the targets", "alert", undefined, {
+        label: "Retry",
+        run: () => void store(send, message, icon, canUndo),
+      });
+      return false;
     } finally {
       setSaving(false);
     }
   }
-  function save() {
+  async function save(then?: () => void) {
     if (allProblems.length) {
       setRefused(true);
       document.getElementById(`target-${allProblems[0]![0]}`)?.focus();
       return;
     }
     const next = targetsOf(draft.values);
-    void store(
+    const isSaved = await store(
       () =>
         saveTargets(
           next,
@@ -220,6 +281,7 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
       `Targets saved · **${number(next.kcal)} kcal** · Today is up to date`,
       "check",
     );
+    if (isSaved) then?.();
   }
   function restore(version: Version) {
     const { targets, savedAt } = version;
@@ -236,6 +298,92 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
       "Targets cleared · Today now shows totals only",
       "trash",
     );
+
+  async function remove(version: Version) {
+    const when = shortDate(dayOf(version.savedAt));
+    try {
+      await deleteVersion(version);
+      say(`Deleted the version from **${when}**`, "trash", () => {
+        void putVersionBack(version)
+          .then(
+            () => say("Undone", "undo"),
+            () => say("Couldn’t put the version back", "alert"),
+          )
+          .finally(history.reload);
+      });
+    } catch {
+      say("Couldn’t delete the version", "alert");
+    }
+    history.reload();
+  }
+
+  const settings: Preferences | null = sources.data && {
+    locale,
+    ...sources.data,
+  };
+  /** What was chosen before Cancel. */
+  const [kept, setKept] = useState<Preferences | null>(null);
+  function openSettings(section: Section, draft: Preferences | null = null) {
+    setKept(draft);
+    onSettings(section);
+  }
+  async function saveSettings(
+    next: Preferences,
+    before: Preferences,
+    message?: string,
+  ) {
+    try {
+      await savePreferences(next, before);
+    } finally {
+      sources.reload();
+    }
+    onLocale(next.locale);
+    const changes = changesIn(before, next);
+    const said = [
+      changes.includes("locale") &&
+        `**${next.locale}**: ${formatNumber(1240, next.locale)} kcal · ${formatEUR(5740, next.locale)}`,
+      (changes.includes("ciqual") || changes.includes("off")) &&
+        sourcesText(next),
+    ].filter(Boolean);
+    say(
+      message ?? `Settings saved · ${said.join(" · ")}`,
+      "settings",
+      message
+        ? undefined
+        : () => saveNow(before, next, "Settings back as they were"),
+    );
+  }
+  /** Without the window. */
+  const saveNow = (next: Preferences, before: Preferences, message?: string) =>
+    void saveSettings(next, before, message).catch(() =>
+      say("Couldn’t save the settings", "alert"),
+    );
+
+  const targetsText = (targets: Targets) =>
+    `${targets.kcal} kcal · carbs ${targets.carbs ?? "–"} g · protein ${targets.protein ?? "–"} g · fat ${targets.fat ?? "–"} g`;
+  function copyDiagnostics() {
+    const now = new Date().toISOString();
+    const file = about.data;
+    const text = [
+      `NutriGo ${file?.version ?? "?"} · diagnostics`,
+      `Time: ${fullDate(today)} ${timeOf(now)}`,
+      `Format: ${locale} (${number(1240)} kcal · ${money(5740)})`,
+      `Nutrition sources: ${sources.data ? sourcesText(sources.data) : "not loaded"}`,
+      `Targets: ${saved ? targetsText(saved) : "not set"} · ${plural(versions?.length ?? 0, "version")}`,
+      `Unsaved draft: ${dirty ? "yes" : "no"}`,
+      `Theme: ${theme}`,
+      `Window: ${innerWidth}×${innerHeight} @${devicePixelRatio}x`,
+      `Database: ${file ? `${(file.database.bytes / 1e6).toFixed(1)} MB` : "not loaded"}`,
+      `Backups: ${file?.backups.length ?? 0} · latest ${file?.backups[0]?.date ?? "none"}`,
+      `Browser: ${navigator.userAgent}`,
+      "No personal data, no API keys.",
+    ].join("\n");
+    void copy(
+      "Copy diagnostics",
+      text,
+      "Diagnostics copied · paste them in an issue",
+    );
+  }
 
   const menuOf = (version: Version, isCurrent: boolean): MenuItem[] => {
     const name = `${shortDate(dayOf(version.savedAt))} targets`;
@@ -258,21 +406,109 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
         disabled: isCurrent || isCleared,
         run: () => restore(version),
       },
-      { label: "Copy as text", icon: "copy", disabled: isCleared, run: later },
+      {
+        label: "Copy as text",
+        icon: "copy",
+        disabled: isCleared,
+        run: () =>
+          void copy(
+            "Copy the targets",
+            `${fullDate(dayOf(version.savedAt))}: ${targetsText(version.targets!)}`,
+            "Targets copied",
+          ),
+      },
       {
         label: isCurrent ? "Delete (it’s the current one)" : "Delete",
         icon: "trash",
         danger: true,
         disabled: isCurrent,
-        run: later,
+        run: () => void remove(version),
       },
     ];
   };
 
   const lastVersion = versions?.find(({ targets }) => targets);
   const now = week.data?.days.find(({ date }) => date === today);
-  const goToFields = () => document.getElementById("target-kcal")?.focus();
+  function goToFields() {
+    const field = document.getElementById("target-kcal") as HTMLInputElement;
+    field?.focus();
+    field?.select();
+  }
   const restoreLast = lastVersion ? () => restore(lastVersion) : null;
+
+  const { setPageCommands } = useContext(PaletteContext);
+  useEffect(() => {
+    setPageCommands((query) =>
+      targetCommands(query, {
+        isReady,
+        isDirty: dirty,
+        values: draft.values,
+        mode,
+        saved,
+        versions: versions ?? [],
+        settings,
+        number,
+        onKcal(kcal) {
+          fill(typed(draft, "kcal", String(kcal), mode).values);
+          say(`Calories set to **${number(kcal)} kcal**`, "kcal", undoTo(edit));
+        },
+        onSave: () => void save(),
+        onDiscard: discard,
+        // Once the palette is closed.
+        onFields: () => requestAnimationFrame(goToFields),
+        onMode,
+        onBalance: balance,
+        onPreset: previewPreset,
+        onRestore: restore,
+        onClear: clear,
+        onSettings: openSettings,
+        onChange: (next) =>
+          settings && saveNow({ ...settings, ...next }, settings),
+        onDiagnostics: copyDiagnostics,
+      }),
+    );
+    return () => setPageCommands(null);
+  });
+
+  const days = week.data?.days;
+  const examples: Example[] = [
+    ...(now
+      ? [
+          {
+            name: "Eaten today",
+            text: (locale: Locale) =>
+              `${formatNumber(now.eaten.kcal, locale)} kcal`,
+          },
+        ]
+      : []),
+    {
+      name: "Daily target",
+      text: (locale) =>
+        saved ? `${formatNumber(saved.kcal, locale)} kcal` : "not set",
+    },
+    { name: "A price", text: (locale) => formatEUR(5740, locale) },
+    ...(days
+      ? [
+          {
+            name: `Protein, week ${weekNumberOf(isoWeek)}`,
+            text: (locale: Locale) =>
+              `${formatNumber(
+                kcalDays(days).reduce((sum, { protein }) => sum + protein, 0),
+                locale,
+              )} g`,
+          },
+        ]
+      : []),
+    ...(about.data
+      ? [
+          {
+            name: "Backups",
+            text: (locale: Locale) =>
+              megabytes(backupBytes(about.data!), locale),
+          },
+        ]
+      : []),
+  ];
   return (
     <main
       className={ui.page}
@@ -292,7 +528,7 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
             type="button"
             className={card.locchip}
             title="How numbers and money are written"
-            onClick={onSettings}
+            onClick={() => openSettings("display")}
           >
             <Icon name="globe" />
             <b>{locale}</b>
@@ -305,14 +541,14 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
             icon="settings"
             label="Settings"
             shortcut="S"
-            onClick={onSettings}
+            onClick={() => openSettings("display")}
           />
           <button
             type="button"
             className={`${ui.btn} ${ui.btnPrimary}`}
             aria-keyshortcuts="Control+S Meta+S"
             disabled={!dirty || isSaving || Boolean(preview)}
-            onClick={save}
+            onClick={() => void save()}
           >
             {isSaving ? (
               <span className={card.spinner} aria-hidden="true" />
@@ -345,12 +581,11 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
           onMode={onMode}
           onType={onType}
           onLeave={(key) => edit && setLeft(new Set([...left, key]))}
+          onSave={() => void save()}
           onBalance={balance}
           onUseMacros={useMacros}
           onDiscard={discard}
-          onPreview={() =>
-            setPreview({ ...PRESETS[0], from: "the Maintain preset" })
-          }
+          onPreview={() => previewPreset(PRESETS[0])}
           onRestore={restoreLast}
           onApply={apply}
           onLeavePreview={() => setPreview(null)}
@@ -403,8 +638,8 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
           <div className={card.stack}>
             <SettingsCard
               sources={sources.data}
-              onOpen={onSettings}
-              onSources={later}
+              onOpen={() => openSettings("display")}
+              onSources={() => openSettings("sources")}
             />
             <TodayCard
               today={today}
@@ -421,8 +656,13 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
           facts={about.data}
           failed={about.failed}
           today={today}
-          onDiagnostics={later}
-          onHowToRestore={later}
+          onDiagnostics={copyDiagnostics}
+          onHowToRestore={() =>
+            say(
+              "Make a backup: **npm run db:backup**. The restore steps are in **docs/process/release.md**",
+              "database",
+            )
+          }
         />
       </div>
 
@@ -432,7 +672,53 @@ export function TargetsPage({ onTargetsChange, onSettings }: Props) {
           isSaving={isSaving}
           problem={failure}
           onDiscard={discard}
-          onSave={save}
+          onSave={() => void save()}
+        />
+      )}
+      {settingsAt && (
+        <SettingsDialog
+          start={settingsAt}
+          kept={kept}
+          examples={examples}
+          onSave={saveSettings}
+          onClose={(left) => {
+            onSettings(null);
+            if (left)
+              say(
+                `Settings not saved · ${plural(left.count, "change")} discarded`,
+                "undo",
+                undefined,
+                {
+                  label: "Bring back",
+                  run: () => openSettings(left.at, left.draft),
+                },
+              );
+          }}
+        />
+      )}
+      {leaving && (
+        <LeaveDialog
+          to={
+            NAV.find(({ href }) =>
+              href === "/" ? leaving.to === href : leaving.to.startsWith(href),
+            )?.label ?? "another page"
+          }
+          changes={changesOf(draft, saved)}
+          problems={allProblems.map(([key]) => key)}
+          onDiscard={leaving.go}
+          onSave={() => {
+            setLeaving(undefined);
+            void save(leaving.go);
+          }}
+          onClose={() => setLeaving(undefined)}
+        />
+      )}
+      {toCopy && (
+        <CopyDialog
+          title={toCopy.title}
+          label="Text to copy"
+          text={toCopy.text}
+          onClose={() => setToCopy(undefined)}
         />
       )}
       <Toasts toasts={toasts} above={dirty && !preview} onClose={closeToast} />

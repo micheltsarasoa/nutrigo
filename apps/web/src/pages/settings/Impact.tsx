@@ -6,7 +6,10 @@ import ui from "../../shell/ui.module.css";
 import { longWeekday, shortDate, weekday, weekRange } from "../shared/dates.ts";
 import { percent } from "../shared/day.ts";
 import form from "../shared/Dialog.module.css";
+import { placeTip } from "../shared/place-tip.ts";
 import { Rich } from "../shared/Rich.tsx";
+import tips from "../shared/Tip.module.css";
+import { TipMacros } from "../shared/Tip.tsx";
 import type { WeekDays } from "./api.ts";
 import card from "./Card.module.css";
 import {
@@ -118,6 +121,8 @@ function Week({
   against,
 }: Props & { days: WeekDays; against: "draft" | "saved" }) {
   const number = useNumber();
+  /** The day pointed at, and its column. */
+  const [tip, setTip] = useState<{ day: number; column: Element } | null>(null);
   const figures = kcalDays(days);
   const saved = valuesOf(savedTargets);
   const hasDraft = isComplete(draft);
@@ -214,11 +219,18 @@ function Week({
                   status === "under" && styles.isUnder,
                 ];
                 const figure = number(Math.round(kcal));
+                const showTip = (event: { currentTarget: Element }) =>
+                  setTip({ day: i, column: event.currentTarget });
                 return (
                   <div
                     key={date}
                     className={looks.filter(Boolean).join(" ")}
                     role="img"
+                    tabIndex={0}
+                    onPointerEnter={showTip}
+                    onPointerLeave={() => setTip(null)}
+                    onFocus={showTip}
+                    onBlur={() => setTip(null)}
                     aria-label={`${longWeekday(date)}: ${figure} kcal ${isPast ? "eaten" : "planned"}, ${status === "ok" ? "on" : status} the ${name} target`}
                   >
                     <span
@@ -294,8 +306,71 @@ function Week({
           />
         </Figures>
       </div>
+      {tip && (
+        <DayTip
+          key={tip.day}
+          anchor={tip.column}
+          day={days[tip.day]!}
+          today={today}
+          targets={targets}
+        />
+      )}
       <Coverage days={days} today={today} targets={targets} name={name} />
     </>
+  );
+}
+
+type DayTipProps = {
+  anchor: Element;
+  day: WeekDays[number];
+  today: string;
+  targets: Values;
+};
+
+/** The macros of a day, over its column. */
+function DayTip({ anchor, day, today, targets }: DayTipProps) {
+  const number = useNumber();
+  const figures = kcalDays([day])[0]!;
+  const status = statusOf(figures.kcal, targets.kcal);
+  const flag = {
+    ok: { text: "On target", look: "" },
+    over: { text: "▲ Over", look: styles.isOver },
+    under: { text: "▼ Under", look: styles.isUnder },
+  }[status];
+  return (
+    <div
+      ref={(node) => {
+        if (node) placeTip(node, anchor, true);
+      }}
+      popover="manual"
+      role="tooltip"
+      className={`${ui.page} ${tips.tip} ${styles.tip}`}
+    >
+      <div className={tips.tipHead}>
+        <b>
+          {longWeekday(day.date)} {shortDate(day.date).slice(4)}
+        </b>
+        <span className={`${styles.tipFlag} ${flag.look}`}>{flag.text}</span>
+      </div>
+      <div className={tips.tipK}>
+        <b>{number(Math.round(figures.kcal))}</b>
+        <span>
+          of {number(Math.round(targets.kcal))} kcal ·{" "}
+          {day.isPast
+            ? "eaten"
+            : day.date === today
+              ? "today, planned"
+              : "planned"}
+        </span>
+      </div>
+      <TipMacros
+        nutrition={figures}
+        targets={targets}
+        text={(grams, goal) =>
+          `${number(Math.round(grams))} / ${number(Math.round(goal ?? 0))} g`
+        }
+      />
+    </div>
   );
 }
 

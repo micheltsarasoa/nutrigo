@@ -383,16 +383,6 @@ textarea.inp {
   font-size: 10px;
   font-weight: 700;
 }
-.cptext {
-  height: auto;
-  min-height: 260px;
-  font:
-    500 var(--text-xs)/1.6 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-  white-space: pre;
-}
 .namehint span {
   min-width: 0;
 }

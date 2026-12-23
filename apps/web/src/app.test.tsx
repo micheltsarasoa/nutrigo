@@ -1,14 +1,16 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { App, NotFound } from "./app.tsx";
 import { axeViolations } from "./axe.ts";
+import { usePath } from "./router.ts";
+
+// jsdom has no modal dialogs and no popovers.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
 
 const heading = () =>
   within(screen.getByRole("main")).getByRole("heading", { level: 1 });
@@ -127,185 +129,44 @@ describe("NotFound", () => {
   });
 });
 
-// jsdom has no modal dialogs: open/close by the attribute and fire the native
-// "close" event on close(), the way SettingsDialog.test.tsx stubs it.
 describe("App settings (SPEC-008)", () => {
-  beforeAll(() => {
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-      this.dispatchEvent(new Event("close"));
-    };
-  });
-
   afterEach(() => {
     vi.unstubAllGlobals();
+    history.replaceState(null, "", "/");
   });
 
-  const jsonResponse = (body: unknown, ok = true, status = ok ? 200 : 500) => ({
-    ok,
-    status,
-    json: () => Promise.resolve(body),
-  });
-
-  const settingsButton = () => screen.getByRole("button", { name: "Settings" });
-  const select = () =>
-    screen.findByRole<HTMLSelectElement>("combobox", {
-      name: "Number and money format",
-    });
-  // SettingsDialog resets its draft in an effect once settings arrive; flush it
-  // first, or the next fireEvent's act() runs it and undoes the change.
-  const selectSettled = async () => {
-    const el = await select();
-    await act(async () => {});
-    return el;
-  };
-  const saveButton = () => screen.getByRole("button", { name: "Save" });
-
-  it.each([false, true])(
-    "opens the dialog and loads settings from GET /api/settings (wide: %s)",
-    async (wide) => {
-      const fetchMock = vi.fn(() =>
-        Promise.resolve(jsonResponse({ locale: "fr-FR" })),
-      );
-      vi.stubGlobal("fetch", fetchMock);
-      render(<App path="/targets" wide={wide} />);
-
-      const button = settingsButton();
-      fireEvent.click(button);
-
-      expect(
-        await screen.findByRole("dialog", { name: "Settings" }),
-      ).toBeTruthy();
-
-      const field = await select();
-      expect(field.value).toBe("fr-FR");
-      expect(fetchMock).toHaveBeenCalledWith("/api/settings");
-    },
-  );
-
-  it("saving en-IE sends exactly one PUT with the new locale, closes the dialog, and shows it selected on reopen", async () => {
-    const fetchMock = vi.fn((url: string, init?: RequestInit) =>
-      Promise.resolve(jsonResponse({ locale: init ? "en-IE" : "fr-FR" })),
+  it("loads the format once at start, and opens the window from any page", async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      url.startsWith("/api/settings")
+        ? Response.json(
+            url.endsWith("sources")
+              ? { ciqual: true, off: true }
+              : { locale: "en-IE" },
+          )
+        : new Promise<Response>(() => {}),
     );
     vi.stubGlobal("fetch", fetchMock);
-    render(<App path="/targets" wide={false} />);
+    vi.stubGlobal("scrollTo", vi.fn());
+    const Router = () => <App path={usePath()} wide />;
+    render(<Router />);
+    const loads = () =>
+      fetchMock.mock.calls.filter(([url]) => url === "/api/settings");
+    expect(loads()).toHaveLength(1);
 
-    const button = settingsButton();
-    fireEvent.click(button);
-    const field = await selectSettled();
-    fireEvent.change(field, { target: { value: "en-IE" } });
-    fireEvent.click(saveButton());
-
-    await waitFor(() => {
-      const puts = fetchMock.mock.calls.filter(
-        ([, init]) => (init as RequestInit | undefined)?.method === "PUT",
-      );
-      expect(puts).toHaveLength(1);
-    });
-    const [putUrl, putInit] = fetchMock.mock.calls.find(
-      ([, init]) => (init as RequestInit | undefined)?.method === "PUT",
-    )!;
-    expect(putUrl).toBe("/api/settings");
-    expect((putInit as RequestInit).body).toBe(
-      JSON.stringify({ locale: "en-IE" }),
+    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
+    fireEvent.change(
+      screen.getByRole("combobox", { name: /^Search foods, recipes/ }),
+      { target: { value: "number and" } },
     );
-
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-
-    fireEvent.click(button);
-    const reopened = await select();
-    expect(reopened.value).toBe("en-IE");
-  });
-
-  it("Cancel after a change sends no PUT and closes the dialog", async () => {
-    const fetchMock = vi.fn<
-      (url: string, init?: RequestInit) => Promise<unknown>
-    >(() => Promise.resolve(jsonResponse({ locale: "fr-FR" })));
-    vi.stubGlobal("fetch", fetchMock);
-    render(<App path="/targets" wide={false} />);
-
-    fireEvent.click(settingsButton());
-    const field = await select();
-    fireEvent.change(field, { target: { value: "en-IE" } });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-
-    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("option", { name: /Number and money format/ }),
+    );
+    expect(location.pathname).toBe("/targets");
+    const dialog = within(screen.getByRole("dialog", { name: "Settings" }));
     expect(
-      fetchMock.mock.calls.some(
-        ([, init]) => (init as RequestInit | undefined)?.method === "PUT",
-      ),
-    ).toBe(false);
-  });
-
-  it.each([
-    [
-      "a non-ok response",
-      () => Promise.resolve(jsonResponse(null, false, 500)),
-    ],
-    ["a network error", () => Promise.reject(new Error("offline"))],
-  ])(
-    "shows a load error on %s, and Retry reloads the settings",
-    async (_label, failOnce) => {
-      let loads = 0;
-      const fetchMock = vi.fn((url: string) => {
-        if (url !== "/api/settings") return new Promise(() => {});
-        loads += 1; // at start, on open, then Retry
-        return loads <= 2
-          ? failOnce()
-          : Promise.resolve(jsonResponse({ locale: "fr-FR" }));
-      });
-      vi.stubGlobal("fetch", fetchMock);
-      render(<App path="/targets" wide={false} />);
-
-      fireEvent.click(settingsButton());
-      const alert = await screen.findByRole("alert");
-      expect(alert.textContent).toBe(
-        "Couldn't load your settings. Check the connection and try again.",
-      );
-
-      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-      const field = await select();
-      expect(field.value).toBe("fr-FR");
-      expect(loads).toBe(3);
-    },
-  );
-
-  it("shows a save error and keeps the dialog open with the picked locale", async () => {
-    const fetchMock = vi.fn((url: string, init?: RequestInit) =>
-      url !== "/api/settings"
-        ? new Promise(() => {})
-        : init
-          ? Promise.resolve(jsonResponse(null, false, 500))
-          : Promise.resolve(jsonResponse({ locale: "fr-FR" })),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-    render(<App path="/targets" wide={false} />);
-
-    fireEvent.click(settingsButton());
-    const field = await selectSettled();
-    fireEvent.change(field, { target: { value: "en-IE" } });
-    fireEvent.click(saveButton());
-
-    const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toBe(
-      "Couldn't save your settings. Your choice is kept, try again.",
-    );
-    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
-    expect(field.value).toBe("en-IE");
-  });
-
-  it("loads the settings once at start, for the locale, and not again until Settings is pressed", () => {
-    const fetchMock = vi.fn<(url: string) => Promise<Response>>(
-      () => new Promise(() => {}),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-    render(<App path="/targets" wide={false} />);
-    const settingsCalls = fetchMock.mock.calls.filter(
-      ([url]) => url === "/api/settings",
-    );
-    expect(settingsCalls).toHaveLength(1);
+      (await dialog.findByRole<HTMLInputElement>("radio", { name: /Ireland/ }))
+        .checked,
+    ).toBe(true);
+    expect(loads()).toHaveLength(2);
   });
 });

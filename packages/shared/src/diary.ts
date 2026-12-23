@@ -15,6 +15,12 @@ export type Targets = z.infer<typeof Targets>;
 export const TargetsInput = Targets.extend({
   note: z.string().max(100).nullish(),
 });
+/** A line of the history. No targets: they were cleared. */
+export const TargetVersion = z.object({
+  savedAt: z.iso.datetime(),
+  note: z.string().max(100).nullable(),
+  targets: Targets.nullable(),
+});
 
 type Entry = {
   id?: number;

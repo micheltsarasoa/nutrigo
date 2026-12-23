@@ -648,3 +648,24 @@
   background: var(--carbs);
   color: var(--green-950);
 }
+.cptext {
+  width: 100%;
+  min-height: 260px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+  font:
+    500 var(--text-xs)/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre;
+  resize: vertical;
+  outline: none;
+}
+.cptext:focus {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}

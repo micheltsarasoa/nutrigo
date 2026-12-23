@@ -30,6 +30,10 @@
   transition: r var(--dur-2);
 }
 
+.spDot.isHl {
+  fill: var(--kcal-ink);
+}
+
 .spDot.isCleared {
   stroke: var(--ink-3);
   stroke-dasharray: 2 2;
@@ -80,7 +84,8 @@
   bottom: calc(100% - 22px);
 }
 
-.tlIt:hover {
+.tlIt:hover,
+.tlIt.isHl {
   background: var(--surface-2);
 }
 
