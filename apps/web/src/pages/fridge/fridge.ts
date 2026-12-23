@@ -1,5 +1,6 @@
 import type {
   Coverage,
+  FridgeFood,
   FridgeMeal,
   FoodNeed,
   Ingredient,
@@ -28,7 +29,7 @@ export const STATUSES = ["Covered", "Partial", "Missing"] as const;
 export type Status = (typeof STATUSES)[number] | "Unused";
 
 export type Row = {
-  food: Ingredient;
+  food: FridgeFood;
   /** Where there is some. */
   stock: StockItem[];
   inStock: number;
@@ -47,7 +48,7 @@ function statusOf(need: FoodNeed | undefined): Status {
 
 /** One row per food, whether there is some or not. */
 export const rowsOf = (
-  foods: Ingredient[],
+  foods: FridgeFood[],
   stock: StockItem[],
   { meals, needs }: Coverage,
 ): Row[] =>
@@ -143,14 +144,20 @@ export function groupMeals(meals: CheckedMeal[]) {
   return groups;
 }
 
-/** The grams in one unit of the food: 60 for an egg, 1 when it is weighed. */
-export const unitGrams = (
-  { gramsPerUnit }: Pick<Ingredient, "gramsPerUnit">,
-  unit: Ingredient["defaultUnit"],
-) => (unit === "g" ? 1 : (gramsPerUnit ?? 1));
+type Weighed = Pick<Ingredient, "defaultUnit" | "gramsPerUnit">;
 
-/** The grams in a pack. Null when the size is unknown. */
+/** The unit its amounts are shown in. Pieces need the weight of one. */
+export const unitOf = ({ defaultUnit, gramsPerUnit }: Weighed) =>
+  defaultUnit === "piece" && !gramsPerUnit ? "g" : defaultUnit;
+
+/** The grams in one unit of the food: 60 for an egg, 1 when it is weighed. */
+export const unitGrams = (food: Weighed, unit = unitOf(food)) =>
+  unit === "g" ? 1 : (food.gramsPerUnit ?? 1);
+
+/** The grams in a pack. Null when they are unknown. */
 export const packGrams = (food: Ingredient) =>
-  food.pricePackQty && food.pricePackUnit
+  food.pricePackQty &&
+  food.pricePackUnit &&
+  (food.pricePackUnit !== "piece" || food.gramsPerUnit)
     ? food.pricePackQty * unitGrams(food, food.pricePackUnit)
     : null;

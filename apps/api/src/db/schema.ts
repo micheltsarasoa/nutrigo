@@ -3,6 +3,7 @@ import type {
   Difficulty,
   ItemUnit,
   MealType,
+  Place,
   Source,
   Unit,
 } from "@nutrigo/shared";
@@ -277,5 +278,47 @@ export const shoppingItem = sqliteTable(
       "item_actual_cost_valid",
       sql`${t.actualCostCents} is null or ${t.actualCostCents} >= 0`,
     ),
+  ],
+);
+
+const PLACE_CHECK = sql`place in ('fridge', 'freezer', 'pantry')`;
+
+/** What is at home (ADR-0021). One amount and one date per food and place, and no row when it is finished. */
+export const stock = sqliteTable(
+  "stock",
+  {
+    ingredientId: integer("ingredient_id")
+      .notNull()
+      .references(() => ingredient.id, { onDelete: "cascade" }),
+    place: text("place").$type<Place>().notNull(),
+    grams: real("grams").notNull(),
+    useBy: text("use_by"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.ingredientId, t.place] }),
+    check("stock_grams_positive", sql`${t.grams} > 0`),
+    check("stock_place", PLACE_CHECK),
+  ],
+);
+
+/**
+ * What an eaten meal took from the stock, to put it back. No foreign key to the meal:
+ * Undo and some changes replace a meal_entry row by one with the same id.
+ */
+export const stockUse = sqliteTable(
+  "stock_use",
+  {
+    mealEntryId: integer("meal_entry_id").notNull(),
+    ingredientId: integer("ingredient_id")
+      .notNull()
+      .references(() => ingredient.id, { onDelete: "cascade" }),
+    place: text("place").$type<Place>().notNull(),
+    grams: real("grams").notNull(),
+    useBy: text("use_by"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.mealEntryId, t.ingredientId, t.place] }),
+    check("stock_use_grams_positive", sql`${t.grams} > 0`),
+    check("stock_use_place", PLACE_CHECK),
   ],
 );

@@ -1,7 +1,10 @@
 import {
   buildList,
+  canConvert,
   estimateCost,
   type FreshItem,
+  type FridgeMeal,
+  grams,
   type ItemMeal,
   type Unit,
 } from "@nutrigo/shared";
@@ -116,6 +119,43 @@ export function itemsFor(db: Db, isoWeek: string, meals: PlannedMeal[]) {
   return { items, estimate };
 }
 
+const asDish = (dish: typeof recipe.$inferSelect) => ({
+  id: dish.id,
+  name: dish.name,
+  drawing: dish.drawing,
+  mealType: dish.mealTypes[0]!,
+  servings: dish.servings,
+});
+
+/** What each meal needs, in grams. A piece without a weight is left out. */
+export function gramsByMeal(
+  db: Db,
+  meals: PlannedMeal[],
+): Pick<FridgeMeal, "recipe" | "foods">[] {
+  const { recipes, lines } = dishesOf(db, meals);
+  return meals.map(({ recipeId, ingredientId, servings }) => {
+    const dish = recipes.get(recipeId!);
+    if (!dish)
+      return {
+        recipe: null,
+        foods: ingredientId ? [{ ingredientId, grams: servings }] : [],
+      };
+    return {
+      recipe: asDish(dish),
+      foods: lines
+        .filter(
+          ({ line, food }) =>
+            line.recipeId === recipeId && canConvert(line.unit, food),
+        )
+        .map(({ line, food }) => ({
+          ingredientId: food.id,
+          grams:
+            (grams(line.quantity, line.unit, food) * servings) / dish.servings,
+        })),
+    };
+  });
+}
+
 /** The planned meals that need each ingredient, in the order of the week. */
 export function mealsByFood(db: Db, meals: PlannedMeal[]) {
   const { recipes, lines } = dishesOf(db, meals);
@@ -137,13 +177,7 @@ export function mealsByFood(db: Db, meals: PlannedMeal[]) {
       if (line.recipeId === recipeId)
         add(line.ingredientId, {
           ...meal,
-          recipe: {
-            id: dish.id,
-            name: dish.name,
-            drawing: dish.drawing,
-            mealType: dish.mealTypes[0]!,
-            servings: dish.servings,
-          },
+          recipe: asDish(dish),
           quantity: (line.quantity * servings) / dish.servings,
           unit: line.unit,
         });

@@ -5,9 +5,9 @@ Prototype: [`fridge.html`](../../design/proposals/fridge.html), 22 Dec 2026. Cod
 | Step | Status |
 |---|---|
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
-| 2 Look | Waiting for the owner. 0 open differences on 11 views, 3 sizes |
-| 3 Data | |
-| 4 Interactions | |
+| 2 Look | Accepted by the owner, 23 Dec 2026 |
+| 3 Data | Done, [ADR-0021](../architecture/adr/0021-fridge-stock.md) |
+| 4 Interactions | Next |
 | 5 Lock | |
 
 "App today": 🟡 partly, ❌ missing.
@@ -103,12 +103,13 @@ From the "NutriGo project reference" artifact, 22 Dec 2026 (Q259 to Q279).
 
 ## Next step
 
-The owner looks at `compare/fridge-1440.png` and `compare/fridge-1280.png`. Then step 3 (data):
+Step 4 (interactions and states). The page works on the real stock. Marking a meal eaten already takes its food out, on the server.
 
-1. An ADR: the stock tables, and the Fridge in the scope of v1.0.0 (amends ADR-0014).
-2. The stock table and the withdrawals per meal entry, then `GET /api/fridge/:isoWeek` and the writes. `toGrams` throws for a piece without `gramsPerUnit`.
-3. Move the stock of `apps/web/src/pages/fridge/demo.json` to `apps/api/src/db/demo.json` and delete the first file. Its meals are those of week 43 in the demo database.
+1. Fridge: read the page again when it comes back to the front, so a change made on the phone shows. Phone layout (38), dark theme, keyboard.
+2. Today and Meal plan (34, 35): only the messages and the estimate are missing.
+3. Ingredients (36, 37), then the palette (27).
+4. Groceries (28 to 33). `atHomeBefore` in `apps/api/src/routes/planned-items.ts` goes away (D2). Put away can use `PUT /api/fridge/stock`: it takes several foods.
 
-`npm run compare -- groceries` stops until step 4: the new prototype subtracts the stock, so "Myrtilles" is not in its list.
+`npm run compare -- groceries` stops until then: the new prototype subtracts the stock, so "Myrtilles" is not in its list.
 
 Kept differences: the sidebar shows Ctrl K and writes [ and ] apart, as on every page.

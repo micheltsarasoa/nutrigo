@@ -22,8 +22,10 @@ export function PickerDialog({ rows, onPick, onClose }: Props) {
   const { amount } = useText();
   const [query, setQuery] = useState("");
   const found = sortRows(
-    rows.filter(({ food }) =>
-      fold(`${food.name} ${food.secondName ?? ""}`).includes(fold(query)),
+    rows.filter(
+      ({ food }) =>
+        !food.archivedAt &&
+        fold(`${food.name} ${food.secondName ?? ""}`).includes(fold(query)),
     ),
     "Name",
   );

@@ -38,6 +38,7 @@ import {
   recipe,
   targets,
 } from "../db/schema.ts";
+import { withStock } from "./fridge.ts";
 import { loadRecipes } from "./recipes.ts";
 import { idParam, notFound, parseBody } from "./http.ts";
 
@@ -272,7 +273,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       // An archived recipe stays where it is, but can't be planned again.
       if (!foodsExist(put) || !foodsExist(isNew, isNull(recipe.archivedAt)))
         return notFound(c, "Food");
-      const added = db.transaction((tx) => {
+      const added = withStock(db, (tx) => {
         const replaced = put.flatMap((e) => e.id ?? []);
         tx.delete(mealEntry)
           .where(inArray(mealEntry.id, [...remove, ...replaced]))
@@ -340,7 +341,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       )
         return notFound(c, "Recipe");
       const eatenAt = logged ? eatenAtFor(date) : undefined;
-      const id = db.transaction((tx) =>
+      const id = withStock(db, (tx) =>
         append(tx, { ...body.data, isoWeek, eatenAt }),
       );
       return c.json(one(id), 201);
@@ -357,7 +358,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       const { date = current.date, slot = current.slot } = body.data;
       if (!weekDays(isoWeek).includes(date))
         return bad(c, "date", "Date is outside the week");
-      db.transaction(() => {
+      withStock(db, () => {
         db.update(mealEntry)
           .set({
             date,
@@ -387,7 +388,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       if ("error" in body) return body.error;
       const day = body.data;
       if (!foodsExist(day)) return notFound(c, "Food");
-      db.transaction((tx) => {
+      withStock(db, (tx) => {
         const ids = day.map((e) => e.id);
         tx.delete(mealEntry)
           .where(or(eq(mealEntry.date, date), inArray(mealEntry.id, ids)))
@@ -412,7 +413,7 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
         and(eq(mealEntry.date, from), eq(mealEntry.slot, slot), available)!,
       );
       if (!meal.length) return notFound(c, "Meal");
-      db.transaction((tx) => {
+      withStock(db, (tx) => {
         for (const entry of meal)
           append(tx, {
             isoWeek,
@@ -439,15 +440,19 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
         .toISOString()
         .slice(0, 10); // the server's local date
       if (current.date > today) return bad(c, "date", "Date is in the future");
-      db.update(mealEntry)
-        .set({
-          eatenServings:
-            (current.ingredientId ? body.data.quantity : body.data.servings) ??
-            current.servings,
-          eatenAt: at.toISOString(),
-        })
-        .where(eq(mealEntry.id, current.id))
-        .run();
+      withStock(db, (tx) =>
+        tx
+          .update(mealEntry)
+          .set({
+            eatenServings:
+              (current.ingredientId
+                ? body.data.quantity
+                : body.data.servings) ?? current.servings,
+            eatenAt: at.toISOString(),
+          })
+          .where(eq(mealEntry.id, current.id))
+          .run(),
+      );
       return c.json(one(current.id));
     })
     .delete("/:isoWeek/entries/:id/eaten", (c) => {
@@ -466,10 +471,13 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
           .get()
       )
         return c.json(apiError("CONFLICT", "This recipe is archived"), 409);
-      db.update(mealEntry)
-        .set({ eatenServings: null, eatenAt: null })
-        .where(eq(mealEntry.id, current.id))
-        .run();
+      withStock(db, (tx) =>
+        tx
+          .update(mealEntry)
+          .set({ eatenServings: null, eatenAt: null })
+          .where(eq(mealEntry.id, current.id))
+          .run(),
+      );
       return c.json(one(current.id));
     })
     .delete("/:isoWeek/entries/:id", (c) => {
@@ -478,11 +486,13 @@ export function planRoutes(db: Db, now: () => Date = () => new Date()) {
       const id = idParam(c);
       const row =
         id &&
-        db
-          .delete(mealEntry)
-          .where(and(eq(mealEntry.id, id), eq(mealEntry.isoWeek, isoWeek)))
-          .returning()
-          .get();
+        withStock(db, (tx) =>
+          tx
+            .delete(mealEntry)
+            .where(and(eq(mealEntry.id, id), eq(mealEntry.isoWeek, isoWeek)))
+            .returning()
+            .get(),
+        );
       return row ? c.body(null, 204) : notFound(c, "Meal entry");
     });
 }

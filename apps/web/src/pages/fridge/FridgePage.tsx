@@ -1,15 +1,13 @@
 import {
   coverage,
-  type FridgeMeal,
+  FridgeWeek,
   type GroceryScope,
-  Ingredient,
   inStock,
   isoWeekOf,
   type StockItem,
   weekDays,
 } from "@nutrigo/shared";
 import { useMemo, useRef, useState } from "react";
-import { z } from "zod";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { navigate } from "../../router.ts";
 import ui from "../../shell/ui.module.css";
@@ -27,7 +25,7 @@ import {
 } from "../shared/TopBar.tsx";
 import { useApi } from "../shared/use-api.ts";
 import { useToasts } from "../shared/use-toasts.ts";
-import demo from "./demo.json";
+import { saveStock } from "./api.ts";
 import {
   type CheckedMeal,
   daysUntil,
@@ -52,7 +50,8 @@ import { PickerDialog } from "./PickerDialog.tsx";
 import { StockDialog } from "./StockDialog.tsx";
 import { useText } from "./use-text.ts";
 
-const Ingredients = z.array(Ingredient);
+const NOTHING: FridgeWeek = { foods: [], stock: [], meals: [] };
+const FAILED = "Couldn’t save. Check the connection and try again.";
 
 type Open =
   | { name: "picker" | "budget" }
@@ -66,16 +65,11 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
   const week = isoWeek ?? thisWeek;
   const isThisWeek = week === thisWeek;
   const days = weekDays(week);
-  const ingredients = useApi("/api/ingredients", Ingredients);
-  const foods = useMemo(() => ingredients.data ?? [], [ingredients.data]);
+  const fridge = useApi(`/api/fridge/${week}`, FridgeWeek);
+  const { foods, stock, meals: planned } = fridge.data ?? NOTHING;
   const byId = useMemo(
     () => new Map(foods.map((food) => [food.id, food])),
     [foods],
-  );
-  // The look comes first: the real stock and meals replace this file in the next step.
-  const [stock, setStock] = useState(demo.stock as StockItem[]);
-  const planned = (demo.meals as FridgeMeal[]).filter(({ date }) =>
-    days.includes(date),
   );
 
   const [wanted, setScope] = useState<GroceryScope>("week");
@@ -112,26 +106,42 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
   }
 
   const [open, setOpen] = useState<Open | null>(null);
-  const close = () => setOpen(null);
+  function close() {
+    setOpen(null);
+    setFailure(null);
+  }
   const { toasts, say, closeToast } = useToasts();
   const { amount } = useText();
   const openStock = ({ food, inStock }: Row, isAdding = !inStock) =>
     setOpen({ name: "stock", id: food.id, isAdding });
   const openFood = (id: number) =>
     openStock(rows.find(({ food }) => food.id === id)!);
-  function save({ food }: Row, next: StockItem[], isAdding: boolean) {
-    const all = stock.filter((item) => item.ingredientId !== food.id);
-    setStock([...all, ...next]);
+  const [isSaving, setSaving] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  async function save({ food, stock: old }: Row, next: StockItem[]) {
+    const isAdding = open?.name === "stock" && open.isAdding;
+    setSaving(true);
+    setFailure(null);
+    try {
+      await saveStock(food.id, next);
+    } catch {
+      return setFailure(FAILED);
+    } finally {
+      setSaving(false);
+    }
+    fridge.reload();
     if (isAdding) {
       setQuery("");
       show("stock");
     }
     close();
     const grams = inStock(next, food.id);
+    const undo = () =>
+      saveStock(food.id, old).then(fridge.reload, () => say(FAILED, "alert"));
     say(
       `**${food.name}** · ${grams ? `${amount(food, grams)} in stock` : "removed"}`,
       "check",
-      () => setStock(stock),
+      () => void undo(),
     );
   }
 
@@ -151,7 +161,7 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
       <main className={ui.page}>
         <TopBar className={styles.topbar}>
           <PageTitle title="Fridge">
-            {ingredients.data &&
+            {fridge.data &&
               `${plural(stocked.length, "food")}${soon ? ` · ${soon} to use soon` : " in stock"}`}
           </PageTitle>
           <WeekSwitch isoWeek={week} onWeek={goTo}>
@@ -186,28 +196,28 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
               label="Add to stock"
               shortcut="A"
               primary
-              disabled={!ingredients.data}
+              disabled={!fridge.data}
               onClick={() => setOpen({ name: "picker" })}
             />
           </div>
         </TopBar>
         <div className={styles.content}>
-          {ingredients.failed && (
+          {fridge.failed && (
             <div role="alert">
               <p>Couldn’t load your fridge. Check the connection.</p>
               <button
                 type="button"
                 className={`${ui.btn} ${ui.btnSoft}`}
-                onClick={ingredients.reload}
+                onClick={fridge.reload}
               >
                 Try again
               </button>
             </div>
           )}
-          {!ingredients.failed && !ingredients.data && (
+          {!fridge.failed && !fridge.data && (
             <p role="status">Loading your fridge…</p>
           )}
-          {ingredients.data && (
+          {fridge.data && (
             <>
               <Hero
                 isoWeek={week}
@@ -322,7 +332,9 @@ export function FridgePage({ isoWeek }: { isoWeek?: string }) {
           row={openRow}
           isAdding={open.isAdding}
           place={PLACES.find(({ key }) => key === filter)?.key}
-          onSave={(next) => save(openRow, next, open.isAdding)}
+          onSave={(next) => void save(openRow, next)}
+          isSaving={isSaving}
+          failure={failure}
           onMeal={({ id }) => setOpen({ name: "meal", id })}
           onClose={close}
         />

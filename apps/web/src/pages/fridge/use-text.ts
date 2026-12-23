@@ -1,7 +1,7 @@
 import type { Ingredient } from "@nutrigo/shared";
 import { useEUR, useLocale } from "../../locale.tsx";
 import { fullDate } from "../shared/dates.ts";
-import { unitGrams } from "./fridge.ts";
+import { unitGrams, unitOf } from "./fridge.ts";
 
 /** Writes amounts and prices in the saved locale. */
 export function useText() {
@@ -11,7 +11,7 @@ export function useText() {
   return {
     money: useEUR(),
     /** Grams in the food's own unit, so that all its amounts compare: "150 g", "2,5 pc", "<1 g". */
-    amount(food: Ingredient, grams: number, unit = food.defaultUnit) {
+    amount(food: Ingredient, grams: number, unit = unitOf(food)) {
       const value = grams / unitGrams(food, unit);
       const [digits, least] = unit === "piece" ? [1, 0.1] : [0, 1];
       const text =

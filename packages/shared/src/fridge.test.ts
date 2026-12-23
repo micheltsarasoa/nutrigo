@@ -4,7 +4,9 @@ import {
   coverage,
   type FridgeMeal,
   inStock,
+  StockChange,
   type StockItem,
+  takeStock,
 } from "./fridge.ts";
 
 const milk = {
@@ -131,5 +133,60 @@ describe("addStock", () => {
     const stock = addStock([stocked(1, 100)], freezer);
     expect(stock).toHaveLength(2);
     expect(inStock(stock, 1)).toBe(300);
+  });
+});
+
+describe("takeStock", () => {
+  const taking = (stock: StockItem[], grams: number) =>
+    takeStock(stock, [{ ingredientId: 1, grams }]);
+
+  it("takes the soonest date first, and says what it took", () => {
+    const soon = stocked(1, 100, { place: "freezer", useBy: "2026-10-25" });
+    const later = stocked(1, 200, { useBy: "2026-11-02" });
+    expect(taking([later, soon], 150)).toEqual({
+      stock: [{ ...later, grams: 150 }],
+      taken: [soon, { ...later, grams: 50 }],
+    });
+  });
+  it("without a date: the fridge, the pantry, then the freezer, after the dated ones", () => {
+    const places = ["freezer", "pantry", "fridge"] as const;
+    const stock = places.map((place) => stocked(1, 10, { place }));
+    expect(taking(stock, 25).taken.map((item) => item.place)).toEqual([
+      "fridge",
+      "pantry",
+      "freezer",
+    ]);
+    const dated = stocked(1, 10, { place: "freezer", useBy: "2027-01-01" });
+    expect(taking([stocked(1, 10), dated], 5).taken[0]!.place).toBe("freezer");
+  });
+  it("takes what there is, and leaves the other foods and no crumbs", () => {
+    const other = stocked(2, 80);
+    expect(taking([stocked(1, 30), other], 50)).toEqual({
+      stock: [other],
+      taken: [stocked(1, 30)],
+    });
+    expect(taking([stocked(1, 0.3)], 0.1 + 0.2).stock).toEqual([]);
+    expect(taking([], 50)).toEqual({ stock: [], taken: [] });
+  });
+  it("gives everything back with addStock", () => {
+    const before = [stocked(1, 100, { useBy: "2026-10-25" })];
+    const { stock, taken } = taking(before, 60);
+    expect(taken.reduce(addStock, stock)).toEqual(before);
+  });
+});
+
+describe("StockChange", () => {
+  const ok = (ingredientIds: number[], stock: StockItem[]) =>
+    StockChange.safeParse({ ingredientIds, stock }).success;
+  it("replaces the stock of the foods it names, one row per place", () => {
+    expect(ok([1], [])).toBe(true);
+    expect(ok([1], [stocked(1, 5), stocked(1, 5, { place: "pantry" })])).toBe(
+      true,
+    );
+    expect(ok([1], [stocked(2, 5)])).toBe(false);
+    expect(ok([1], [stocked(1, 5), stocked(1, 6)])).toBe(false);
+    expect(ok([], [])).toBe(false);
+    expect(ok([1], [stocked(1, 0)])).toBe(false);
+    expect(ok([1], [stocked(1, 1e9)])).toBe(false);
   });
 });

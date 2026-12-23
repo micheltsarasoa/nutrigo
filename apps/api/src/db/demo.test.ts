@@ -1,9 +1,11 @@
-import type {
-  Plan,
-  RecipeSummary,
-  ShoppingList,
-  SpendWeek,
-  SuggestedMeal,
+import {
+  coverage,
+  type FridgeWeek,
+  type Plan,
+  type RecipeSummary,
+  type ShoppingList,
+  type SpendWeek,
+  type SuggestedMeal,
 } from "@nutrigo/shared";
 import { expect, it } from "vitest";
 import { createApp } from "../app.ts";
@@ -72,4 +74,13 @@ it("gives the figures shown on the prototype", async () => {
   expect(plan.days[0]!.slots.breakfast[0]!.drawing).toBe(
     "jar cream grain yolk",
   );
+
+  // fridge.html: 19 of 31 covered, 12 items for 31,78 €, 64,97 € saved, 185,45 € in all
+  const { foods, stock, meals } = await get<FridgeWeek>("/api/fridge/2026-W43");
+  expect(stock).toHaveLength(30);
+  const { needs, cost: budget } = coverage(meals, stock, foods);
+  const needed = needs.filter((need) => need.needed);
+  expect(needed).toHaveLength(31);
+  expect(needed.filter((need) => need.toBuy)).toHaveLength(12);
+  expect(budget).toEqual({ left: 3178, saved: 6497, whole: 18545 });
 });

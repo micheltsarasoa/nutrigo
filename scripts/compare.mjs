@@ -15,7 +15,7 @@ const SIZES = [
   { width: 1440, theme: "dark", port: 4182 },
 ];
 /** Views that save something: they run last. */
-const SAVES = ["today-toast", "groceries-pay"];
+const SAVES = ["today-toast", "groceries-pay", "fridge-toast"];
 const PAGES = {
   today: "/",
   plan: "/plan/2026-W43",

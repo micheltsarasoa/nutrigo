@@ -1,4 +1,4 @@
-import { coverage, type FridgeMeal, type Ingredient } from "@nutrigo/shared";
+import { coverage, type FridgeFood, type FridgeMeal } from "@nutrigo/shared";
 import { expect, it } from "vitest";
 import {
   groupMeals,
@@ -9,16 +9,17 @@ import {
   sortRows,
   soonest,
   unitGrams,
+  unitOf,
 } from "./fridge.ts";
 
-const food = (id: number, name: string, more: Partial<Ingredient> = {}) =>
+const food = (id: number, name: string, more: Partial<FridgeFood> = {}) =>
   ({
     id,
     name,
     category: "veggies",
     defaultUnit: "g",
     ...more,
-  }) as Ingredient;
+  }) as FridgeFood;
 const meal = (id: number, foods: [number, number][], isEaten = false) =>
   ({
     id,
@@ -115,4 +116,9 @@ it("weighs a unit and a pack", () => {
   expect(unitGrams(egg, "g")).toBe(1);
   expect(packGrams(egg)).toBe(360);
   expect(packGrams(foods[0]!)).toBeNull();
+  // The weight of a piece is unknown: everything is in grams.
+  const bun = { ...egg, gramsPerUnit: null };
+  expect([unitOf(egg), unitOf(bun)]).toEqual(["piece", "g"]);
+  expect(unitGrams(bun)).toBe(1);
+  expect(packGrams(bun)).toBeNull();
 });

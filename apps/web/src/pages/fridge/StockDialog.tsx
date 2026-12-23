@@ -1,6 +1,8 @@
 import {
   addStock,
   type FridgeMeal,
+  type Ingredient,
+  MAX_GRAMS,
   packsFor,
   type Place,
   type StockItem,
@@ -20,6 +22,7 @@ import {
   PLACES,
   type Row,
   unitGrams,
+  unitOf,
   usualPlace,
 } from "./fridge.ts";
 import styles from "./FridgePage.module.css";
@@ -32,11 +35,14 @@ type Props = {
   /** The place the table shows. */
   place: Place | undefined;
   onSave: (stock: StockItem[]) => void;
+  /** While it is being saved. */
+  isSaving: boolean;
+  /** A failed save. */
+  failure: string | null;
   onMeal: (meal: FridgeMeal) => void;
   onClose: () => void;
 };
 
-const MAX_GRAMS = 1e8;
 const isAmount = (grams: number) => grams >= 0 && grams <= MAX_GRAMS;
 
 /** How much there is of one food, and until when. */
@@ -49,17 +55,19 @@ function AddForm(props: Props) {
   const { food, stock } = row;
   const pack = packGrams(food);
   const units = [
-    ...new Set([food.defaultUnit, "g" as const, ...(pack ? ["pack"] : [])]),
+    ...new Set([unitOf(food), "g" as const, ...(pack ? ["pack"] : [])]),
   ];
   const [text, setText] = useState("");
-  const [unit, setUnit] = useState<string>(food.defaultUnit);
+  const [unit, setUnit] = useState<string>(unitOf(food));
   const [target, setTarget] = useState<Place>(
     place ?? stock[0]?.place ?? usualPlace(food),
   );
   const [useBy, setUseBy] = useState("");
 
   const size =
-    unit === "pack" ? pack! : unitGrams(food, unit as typeof food.defaultUnit);
+    unit === "pack"
+      ? pack!
+      : unitGrams(food, unit as Ingredient["defaultUnit"]);
   const grams = numberOf(text) * size;
   const isValid = grams > 0 && isAmount(grams);
   const next = isValid
@@ -143,12 +151,12 @@ function AddForm(props: Props) {
 function EditForm(props: Props) {
   const { row, onSave } = props;
   const { food, stock } = row;
-  const isPiece = food.defaultUnit === "piece";
+  const isPiece = unitOf(food) === "piece";
   const [lines, setLines] = useState(() =>
     PLACES.map(({ key, name }) => {
       const item = stock.find(({ place }) => place === key);
       const grams = item?.grams ?? 0;
-      const shown = grams / unitGrams(food, food.defaultUnit);
+      const shown = grams / unitGrams(food);
       const text = String(Number(shown.toFixed(isPiece ? 1 : 0)));
       return { place: key, name, grams, shown: text, text, day: item?.useBy };
     }),
@@ -161,10 +169,7 @@ function EditForm(props: Props) {
   const next = lines.map(({ place, grams, shown, text, day }) => ({
     ingredientId: food.id,
     place,
-    grams:
-      text === shown
-        ? grams
-        : numberOf(text) * unitGrams(food, food.defaultUnit),
+    grams: text === shown ? grams : numberOf(text) * unitGrams(food),
     useBy: day || null,
   }));
   const isValid = next.every(({ grams }) => isAmount(grams));
@@ -187,6 +192,7 @@ function EditForm(props: Props) {
         <button
           type="button"
           className={`${ui.btn} ${ui.btnDangerText}`}
+          disabled={props.isSaving}
           onClick={() => onSave([])}
         >
           <Icon name="trash" />
@@ -215,7 +221,7 @@ function EditForm(props: Props) {
               value={text}
               onChange={(event) => change(place, { text: event.target.value })}
             />
-            <em>{isPiece ? "pc" : food.defaultUnit}</em>
+            <em>{isPiece ? "pc" : unitOf(food)}</em>
           </span>
           <input
             className={editor.inp}
@@ -253,6 +259,8 @@ function Frame({
   check,
   onSave,
   footStart,
+  isSaving,
+  failure,
   onMeal,
   onClose,
   children,
@@ -284,7 +292,8 @@ function Frame({
       sub={`${amount(food, inStock)} in stock${
         pack ? ` · ${amount(food, pack, food.pricePackUnit!)} per pack` : ""
       }`}
-      action={{ label: action, disabled: false }}
+      action={{ label: action, disabled: isSaving }}
+      problem={failure}
       footStart={footStart}
       onSubmit={() => {
         const wrong = check();
