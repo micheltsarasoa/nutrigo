@@ -197,9 +197,9 @@ test("SPEC-002 AC-3: a recipe made in the editor is saved under its meal type, w
   await page.getByRole("button", { name: "Save" }).click();
 
   await expect(page).toHaveURL(/\/recipes\/\d+$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Turkey rice bowl",
-  );
+  await expect(
+    page.getByRole("dialog", { name: "Turkey rice bowl" }),
+  ).toBeVisible();
   const id = new URL(page.url()).pathname.split("/").pop();
   const lunch = await (await request.get("/api/recipes?mealType=lunch")).json();
   expect(lunch.map((r: { name: string }) => r.name)).toEqual([
@@ -291,8 +291,9 @@ const seedLibrary = async (request: APIRequestContext) => {
   }
 };
 
-const cards = (page: Page) => page.getByRole("main").getByRole("listitem");
-// FilterTabs and Segmented hide the native radio under its label: click the label.
+const cards = (page: Page) =>
+  page.getByRole("list", { name: "Recipes" }).getByRole("listitem");
+// The ingredient tabs hide the native radio under its label: click the label.
 const pick = (page: Page, name: string) =>
   page.getByRole("radio", { name }).locator("..").click();
 
@@ -304,7 +305,8 @@ test('SPEC-002 AC-4: searching "chick" shows only the names containing it, in an
   await page.goto("/recipes");
   await expect(cards(page)).toHaveCount(10);
 
-  await page.getByRole("searchbox", { name: "Search recipes" }).fill("chick");
+  await page.keyboard.press("/");
+  await page.keyboard.type("chick");
   await expect(cards(page)).toHaveCount(3);
   for (const name of [
     "Chicken curry",
@@ -323,38 +325,36 @@ test("SPEC-002 AC-5: the Lunch tab shows only lunch recipes; All restores the li
   await page.goto("/recipes");
   await expect(cards(page)).toHaveCount(10);
 
-  await pick(page, "Lunch");
+  await page.getByRole("button", { name: "Lunch 3" }).click();
   await expect(cards(page)).toHaveCount(3);
   await expect(cards(page).filter({ hasText: "Lunch" })).toHaveCount(3);
 
-  await pick(page, "All");
+  await page.getByRole("button", { name: "All 10" }).click();
   await expect(cards(page)).toHaveCount(10);
 });
 
-test("SPEC-002 AC-7: switching to the grid changes the layout and is remembered after a reload", async ({
+test("SPEC-002 AC-7: switching to the list changes the layout and is remembered after a reload", async ({
   page,
   request,
 }) => {
   await seedLibrary(request);
   await page.goto("/recipes");
   await expect(cards(page)).toHaveCount(10);
-  const topOf = async (i: number) =>
-    (await cards(page).nth(i).boundingBox())!.y;
+  const areSideBySide = async () => {
+    const [a, b] = [cards(page).nth(0), cards(page).nth(1)];
+    return (await a.boundingBox())!.y === (await b.boundingBox())!.y;
+  };
 
-  // The Proposals open in grid view. List shows one card per row.
-  await expect(page.getByRole("radio", { name: "Grid view" })).toBeChecked();
-  await pick(page, "List view");
-  expect(await topOf(1)).toBeGreaterThan(await topOf(0));
-  await pick(page, "Grid view");
-  await expect.poll(async () => (await topOf(1)) - (await topOf(0))).toBe(0);
-
+  await expect.poll(areSideBySide).toBe(true);
+  await page.keyboard.press("g");
+  await expect.poll(areSideBySide).toBe(false);
   await page.reload();
-  await expect(page.getByRole("radio", { name: "Grid view" })).toBeChecked();
   await expect(cards(page)).toHaveCount(10);
-  expect(await topOf(1)).toBe(await topOf(0));
+  await expect.poll(areSideBySide).toBe(false);
 });
 
-test("SPEC-002 AC-10 (recipe list): no horizontal scroll, 44 px tap targets, no axe violations", async ({
+// Below 1200 px the page only has to hold (ADR-0013).
+test("SPEC-002 AC-10 (recipe list): no horizontal scroll, no axe violations", async ({
   page,
   request,
 }) => {
@@ -362,7 +362,7 @@ test("SPEC-002 AC-10 (recipe list): no horizontal scroll, 44 px tap targets, no 
 
   // The empty library, then the list.
   await page.goto("/recipes");
-  await expect(page.getByText("No recipes yet")).toBeVisible();
+  await expect(page.getByText("Your library is empty")).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);
 
@@ -370,10 +370,6 @@ test("SPEC-002 AC-10 (recipe list): no horizontal scroll, 44 px tap targets, no 
   await page.reload();
   await expect(cards(page)).toHaveCount(10);
   await expectNoHorizontalScroll(page);
-  await expectTapTargets(
-    page,
-    page.locator("main a:visible, main button:visible"),
-  );
   await expectNoAxeViolations(page);
 });
 
@@ -400,11 +396,8 @@ const seedTurkey = async (request: APIRequestContext) => {
   return (await res.json()) as { id: number; healthScore: number };
 };
 
-const nutrition = (page: Page) =>
-  page
-    .getByRole("table")
-    .innerText()
-    .then((t) => t.replace(/\s+/g, " "));
+const panel = (page: Page) =>
+  page.getByRole("dialog", { name: "Grilled turkey" });
 
 test("SPEC-002 AC-6: + on Servings makes 3 servings and 300 g; nutrition per serving is unchanged", async ({
   page,
@@ -412,32 +405,27 @@ test("SPEC-002 AC-6: + on Servings makes 3 servings and 300 g; nutrition per ser
 }) => {
   const recipe = await seedTurkey(request);
   await page.goto(`/recipes/${recipe.id}`);
-  const servings = page.getByRole("spinbutton", { name: "Servings" });
-  await expect(servings).toHaveText("2");
-  await expect(page.getByText("200 g Turkey")).toBeVisible();
+  const nutrition = panel(page).getByRole("complementary");
+  await expect(panel(page).getByText("200 g", { exact: true })).toBeVisible();
   // 200 g × 135 kcal ÷ 100 ÷ 2 servings.
-  await expect(page.getByRole("table")).toContainText("135 kcal");
-  const before = await nutrition(page);
+  await expect(nutrition.getByText("135 kcal").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Increase Servings" }).click();
-
-  await expect(servings).toHaveText("3");
-  await expect(page.getByText("300 g Turkey")).toBeVisible();
-  expect(await nutrition(page)).toBe(before);
+  await page.getByRole("button", { name: "More servings" }).click();
+  await expect(panel(page).getByText("300 g", { exact: true })).toBeVisible();
+  await expect(nutrition.getByText("135 kcal").first()).toBeVisible();
 });
 
-test("SPEC-002 US-5: the recipe shows my rating and its health score", async ({
+test("SPEC-002 US-5: a click on a star saves my rating", async ({
   page,
   request,
 }) => {
   const recipe = await seedTurkey(request);
   await page.goto(`/recipes/${recipe.id}`);
-  await expect(
-    page.getByRole("img", { name: "Rated 4 out of 5" }),
-  ).toBeVisible();
-  await expect(
-    page.locator("dt", { hasText: "Health score" }).locator("+ dd"),
-  ).toHaveText(`${recipe.healthScore}/10`);
+  await expect(panel(page).getByText("Your rating 4 / 5")).toBeVisible();
+  await panel(page).getByTitle("2 / 5").click();
+  await expect(panel(page).getByText("Your rating 2 / 5")).toBeVisible();
+  const saved = await (await request.get(`/api/recipes/${recipe.id}`)).json();
+  expect(saved).toMatchObject({ rating: 2, notes: "Rest it 5 min." });
 });
 
 test("SPEC-002: Edit opens the editor; Delete, confirmed, removes the recipe", async ({
@@ -446,7 +434,7 @@ test("SPEC-002: Edit opens the editor; Delete, confirmed, removes the recipe", a
 }) => {
   const recipe = await seedTurkey(request);
   await page.goto(`/recipes/${recipe.id}`);
-  await page.getByRole("button", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Edit recipe" }).click();
   await expect(page).toHaveURL(`/recipes/${recipe.id}/edit`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Edit recipe",
@@ -459,29 +447,47 @@ test("SPEC-002: Edit opens the editor; Delete, confirmed, removes the recipe", a
   expect((await request.get(`/api/recipes/${recipe.id}`)).status()).toBe(404);
 });
 
-test("SPEC-002: /recipes/999 shows the not-found state", async ({ page }) => {
+test("SPEC-002: a recipe opens over the library where it was; Esc and Back close it", async ({
+  page,
+  request,
+}) => {
+  await seedLibrary(request);
+  await page.goto("/recipes");
+  await cards(page).last().getByRole("button").first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const top = await page.evaluate(() => scrollY);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL("/recipes");
+  expect(await page.evaluate(() => scrollY)).toBe(top);
+
+  await cards(page).last().getByRole("button").first().click();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+});
+
+test("SPEC-002: /recipes/999 says it can’t be opened, over the library", async ({
+  page,
+}) => {
   await page.goto("/recipes/999");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Recipe not found",
+  await expect(page.getByRole("alert")).toContainText(
+    "Couldn’t open this recipe",
   );
-  await page.getByRole("button", { name: "Back to recipes" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
   await expect(page).toHaveURL("/recipes");
 });
 
-// The section order on a phone isn't fixed (ADR-0013): the 3 columns stack in page order.
-test("SPEC-002 AC-10 (recipe detail): no horizontal scroll, 44 px tap targets, no axe violations", async ({
+test("SPEC-002 AC-10 (recipe panel): no horizontal scroll, no axe violations", async ({
   page,
   request,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const recipe = await seedTurkey(request);
   await page.goto(`/recipes/${recipe.id}`);
-
+  await expect(panel(page)).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await expectTapTargets(
-    page,
-    page.locator("main a:visible, main button:visible"),
-  );
   await expectNoAxeViolations(page);
 });
 

@@ -1,5 +1,5 @@
 import { isoWeekOf, weekDays } from "@nutrigo/shared";
-import type { KeyboardEvent, RefObject } from "react";
+import type { RefObject } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import {
@@ -9,7 +9,14 @@ import {
   weekRange,
 } from "../shared/dates.ts";
 import { MenuButton, type MenuItem } from "../shared/MenuButton.tsx";
-import { SearchButton, TopBar } from "../shared/TopBar.tsx";
+import bar from "../shared/TopBar.module.css";
+import {
+  BarButton,
+  PageTitle,
+  SearchButton,
+  SearchField,
+  TopBar,
+} from "../shared/TopBar.tsx";
 import styles from "./GroceriesPage.module.css";
 
 type Props = {
@@ -48,23 +55,12 @@ export function GroceriesBar({
   const weekName = `Week ${weekNumberOf(isoWeek)}`;
   const weekAt = (n: number) => isoWeekOf(addDays(days[0]!, 7 * n));
 
-  function onSearchKey(event: KeyboardEvent) {
-    if (event.key === "Escape" && query) onQuery("");
-    else if (event.key === "ArrowDown" || event.key === "Enter")
-      document.querySelector<HTMLElement>("tbody tr[id]")?.focus();
-    else return;
-    event.preventDefault();
-  }
-
   return (
     <TopBar>
-      <div className={styles.ptitle}>
-        <h1>Groceries</h1>
-        <p aria-live="polite">
-          {weekName} · {relativeWeek(days[0]!, weekDays(thisWeek)[0]!)}
-          {detail && ` · ${detail}`}
-        </p>
-      </div>
+      <PageTitle title="Groceries">
+        {weekName} · {relativeWeek(days[0]!, weekDays(thisWeek)[0]!)}
+        {detail && ` · ${detail}`}
+      </PageTitle>
       <div className={styles.wksw} role="group" aria-label="Week">
         <button
           type="button"
@@ -95,65 +91,34 @@ export function GroceriesBar({
           <Icon name="next" />
         </button>
       </div>
-      <label className={`${ui.field} ${styles.lsearch}`}>
-        <Icon name="search" />
-        <input
-          ref={search}
-          type="search"
-          aria-keyshortcuts="/"
-          aria-label="Search groceries"
-          autoComplete="off"
-          placeholder="Search: avoine, lait, paper…"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          onKeyDown={onSearchKey}
-        />
-        {query ? (
-          <button
-            type="button"
-            className={ui.iconBtn}
-            aria-label="Clear search"
-            onClick={() => onQuery("")}
-          >
-            <Icon name="close" />
-          </button>
-        ) : (
-          <kbd className={ui.kbd} aria-hidden="true">
-            /
-          </kbd>
-        )}
-      </label>
-      <div className={styles.tbActs}>
+      <SearchField
+        ref={search}
+        label="Search groceries"
+        placeholder="Search: avoine, lait, paper…"
+        query={query}
+        onQuery={onQuery}
+        onDown={() =>
+          document.querySelector<HTMLElement>("tbody tr[id]")?.focus()
+        }
+      />
+      <div className={`${bar.tbActs} ${styles.tbActs}`}>
         <SearchButton label="Commands" icon="spark" />
-        <button
-          type="button"
-          className={`${ui.btn} ${ui.btnGhost}`}
-          aria-keyshortcuts="S"
+        <BarButton
+          icon="store"
+          label="Store mode"
+          shortcut="S"
           disabled={!hasList}
           onClick={onStore}
-        >
-          <Icon name="store" />
-          <span aria-hidden="true">Store mode</span>
-          <span className={ui.srOnly}>Store mode</span>
-          <kbd className={ui.kbd} aria-hidden="true">
-            S
-          </kbd>
-        </button>
+        />
         {wide && (
-          <button
-            type="button"
-            className={`${ui.btn} ${ui.btnPrimary}`}
-            aria-keyshortcuts="A"
+          <BarButton
+            icon="add"
+            label="Add item"
+            shortcut="A"
+            primary
             disabled={!hasList}
             onClick={onAdd}
-          >
-            <Icon name="add" />
-            <span aria-hidden="true">Add item</span>
-            <span className={ui.srOnly}>Add item</span>
-            <kbd className={ui.kbd} aria-hidden="true">
-              A
-            </kbd>
-          </button>
+          />
         )}
       </div>
     </TopBar>

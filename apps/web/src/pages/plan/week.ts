@@ -1,9 +1,4 @@
-import {
-  type Macros,
-  MealType,
-  type Plan,
-  type MealEntry,
-} from "@nutrigo/shared";
+import { MealType, type Plan, type MealEntry } from "@nutrigo/shared";
 import { sum } from "../shared/day.ts";
 
 /** From 10% under the goal to 5% over is on target. */
@@ -50,15 +45,5 @@ export function summaryOf(week: WeekDay[], goal: number) {
     filledSlots: week
       .flatMap((day) => day.meals)
       .filter((meal) => meal.entries.length).length,
-  };
-}
-
-/** Where the energy comes from, as shares of 1. */
-export function energySplit({ carbs, protein, fat }: Omit<Macros, "kcal">) {
-  const all = carbs * 4 + protein * 4 + fat * 9 || 1;
-  return {
-    carbs: (carbs * 4) / all,
-    protein: (protein * 4) / all,
-    fat: (fat * 9) / all,
   };
 }

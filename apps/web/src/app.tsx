@@ -8,8 +8,7 @@ import {
 import { IngredientsPage } from "./pages/IngredientsPage.tsx";
 import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
 import { RecipeEditPage } from "./pages/RecipeEditPage.tsx";
-import { RecipePage } from "./pages/RecipePage.tsx";
-import { RecipesPage } from "./pages/RecipesPage.tsx";
+import { RecipesPage } from "./pages/recipes/RecipesPage.tsx";
 import { TodayPage } from "./pages/today/TodayPage.tsx";
 import { TargetsPage } from "./pages/TargetsPage.tsx";
 import { Shell } from "./shell/Shell.tsx";
@@ -51,16 +50,18 @@ const ROUTES: Route[] = [
     page: (week, { targets }) =>
       week ? <PlanPage isoWeek={week} targets={targets} /> : <CurrentPlan />,
   },
-  { path: /^\/recipes$/, nav: "/recipes", page: () => <RecipesPage /> },
+  {
+    // With an id, this recipe is open over the library.
+    path: /^\/recipes(?:\/(\d+))?$/,
+    nav: "/recipes",
+    page: (id, { targets }) => (
+      <RecipesPage id={id ? Number(id) : null} targets={targets} />
+    ),
+  },
   {
     path: /^\/recipes\/(?:new|(\d+)\/edit)$/,
     nav: "/recipes",
     page: (id) => <RecipeEditPage key={id ?? "new"} id={id} />,
-  },
-  {
-    path: /^\/recipes\/(\d+)$/,
-    nav: "/recipes",
-    page: (id) => <RecipePage key={id} id={id!} />,
   },
   {
     path: /^(\/ingredients(?:\/new|\/\d+)?)$/,

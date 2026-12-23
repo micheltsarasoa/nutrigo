@@ -314,7 +314,7 @@ function Estimate({ item, onPrice }: EstimateProps) {
         <span className={`${styles.est} ${styles.isNone}`}>–</span>
         <button
           type="button"
-          className={`${styles.linkSm} ${styles.addprice}`}
+          className={`${ui.linkSm} ${styles.addprice}`}
           aria-label={`Add price for ${item.label}`}
           onClick={onPrice}
         >

@@ -1,11 +1,11 @@
 # Recipes
 
-Prototype: [`recipes.html`](../../design/proposals/recipes.html). Code: `apps/web/src/pages/recipes/` (from step 2). Method: [how-we-work.md](../how-we-work.md).
+Prototype: [`recipes.html`](../../design/proposals/recipes.html). Code: `apps/web/src/pages/recipes/`. Method: [how-we-work.md](../how-we-work.md).
 
 | Step | Status |
 |---|---|
-| 1 Scope | Waits for the owner |
-| 2 Look | To do |
+| 1 Scope | Approved on 23 Dec 2026, as advised below |
+| 2 Look | Measured at 0 open differences, waits for the owner |
 | 3 Data | To do |
 | 4 Interactions | To do |
 | 5 Lock | To do |
@@ -13,6 +13,8 @@ Prototype: [`recipes.html`](../../design/proposals/recipes.html). Code: `apps/we
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
 ## Decisions
+
+The owner took the five advices on 23 Dec 2026.
 
 | # | Question | Advice |
 |---|---|---|
@@ -104,3 +106,16 @@ Already decided with Meal plan (its D1 and D2): the drawing is chosen in the edi
 | B | A photo, when a recipe has one, comes before the drawing | Keep, as in Meal plan |
 | C | "Archived" note on a deleted recipe that was eaten | Keep |
 | D | "Ingredients" link in the top bar | Drop: the sidebar has it |
+
+## Still to come after the look
+
+| Step | What |
+|---|---|
+| 3 | Meal types, veggie and "last cooked" come from [`demo.ts`](../../apps/web/src/pages/recipes/demo.ts), for the demo's recipes only |
+| 4 | "Add to plan" opens Meal plan. "Duplicate" and "Mark cooked" do nothing yet. Delete still uses the browser's window. The editor is still the old page |
+
+## Differences with the prototype
+
+- "Lunches", not "Lunchs", in the advice line.
+- In the list, the titles of the columns stand just above the rows.
+- Below 1200 px the page holds, without a layout of its own (ADR-0013).

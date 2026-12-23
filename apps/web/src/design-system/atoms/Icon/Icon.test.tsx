@@ -79,6 +79,17 @@ const EXPECTED: IconName[] = [
   "settings",
   "prep",
   "cook",
+  "heart",
+  "star",
+  "grid",
+  "chef",
+  "level",
+  "clock",
+  "flame",
+  "health",
+  "tool",
+  "open",
+  "directions",
 ];
 
 describe("Icon", () => {

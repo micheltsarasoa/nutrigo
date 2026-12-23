@@ -83,43 +83,34 @@ export function totalTime(recipe: {
   return (recipe.prepMin ?? 0) + (recipe.cookMin ?? 0);
 }
 
-/** 0–10 (PRD Q8). The bonuses and penalties can't leave that range, so there's no clamp. */
-export function healthScore(n: Nutrition, categories: string[]) {
-  return healthFactors(n, categories).reduce(
-    (score, item) => score + item.points,
-    5,
-  );
-}
-
-export function healthFactors(n: Nutrition, categories: string[]) {
-  return [
-    { label: "At least 20 g of protein", points: 2, applies: n.protein >= 20 },
-    { label: "At least 5 g of fibre", points: 1, applies: n.fibre >= 5 },
-    {
-      label: "Between 300 and 700 kcal",
-      points: 1,
-      applies: n.kcal >= 300 && n.kcal <= 700,
-    },
-    {
-      label: "At least three ingredient categories",
-      points: 1,
-      applies: new Set(categories).size >= 3,
-    },
-    { label: "More than 15 g of sugars", points: -1, applies: n.sugars > 15 },
-    {
-      label: "More than 800 mg of sodium",
-      points: -1,
-      applies: n.sodiumMg > 800,
-    },
-    {
-      label: "More than 40% of energy from fat",
-      points: -1,
-      applies: n.kcal > 0 && (n.fat * 9) / n.kcal > 0.4,
-    },
-  ]
+/** 0–10 (PRD Q8). The rules can't leave that range, so there's no clamp. */
+export const healthScore = (n: Nutrition, categories: string[]) =>
+  healthRules(n, categories)
     .filter(({ applies }) => applies)
-    .map(({ label, points }) => ({ label, points }));
-}
+    .reduce((score, { points }) => score + points, 5);
+
+/** What moves the health score, per serving. A recipe starts at 5. */
+export const healthRules = (n: Nutrition, categories: string[]) => [
+  { label: "Protein 20 g or more", points: 2, applies: n.protein >= 20 },
+  { label: "Fibre 5 g or more", points: 1, applies: n.fibre >= 5 },
+  {
+    label: "300 to 700 kcal",
+    points: 1,
+    applies: n.kcal >= 300 && n.kcal <= 700,
+  },
+  {
+    label: "3 or more food categories",
+    points: 1,
+    applies: new Set(categories).size >= 3,
+  },
+  { label: "Sugars over 15 g", points: -1, applies: n.sugars > 15 },
+  { label: "Sodium over 800 mg", points: -1, applies: n.sodiumMg > 800 },
+  {
+    label: "Fat over 40% of kcal",
+    points: -1,
+    applies: n.kcal > 0 && (n.fat * 9) / n.kcal > 0.4,
+  },
+];
 
 /** The vertices are carbs (left), protein (top), and fat (right). */
 export function macroTrianglePoint({

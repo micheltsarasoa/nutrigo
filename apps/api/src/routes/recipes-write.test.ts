@@ -158,7 +158,13 @@ describe("PATCH /api/recipes/:id", () => {
       tools: [{ name: "Pot" }, { name: "Bowl" }],
     });
     expect(body.ingredients).toEqual([
-      { ingredientId: 2, name: "Rice", quantity: 150, unit: "g" },
+      {
+        ingredientId: 2,
+        name: "Rice",
+        secondName: null,
+        quantity: 150,
+        unit: "g",
+      },
     ]);
   });
 

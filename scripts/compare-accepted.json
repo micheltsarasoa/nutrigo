@@ -468,5 +468,84 @@
       "properties": ["width", "height", "padding", "shadow"],
       "classes": ["isActive"]
     }
+  ],
+  "recipes": [
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "The first element with this name is another one here: the sidebar’s mark in the prototype, the map’s caption in the app",
+      "properties": ["width", "height", "border"],
+      "classes": ["r"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "d",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "main",
+        "mAll"
+      ]
+    },
+    {
+      "reason": "2 px: the space of “Ctrl K” is another character",
+      "properties": ["width"],
+      "classes": ["tbActs"]
+    }
+  ],
+  "recipes-list": [
+    {
+      "reason": "The titles of the columns stand outside the list, so it only holds recipes",
+      "properties": ["height"],
+      "classes": ["lib", "isList"]
+    }
+  ],
+  "recipes-select": [
+    {
+      "reason": "This class is on each card here, on the list in the prototype",
+      "properties": [
+        "width",
+        "height",
+        "gap",
+        "background",
+        "radius",
+        "shadow"
+      ],
+      "classes": ["isSelect"]
+    }
+  ],
+  "recipes-empty": [
+    {
+      "reason": "No empty list next to the message",
+      "properties": ["missing"],
+      "classes": ["lib"]
+    }
+  ],
+  "recipes-open": [
+    {
+      "reason": "A name without a style",
+      "properties": ["missing"],
+      "classes": ["shWrap"]
+    }
+  ],
+  "recipes-steps": [
+    {
+      "reason": "A name without a style",
+      "properties": ["missing"],
+      "classes": ["shWrap"]
+    }
   ]
 }

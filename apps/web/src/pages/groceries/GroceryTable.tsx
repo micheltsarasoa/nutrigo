@@ -4,6 +4,7 @@ import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import { plural } from "../shared/plural.ts";
 import { ItemRow } from "./ItemRow.tsx";
+import tools from "../shared/ListTools.module.css";
 import styles from "./List.module.css";
 import { keyOf, type Totals } from "./list.ts";
 import { askPrice, type RowHandlers } from "./row-menu.ts";
@@ -176,7 +177,7 @@ export function GroceryTable({
         </tbody>
       </table>
       {!items.length && (
-        <div className={styles.lempty}>
+        <div className={tools.lempty}>
           <EmptyBasket />
           <strong>
             {totals.isDone

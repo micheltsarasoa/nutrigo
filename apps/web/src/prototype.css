@@ -238,6 +238,16 @@
   --row-sel: rgb(108 147 24 / 0.07);
   --row-sel-line: var(--green-600);
   --th-bg: rgb(251 251 247 / 0.94);
+  /* Recipes: hearts, stars, the macro map and the recipe panel */
+  --heart: #e5484d;
+  --heart-soft: #fde8e8;
+  --star: #f5b83d;
+  --sel-ring: var(--green-600);
+  --map-grid: rgb(241 245 231 / 0.07);
+  --map-sweet: rgb(194 230 110 / 0.1);
+  --map-sweet-line: rgb(194 230 110 / 0.45);
+  --sheet-w: 960px;
+  --hs-track: var(--n-150);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -341,6 +351,11 @@
     --row-sel-line: #cdeb86;
     --th-bg: rgb(21 25 16 / 0.94);
     color-scheme: dark;
+    --heart: #ff7a7f;
+    --heart-soft: #3a1a1b;
+    --star: #ffc95c;
+    --sel-ring: #cdeb86;
+    --hs-track: #2a3121;
   }
 }
 :root[data-theme="dark"] {
@@ -444,6 +459,11 @@
   --row-sel-line: #cdeb86;
   --th-bg: rgb(21 25 16 / 0.94);
   color-scheme: dark;
+  --heart: #ff7a7f;
+  --heart-soft: #3a1a1b;
+  --star: #ffc95c;
+  --sel-ring: #cdeb86;
+  --hs-track: #2a3121;
 }
 
 @media (prefers-reduced-motion: reduce) {

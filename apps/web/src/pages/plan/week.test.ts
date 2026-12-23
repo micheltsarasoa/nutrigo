@@ -1,6 +1,7 @@
 import type { MealEntry, MealType, Plan } from "@nutrigo/shared";
 import { expect, it } from "vitest";
-import { dayStatus, energySplit, summaryOf, weekOf } from "./week.ts";
+import { energySplit } from "../shared/day.ts";
+import { dayStatus, summaryOf, weekOf } from "./week.ts";
 
 const meal = (slot: MealType, kcal: number) =>
   ({

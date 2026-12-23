@@ -153,13 +153,20 @@ export const Recipe = RecipeInput.extend({
   favourite: z.boolean().optional(),
   archivedAt: z.string().nullish(),
   updatedAt: z.string(),
-  ingredients: z.array(RecipeIngredientInput.extend({ name })),
+  ingredients: z.array(
+    RecipeIngredientInput.extend({ name, secondName: z.string().nullish() }),
+  ),
 });
 export type Recipe = z.infer<typeof Recipe>;
 
 export const RecipeSummary = z.object({
   id: z.number().int(),
   name,
+  description: z.string().nullish(),
+  /** Its ingredients, for the search. */
+  foods: z
+    .array(z.object({ name: z.string(), secondName: z.string().nullish() }))
+    .optional(),
   mealType: MealType,
   rating: z.number().int().nullable(),
   photoPath: z.string().nullable(),
@@ -185,9 +192,6 @@ export const RecipeQuery = z.object({
 
 // GET /api/recipes/:id: the recipe plus its computed values (SPEC-002 §7).
 export const RecipeDetail = Recipe.extend({
-  scoreFactors: z
-    .array(z.object({ label: z.string(), points: z.number() }))
-    .optional(),
   nutritionPerServing: z.object({
     kcal: z.number(),
     carbs: z.number(),

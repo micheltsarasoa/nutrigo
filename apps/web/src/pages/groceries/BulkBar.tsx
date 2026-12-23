@@ -1,7 +1,7 @@
 import type { ShoppingItem } from "@nutrigo/shared";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
-import styles from "./BulkBar.module.css";
+import styles from "../shared/BulkBar.module.css";
 import { statusOf } from "./list.ts";
 import type { GroceryActions } from "./use-grocery-actions.ts";
 

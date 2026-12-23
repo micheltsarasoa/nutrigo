@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useEUR, useNumber } from "../../locale.tsx";
 import { Count } from "../shared/Count.tsx";
-import { percent } from "../shared/day.ts";
+import { energySplit, percent } from "../shared/day.ts";
 import hero from "../shared/hero.module.css";
 import { Rich } from "../shared/Rich.tsx";
 import { weekAdvice } from "./advice.ts";
 import styles from "./Hero.module.css";
 import { Ribbon } from "./Ribbon.tsx";
-import { energySplit, summaryOf, TARGET_ZONE, type WeekDay } from "./week.ts";
+import { summaryOf, TARGET_ZONE, type WeekDay } from "./week.ts";
 
 type Props = {
   week: WeekDay[];

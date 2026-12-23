@@ -1,4 +1,9 @@
-import { type ReactNode, useContext } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useContext,
+} from "react";
 import { Icon, type IconName } from "../../design-system/atoms/Icon/index.ts";
 import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
@@ -89,3 +94,109 @@ export function SearchButton({ label, icon = "search" }: SearchButtonProps) {
     </button>
   );
 }
+
+type PageTitleProps = { title: string; children: ReactNode };
+
+/** The page's name, with one line of figures under it. */
+export const PageTitle = ({ title, children }: PageTitleProps) => (
+  <div className={styles.ptitle}>
+    <h1>{title}</h1>
+    <p aria-live="polite">{children}</p>
+  </div>
+);
+
+type SearchFieldProps = {
+  ref: RefObject<HTMLInputElement | null>;
+  label: string;
+  placeholder: string;
+  query: string;
+  onQuery: (query: string) => void;
+  /** ↓ goes to the first result. */
+  onDown: () => void;
+  onEnter?: () => void;
+};
+
+/** The page's own search. The / key goes to it, Esc empties it. */
+export function SearchField({
+  ref,
+  label,
+  placeholder,
+  query,
+  onQuery,
+  onDown,
+  onEnter = onDown,
+}: SearchFieldProps) {
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "Escape" && query) onQuery("");
+    else if (event.key === "ArrowDown") onDown();
+    else if (event.key === "Enter") onEnter();
+    else return;
+    event.preventDefault();
+  }
+  return (
+    <label className={`${ui.field} ${styles.lsearch}`}>
+      <Icon name="search" />
+      <input
+        ref={ref}
+        type="search"
+        aria-keyshortcuts="/"
+        aria-label={label}
+        autoComplete="off"
+        placeholder={placeholder}
+        value={query}
+        onChange={(event) => onQuery(event.target.value)}
+        onKeyDown={onKeyDown}
+      />
+      {query ? (
+        <button
+          type="button"
+          className={ui.iconBtn}
+          aria-label="Clear search"
+          onClick={() => {
+            onQuery("");
+            ref.current?.focus();
+          }}
+        >
+          <Icon name="close" />
+        </button>
+      ) : (
+        <kbd className={ui.kbd} aria-hidden="true">
+          /
+        </kbd>
+      )}
+    </label>
+  );
+}
+
+type BarButtonProps = {
+  icon: IconName;
+  label: string;
+  shortcut: string;
+  primary?: boolean;
+  disabled?: boolean;
+  "aria-pressed"?: boolean;
+  onClick: () => void;
+};
+
+/** A button of the bar and its key. Narrow screens only show the icon. */
+export const BarButton = ({
+  icon,
+  label,
+  shortcut,
+  primary,
+  ...button
+}: BarButtonProps) => (
+  <button
+    type="button"
+    className={`${ui.btn} ${primary ? ui.btnPrimary : ui.btnGhost}`}
+    aria-keyshortcuts={shortcut}
+    {...button}
+  >
+    <Icon name={icon} />
+    <span aria-hidden="true">{label}</span>
+    <span className={ui.srOnly}>{label}</span>
+    <kbd className={ui.kbd} aria-hidden="true">
+      {shortcut}
+    </kbd>
+  </button>
+);

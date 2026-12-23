@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import { shortDate, weekNumberOf } from "../shared/dates.ts";
+import tools from "../shared/ListTools.module.css";
 import { MenuButton } from "../shared/MenuButton.tsx";
 import { plural } from "../shared/plural.ts";
 import { builtAt } from "./built-at.ts";
@@ -100,7 +101,7 @@ export function ListSection({
   const clearFilters = () =>
     onFilters({ query: "", category: null, hideDone: false });
   return (
-    <section className={styles.lhead} aria-labelledby="list-title">
+    <section className={tools.lhead} aria-labelledby="list-title">
       <div className={ui.sectionHead}>
         <div>
           <h2 className={ui.sectionTitle} id="list-title">
@@ -114,8 +115,8 @@ export function ListSection({
         </div>
         {children}
       </div>
-      <div className={styles.ltools}>
-        <div className={styles.tabs} role="group" aria-label="Category">
+      <div className={tools.ltools}>
+        <div className={tools.tabs} role="group" aria-label="Category">
           {tabs.map(({ key, name }) => {
             const inside = found.filter((i) => !key || i.category === key);
             const left = inside.filter((i) => statusOf(i) === "pending").length;
@@ -123,7 +124,7 @@ export function ListSection({
               <button
                 key={name}
                 type="button"
-                className={styles.tab}
+                className={tools.tab}
                 aria-pressed={category === key}
                 title={`${left} to buy`}
                 onClick={() => onFilters({ category: key })}
@@ -135,7 +136,7 @@ export function ListSection({
             );
           })}
         </div>
-        <span className={styles.ltoolsSp} />
+        <span className={tools.ltoolsSp} />
         <label
           className={styles.swtog}
           title="Hides what is in the basket and what you have at home"
@@ -151,7 +152,7 @@ export function ListSection({
         </label>
         <button
           type="button"
-          className={styles.fchip}
+          className={tools.fchip}
           aria-pressed={selected !== null}
           onClick={() => onSelected(selected ? null : new Set())}
         >
@@ -159,7 +160,7 @@ export function ListSection({
           Select
         </button>
         <MenuButton
-          className={styles.sortbtn}
+          className={tools.sortbtn}
           label={`Sort: ${SORTS[sort]}`}
           title="Sort the list"
           items={Object.entries(SORTS).map(([key, label]) => ({
@@ -172,18 +173,14 @@ export function ListSection({
           Sort <b>{SORTS[sort]}</b>
         </MenuButton>
       </div>
-      <div className={styles.lbar}>
-        <p className={styles.resline} aria-live="polite">
+      <div className={tools.lbar}>
+        <p className={tools.resline} aria-live="polite">
           <span>
             <b>{shown.length}</b> of {plural(items.length, "item")}
             {query.trim() && ` matching “${query.trim()}”`}
           </span>
           {(query.trim() || category) && (
-            <button
-              type="button"
-              className={styles.linkSm}
-              onClick={clearFilters}
-            >
+            <button type="button" className={ui.linkSm} onClick={clearFilters}>
               Show all
             </button>
           )}

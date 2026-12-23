@@ -1,7 +1,6 @@
 import {
   apiError,
   healthScore,
-  healthFactors,
   nutritionPerServing,
   RecipeInput,
   RecipeQuery,
@@ -60,6 +59,7 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
       ingredients: own.map(({ line, ingredient: i }) => ({
         ingredientId: i.id,
         name: i.name,
+        secondName: i.secondName,
         quantity: line.quantity,
         unit: line.unit,
       })),
@@ -71,7 +71,6 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
         .map(({ name }) => ({ name })),
       nutritionPerServing: nutrition,
       healthScore: healthScore(nutrition, categories),
-      scoreFactors: healthFactors(nutrition, categories),
       totalMin: totalTime(r),
     };
   });
@@ -201,6 +200,11 @@ export function recipeRoutes(db: Db) {
         list.map((r) => ({
           id: r.id,
           name: r.name,
+          description: r.description,
+          foods: r.ingredients.map(({ name, secondName }) => ({
+            name,
+            secondName,
+          })),
           mealType: r.mealType,
           rating: r.rating,
           photoPath: r.photoPath,

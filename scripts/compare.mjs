@@ -159,7 +159,39 @@ const OPENED = {
     await page.getByRole("button", { name: /^Store mode/ }).click();
     await page.getByRole("checkbox", { name: /^Myrtilles/ }).click();
   },
+  "recipes-library": (page) => scrollToLibrary(page),
+  "recipes-list": async (page) => {
+    await page.getByRole("button", { name: "List", exact: true }).click();
+    await scrollToLibrary(page);
+  },
+  "recipes-empty": async (page) => {
+    await page.getByRole("searchbox").fill("pizza");
+    await scrollToLibrary(page);
+  },
+  "recipes-select": async (page) => {
+    await page.getByRole("button", { name: /^Select/ }).click();
+    await scrollToLibrary(page);
+    await page.getByRole("button", { name: /^Bœuf bourguignon\./ }).click();
+    await page.mouse.move(0, 0);
+  },
+  "recipes-open": (page) => openRecipe(page),
+  "recipes-steps": async (page) => {
+    await openRecipe(page);
+    await page.locator("label[for$='step-0']").click();
+    await page.mouse.move(0, 0);
+  },
 };
+async function openRecipe(page) {
+  await page
+    .getByRole("button", { name: /^Dahl de lentilles corail\./ })
+    .click();
+}
+function scrollToLibrary(page) {
+  return page
+    .getByRole("button", { name: /^Sort/ })
+    .first()
+    .evaluate((button) => button.scrollIntoView());
+}
 async function openRowMenu(page, item) {
   const button = page.getByRole("button", { name: `Actions for ${item}` });
   await button.evaluate((node) => node.scrollIntoView({ block: "center" }));

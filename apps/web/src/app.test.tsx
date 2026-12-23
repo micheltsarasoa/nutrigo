@@ -94,7 +94,7 @@ describe("App recipe routes (SPEC-002)", () => {
   });
 
   it.each([
-    ["/recipes/42", "Loading recipe…"],
+    ["/recipes", "Loading recipes…"],
     ["/recipes/new", "Loading your ingredients…"],
     ["/recipes/42/edit", "Loading the recipe…"],
   ])(

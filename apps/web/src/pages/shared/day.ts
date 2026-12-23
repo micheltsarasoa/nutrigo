@@ -90,3 +90,13 @@ export function headline(
   if (eaten.kcal === 0) return "Nothing logged yet today";
   return `${percent(eaten.kcal, goal)} of today’s goal so far`;
 }
+
+/** Where the energy comes from, as shares of 1. */
+export function energySplit({ carbs, protein, fat }: Omit<Macros, "kcal">) {
+  const all = carbs * 4 + protein * 4 + fat * 9 || 1;
+  return {
+    carbs: (carbs * 4) / all,
+    protein: (protein * 4) / all,
+    fat: (fat * 9) / all,
+  };
+}

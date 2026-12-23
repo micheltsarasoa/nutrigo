@@ -1,0 +1,45 @@
+/* Copied from design/proposals/recipes.html. */
+.vseg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.vseg button {
+  width: 36px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition:
+    background var(--dur-2),
+    color var(--dur-2);
+}
+.vseg button svg {
+  width: 18px;
+  height: 18px;
+}
+.vseg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+}
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: 0 2px 120px;
+}
+@media (width <= 1340px) {
+  .tbActs > :first-child > span[aria-hidden] {
+    display: none;
+  }
+}
+@media (width <= 1180px) {
+  .tbActs kbd,
+  .tbActs > :not(:first-child) > span[aria-hidden] {
+    display: none;
+  }
+}

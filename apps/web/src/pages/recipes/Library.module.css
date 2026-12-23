@@ -1,0 +1,46 @@
+/* Copied from design/proposals/recipes.html. */
+div.ltools {
+  position: sticky;
+  top: 76px;
+}
+.fchips {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  min-width: 0;
+  gap: 4px;
+}
+.fchipFav[aria-pressed="false"] svg {
+  color: var(--heart);
+}
+.fchipFav[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.ltoolsEnd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lib {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 226px), 1fr));
+  gap: 16px;
+  min-width: 0;
+  align-items: start;
+}
+.lib.isList {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+@media (width <= 900px) {
+  div.ltools {
+    position: relative;
+    top: 0;
+  }
+}
+
+.lempty {
+  border-radius: var(--r-2xl);
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
