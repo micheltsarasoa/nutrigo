@@ -1,5 +1,8 @@
+import { Category } from "@nutrigo/shared";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
+import { categoryInfo } from "../shared/categories.ts";
+import { MenuButton } from "../shared/MenuButton.tsx";
 import styles from "../shared/BulkBar.module.css";
 import { type PantryFood, TAGS } from "./pantry.ts";
 
@@ -9,8 +12,8 @@ type Props = {
   hasAll: boolean;
   onAll: () => void;
   onCompare: () => void;
-  onCategory: () => void;
-  onDelete: (unused: PantryFood[]) => void;
+  onCategory: (category: Category) => void;
+  onDelete: () => void;
   onDone: () => void;
 };
 
@@ -62,15 +65,24 @@ export function BulkBar({
           C
         </kbd>
       </button>
-      <button type="button" className={ghost} onClick={onCategory}>
+      <MenuButton
+        className={ghost}
+        label="Category"
+        title="Move to category"
+        items={Category.options.map((category) => ({
+          label: categoryInfo(category).name,
+          dot: `var(--cat-${category}-ink)`,
+          run: () => onCategory(category),
+        }))}
+      >
         <Icon name="food-others" />
         <span>Category</span>
-      </button>
+      </MenuButton>
       <button
         type="button"
         className={`${ui.btn} ${ui.btnDanger} ${styles.btn}`}
         disabled={!unused.length}
-        onClick={() => onDelete(unused)}
+        onClick={onDelete}
       >
         <Icon name="trash" />
         <span>

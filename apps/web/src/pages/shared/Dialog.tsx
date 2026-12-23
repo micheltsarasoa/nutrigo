@@ -9,10 +9,22 @@ type Props = {
   title: string;
   sub: string;
   /** The main button. It submits the form, like Enter in a field. */
-  action: { label: string; icon?: IconName; disabled: boolean };
+  action: {
+    label: string;
+    icon?: IconName;
+    disabled: boolean;
+    /** In red. */
+    isDanger?: boolean;
+  };
   /** A question about something that goes away: the main button is red, and the other one has the focus. */
   danger?: boolean;
+  /** The icon in yellow. */
+  warning?: boolean;
+  /** On the right of the title. */
+  headEnd?: ReactNode;
   cancel?: string;
+  /** The other button. Closes unless given. */
+  onCancel?: () => void;
   /** A failed save. */
   problem?: string | null;
   /** On the left of the buttons. */
@@ -34,6 +46,8 @@ export function Dialog({
   sub,
   action,
   danger = false,
+  warning = false,
+  headEnd,
   cancel = "Cancel",
   problem,
   footStart,
@@ -41,6 +55,7 @@ export function Dialog({
   onSubmit,
   onClose,
   onEscape = onClose,
+  onCancel = onClose,
   children,
 }: Props) {
   const titleId = useId();
@@ -96,7 +111,7 @@ export function Dialog({
           {icon ? (
             <div className={styles.dlgTitlebox}>
               <span
-                className={`${styles.insightIc} ${danger ? styles.isDanger : ""}`}
+                className={`${styles.insightIc} ${danger ? styles.isDanger : warning ? styles.isWarning : ""}`}
                 aria-hidden="true"
               >
                 <Icon name={icon} />
@@ -106,6 +121,7 @@ export function Dialog({
           ) : (
             text
           )}
+          {headEnd}
           <button
             type="button"
             className={ui.iconBtn}
@@ -128,13 +144,13 @@ export function Dialog({
           <button
             type="button"
             className={`${ui.btn} ${ui.btnGhost}`}
-            onClick={onClose}
+            onClick={onCancel}
           >
             {cancel}
           </button>
           <button
             type="submit"
-            className={`${ui.btn} ${danger ? ui.btnDanger : ui.btnPrimary}`}
+            className={`${ui.btn} ${danger || action.isDanger ? ui.btnDanger : ui.btnPrimary}`}
             disabled={action.disabled}
           >
             {action.icon && <Icon name={action.icon} />}

@@ -19,5 +19,7 @@ export type PageCommands = (query: string) => Command[];
 /** Provided by Shell. */
 export const PaletteContext = createContext<{
   open: () => void;
+  /** The text typed in the palette, for a page that asks the server. */
+  query: string;
   setPageCommands: (commands: PageCommands | null) => void;
-}>({ open: () => {}, setPageCommands: () => {} });
+}>({ open: () => {}, query: "", setPageCommands: () => {} });

@@ -39,7 +39,8 @@ type Props = {
   onHide: (hidden: ReadonlySet<ColumnKey>) => void;
   /** `name` when the search found nothing. */
   onNew: (name?: string) => void;
-  onImport: () => void;
+  /** `query` when the search found nothing. */
+  onImport: (query?: string) => void;
   /** The table. */
   children: ReactNode;
 };
@@ -233,7 +234,7 @@ type EmptyProps = {
   isPantryEmpty: boolean;
   onClear: () => void;
   onNew: (name?: string) => void;
-  onImport: () => void;
+  onImport: (query?: string) => void;
 };
 
 const Empty = ({
@@ -289,7 +290,7 @@ const Empty = ({
             <button
               type="button"
               className={`${ui.btn} ${ui.btnGhost}`}
-              onClick={onImport}
+              onClick={() => onImport(query)}
             >
               <Icon name={isPantryEmpty ? "import" : "database"} />
               {isPantryEmpty ? "Import" : `Search CIQUAL for “${query}”`}

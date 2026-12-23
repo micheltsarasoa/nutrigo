@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  replacedGrams,
   healthScore,
   inRecipeSweetSpot,
   macroTrianglePoint,
@@ -185,4 +186,12 @@ describe("healthScore", () => {
     const worst = { ...base, kcal: 900, fat: 60, sugars: 40, sodiumMg: 2000 };
     expect(healthScore(worst, [])).toBe(2);
   });
+});
+
+it("replaces an ingredient at the same weight, or at the same kcal to 0.1 g", () => {
+  const [oats, skyr] = [{ kcal100g: 370 }, { kcal100g: 63 }];
+  expect(replacedGrams(50, oats, skyr, "weight")).toBe(50);
+  expect(replacedGrams(50, oats, skyr, "energy")).toBe(293.7);
+  // Never 0: a recipe has no line without a quantity.
+  expect(replacedGrams(0.5, skyr, { kcal100g: 900 }, "energy")).toBe(0.1);
 });

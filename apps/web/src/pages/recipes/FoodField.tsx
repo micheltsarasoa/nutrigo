@@ -7,6 +7,7 @@ import { useOptions } from "../../shell/use-options.ts";
 import form from "../shared/Dialog.module.css";
 import { Marked } from "../shared/Marked.tsx";
 import { plural } from "../shared/plural.ts";
+import editor from "../shared/Editor.module.css";
 import styles from "./Editor.module.css";
 import { useGrams } from "../shared/use-grams.ts";
 
@@ -78,7 +79,7 @@ export function FoodField({
     <>
       <input
         {...options.input}
-        className={`${styles.inp} ${isOpen ? styles.isSearching : ""}`}
+        className={`${editor.inp} ${isOpen ? styles.isSearching : ""}`}
         id={id}
         aria-label={label}
         aria-expanded={isOpen}

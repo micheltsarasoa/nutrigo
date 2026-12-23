@@ -626,7 +626,7 @@
     {
       "reason": "The app lists the ingredients by name, so the first dot and the first name of the triangle are others",
       "properties": ["width", "height", "opacity"],
-      "classes": ["d", "tnDot", "tnLead", "tnName", "isSel"]
+      "classes": ["d", "tnDot", "tnLead", "tnName", "isSel", "isDim"]
     },
     {
       "reason": "Same look under another name, an attribute or a tag",
@@ -658,7 +658,8 @@
         "kProtein svg",
         "kFruits svg",
         "kDairy svg",
-        "kOthers svg"
+        "kOthers svg",
+        "kbdMod2"
       ]
     },
     {
@@ -675,6 +676,94 @@
       "reason": "“selected”, as on the other pages, not “ticked”",
       "properties": ["width"],
       "classes": ["bulkbar", "bulkbarN"]
+    }
+  ],
+  "ingredients-edit": [
+    {
+      "reason": "The editor also has the other names and the usual portion (D3, D4)",
+      "properties": ["height"],
+      "classes": ["edSec"]
+    },
+    {
+      "reason": "“1 recipe updates”, not “1 recipe update”",
+      "properties": ["width"],
+      "classes": ["dlgTitle", "dlgSub"]
+    }
+  ],
+  "ingredients-new": [
+    {
+      "reason": "The editor also has the other names and the usual portion (D3, D4)",
+      "properties": ["height", "width"],
+      "classes": ["edSec", "unitbox"]
+    }
+  ],
+  "ingredients-import": [
+    {
+      "reason": "The whole CIQUAL table, where the prototype has 40 foods: other names and categories",
+      "properties": ["missing", "background", "height", "width"],
+      "classes": [
+        "have",
+        "thumbLg",
+        "ires",
+        "impNote",
+        "impTop",
+        "results",
+        "pv",
+        "pvHead"
+      ]
+    },
+    {
+      "reason": "Another option is active: the lists differ",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "shadow",
+        "background"
+      ],
+      "classes": ["isActive"]
+    }
+  ],
+  "ingredients-barcode": [
+    {
+      "reason": "No barcodes to try: they were the prototype's own",
+      "properties": ["missing", "height"],
+      "classes": ["bctry", "ires", "impTop", "results"]
+    }
+  ],
+  "ingredients-palette": [
+    {
+      "reason": "Another option is active: the lists differ",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "shadow",
+        "background"
+      ],
+      "classes": ["isActive"]
+    },
+    {
+      "reason": "Also finds foods in the whole CIQUAL table, and the commands of the app",
+      "properties": ["height"],
+      "classes": ["palette", "palList"]
+    }
+  ],
+  "ingredients-tip": [
+    {
+      "reason": "The first chip of the page is the one of the tooltip",
+      "properties": [
+        "width",
+        "height",
+        "padding",
+        "gap",
+        "background",
+        "color",
+        "font"
+      ],
+      "classes": ["cchip", "cchip svg", "kDairy svg"]
     }
   ]
 }

@@ -63,22 +63,24 @@ test("SPEC-009 AC-2 and AC-4: review a CIQUAL food before saving and log its qua
     await page.getByRole("button", { name: "Import" }).first().click();
     const dialog = page.getByRole("dialog", { name: "Import an ingredient" });
     await dialog
-      .getByRole("textbox", { name: "Food name or barcode" })
-      .fill("courgette");
-    await dialog.getByRole("button", { name: "Search", exact: true }).click();
+      .getByRole("combobox", { name: "Search CIQUAL foods" })
+      .fill("courgette crue");
     await dialog
-      .getByRole("button", { name: /Courgette, chair et peau, crue/i })
+      .getByRole("option", { name: /Courgette, chair et peau, crue/i })
       .first()
       .click();
-    await expect(page.getByText(/Review values from Ciqual/)).toBeVisible();
-    await page.getByRole("textbox", { name: "Name" }).fill(unique);
+    await dialog.getByRole("button", { name: "Review and add" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Review the import" }),
+    ).toBeVisible();
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill(unique);
     const [saved] = await Promise.all([
       page.waitForResponse(
         (response) =>
           response.url().endsWith("/api/ingredients/import") &&
           response.request().method() === "POST",
       ),
-      page.getByRole("button", { name: "Save", exact: true }).click(),
+      page.getByRole("button", { name: "Add ingredient" }).click(),
     ]);
     expect(saved.status(), await saved.text()).toBe(201);
     const ingredient = await saved.json();
@@ -154,15 +156,12 @@ test("SPEC-009 AC-3: edit a nutrient and compare ingredients from the desktop ta
       await page.getByRole("checkbox", { name: `Select ${name}` }).check();
     }
     await page.getByRole("button", { name: "Compare 2" }).click();
-    const table = page.getByRole("table", {
-      name: "Ingredient comparison per 100 g",
-    });
-    await expect(
-      table.getByRole("row", { name: /Comparison oats/ }),
-    ).toContainText("380");
-    await expect(
-      table.getByRole("row", { name: /Comparison barley/ }),
-    ).toContainText("389");
+    const energy = page
+      .getByRole("table", { name: "Comparison" })
+      .getByRole("row", { name: /^Energy per/ });
+    await expect(energy).toContainText("380");
+    await expect(energy).toContainText("389");
+    await expect(energy).toContainText("Lightest");
   } finally {
     for (const id of ids) await request.delete(`/api/ingredients/${id}`);
   }

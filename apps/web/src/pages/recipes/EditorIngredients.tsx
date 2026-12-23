@@ -12,14 +12,15 @@ import {
   type Line,
   moved,
   newLine,
-  numberOf,
   nutritionOf,
   servingsOf,
   unitsOf,
   usualQuantity,
 } from "./draft.ts";
+import { numberOf } from "../shared/number-of.ts";
 import type { BlockProps } from "./Editor.tsx";
-import { EditorSection } from "./EditorSection.tsx";
+import { EditorSection } from "../shared/Editor.tsx";
+import editor from "../shared/Editor.module.css";
 import styles from "./Editor.module.css";
 import { FoodField } from "./FoodField.tsx";
 import { useReorder } from "./use-reorder.ts";
@@ -151,9 +152,9 @@ export function IngredientLines({ draft, problems, set, foods }: Props) {
                   onPick={(food) => pick(line, food)}
                 />
               </div>
-              <div className={`${styles.irW} ${styles.unitbox}`}>
+              <div className={`${styles.irW} ${editor.unitbox}`}>
                 <input
-                  className={styles.inp}
+                  className={editor.inp}
                   id={`quantity-${key}`}
                   aria-label={`Quantity of ${name}`}
                   aria-invalid={Boolean(wrong[1])}
@@ -196,7 +197,7 @@ export function IngredientLines({ draft, problems, set, foods }: Props) {
           );
         })}
       </ol>
-      <p className={styles.secErr} aria-live="polite">
+      <p className={editor.secErr} aria-live="polite">
         {problems.lines}
       </p>
       <button

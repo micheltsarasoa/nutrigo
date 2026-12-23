@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { Icon } from "../design-system/atoms/Icon/index.ts";
 import type { PageCommands } from "./palette-commands.ts";
 import styles from "./Palette.module.css";
@@ -7,13 +7,14 @@ import { useOptions } from "./use-options.ts";
 
 type Props = {
   commands: PageCommands;
+  query: string;
+  onQuery: (query: string) => void;
   onClose: () => void;
 };
 
 /** `.palette` of the prototype: search, then ↑ ↓ and Enter. */
-export function Palette({ commands, onClose }: Props) {
+export function Palette({ commands, query, onQuery, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [query, setQuery] = useState("");
   const found = commands(query);
   const options = useOptions(found.length, (i) => {
     onClose();
@@ -45,7 +46,7 @@ export function Palette({ commands, onClose }: Props) {
           placeholder="Search foods, recipes, actions… try “skyr 150 breakfast”"
           value={query}
           onChange={(event) => {
-            setQuery(event.target.value);
+            onQuery(event.target.value);
             options.reset();
           }}
         />

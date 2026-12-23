@@ -7,6 +7,7 @@ import {
 import type { IconName } from "../../design-system/atoms/Icon/index.ts";
 import { fold } from "../../shell/fold.ts";
 import { categoryInfo } from "../shared/categories.ts";
+import { energySplit } from "../shared/day.ts";
 
 /** An ingredient, and what its values tell. */
 export type PantryFood = Ingredient & {
@@ -58,6 +59,38 @@ export function pantryOf(foods: Ingredient[], recipes: RecipeSummary[]) {
       isOff: Math.abs(gap) > 0.15 && Math.abs(kcal - macroKcal) > 5,
     };
   });
+}
+
+/** The weight of a usual portion, or of one piece. */
+export const portionOf = ({
+  defaultUnit,
+  gramsPerUnit,
+  portionG,
+}: Ingredient) =>
+  (defaultUnit === "piece" ? gramsPerUnit : null) ?? portionG ?? 100;
+
+/** The `count` foods that could replace this one: close macros and kcal, better in its category. */
+export function closest(
+  food: PantryFood,
+  foods: PantryFood[],
+  count: number,
+  except: number[] = [],
+) {
+  const own = energySplit(macrosOf(food));
+  const distance = (other: PantryFood) => {
+    const split = energySplit(macrosOf(other));
+    return (
+      Math.abs(own.carbs - split.carbs) +
+      Math.abs(own.protein - split.protein) +
+      Math.abs(own.fat - split.fat) +
+      Math.abs(food.kcal100g - other.kcal100g) / 300 +
+      (food.category === other.category ? 0 : 0.35)
+    );
+  };
+  return foods
+    .filter(({ id }) => id !== food.id && !except.includes(id))
+    .toSorted((a, b) => distance(a) - distance(b))
+    .slice(0, count);
 }
 
 export const SOURCES: Record<

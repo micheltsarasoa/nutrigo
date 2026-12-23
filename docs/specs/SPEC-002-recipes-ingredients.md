@@ -88,6 +88,7 @@ stateDiagram-v2
 | GET | `/api/ingredients?q=` | n/a | `Ingredient[]` | n/a |
 | POST | `/api/ingredients` | `IngredientInput` | 201 `Ingredient` | 400, 409 (name exists) |
 | GET/PATCH/DELETE | `/api/ingredients/:id` | `IngredientPatch` | `Ingredient` / 204 | 404, 409 (used by recipes) |
+| GET | `/api/ingredients/search?q=&source=` | `source`: `ciqual` or `off`, both without it | `{ items, offUnavailable, manualOnly }` | 400 |
 | PUT | `/api/ingredients/archived` | `{ ids, archived }`: hides ingredients, or brings them back (ADR-0020) | 204 | 400, 409 (used by recipes, or name taken) |
 | POST | `/api/ingredients/:id/replace` | `{ ingredientId, match }`: `weight` or `energy` | `{ replacedCount, before }` | 400, 404 |
 | POST | `/api/ingredients/:id/replace/undo` | `{ ingredientId, lines }`: the `before` of the replacement | 204 | 400 |

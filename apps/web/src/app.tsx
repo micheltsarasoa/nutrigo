@@ -5,7 +5,6 @@ import {
   CurrentGroceries,
   GroceriesPage,
 } from "./pages/groceries/GroceriesPage.tsx";
-import { IngredientEditPage } from "./pages/IngredientEditPage.tsx";
 import { IngredientsPage } from "./pages/ingredients/IngredientsPage.tsx";
 import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
 import { RecipesPage } from "./pages/recipes/RecipesPage.tsx";
@@ -64,16 +63,17 @@ const ROUTES: Route[] = [
   },
   {
     // "/12" is open over the table.
-    path: /^\/ingredients(\/new|\/\d+(?:\/edit)?)?$/,
+    path: /^\/ingredients(\/new|\/import|\/\d+(?:\/edit)?)?$/,
     nav: "/ingredients",
-    page: (at = "", { targets }) => {
-      const id = parseInt(at.slice(1)) || null;
-      return /new|edit/.test(at) ? (
-        <IngredientEditPage id={id} />
-      ) : (
-        <IngredientsPage id={id} targets={targets} />
-      );
-    },
+    page: (at = "", { targets }) => (
+      <IngredientsPage
+        id={parseInt(at.slice(1)) || null}
+        dialog={
+          /import/.test(at) ? "import" : /new|edit/.test(at) ? "editor" : null
+        }
+        targets={targets}
+      />
+    ),
   },
   {
     path: /^\/groceries(?:\/(\d{4}-W\d{2}))?$/,

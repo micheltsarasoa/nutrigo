@@ -1,14 +1,23 @@
 import {
   Ingredient,
+  type IngredientInput,
   isoWeekOf,
+  type NutritionSource,
   RecipeSummary,
   type Targets,
 } from "@nutrigo/shared";
-import { useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { z } from "zod";
-import { ChartTable } from "../../design-system/organisms/ChartTable/index.ts";
 import { useNumber } from "../../locale.tsx";
 import { navigate } from "../../router.ts";
+import { PaletteContext } from "../../shell/palette-commands.ts";
 import ui from "../../shell/ui.module.css";
 import { weekNumberOf } from "../shared/dates.ts";
 import type { MenuItem } from "../shared/MenuButton.tsx";
@@ -25,19 +34,28 @@ import {
 } from "../shared/TopBar.tsx";
 import { useApi } from "../shared/use-api.ts";
 import { useStored } from "../shared/use-stored.ts";
-import { useToasts } from "../shared/use-toasts.ts";
-import { changeFood } from "./api.ts";
+import { ciqualUrl, SearchAnswer } from "./api.ts";
 import type { Advice } from "./advice.ts";
 import { BulkBar } from "./BulkBar.tsx";
+import { ingredientCommands } from "./commands.tsx";
+import { CompareDialog } from "./CompareDialog.tsx";
+import { DeleteDialog } from "./DeleteDialog.tsx";
+import {
+  blankDraft,
+  type Draft,
+  draftOf,
+  draftOfCandidate,
+  previewOf,
+} from "./draft.ts";
 import { Hero } from "./Hero.tsx";
+import { ImportDialog } from "./ImportDialog.tsx";
+import { IngredientEditor, type Origin } from "./IngredientEditor.tsx";
 import { IngredientPanel } from "./IngredientPanel.tsx";
 import { IngredientTable, rowId } from "./IngredientTable.tsx";
 import {
   BY_NAME,
+  closest,
   type ColumnKey,
-  columnOf,
-  type FieldKey,
-  FIELDS,
   type Filters,
   filterFoods,
   NO_FILTER,
@@ -48,6 +66,8 @@ import {
   TAGS,
 } from "./pantry.ts";
 import { Pantry } from "./Pantry.tsx";
+import { type Replacement, ReplaceDialog } from "./ReplaceDialog.tsx";
+import { useIngredientActions } from "./use-ingredient-actions.ts";
 
 const Ingredients = z.array(Ingredient);
 const Recipes = z.array(RecipeSummary);
@@ -55,11 +75,13 @@ const Recipes = z.array(RecipeSummary);
 type Props = {
   /** The ingredient open over the table. */
   id: number | null;
+  /** The window its address asks for. The editor without an id is for a new one. */
+  dialog?: "editor" | "import" | null;
   targets: Targets | null | undefined;
 };
 
 /** The ingredients, per 100 g. */
-export function IngredientsPage({ id, targets }: Props) {
+export function IngredientsPage({ id, dialog = null, targets }: Props) {
   const ingredients = useApi("/api/ingredients", Ingredients);
   const recipes = useApi("/api/recipes", Recipes);
   const foods = useMemo(
@@ -104,35 +126,179 @@ export function IngredientsPage({ id, targets }: Props) {
   const goTo = (step: 1 | -1) =>
     open(list[(at + step + list.length) % list.length]!.id);
 
-  // The dialogs and the changes come in step 4 of docs/pages/ingredients.md.
-  const { toasts, say, closeToast } = useToasts();
-  const later = () => say("Not ready yet: it comes in step 4", "tool");
-  const number = useNumber();
-  async function change(food: PantryFood, key: FieldKey, value: number) {
-    const field = FIELDS[key];
-    const before = food[field] ?? null;
-    const save = async (next: number | null) => {
-      try {
-        await changeFood(food.id, { [field]: next });
-        ingredients.reload();
-        return true;
-      } catch {
-        say("Couldn’t save the change. Try again.", "alert");
-        return false;
-      }
-    };
-    if (!(await save(value))) return;
-    say(
-      `**${food.name}**: ${columnOf(key).name.toLowerCase()} ${number(value)} ${columnOf(key).unit}`,
-      "edit",
-      () => void save(before),
-    );
+  /** The editor stands over the panel when it was opened from there. */
+  const [isOverPanel, setOverPanel] = useState(false);
+  /** What a new ingredient starts with. */
+  const [seed, setSeed] = useState<{ draft: Draft; origin: Origin | null }>();
+  const [toImport, setToImport] = useState<{
+    source: NutritionSource;
+    query: string;
+  }>({ source: "ciqual", query: "" });
+  function edit(next: number) {
+    actions.clearProblem();
+    openedHere.current ||= id === null;
+    setOverPanel(id === next);
+    navigate(`/ingredients/${next}/edit`, false, true);
   }
-  /** Until step 4: the comparison of the old page, under the table. */
-  const [isComparing, setComparing] = useState(false);
+  /** `isNext`: takes the place of the window that is open. */
+  function openWindow(name: "new" | "import", isNext = false) {
+    actions.clearProblem();
+    if (id === null) openedHere.current ||= !isNext;
+    navigate(`/ingredients/${name}`, isNext || id !== null, true);
+  }
+  function create(name = "", isNext = false) {
+    const category = filters.category ?? "veggies";
+    setSeed({ draft: blankDraft(category, name), origin: null });
+    openWindow("new", isNext);
+  }
+  function importFood(source: NutritionSource = "ciqual", query = "") {
+    setToImport({ source, query });
+    openWindow("import");
+  }
+  function closeWindow() {
+    if (isOverPanel || openedHere.current) history.back();
+    else
+      navigate(id === null ? "/ingredients" : `/ingredients/${id}`, true, true);
+    if (!isOverPanel) openedHere.current = false;
+    setOverPanel(false);
+    setSeed(undefined);
+  }
+
+  const number = useNumber();
+  const actions = useIngredientActions({
+    foods,
+    onSaved() {
+      ingredients.reload();
+      recipes.reload();
+    },
+    onEdit: edit,
+    onOpen: open,
+    onGone(gone) {
+      setSelected((old) => new Set([...old].filter((id) => id !== gone)));
+      if (location.pathname === `/ingredients/${gone}`) close();
+    },
+  });
+  async function save(input: IngredientInput | null, origin: Origin | null) {
+    if (!input) {
+      closeWindow();
+      return actions.say("No changes to save", "check");
+    }
+    if (opened) {
+      if (await actions.update(opened, input)) closeWindow();
+      return;
+    }
+    const added = previewOf(draftOf(input), origin?.source);
+    const isHidden = !filterFoods([added], filters).length;
+    const created = await actions.create(input, origin, isHidden);
+    if (!created) return;
+    closeWindow();
+    if (!isHidden) setNewId(created.food.id);
+  }
+  /** A new row gets the focus once it is in the table. */
+  const [newId, setNewId] = useState<number | null>(null);
+  const hasNewRow = newId !== null && !dialog && shownIds.has(newId);
+  useEffect(() => {
+    if (!hasNewRow) return;
+    document.getElementById(rowId(newId))?.focus();
+    setNewId(null);
+  }, [hasNewRow, newId]);
+
+  /** The windows without an address. */
+  const [asking, setAsking] = useState<
+    | { kind: "compare"; ids: number[] }
+    | { kind: "delete"; ids: number[] }
+    | { kind: "replace"; id: number; isBlocked: boolean }
+    | null
+  >(null);
   const chosen = foods.filter((food) => selected.has(food.id));
-  const create = () => navigate("/ingredients/new");
-  const importFood = () => navigate("/ingredients/new#import");
+  const pick = (ids: number[]) =>
+    ids.flatMap((id) => foods.find((food) => food.id === id) ?? []);
+
+  function compare(ids: number[]) {
+    if (ids.length < 2 || ids.length > 4)
+      return actions.say("Select 2 to 4 rows to compare them", "compare");
+    setAsking({ kind: "compare", ids });
+  }
+  /** With the other selected ones, or with the closest ingredient. */
+  function compareWith(food: PantryFood) {
+    const others = chosen.filter(({ id }) => id !== food.id);
+    const isFew = others.length > 0 && others.length < 4;
+    const by = isFew ? others : closest(food, foods, 1);
+    compare([food.id, ...by.map(({ id }) => id)]);
+  }
+  function remove(some: PantryFood[]) {
+    actions.clearProblem();
+    const [first] = some;
+    if (some.length === 1 && first!.recipes.length)
+      setAsking({ kind: "replace", id: first!.id, isBlocked: true });
+    else if (some.some(TAGS.unused.has))
+      setAsking({ kind: "delete", ids: some.map(({ id }) => id) });
+    else
+      actions.say(
+        "They are all used in recipes. Open one to replace it everywhere first.",
+        "alert",
+      );
+  }
+  function replace(food: PantryFood) {
+    actions.clearProblem();
+    setAsking({ kind: "replace", id: food.id, isBlocked: false });
+  }
+  /** Once a window has given the focus back to a row that goes away. */
+  const focusRow = (id: number | undefined) =>
+    requestAnimationFrame(() =>
+      (document.getElementById(rowId(id)) ?? search.current)?.focus(),
+    );
+  async function confirmRemove(gone: PantryFood[]) {
+    const isGone = (food: PantryFood) => gone.includes(food);
+    const last = shown.findIndex(isGone);
+    const next =
+      shown.slice(last).find((food) => !isGone(food)) ??
+      shown.findLast((food) => !isGone(food));
+    if (!(await actions.remove(gone))) return;
+    setAsking(null);
+    focusRow(next?.id);
+  }
+  async function confirmReplace(food: PantryFood, by: Replacement) {
+    if (!(await actions.replace(food, by))) return;
+    setAsking(null);
+    if (by.thenDelete) focusRow(by.by.id);
+  }
+  async function duplicate(food: PantryFood) {
+    const done = await actions.duplicate(food);
+    if (done && id === null) setNewId(done.copy.id);
+  }
+  function select(id: number) {
+    const next = new Set(selected);
+    if (!next.delete(id)) next.add(id);
+    setSelected(next);
+  }
+  /** The keys of a row, of a dot and of a line of the green card. */
+  function onKey(event: KeyboardEvent, food: PantryFood) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if ((event.target as Element).closest("[role=menu]")) return;
+    const removeIt = () =>
+      remove(selected.size > 1 && selected.has(food.id) ? chosen : [food]);
+    const run = {
+      e: () => edit(food.id),
+      d: () => void duplicate(food),
+      // With several selected, the button of the selection has this key.
+      c: selected.size > 1 ? undefined : () => compareWith(food),
+      delete: removeIt,
+      backspace: removeIt,
+    }[event.key.toLowerCase()];
+    if (!run) return;
+    event.preventDefault();
+    run();
+  }
+  /** The ingredient pointed at, on the triangle or in a list: the other one lights up. */
+  const [pointed, setPointed] = useState<{
+    id: number;
+    onMap: boolean;
+  } | null>(null);
+  const point = (onMap: boolean) => (id: number | null) =>
+    setPointed(id === null ? null : { id, onMap });
+  const litId = (onMap: boolean) =>
+    pointed && pointed.onMap !== onMap ? pointed.id : null;
 
   const showTable = () =>
     document.getElementById("table-title")?.scrollIntoView();
@@ -143,30 +309,108 @@ export function IngredientsPage({ id, targets }: Props) {
     showTable();
   }
 
-  const menuOf = (food: PantryFood): MenuItem[] => [
-    {
-      label: "Edit",
-      icon: "edit",
-      hint: "E",
-      run: () => navigate(`/ingredients/${food.id}/edit`),
-    },
-    { label: "Duplicate", icon: "copy", hint: "D", run: later },
-    {
-      label: "Compare with its closest match",
-      icon: "compare",
-      hint: "C",
-      run: later,
-    },
-    { label: "Find it in CIQUAL", icon: "database", run: importFood },
-    {
-      label: food.recipes.length ? "Delete…" : "Delete",
-      icon: "trash",
-      hint: "Del",
-      danger: true,
-      run: later,
-    },
-  ];
-  const messages = <Toasts toasts={toasts} onClose={closeToast} />;
+  const menuOf = (food: PantryFood, editKcal?: () => void): MenuItem[] => {
+    const uses = food.recipes.length;
+    const isSelected = selected.has(food.id);
+    return [
+      { label: "Edit", icon: "edit", hint: "E", run: () => edit(food.id) },
+      ...(editKcal
+        ? [
+            {
+              label: "Edit kcal in place",
+              icon: "flame" as const,
+              hint: "F2",
+              run: editKcal,
+            },
+          ]
+        : []),
+      {
+        label: "Duplicate",
+        icon: "copy",
+        hint: "D",
+        run: () => void duplicate(food),
+      },
+      {
+        label: "Compare with its closest match",
+        icon: "compare",
+        hint: "C",
+        run: () => compareWith(food),
+      },
+      {
+        label: `${isSelected ? "Unselect" : "Select"}${editKcal ? "" : " in the table"}`,
+        icon: isSelected ? "close" : "select",
+        hint: editKcal && "Space",
+        run: () => select(food.id),
+      },
+      ...(uses && editKcal
+        ? [
+            {
+              label: "Replace in recipes…",
+              icon: "swap" as const,
+              hint: plural(uses, "recipe"),
+              run: () => replace(food),
+            },
+          ]
+        : []),
+      ...(editKcal
+        ? []
+        : [
+            {
+              label: "Find it in CIQUAL",
+              icon: "database" as const,
+              run: () => importFood("ciqual", food.name.split(/[ ,]/)[0]),
+            },
+          ]),
+      {
+        label: uses ? "Delete…" : "Delete",
+        icon: "trash",
+        hint: uses && editKcal ? `used in ${uses}` : "Del",
+        danger: true,
+        run: () => remove([food]),
+      },
+    ];
+  };
+
+  const palette = useContext(PaletteContext);
+  const { setPageCommands } = palette;
+  const ciqual = useApi(
+    palette.query.trim().length >= 3 ? ciqualUrl(palette.query.trim()) : null,
+    SearchAnswer,
+  );
+  const changeRows = () =>
+    setRows(rows === "compact" ? "comfortable" : "compact");
+  useEffect(() => {
+    setPageCommands((query) =>
+      ingredientCommands(query, {
+        foods,
+        selectedCount: selected.size,
+        ciqual: ciqual.data?.items ?? [],
+        isCompact: rows === "compact",
+        number,
+        onOpen: open,
+        onNew: () => create(),
+        onImport: importFood,
+        onCompare: () => compare(chosen.map(({ id }) => id)),
+        // Once the palette is closed.
+        onSearch: () => requestAnimationFrame(() => search.current?.focus()),
+        onRows: changeRows,
+        onFilters(change) {
+          changeFilters(change);
+          showTable();
+        },
+        onSort(sort) {
+          setSort(sort);
+          showTable();
+        },
+      }),
+    );
+    return () => setPageCommands(null);
+  });
+  const hasPanel =
+    id !== null && (dialog !== "editor" || isOverPanel || (isReady && !opened));
+  const messages = (
+    <Toasts toasts={actions.toasts} onClose={actions.closeToast} />
+  );
   return (
     <>
       <main className={ui.page}>
@@ -190,14 +434,14 @@ export function IngredientsPage({ id, targets }: Props) {
               icon="import"
               label="Import"
               shortcut="I"
-              onClick={importFood}
+              onClick={() => importFood()}
             />
             <BarButton
               icon="add"
               label="New ingredient"
               shortcut="N"
               primary
-              onClick={create}
+              onClick={() => create()}
             />
           </div>
         </TopBar>
@@ -230,6 +474,11 @@ export function IngredientsPage({ id, targets }: Props) {
                   isoWeekOf(new Date().toLocaleDateString("en-CA")),
                 )}
                 onOpen={open}
+                litId={litId(true)}
+                onPoint={point(true)}
+                pointedDot={litId(false)}
+                onLine={point(false)}
+                onKey={onKey}
                 onAdvice={onAdvice}
               />
               <Pantry
@@ -246,7 +495,7 @@ export function IngredientsPage({ id, targets }: Props) {
                 hidden={hidden}
                 onHide={(next) => setColumns([...next].join(" "))}
                 onNew={create}
-                onImport={importFood}
+                onImport={(query) => importFood("ciqual", query)}
               >
                 <IngredientTable
                   foods={foods}
@@ -259,38 +508,27 @@ export function IngredientsPage({ id, targets }: Props) {
                   selected={selected}
                   onSelect={setSelected}
                   onOpen={open}
-                  onChange={(food, key, value) => void change(food, key, value)}
-                  menuOf={(food) => [
+                  onChange={(food, key, value) =>
+                    void actions.changeNumber(food, key, value)
+                  }
+                  onRefused={(problem) =>
+                    actions.say(`Not saved. ${problem}`, "alert")
+                  }
+                  litId={litId(false)}
+                  onPoint={point(false)}
+                  onKey={onKey}
+                  menuOf={(food, editKcal) => [
                     {
                       label: "Open",
                       icon: "open",
                       hint: "Enter",
                       run: () => open(food.id),
                     },
-                    ...menuOf(food),
+                    ...menuOf(food, editKcal),
                   ]}
                   onLeaveTop={() => search.current?.focus()}
                 />
               </Pantry>
-              {isComparing && chosen.length > 1 && (
-                <ChartTable
-                  caption="Ingredient comparison per 100 g"
-                  columns={[
-                    { label: "Ingredient" },
-                    ...["kcal", "Carbs", "Protein", "Fat"].map((label) => ({
-                      label,
-                      numeric: true,
-                    })),
-                  ]}
-                  rows={chosen.map((food) => [
-                    food.name,
-                    String(food.kcal100g),
-                    `${food.carbs100g} g`,
-                    `${food.protein100g} g`,
-                    `${food.fat100g} g`,
-                  ])}
-                />
-              )}
             </>
           )}
         </div>
@@ -299,14 +537,14 @@ export function IngredientsPage({ id, targets }: Props) {
             selected={chosen}
             hasAll={hasAll}
             onAll={() => setSelected(hasAll ? new Set() : shownIds)}
-            onCompare={() => setComparing(!isComparing)}
-            onCategory={later}
-            onDelete={later}
+            onCompare={() => compare(chosen.map(({ id }) => id))}
+            onCategory={(category) => void actions.moveTo(chosen, category)}
+            onDelete={() => remove(chosen)}
             onDone={() => setSelected(new Set())}
           />
         )}
       </main>
-      {id === null ? (
+      {!hasPanel ? (
         messages
       ) : (
         <IngredientPanel
@@ -327,16 +565,91 @@ export function IngredientsPage({ id, targets }: Props) {
           }
           onMove={goTo}
           onClose={close}
-          onEdit={() => navigate(`/ingredients/${id}/edit`)}
-          onDuplicate={later}
-          onCompare={later}
-          onDelete={later}
-          onReplace={later}
-          onFixKcal={later}
+          onEdit={() => edit(id!)}
+          onDuplicate={() => void duplicate(opened!)}
+          onCompare={() => compareWith(opened!)}
+          onDelete={() => remove([opened!])}
+          onReplace={() => replace(opened!)}
+          onFixKcal={() => void actions.fixKcal(opened!)}
         >
           {messages}
         </IngredientPanel>
       )}
+      {isReady && dialog === "editor" && (id === null || opened) && (
+        <IngredientEditor
+          food={opened}
+          start={
+            opened
+              ? draftOf(opened)
+              : (seed?.draft ?? blankDraft(filters.category ?? "veggies"))
+          }
+          origin={seed?.origin ?? null}
+          foods={foods}
+          targets={targets}
+          saving={actions.saving}
+          problem={actions.problem}
+          onSave={(input, origin) => void save(input, origin)}
+          onDiscard={() => {
+            closeWindow();
+            actions.say("Changes discarded", "close");
+          }}
+          onClose={closeWindow}
+        />
+      )}
+      {isReady && dialog === "import" && (
+        <ImportDialog
+          foods={foods}
+          start={toImport}
+          onReview={(food) => {
+            setSeed({ draft: draftOfCandidate(food), origin: food });
+            openWindow("new", true);
+          }}
+          onNew={(name) => create(name, true)}
+          onOpen={(id) => navigate(`/ingredients/${id}`, true, true)}
+          onClose={closeWindow}
+        />
+      )}
+      {asking?.kind === "compare" && (
+        <CompareDialog
+          foods={pick(asking.ids)}
+          pantry={foods}
+          onChange={(ids) => setAsking({ kind: "compare", ids })}
+          onSelect={() => {
+            setSelected(new Set(asking.ids));
+            setAsking(null);
+            actions.say(
+              `Selected ${plural(asking.ids.length, "ingredient")} in the table`,
+              "select",
+            );
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {asking?.kind === "delete" && (
+        <DeleteDialog
+          foods={pick(asking.ids).filter(TAGS.unused.has)}
+          kept={pick(asking.ids).filter((food) => food.recipes.length > 0)}
+          saving={actions.saving}
+          problem={actions.problem}
+          onDelete={() =>
+            void confirmRemove(pick(asking.ids).filter(TAGS.unused.has))
+          }
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {asking?.kind === "replace" &&
+        pick([asking.id]).map((food) => (
+          <ReplaceDialog
+            key={food.id}
+            food={food}
+            foods={foods}
+            isBlocked={asking.isBlocked}
+            saving={actions.saving}
+            problem={actions.problem}
+            onReplace={(by) => void confirmReplace(food, by)}
+            onClose={() => setAsking(null)}
+          />
+        ))}
     </>
   );
 }

@@ -10,12 +10,14 @@ import { Count } from "../shared/Count.tsx";
 import { energySplit, MEAL_NAMES, percent } from "../shared/day.ts";
 import form from "../shared/Dialog.module.css";
 import { DishDrawing } from "../shared/DishDrawing.tsx";
-import hero from "../shared/hero.module.css";
 import { plural } from "../shared/plural.ts";
 import { Orbit } from "../shared/Preview.tsx";
 import { MACROS } from "../shared/SplitBar.tsx";
 import { HealthRing } from "./bits.tsx";
-import { type Draft, numberOf, nutritionOf, servingsOf } from "./draft.ts";
+import { type Draft, nutritionOf, servingsOf } from "./draft.ts";
+import { numberOf } from "../shared/number-of.ts";
+import editor from "../shared/Editor.module.css";
+import { LivePreview } from "../shared/Editor.tsx";
 import styles from "./Editor.module.css";
 import { duration } from "./library.ts";
 import { Rules, verdict } from "./PanelNutrition.tsx";
@@ -39,37 +41,23 @@ export function Live({ draft, foods, targets }: Props) {
   const minutes =
     (numberOf(draft.prepMin) || 0) + (numberOf(draft.cookMin) || 0);
   return (
-    <aside
-      className={styles.edLive}
-      data-surface="hero"
-      aria-label="Live nutrition"
-      // It scrolls, so the keyboard must reach it.
-      tabIndex={0}
+    <LivePreview
+      label="Live nutrition"
+      art={
+        <DishDrawing
+          drawing={draft.drawing}
+          meal={draft.mealTypes[0] ?? "dinner"}
+        />
+      }
+      name={draft.name.trim()}
+      unnamed="Untitled recipe"
+      sub={[
+        plural(servingsOf(draft), "serving"),
+        minutes ? duration(minutes) : "no time set",
+        draft.mealTypes.map((meal) => MEAL_NAMES[meal]).join(", ") ||
+          "no meal type",
+      ].join(" · ")}
     >
-      <div className={styles.lvHead}>
-        <span className={styles.lvArt} aria-hidden="true">
-          <DishDrawing
-            drawing={draft.drawing}
-            meal={draft.mealTypes[0] ?? "dinner"}
-          />
-        </span>
-        <div>
-          <p className={hero.eyebrow}>Live preview</p>
-          <p
-            className={`${styles.lvName} ${draft.name.trim() ? "" : styles.isEmpty}`}
-          >
-            {draft.name.trim() || "Untitled recipe"}
-          </p>
-          <p className={styles.lvSub}>
-            {[
-              plural(servingsOf(draft), "serving"),
-              minutes ? duration(minutes) : "no time set",
-              draft.mealTypes.map((meal) => MEAL_NAMES[meal]).join(", ") ||
-                "no meal type",
-            ].join(" · ")}
-          </p>
-        </div>
-      </div>
       <div className={styles.lvK}>
         <Orbit added={perServing} targets={targets ?? null} />
         <div className={`${form.pvHead} ${styles.pvHead}`}>
@@ -114,7 +102,7 @@ export function Live({ draft, foods, targets }: Props) {
       </div>
       <Rules rules={healthRules(perServing, categories)} onHero />
       <Sources parts={parts} />
-    </aside>
+    </LivePreview>
   );
 }
 
@@ -166,7 +154,7 @@ function Sources({ parts }: SourcesProps) {
             </div>
           ))
         ) : (
-          <p className={styles.lvEmpty}>
+          <p className={editor.lvEmpty}>
             Pick ingredients and quantities: their share of the energy shows
             here.
           </p>

@@ -1,5 +1,5 @@
 import { type Dish, Difficulty, DISHES, MealType } from "@nutrigo/shared";
-import { type CSSProperties, Fragment, type ReactNode } from "react";
+import { type CSSProperties, Fragment } from "react";
 import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import ui from "../../shell/ui.module.css";
 import { MEAL_NAMES } from "../shared/day.ts";
@@ -7,8 +7,11 @@ import form from "../shared/Dialog.module.css";
 import { DishDrawing } from "../shared/DishDrawing.tsx";
 import { MEAL_COLOUR } from "../shared/meal-colour.ts";
 import { COLOUR_CHOICES, DISH_CHOICES } from "./dishes.ts";
-import { numberOf, toggled } from "./draft.ts";
+import { toggled } from "./draft.ts";
+import { numberOf } from "../shared/number-of.ts";
 import type { BlockProps } from "./Editor.tsx";
+import editor from "../shared/Editor.module.css";
+import { Field } from "../shared/Editor.tsx";
 import styles from "./Editor.module.css";
 import { DIFFICULTY } from "./library.ts";
 
@@ -21,7 +24,7 @@ export function Basics({ draft, problems, set }: BlockProps) {
         {(aria) => (
           <input
             {...aria}
-            className={`${styles.inp} ${styles.inpTitle}`}
+            className={`${editor.inp} ${editor.inpTitle}`}
             type="text"
             autoComplete="off"
             maxLength={100}
@@ -35,7 +38,7 @@ export function Basics({ draft, problems, set }: BlockProps) {
         {(aria) => (
           <textarea
             {...aria}
-            className={styles.inp}
+            className={editor.inp}
             rows={2}
             maxLength={2000}
             placeholder="What makes it worth cooking again?"
@@ -78,7 +81,7 @@ export function Basics({ draft, problems, set }: BlockProps) {
           Veggie: no meat or fish
         </label>
       </fieldset>
-      <div className={styles.frow}>
+      <div className={editor.frow}>
         <Servings draft={draft} problems={problems} set={set} />
         {(["prepMin", "cookMin"] as const).map((key) => (
           <Field
@@ -88,10 +91,10 @@ export function Basics({ draft, problems, set }: BlockProps) {
             problem={problems[key]}
           >
             {(aria) => (
-              <div className={styles.unitbox}>
+              <div className={editor.unitbox}>
                 <input
                   {...aria}
-                  className={styles.inp}
+                  className={editor.inp}
                   type="text"
                   inputMode="numeric"
                   autoComplete="off"
@@ -103,8 +106,8 @@ export function Basics({ draft, problems, set }: BlockProps) {
             )}
           </Field>
         ))}
-        <fieldset className={`${form.fs} ${styles.fld}`}>
-          <legend className={`${form.lbl} ${styles.lbl}`}>Difficulty</legend>
+        <fieldset className={`${form.fs} ${editor.fld}`}>
+          <legend className={`${form.lbl} ${editor.lbl}`}>Difficulty</legend>
           <div className={styles.rseg}>
             {Difficulty.options.map((level) => (
               <Fragment key={level}>
@@ -123,43 +126,6 @@ export function Basics({ draft, problems, set }: BlockProps) {
       </div>
       <Illustration draft={draft} problems={problems} set={set} />
     </>
-  );
-}
-
-type FieldProps = {
-  id: string;
-  label: string;
-  isOptional?: boolean;
-  problem?: string;
-  /** The field, with what links it to its label and its problem. */
-  children: (aria: {
-    id: string;
-    "aria-invalid": boolean;
-    "aria-describedby": string;
-  }) => ReactNode;
-};
-
-function Field({ id, label, isOptional, problem, children }: FieldProps) {
-  const problemId = `${id}-problem`;
-  return (
-    <div className={styles.fld}>
-      <label className={`${form.lbl} ${styles.lbl}`} htmlFor={id}>
-        {label}
-        {isOptional && <span className={styles.optional}> (optional)</span>}
-      </label>
-      {children({
-        id,
-        "aria-invalid": Boolean(problem),
-        "aria-describedby": problemId,
-      })}
-      <p
-        className={`${form.err} ${styles.err}`}
-        id={problemId}
-        aria-live="polite"
-      >
-        {problem}
-      </p>
-    </div>
   );
 }
 

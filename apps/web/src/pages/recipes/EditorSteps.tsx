@@ -5,7 +5,8 @@ import form from "../shared/Dialog.module.css";
 import { moved, newStep, type Step } from "./draft.ts";
 import type { BlockProps } from "./Editor.tsx";
 import { Grip, RemoveButton } from "./EditorIngredients.tsx";
-import { EditorSection } from "./EditorSection.tsx";
+import { EditorSection } from "../shared/Editor.tsx";
+import editor from "../shared/Editor.module.css";
 import styles from "./Editor.module.css";
 import { useReorder } from "./use-reorder.ts";
 
@@ -42,7 +43,7 @@ export function StepRows({ draft, problems, set }: BlockProps) {
               </span>
               <div className={styles.srF}>
                 <input
-                  className={styles.inp}
+                  className={editor.inp}
                   id={`step-title-${key}`}
                   aria-label={`Step ${i + 1} title`}
                   aria-invalid={Boolean(problem)}
@@ -63,7 +64,7 @@ export function StepRows({ draft, problems, set }: BlockProps) {
                   }}
                 />
                 <textarea
-                  className={styles.inp}
+                  className={editor.inp}
                   id={`step-body-${key}`}
                   aria-label={`Step ${i + 1} details`}
                   rows={2}
@@ -117,8 +118,8 @@ export function ToolBox({ draft, set, text, onText }: ToolProps) {
       set({ tools: tools.slice(0, -1) });
   }
   return (
-    <div className={styles.fld}>
-      <label className={`${form.lbl} ${styles.lbl}`} htmlFor="ed-tool">
+    <div className={editor.fld}>
+      <label className={`${form.lbl} ${editor.lbl}`} htmlFor="ed-tool">
         Tools
       </label>
       <div className={styles.toolbox}>

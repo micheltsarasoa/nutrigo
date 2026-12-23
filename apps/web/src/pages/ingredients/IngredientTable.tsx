@@ -8,6 +8,7 @@ import {
   columnOf,
   type FieldKey,
   heatOf,
+  isField,
   nextSort,
   type PantryFood,
   type Sort,
@@ -29,8 +30,16 @@ type Props = {
   selected: ReadonlySet<number>;
   onSelect: (selected: ReadonlySet<number>) => void;
   onOpen: (id: number) => void;
-  onChange: (food: PantryFood, key: FieldKey, value: number) => void;
-  menuOf: (food: PantryFood) => MenuItem[];
+  onChange: (food: PantryFood, key: FieldKey, value: number | null) => void;
+  /** A wrong number was left in a cell. */
+  onRefused: (problem: string) => void;
+  /** Its dot is pointed at. */
+  litId: number | null;
+  onPoint: (id: number | null) => void;
+  /** The other keys of a row. */
+  onKey: (event: KeyboardEvent, food: PantryFood) => void;
+  /** `editKcal` opens the field of its kcal, in the row. */
+  menuOf: (food: PantryFood, editKcal: () => void) => MenuItem[];
   /** ↑ on the first row. */
   onLeaveTop: () => void;
 };
@@ -53,6 +62,10 @@ export function IngredientTable({
   onSelect,
   onOpen,
   onChange,
+  onRefused,
+  litId,
+  onPoint,
+  onKey,
   menuOf,
   onLeaveTop,
 }: Props) {
@@ -71,9 +84,14 @@ export function IngredientTable({
   const [editing, setEditing] = useState<{ id: number; key: FieldKey } | null>(
     null,
   );
-  function edit(id: number, key: FieldKey | null) {
-    setEditing(key && { id, key });
-    if (!key) document.getElementById(rowId(id))?.focus();
+  function moveFrom(id: number, key: FieldKey, move: 1 | 0 | -1) {
+    const fields = columns.filter(isField);
+    const at = ids.indexOf(id) * fields.length + fields.indexOf(key) + move;
+    const next = ids[Math.floor(at / fields.length)];
+    if (move && next !== undefined)
+      return setEditing({ id: next, key: fields[at % fields.length]! });
+    setEditing(null);
+    document.getElementById(rowId(id))?.focus();
   }
   const heat = heatOf(foods);
   const count = ids.filter((id) => selected.has(id)).length;
@@ -100,8 +118,11 @@ export function IngredientTable({
     const row = event.target as HTMLElement;
     const at = ids.findIndex((id) => row.id === rowId(id));
     if (at < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-    const go = (to: number) => () =>
-      document.getElementById(rowId(ids[to]))?.focus();
+    const go = (to: number) => () => {
+      const next = ids[Math.min(to, ids.length - 1)]!;
+      document.getElementById(rowId(next))?.focus();
+      if (event.shiftKey) onSelect(new Set([...selected, ids[at]!, next]));
+    };
     const run = {
       ArrowDown: go(at + 1),
       ArrowUp: at ? go(at - 1) : onLeaveTop,
@@ -109,9 +130,13 @@ export function IngredientTable({
       End: go(ids.length - 1),
       Enter: () => onOpen(ids[at]!),
       " ": () => toggle(ids[at]!),
-      F2: () => edit(ids[at]!, "kcal"),
+      PageDown: go(at + 10),
+      PageUp: go(Math.max(0, at - 10)),
+      F2: () => setEditing({ id: ids[at]!, key: "kcal" }),
+      a: selectAll,
+      A: selectAll,
     }[event.key];
-    if (!run) return;
+    if (!run) return onKey(event, shown[at]!);
     event.preventDefault();
     run();
   }
@@ -144,9 +169,12 @@ export function IngredientTable({
       </thead>
       <tbody
         onKeyDown={onKeyDown}
+        onBlur={() => onPoint(null)}
         onFocus={(event) => {
           const row = event.target.closest("tr")!;
-          setLastId(Number(row.id.replace("food-", "")));
+          const id = Number(row.id.replace("food-", ""));
+          setLastId(id);
+          onPoint(id);
         }}
       >
         {shown.map((food, index) => (
@@ -162,10 +190,14 @@ export function IngredientTable({
             isSelected={selected.has(food.id)}
             onSelect={(range) => toggle(food.id, range)}
             editing={editing?.id === food.id ? editing.key : null}
-            onEdit={(key) => edit(food.id, key)}
+            onEdit={(key) => setEditing({ id: food.id, key })}
+            onMove={(move) => moveFrom(food.id, editing!.key, move)}
+            onRefused={onRefused}
+            isLit={food.id === litId}
+            onPoint={(isOn) => onPoint(isOn ? food.id : null)}
             onChange={(key, value) => onChange(food, key, value)}
             onOpen={() => onOpen(food.id)}
-            menu={menuOf(food)}
+            menu={menuOf(food, () => setEditing({ id: food.id, key: "kcal" }))}
           />
         ))}
       </tbody>

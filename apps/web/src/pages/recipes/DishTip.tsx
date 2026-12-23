@@ -8,6 +8,7 @@ import { Icon } from "../../design-system/atoms/Icon/index.ts";
 import { useNumber } from "../../locale.tsx";
 import ui from "../../shell/ui.module.css";
 import { percent } from "../shared/day.ts";
+import { placeTip } from "../shared/place-tip.ts";
 import tip from "../shared/Tip.module.css";
 import { TipMacros } from "../shared/Tip.tsx";
 import { proteinShare } from "./library.ts";
@@ -30,9 +31,7 @@ export function DishTip({ recipe, anchor, targets }: Props) {
   return (
     <div
       ref={(node) => {
-        if (!node) return;
-        node.showPopover?.();
-        place(node, anchor.getBoundingClientRect());
+        if (node) placeTip(node, anchor);
       }}
       popover="manual"
       role="tooltip"
@@ -81,14 +80,4 @@ function comment(kcal: number, protein: number, share: number) {
   if (kcal < RECIPE_SWEET_SPOT.minKcal)
     return "Light: room for a side or a second serving.";
   return "Close to the sweet spot.";
-}
-
-/** Under the dish, or above it when there is no room. CSS can't anchor to a part of a drawing. */
-function place(node: HTMLElement, dish: DOMRect) {
-  const { offsetWidth: width, offsetHeight: height } = node;
-  const left = dish.x + dish.width / 2 - width / 2;
-  const under = dish.bottom + 10;
-  const fits = under + height <= innerHeight - 8;
-  node.style.left = `${Math.min(Math.max(left, 8), innerWidth - width - 8)}px`;
-  node.style.top = `${fits ? under : Math.max(8, dish.top - height - 10)}px`;
 }

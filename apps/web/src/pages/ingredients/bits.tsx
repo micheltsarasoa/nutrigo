@@ -6,10 +6,14 @@ import { categoryInfo } from "../shared/categories.ts";
 import styles from "./bits.module.css";
 import { type PantryFood, SOURCES } from "./pantry.ts";
 
-export function CategoryChip({ category }: { category: Category }) {
+type CategoryChipProps = { category: Category; isSmall?: boolean };
+
+export function CategoryChip({ category, isSmall }: CategoryChipProps) {
   const { name, colour } = categoryInfo(category);
   return (
-    <span className={`${styles.cchip} ${colour}`}>
+    <span
+      className={`${styles.cchip} ${isSmall ? styles.cchipSm : ""} ${colour}`}
+    >
       <Icon name={`food-${category}`} />
       {name}
     </span>

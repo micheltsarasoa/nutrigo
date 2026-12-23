@@ -121,3 +121,28 @@ describe("nutrition catalogue", () => {
     );
   });
 });
+
+it("searches one source alone, CIQUAL by every word, accents optional", async () => {
+  const upstream = vi.fn();
+  vi.stubGlobal("fetch", upstream);
+  const app = createApp({ db: freshDb(), version: "test" });
+  const search = async (query: string) =>
+    (await (await app.request(`/api/ingredients/search?${query}`)).json()) as {
+      items: IngredientCandidate[];
+      manualOnly: boolean;
+    };
+  const { items } = await search("source=ciqual&q=crue%20courgette");
+  expect(items.length).toBeGreaterThan(0);
+  for (const { name } of items) expect(name).toMatch(/courgette.*crue/i);
+  expect(upstream).not.toHaveBeenCalled();
+
+  await app.request("/api/settings/nutrition-sources", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ciqual: false, off: true }),
+  });
+  expect(await search("source=ciqual&q=courgette")).toMatchObject({
+    items: [],
+    manualOnly: true,
+  });
+});

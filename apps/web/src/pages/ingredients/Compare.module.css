@@ -1,0 +1,202 @@
+/* Copied from design/proposals/ingredients.html. */
+.isCmp.isCmp {
+  width: min(1080px, calc(100vw - 32px));
+  max-height: min(860px, calc(100dvh - 32px));
+}
+.isCmp.isCmp > form {
+  max-height: min(860px, calc(100dvh - 32px));
+}
+.cmp {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cmpRow {
+  display: grid;
+  grid-template-columns: 150px repeat(var(--n), minmax(0, 1fr));
+  gap: 0 12px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: var(--r-md);
+}
+.cmpRow:not(.cmpHead):hover {
+  background: var(--surface-2);
+}
+.cmpHead {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  align-items: stretch;
+  padding: 10px 8px;
+  margin-top: -6px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.cmpLbl {
+  display: grid;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cmpLbl small {
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.cmpLbl i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  margin-right: 6px;
+}
+.cmpc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.cmpc > :last-child {
+  grid-column: 1 / -1;
+  height: 7px;
+}
+.cmpc > :last-child i {
+  background: var(--c);
+}
+.cmpc b {
+  font: 600 var(--text-md)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.cmpc b small {
+  font: 500 var(--text-2xs) var(--font-ui);
+  color: var(--ink-3);
+  margin-left: 2px;
+}
+.cmpc.isWin b {
+  color: var(--kcal-ink);
+}
+.cmpc.isWin > :last-child i {
+  box-shadow: 0 0 0 1px var(--kcal-ink);
+}
+.win {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--kcal-soft);
+  color: var(--kcal-ink);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.win svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.6;
+}
+.cmph {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 10px 10px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cmph b {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  padding-right: 24px;
+}
+.cmph > button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+}
+.cmph > button svg {
+  width: 15px;
+  height: 15px;
+}
+.cmphAdd {
+  place-content: center;
+  justify-items: center;
+  min-height: 96px;
+  border: 1.5px dashed var(--line-strong);
+  background: none;
+  box-shadow: none;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.cmphAdd:hover {
+  color: var(--kcal-ink);
+  border-color: var(--kcal-ink);
+}
+.cmpSec {
+  padding: 14px 8px 4px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.cmpVerdict {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  color: var(--hero-ink);
+  background: radial-gradient(
+    120% 140% at 10% 0%,
+    var(--hero-bg-1),
+    var(--hero-bg-2) 70%
+  );
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.cmpVerdict > span {
+  margin-top: 2px;
+}
+.cmpVerdict b {
+  color: var(--hero-kcal);
+  font-weight: 600;
+}
+.seg {
+  min-width: 330px;
+}
+.split {
+  width: 100%;
+}
+.addCell {
+  display: grid;
+}
+.addCell > .cmphAdd {
+  position: static;
+  width: auto;
+  height: auto;
+}
+.addCell > .cmphAdd svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+@media (width <= 640px) {
+  .cmp {
+    overflow-x: auto;
+  }
+  .cmpRow {
+    min-width: 560px;
+  }
+}

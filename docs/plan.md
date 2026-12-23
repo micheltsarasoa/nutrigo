@@ -11,7 +11,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | 2 | Meal plan | `plan.html` | [**Done**](pages/plan.md) |
 | 3 | Groceries | `groceries.html` | [**Done**](pages/groceries.md) |
 | 4 | Recipes | `recipes.html` | [**Done**](pages/recipes.md) |
-| 5 | Ingredients | `ingredients.html` | [**Step 3 of 5**](pages/ingredients.md) |
+| 5 | Ingredients | `ingredients.html` | [**Step 4 of 5**](pages/ingredients.md) |
 | 6 | Targets & settings | `settings.html` | To do |
 | 7 | One week of real use, then tag v1.0.0 | | To do |
 

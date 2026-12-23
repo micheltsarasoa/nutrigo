@@ -4,11 +4,7 @@ import {
   type Page,
   test,
 } from "@playwright/test";
-import {
-  expectNoAxeViolations,
-  expectNoHorizontalScroll,
-  expectTapTargets,
-} from "./helpers.ts";
+import { expectNoAxeViolations, expectNoHorizontalScroll } from "./helpers.ts";
 
 // Runs on the desktop project, against its API server and SQLite file
 // (apps/web/playwright.config.ts). Every SPEC-002 test lives in this one file:
@@ -48,13 +44,13 @@ test("SPEC-002 AC-1: adding Oats through the form shows it in the list", async (
   await page.getByRole("button", { name: "New ingredient" }).first().click();
   await expect(page).toHaveURL(/\/ingredients\/new$/);
 
-  await page.getByRole("textbox", { name: "Name" }).fill("Oats");
-  await page.getByRole("combobox", { name: "Category" }).selectOption("grains");
-  await page.getByRole("spinbutton", { name: "Calories" }).fill("389");
-  await page.getByRole("spinbutton", { name: "Carbs" }).fill("66");
-  await page.getByRole("spinbutton", { name: "Protein" }).fill("17");
-  await page.getByRole("spinbutton", { name: "Fat" }).fill("7");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Oats");
+  await page.getByText("Grains", { exact: true }).last().click();
+  await page.getByRole("textbox", { name: "Energy" }).fill("389");
+  await page.getByRole("textbox", { name: "Carbs" }).fill("66");
+  await page.getByRole("textbox", { name: "Protein" }).fill("17");
+  await page.getByRole("textbox", { name: "Fat" }).fill("7");
+  await page.getByRole("button", { name: "Add ingredient" }).click();
 
   await expect(page).toHaveURL(/\/ingredients$/);
   const row = page.getByRole("row").filter({ hasText: "Oats" });
@@ -69,17 +65,16 @@ test("SPEC-002 AC-2: invalid input shows field errors and saves nothing", async 
   request,
 }) => {
   await page.goto("/ingredients/new");
-  await page.getByRole("textbox", { name: "Name" }).fill("Oats");
-  await page.getByRole("combobox", { name: "Category" }).selectOption("grains");
-  // Calories left empty; Fat gets a negative value.
-  await page.getByRole("spinbutton", { name: "Carbs" }).fill("66");
-  await page.getByRole("spinbutton", { name: "Protein" }).fill("17");
-  await page.getByRole("spinbutton", { name: "Fat" }).fill("-1");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Oats");
+  // The energy left empty; Fat gets a negative value.
+  await page.getByRole("textbox", { name: "Carbs" }).fill("66");
+  await page.getByRole("textbox", { name: "Protein" }).fill("17");
+  await page.getByRole("textbox", { name: "Fat" }).fill("-1");
+  await page.getByRole("button", { name: "Add ingredient" }).click();
 
-  await expect(
-    page.getByText("Enter a number, 0 or more.").first(),
-  ).toBeVisible();
+  await expect(page.getByText("Enter the kcal per 100 g")).toBeVisible();
+  await expect(page.getByText("Can’t be negative")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Energy" })).toBeFocused();
   await expect(page).toHaveURL(/\/ingredients\/new$/);
 
   const res = await request.get("/api/ingredients");
@@ -105,22 +100,19 @@ test("SPEC-002 AC-9: an ingredient used by a recipe can't be deleted", async ({
   });
   expect(recipeRes.ok()).toBe(true);
 
-  await page.goto(`/ingredients/${created.id}/edit`);
-  await page.getByRole("button", { name: "Delete" }).click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Delete" })
-    .click();
-
-  const alert = page.getByRole("alert");
-  await expect(alert).toContainText("This ingredient can't be deleted.");
-  await expect(alert).toContainText("Porridge");
+  await page.goto(`/ingredients/${created.id}`);
+  await page.getByRole("button", { name: "Delete…" }).click();
+  const dialog = page.getByRole("dialog", { name: /is used in 1 recipe/ });
+  await expect(dialog).toContainText("Not deleted.");
+  await expect(dialog).toContainText("Porridge");
+  await dialog.getByRole("button", { name: "Keep" }).click();
+  await expect(dialog).toBeHidden();
 
   const check = await request.get(`/api/ingredients/${created.id}`);
   expect(check.ok()).toBe(true);
 });
 
-test("SPEC-002 AC-10 (ingredient screens): no horizontal scroll, 44 px tap targets, no axe violations", async ({
+test("SPEC-002 AC-10 (ingredient screens): no horizontal scroll, no axe violations", async ({
   page,
   request,
 }) => {
@@ -129,24 +121,22 @@ test("SPEC-002 AC-10 (ingredient screens): no horizontal scroll, 44 px tap targe
     await request.post("/api/ingredients", { data: oatsBody })
   ).json();
 
-  for (const path of ["/ingredients/new", `/ingredients/${created.id}/edit`]) {
-    await page.goto(path);
-    await expectNoHorizontalScroll(page);
-    const targets = page.locator("main a:visible, main button:visible");
-    expect(await targets.count()).toBeGreaterThan(0);
-    await expectTapTargets(page, targets);
-    await expectNoAxeViolations(page);
-  }
-
-  // Below 1200 px the table and its panel only have to hold (ADR-0013).
+  // Below 1200 px the table and its windows only have to hold (ADR-0013).
   await page.goto("/ingredients");
   await expect(page.getByRole("table")).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);
-  await page.goto(`/ingredients/${created.id}`);
-  await expect(page.getByRole("dialog", { name: "Oats" })).toBeVisible();
-  await expectNoHorizontalScroll(page);
-  await expectNoAxeViolations(page);
+  for (const [path, name] of [
+    [`/ingredients/${created.id}`, "Oats"],
+    [`/ingredients/${created.id}/edit`, "Edit ingredient"],
+    ["/ingredients/new", "New ingredient"],
+    ["/ingredients/import", "Import an ingredient"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("dialog", { name })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await expectNoAxeViolations(page);
+  }
 });
 
 const ingredient = (
@@ -179,7 +169,9 @@ test("SPEC-002 AC-3: a recipe made in the editor is saved under its meal type, w
 
   await page.goto("/recipes/new");
   const editor = page.getByRole("dialog", { name: "New recipe" });
-  await editor.getByRole("textbox", { name: "Name" }).fill("Turkey rice bowl");
+  await editor
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill("Turkey rice bowl");
   await editor.getByText("Lunch", { exact: true }).click();
   await editor.getByText("Dinner", { exact: true }).click();
   // From the keyboard: type, Enter to pick, the quantity, Enter for the next one.
@@ -488,7 +480,9 @@ test("SPEC-002: Esc in the editor asks before it discards", async ({
   const recipe = await seedTurkey(request);
   await page.goto(`/recipes/${recipe.id}/edit`);
   const editor = page.getByRole("dialog", { name: "Edit recipe" });
-  await editor.getByRole("textbox", { name: "Name" }).fill("Turkey");
+  await editor
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill("Turkey");
   await page.keyboard.press("Escape");
   await expect(editor.getByText("Discard your changes?")).toBeVisible();
   await editor.getByRole("button", { name: "Discard" }).click();

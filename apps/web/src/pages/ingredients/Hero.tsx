@@ -21,11 +21,22 @@ import {
 
 type Props = ComponentProps<typeof MacroTriangle> & {
   weekNumber: number;
+  /** The dot pointed at: its lines light up too. */
+  pointedDot: number | null;
+  /** A line is pointed at: its dot lights up. */
+  onLine: (id: number | null) => void;
   onAdvice: (action: Advice["action"]) => void;
 };
 
 /** The green card: the triangle of the ingredients, their figures and two rankings. */
-export function Hero({ foods, weekNumber, onAdvice, ...triangle }: Props) {
+export function Hero({
+  foods,
+  weekNumber,
+  onAdvice,
+  pointedDot,
+  onLine,
+  ...triangle
+}: Props) {
   const money = useEUR();
   const count = foods.length;
   const unused = foods.filter(TAGS.unused.has).length;
@@ -34,12 +45,20 @@ export function Hero({ foods, weekNumber, onAdvice, ...triangle }: Props) {
   const cheapest = cheapProteins(foods).slice(0, 4);
   const maxUses = mostUsed[0]?.recipes.length || 1;
   const advice = pantryAdvice(foods, mostUsed[0]);
+  const points = (id: number) => ({
+    onPointerEnter: () => onLine(id),
+    onPointerLeave: () => onLine(null),
+    onFocus: () => onLine(id),
+    onBlur: () => onLine(null),
+  });
   const row = (food: PantryFood, value: ReactNode, share: string) => (
     <button
       key={food.id}
       type="button"
-      className={styles.brow}
+      className={`${styles.brow} ${food.id === pointedDot ? styles.isHl : ""}`}
       onClick={() => triangle.onOpen(food.id)}
+      onKeyDown={(event) => triangle.onKey(event, food)}
+      {...points(food.id)}
     >
       <FoodThumb category={food.category} size="xs" />
       <b>{food.name}</b>

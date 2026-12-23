@@ -7,7 +7,7 @@ Prototype: [`ingredients.html`](../../design/proposals/ingredients.html). Code: 
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
 | 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
-| 4 Interactions | To do |
+| 4 Interactions | Done on 23 Dec 2026 |
 | 5 Lock | To do |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
@@ -110,24 +110,23 @@ The owner took the five advices on 23 Dec 2026.
 
 - The triangle names the ingredients used in the most recipes, when two names don't touch. The prototype picks seven by hand.
 - "Selected", not "ticked", as on the other pages.
+- The import searches CIQUAL in French only: the table has no English names. It starts empty, without barcodes to try.
+- In the Open Food Facts tab, the field takes a name too (D5). No Nutri-Score.
+- The editor also has "Other names" and "Usual portion" (D3, D4).
+- "Not deleted.", without the code 409.
 - Below 1200 px the page holds, without a layout of its own (ADR-0013).
 
 ## Next step
 
 **Branch:** `feat/ingredients`, on top of `feat/recipes`. No PR.
 
-**Step 4, interactions**
+**Step 5, lock**
 
-- Dialogs of blocks 35 to 45: today "Edit", "New ingredient" and "Import" open the old `IngredientEditPage.tsx`; "Compare" shows the old comparison under the table; the rest says "Not ready yet" (`later` in `IngredientsPage.tsx`).
-- The API is ready (step 3). Nothing on the page calls these yet:
-  - `portionG` and `secondName` are accepted on create, import and change. The editor needs a field for each.
-  - Delete and its Undo: `PUT /api/ingredients/archived { ids, archived }` (ADR-0020). Undo of create, duplicate and import: `DELETE /:id`.
-  - Replace: `POST /:id/replace` answers with `before`. Undo sends it as `lines` to `POST /:id/replace/undo`.
-  - Import: `GET /api/ingredients/search` gives `brand`, `packQty` and `packUnit` for Open Food Facts. "You already have it" compares `source` and `externalId`. The demo has the whole CIQUAL table.
-- The editor must refuse to clear "grams per piece" while a recipe counts the ingredient in pieces: the API accepts it, then can't compute that recipe.
-- Copy how Recipes does it: `Editor.tsx`, `draft.ts`, `DeleteDialog.tsx`, `commands.tsx`, `use-recipe-actions.ts`.
-- Missing on the page: details on hover and arrow keys on the triangle, a dot lit with its row, Tab to the next number, an error under a wrong number, the keys E, D, C, Del and Shift with the arrows.
+- The views in `VIEWS` (`apps/web/e2e/pages.spec.ts`): the page, the panel, the editor, the import, the comparison, the replacement.
+- An end-to-end test per main action. Already there: create, a refused save, import, edit a number, compare (`spec-002`, `spec-009`). Missing: edit with Undo, delete with Undo, replace with Undo, change the category, duplicate.
+- The focus: back on the row after a window, on the next row after a delete.
+- A barcode was never looked up for real: the cloud blocks `world.openfoodfacts.org`.
 
-**Step 5, lock:** the views in `VIEWS` (`apps/web/e2e/pages.spec.ts`), and a test per main action.
+**To ask the owner:** in the prototype, the right side of the editor is a little too wide, so its figures are cut ("85 kc"). The app copies it.
 
 **Later, elsewhere:** in Groceries, after adding an item from the palette, the focus doesn't always go to its row.

@@ -28,13 +28,18 @@ type Props = {
 export function Shell({ current, targets, onSettings, children }: Props) {
   const [searching, setSearching] = useState(false);
   const [pageCommands, setPageCommands] = useState<PageCommands | null>(null);
+  const [query, setQuery] = useState("");
   const palette = useMemo(
     () => ({
-      open: () => setSearching(true),
+      open: () => {
+        setQuery("");
+        setSearching(true);
+      },
+      query,
       setPageCommands: (commands: PageCommands | null) =>
         setPageCommands(() => commands), // a function in a state needs this wrapper
     }),
-    [],
+    [query],
   );
   useShortcuts(palette.open);
   const { setTheme } = useTheme();
@@ -52,12 +57,7 @@ export function Shell({ current, targets, onSettings, children }: Props) {
     ),
     command("New recipe", "", "add", open("/recipes/new")),
     command("New ingredient", "", "add", open("/ingredients/new")),
-    command(
-      "Import an ingredient",
-      "",
-      "search",
-      open("/ingredients/new#import"),
-    ),
+    command("Import an ingredient", "", "search", open("/ingredients/import")),
     command("Number and money format", "", "sliders", onSettings),
     command("Switch theme", "Light / dark", "moon", () => {
       const { theme } = document.documentElement.dataset;
@@ -89,7 +89,15 @@ export function Shell({ current, targets, onSettings, children }: Props) {
         <PaletteContext value={palette}>{children}</PaletteContext>
       </div>
       {searching && (
-        <Palette commands={commands} onClose={() => setSearching(false)} />
+        <Palette
+          commands={commands}
+          query={query}
+          onQuery={setQuery}
+          onClose={() => {
+            setSearching(false);
+            setQuery("");
+          }}
+        />
       )}
     </div>
   );

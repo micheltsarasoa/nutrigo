@@ -14,6 +14,7 @@ import { useGrams } from "../shared/use-grams.ts";
 import { fold } from "../../shell/fold.ts";
 import { Bar, CategoryChip, SourceMark } from "./bits.tsx";
 import { CELL, rowId } from "./IngredientTable.tsx";
+import { numberProblem } from "./draft.ts";
 import { NumberInput } from "./NumberInput.tsx";
 import {
   type ColumnKey,
@@ -41,8 +42,14 @@ type Props = {
   onSelect: (range: boolean) => void;
   /** The number being changed in this row. */
   editing: FieldKey | null;
-  onEdit: (key: FieldKey | null) => void;
-  onChange: (key: FieldKey, value: number) => void;
+  onEdit: (key: FieldKey) => void;
+  /** Its place on the triangle is pointed at. */
+  isLit: boolean;
+  onPoint: (isOn: boolean) => void;
+  onChange: (key: FieldKey, value: number | null) => void;
+  onRefused: (problem: string) => void;
+  /** Goes on with the next number, or the one before. */
+  onMove: (move: 1 | 0 | -1) => void;
   onOpen: () => void;
   menu: MenuItem[];
 };
@@ -65,7 +72,11 @@ export function FoodRow({
   onSelect,
   editing,
   onEdit,
+  isLit,
+  onPoint,
   onChange,
+  onRefused,
+  onMove,
   onOpen,
   menu,
 }: Props) {
@@ -130,7 +141,9 @@ export function FoodRow({
   return (
     <tr
       id={rowId(food.id)}
-      className={`${styles.row} ${isSelected ? styles.isSel : ""}`}
+      className={`${styles.row} ${isSelected ? styles.isSel : ""} ${isLit ? styles.isHl : ""}`}
+      onPointerEnter={() => onPoint(true)}
+      onPointerLeave={() => onPoint(false)}
       tabIndex={isCurrent ? 0 : -1}
       style={{ "--i": index } as CSSProperties}
     >
@@ -162,7 +175,9 @@ export function FoodRow({
               label={`${columnOf(key).name} of ${food.name}`}
               value={food[FIELDS[key]] ?? null}
               onSave={(value) => onChange(key, value)}
-              onClose={() => onEdit(null)}
+              check={(text) => numberProblem(key, text)}
+              onRefused={onRefused}
+              onClose={onMove}
             />
           ) : (
             cells[key]

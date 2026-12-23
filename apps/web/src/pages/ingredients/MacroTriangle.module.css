@@ -194,3 +194,6 @@
     opacity: 0;
   }
 }
+.isSmall .tnVx {
+  font-size: 9.5px;
+}

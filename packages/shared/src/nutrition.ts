@@ -132,3 +132,17 @@ export function inRecipeSweetSpot(kcal: number, protein: number) {
   const { minKcal, maxKcal, minProtein } = RECIPE_SWEET_SPOT;
   return kcal >= minKcal && kcal <= maxKcal && protein >= minProtein;
 }
+
+/** What `grams` of an ingredient become when another one takes its place. Both need kcal for "energy". */
+export const replacedGrams = (
+  grams: number,
+  from: Pick<Per100, "kcal100g">,
+  to: Pick<Per100, "kcal100g">,
+  match: "weight" | "energy",
+) =>
+  match === "weight"
+    ? grams
+    : Math.max(
+        0.1,
+        Math.round(((grams * from.kcal100g) / to.kcal100g) * 10) / 10,
+      );

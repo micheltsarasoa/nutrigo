@@ -6,6 +6,7 @@ import {
   IngredientReplaced,
   type IngredientUsage,
   isoWeekOf,
+  replacedGrams,
   toGrams,
   type NutritionSource,
 } from "@nutrigo/shared";
@@ -104,12 +105,14 @@ export function ingredientRoutes(db: Db, now: () => Date = () => new Date()) {
             400,
           );
         const config = sourceSettings();
+        // `source` searches this one alone.
+        const only = c.req.query("source");
         return c.json(
           await searchNutrition(
             db,
             query,
-            config?.sourceCiqual === 1,
-            config?.sourceOff === 1,
+            config?.sourceCiqual === 1 && only !== "off",
+            config?.sourceOff === 1 && only !== "ciqual",
           ),
         );
       })
@@ -248,10 +251,6 @@ export function ingredientRoutes(db: Db, now: () => Date = () => new Date()) {
               ),
               400,
             );
-          const factor =
-            body.data.match === "energy"
-              ? source.kcal100g / replacement.kcal100g
-              : 1;
           const affected = recipeLines([id]);
           const before: IngredientReplaced["before"] = [];
           for (const { id: recipeId, line } of affected) {
@@ -270,7 +269,13 @@ export function ingredientRoutes(db: Db, now: () => Date = () => new Date()) {
               ? toGrams(current.quantity, current.unit, replacement)
               : 0;
             const weight =
-              existing + toGrams(line.quantity, line.unit, source) * factor;
+              existing +
+              replacedGrams(
+                toGrams(line.quantity, line.unit, source),
+                source,
+                replacement,
+                body.data.match,
+              );
             tx.delete(recipeIngredient)
               .where(
                 and(
@@ -349,6 +354,19 @@ export function ingredientRoutes(db: Db, now: () => Date = () => new Date()) {
         if (!id) return notFound(c, "Ingredient");
         const body = await parseBody(c, IngredientPatch);
         if ("error" in body) return body.error;
+        if (body.data.gramsPerUnit === null) {
+          const counted = recipeLines([id]).filter(
+            ({ line }) => line.unit === "piece",
+          );
+          if (counted.length)
+            return c.json(
+              apiError(
+                "CONFLICT",
+                `Counted in pieces by these recipes: ${counted.map(({ name }) => name).join(", ")}`,
+              ),
+              409,
+            );
+        }
         try {
           const row = db
             .update(ingredient)

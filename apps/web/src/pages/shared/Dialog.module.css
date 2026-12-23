@@ -599,6 +599,7 @@
   .mealpick {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .dlgHead,
   .dlgFoot,
   .delc {
     flex-wrap: wrap;
@@ -642,4 +643,8 @@
 .insightIc.isDanger {
   background: var(--danger);
   color: var(--on-danger);
+}
+.insightIc.isWarning {
+  background: var(--carbs);
+  color: var(--green-950);
 }

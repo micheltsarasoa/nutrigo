@@ -1,5 +1,5 @@
 import { IngredientCandidate } from "@nutrigo/shared";
-import { sql } from "drizzle-orm";
+import { and, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/client.ts";
 import { ciqualFood } from "../db/schema.ts";
@@ -108,16 +108,23 @@ export async function searchNutrition(
   useOff: boolean,
 ) {
   const key = fold(query);
+  const words = key.split(/\s+/);
   const local: IngredientCandidate[] = useCiqual
     ? db
         .select()
         .from(ciqualFood)
-        .where(sql`instr(${ciqualFood.searchName}, ${key}) > 0`)
+        .where(
+          and(
+            ...words.map(
+              (word) => sql`instr(${ciqualFood.searchName}, ${word}) > 0`,
+            ),
+          ),
+        )
         .orderBy(
-          sql`instr(${ciqualFood.searchName}, ${key})`,
+          sql`instr(${ciqualFood.searchName}, ${words[0]})`,
           ciqualFood.searchName,
         )
-        .limit(20)
+        .limit(40)
         .all()
         .map((food) => ({
           externalId: food.externalId,

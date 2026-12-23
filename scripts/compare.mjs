@@ -221,7 +221,51 @@ const OPENED = {
   },
   "ingredients-open": (page) => openFood(page, "lentil"),
   "ingredients-check": (page) => openFood(page, "vin rouge"),
+  "ingredients-edit": (page) => rowKey(page, "vin rouge", "e"),
+  "ingredients-new": async (page) => {
+    await page.getByRole("button", { name: /^New ingredient/ }).click();
+    await page.getByRole("button", { name: "Add ingredient" }).click();
+  },
+  "ingredients-import": async (page) => {
+    await page.getByRole("button", { name: /^Import\b/ }).click();
+    await page.getByRole("combobox", { name: /CIQUAL/ }).fill("flocons d");
+    await page.waitForTimeout(500); // the search
+    await page.keyboard.press("ArrowDown");
+  },
+  "ingredients-barcode": async (page) => {
+    await page.getByRole("button", { name: /^Import\b/ }).click();
+    await page.getByRole("button", { name: "Open Food Facts" }).click();
+    await page.getByRole("button", { name: "Look up" }).waitFor();
+  },
+  "ingredients-compare": (page) => rowKey(page, "skyr", "c"),
+  "ingredients-delete": (page) => rowKey(page, "concombre", "Delete"),
+  "ingredients-replace": async (page) => {
+    await rowKey(page, "skyr", "Delete");
+    await page.locator("[role=radiogroup] label").first().click();
+    await page.mouse.move(0, 0);
+  },
+  "ingredients-tip": async (page) => {
+    await page.getByRole("button", { name: /^Comté: / }).focus();
+  },
+  "ingredients-menu": async (page) => {
+    const button = page.getByRole("button", {
+      name: /^(Actions|More actions) for Avocat/,
+    });
+    await button.focus();
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitem", { name: /^Duplicate/ }).waitFor();
+  },
+  "ingredients-palette": async (page) => {
+    await page.getByRole("button", { name: /^Commands/ }).click();
+    await page.keyboard.type("lentil");
+  },
 };
+async function rowKey(page, name, key) {
+  await page.getByRole("searchbox").first().fill(name);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press(key);
+}
 async function openFood(page, name) {
   await page.getByRole("searchbox").fill(name);
   await page.keyboard.press("Enter");
@@ -300,10 +344,14 @@ try {
   for (const server of servers) server.kill();
 }
 
-function compareAll(names) {
-  return Promise.all(
-    names.flatMap((name) => SIZES.map((size) => compare(name, size))),
-  );
+/** Six views at a time: more of them fill the memory. */
+async function compareAll(names) {
+  for (let at = 0; at < names.length; at += 6)
+    await Promise.all(
+      names
+        .slice(at, at + 6)
+        .flatMap((name) => SIZES.map((size) => compare(name, size))),
+    );
 }
 
 async function compare(name, { width, theme, port }) {

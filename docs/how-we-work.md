@@ -55,6 +55,7 @@ Coverage floors are in `vitest.config.js`. External services are always mocked. 
 - **Captures:** a full-page capture may draw a list again. Hide a changing text with a style rule, not on the element.
 - **e2e clean-up:** delete recipes with `?unplan=true`. A hidden recipe blocks the deletion of its ingredients.
 - **CSS modules:** to change a class of another module, add your own class and select `div.name`, so the order of the files doesn't matter.
+- **Memory:** the comparison takes six views at a time. More at once stops the browser.
 - **Schemas** given to `useApi` are made outside the component, or it loads forever.
 - The 98 playground captures are out of date. Don't update them without the owner's agreement.
 

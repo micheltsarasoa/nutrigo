@@ -7,6 +7,7 @@ import {
   toGrams,
   type Unit,
 } from "@nutrigo/shared";
+import { numberOf, numberText } from "../shared/number-of.ts";
 import { DISH_CHOICES } from "./dishes.ts";
 
 /** What the editor's fields hold: numbers stay text until the recipe is saved. */
@@ -80,7 +81,7 @@ export const draftOf = (recipe: Opened): Draft => ({
     ...newLine(),
     ingredientId,
     text: name,
-    quantity: String(quantity).replace(".", ","),
+    quantity: numberText(quantity),
     unit,
   })),
   steps: recipe.steps.map((step) => ({ ...newStep(), ...step })),
@@ -88,9 +89,6 @@ export const draftOf = (recipe: Opened): Draft => ({
   notes: recipe.notes ?? "",
 });
 
-/** "82,5" → 82.5. NaN when it is not a number. */
-export const numberOf = (text: string) =>
-  text.trim() ? Number(text.replace(",", ".").replace(/\s/g, "")) : NaN;
 export const servingsOf = ({ servings }: Pick<Draft, "servings">) => {
   const n = numberOf(servings);
   return Number.isInteger(n) && n >= 1 ? n : 1;

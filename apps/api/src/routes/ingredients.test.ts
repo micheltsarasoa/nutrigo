@@ -402,3 +402,27 @@ it("undoes a replacement: every line is back as it was", async () => {
     ).status,
   ).toBe(400);
 });
+
+it("keeps the weight of a piece while a recipe counts in pieces", async () => {
+  const { send, create } = setup();
+  const pieces = { defaultUnit: "piece", gramsPerUnit: 60 };
+  const egg = await create({ ...oats, name: "Egg", ...pieces });
+  await send("POST", "/api/recipes", {
+    name: "Omelette",
+    mealTypes: ["lunch"],
+    servings: 1,
+    tools: [],
+    steps: [],
+    ingredients: [{ ingredientId: egg.id, quantity: 2, unit: "piece" }],
+  });
+  const url = `/api/ingredients/${egg.id}`;
+  const res = await send("PATCH", url, {
+    defaultUnit: "g",
+    gramsPerUnit: null,
+  });
+  expect(res.status).toBe(409);
+  expect((await json(res)).error.message).toBe(
+    "Counted in pieces by these recipes: Omelette",
+  );
+  expect((await send("PATCH", url, { gramsPerUnit: 55 })).status).toBe(200);
+});
