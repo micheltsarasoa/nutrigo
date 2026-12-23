@@ -8,7 +8,7 @@ Prototype: [`fridge.html`](../../design/proposals/fridge.html), 22 Dec 2026. Cod
 | 2 Look | Accepted by the owner, 23 Dec 2026 |
 | 3 Data | Done, [ADR-0021](../architecture/adr/0021-fridge-stock.md) |
 | 4 Interactions | Done, 23 Dec 2026 |
-| 5 Lock | Built, 23 Dec 2026. The owner still has to use the page |
+| 5 Lock | Accepted on 23 Dec 2026 |
 
 "App today": before this work. 🟡 partly, ❌ missing. All of it is built now.
 
@@ -103,7 +103,7 @@ From the "NutriGo project reference" artifact, 22 Dec 2026 (Q259 to Q279).
 
 ## Next step
 
-The owner uses the page and lists the gaps. Fix them, then update the captures they change (`npx playwright test pages.spec.ts --update-snapshots=changed`). The captures of 23 Dec 2026 were not checked by eye.
+None: the page is done. After fixing a gap found in real use, update the captures they change (`npx playwright test pages.spec.ts --update-snapshots=changed`). The captures of 23 Dec 2026 were not checked by eye.
 
 Locked by `apps/web/e2e/fridge.spec.ts` (add, edit, remove, eat a meal, put away, Undo), the `fridge*` and `groceries-choose`, `groceries-put` views of `pages.spec.ts`, and axe on the route at 1280 and 390 px.
 

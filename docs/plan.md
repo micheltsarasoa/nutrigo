@@ -13,8 +13,8 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | 4 | Recipes | `recipes.html` | [**Done**](pages/recipes.md) |
 | 5 | Ingredients | `ingredients.html` | [**Done**](pages/ingredients.md) |
 | 6 | Targets & settings | `settings.html` | [**Done**](pages/settings.md) |
-| 7 | Fridge | `fridge.html` | [**Locked, your review next**](pages/fridge.md) |
-| 8 | One week of real use, then tag v1.0.0 | | After the Fridge |
+| 7 | Fridge | `fridge.html` | [**Done**](pages/fridge.md) |
+| 8 | One week of real use, then tag v1.0.0 | | **Next** |
 
 The order follows daily use: Today, Meal plan and Groceries first. The API already serves the first six pages. The Fridge has its own tables (ADR-0021).
 
