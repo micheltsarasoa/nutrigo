@@ -12,7 +12,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | 3 | Groceries | `groceries.html` | [**Done**](pages/groceries.md) |
 | 4 | Recipes | `recipes.html` | [**Done**](pages/recipes.md) |
 | 5 | Ingredients | `ingredients.html` | [**Done**](pages/ingredients.md) |
-| 6 | Targets & settings | `settings.html` | To do |
+| 6 | Targets & settings | `settings.html` | [Scope to approve](pages/settings.md) |
 | 7 | One week of real use, then tag v1.0.0 | | To do |
 
 The order follows daily use: Today, Meal plan and Groceries first. The API already serves all six pages, so no page waits for another.
