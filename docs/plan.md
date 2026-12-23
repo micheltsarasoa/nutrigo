@@ -12,7 +12,7 @@ The target is the prototype in [`design/proposals/`](../design/proposals/) (copy
 | 3 | Groceries | `groceries.html` | [**Done**](pages/groceries.md) |
 | 4 | Recipes | `recipes.html` | [**Done**](pages/recipes.md) |
 | 5 | Ingredients | `ingredients.html` | [**Done**](pages/ingredients.md) |
-| 6 | Targets & settings | `settings.html` | [Scope to approve](pages/settings.md) |
+| 6 | Targets & settings | `settings.html` | [Look to approve](pages/settings.md) |
 | 7 | One week of real use, then tag v1.0.0 | | To do |
 
 The order follows daily use: Today, Meal plan and Groceries first. The API already serves all six pages, so no page waits for another.
@@ -27,14 +27,6 @@ The order follows daily use: Today, Meal plan and Groceries first. The API alrea
 | `src/prototype.css` | The prototype's variables, so its CSS can be copied as is |
 
 **Expect small kcal differences on Today and Meal plan.** Their prototypes use hand-written recipe values (325 kcal for the skyr bowl). The Recipes prototype computes them (340 kcal), and so does the app.
-
-## Gaps seen on 22 Dec 2026
-
-First screen only, at 1440 px. Today also opens its dialogs and menu (`OPENED` in `scripts/compare.mjs`); add the other pages' as they come.
-
-| Page | Missing or different |
-|---|---|
-| Targets & settings | One-line target rows with reference ranges; macro balance bar; preset comparison; "Impact on week" and "Coverage" visible without unfolding |
 
 ## After v1.0.0
 

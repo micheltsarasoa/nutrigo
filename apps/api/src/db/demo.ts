@@ -32,4 +32,5 @@ export function seedDemo(db: Db) {
     .values(data.items as Rows<typeof t.shoppingItem>)
     .run();
   db.insert(t.targets).values(data.targets).run();
+  db.insert(t.targetVersion).values(data.targetVersions).run();
 }

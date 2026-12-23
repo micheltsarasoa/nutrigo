@@ -1,11 +1,11 @@
 # Targets & settings
 
-Prototype: [`settings.html`](../../design/proposals/settings.html). Code today: `apps/web/src/pages/TargetsPage.tsx`. Method: [how-we-work.md](../how-we-work.md).
+Prototype: [`settings.html`](../../design/proposals/settings.html). Code: `apps/web/src/pages/settings/`. Method: [how-we-work.md](../how-we-work.md).
 
 | Step | Status |
 |---|---|
-| 1 Scope | Waiting for the owner |
-| 2 Look | To do |
+| 1 Scope | Approved on 23 Dec 2026, as advised below |
+| 2 Look | Waiting for the owner |
 | 3 Data | To do |
 | 4 Interactions | To do |
 | 5 Lock | To do |
@@ -13,6 +13,8 @@ Prototype: [`settings.html`](../../design/proposals/settings.html). Code today: 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
 ## Decisions
+
+The owner took the six advices on 23 Dec 2026.
 
 | # | Question | Advice |
 |---|---|---|
@@ -113,8 +115,23 @@ Prototype: [`settings.html`](../../design/proposals/settings.html). Code today: 
 |---|---|---|
 | A | A second theme choice in the page | Drop: the sidebar already has it |
 
+## Differences with the prototype
+
+- No Demo button, no AI row.
+- "20%" without a space, as on the other pages.
+- The settings card says "one tab each in Import" instead of "merged, ranked" (D6).
+- The backups line has no "Daily at 03:00" (D5).
+
 ## Next step
 
 **Branch:** `feat/settings`, on top of `feat/ingredients`. No PR.
 
-The owner decides on D1 to D6 and the lists. Then step 2 (look).
+The owner looks at the images of step 2. Then step 3 (data):
+
+- Notes of the versions: a column, filled by the app (D3). Today: `demo.ts`, and only the prototype's versions have one.
+- "Clear targets": a route, and a version without targets (D2).
+- About card: version, build date, size of the database and list of the backups. Today: `demo.ts`.
+
+Step 4: the new settings dialog, "Leave with unsaved targets?", the palette, the tooltip of the days, the keys in the fields, the curve lit with its line, delete and copy a version, diagnostics, "How to restore".
+
+**Until step 4:** "Settings" opens the old dialog (number format only). The nutrition sources can't be changed from the page.

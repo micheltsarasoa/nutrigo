@@ -260,6 +260,27 @@ const OPENED = {
     await page.getByRole("button", { name: /^Commands/ }).click();
     await page.keyboard.type("lentil");
   },
+  "settings-impact": (page) => scrollTo(page, /^Impact on week/),
+  "settings-history": (page) => scrollTo(page, "Target history"),
+  "settings-about": (page) => scrollTo(page, "About this app"),
+  "settings-draft": async (page) => {
+    await page.getByRole("textbox", { name: "Calories" }).fill("1900");
+    await page.getByRole("textbox", { name: "Body weight" }).fill("72");
+    await page.getByRole("heading", { name: "Presets" }).click();
+  },
+  "settings-draft-impact": async (page) => {
+    await page.getByRole("textbox", { name: "Calories" }).fill("1900");
+    await scrollTo(page, /^Impact on week/);
+  },
+  "settings-percent": async (page) => {
+    await page.getByRole("button", { name: "% of kcal", exact: true }).click();
+    await page.getByRole("textbox", { name: "Protein" }).fill("120");
+    await page.getByRole("heading", { name: "Presets" }).click();
+  },
+  "settings-preview": async (page) => {
+    await page.getByRole("button", { name: /Lean cut/ }).click();
+    await page.mouse.move(0, 0);
+  },
 };
 async function rowKey(page, name, key) {
   await page.getByRole("searchbox").first().fill(name);

@@ -174,13 +174,11 @@ describe("App settings (SPEC-008)", () => {
       render(<App path="/targets" wide={wide} />);
 
       const button = settingsButton();
-      expect(button.getAttribute("aria-expanded")).toBe("false");
       fireEvent.click(button);
 
       expect(
         await screen.findByRole("dialog", { name: "Settings" }),
       ).toBeTruthy();
-      expect(button.getAttribute("aria-expanded")).toBe("true");
 
       const field = await select();
       expect(field.value).toBe("fr-FR");
@@ -216,7 +214,6 @@ describe("App settings (SPEC-008)", () => {
     );
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(button.getAttribute("aria-expanded")).toBe("false");
 
     fireEvent.click(button);
     const reopened = await select();

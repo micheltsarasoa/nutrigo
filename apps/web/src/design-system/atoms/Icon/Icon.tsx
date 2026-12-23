@@ -538,6 +538,57 @@ const ICONS = {
     </>,
   ],
   swap: [1.8, <path d="M7 4 4 7l3 3M4 7h13M17 14l3 3-3 3M20 17H7" />],
+  run: [
+    1.8,
+    <>
+      <circle cx="14.5" cy="4.8" r="1.8" />
+      <path d="m8 21 3-6 3 2.5V21M6 11.5l3-3.5 4 1 2.5 3.5h3" />
+      <path d="m11 15-2-3" />
+    </>,
+  ],
+  weight: [
+    1.8,
+    <>
+      <path d="M6.6 8.5h10.8l2.1 11.2a1 1 0 0 1-1 1.3H5.5a1 1 0 0 1-1-1.3z" />
+      <circle cx="12" cy="5.5" r="2.4" />
+    </>,
+  ],
+  history: [
+    1.8,
+    <>
+      <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+      <path d="M4 4.5v3.8h3.8M12 8v4.3l2.8 1.8" />
+    </>,
+  ],
+  balance: [
+    1.8,
+    <>
+      <path d="M12 4v16M7 20h10M5 7h14" />
+      <path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z" />
+    </>,
+  ],
+  globe: [
+    1.8,
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z" />
+    </>,
+  ],
+  lock: [
+    1.8,
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </>,
+  ],
+  percent: [
+    1.8,
+    <>
+      <path d="M18.5 5.5 5.5 18.5" />
+      <circle cx="7.5" cy="7.5" r="2.4" />
+      <circle cx="16.5" cy="16.5" r="2.4" />
+    </>,
+  ],
 } satisfies Record<string, [number, ReactNode]>;
 
 export type IconName = keyof typeof ICONS;

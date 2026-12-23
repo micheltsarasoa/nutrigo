@@ -5,6 +5,14 @@ import { Icon, ICON_NAMES, type IconName } from "./Icon.tsx";
 
 // The 20 in-scope icons from docs/design-system/index.html §06, plus settings (SPEC-008, owner 2026-09-25), prep and cook (#130).
 const EXPECTED: IconName[] = [
+  "run",
+  "percent",
+  "weight",
+  "history",
+  "balance",
+  "globe",
+  "lock",
+
   "today",
   "plan",
   "recipes",

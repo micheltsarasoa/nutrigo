@@ -793,5 +793,96 @@
       ],
       "classes": ["cchip", "cchip svg", "kDairy svg"]
     }
+  ],
+  "settings": [
+    {
+      "reason": "The sidebar lists only the shortcuts that work today",
+      "properties": ["height"],
+      "classes": ["sidebarSpacer", "hints"]
+    },
+    {
+      "reason": "Invisible text",
+      "properties": ["color", "font"],
+      "classes": ["srOnly"]
+    },
+    {
+      "reason": "Same look under another name, an attribute or a tag",
+      "properties": ["missing"],
+      "classes": [
+        "app",
+        "t",
+        "r",
+        "isActive",
+        "isActive svg",
+        "num",
+        "kbdMod",
+        "kbdSave",
+        "main",
+        "tUn",
+        "isKg",
+        "z0",
+        "z1",
+        "z2",
+        "z3",
+        "z4",
+        "isOk",
+        "pillDemo"
+      ]
+    },
+    {
+      "reason": "No Demo button in the app, so the first button of the page is another one",
+      "properties": [
+        "missing",
+        "width",
+        "height",
+        "padding",
+        "backdrop",
+        "shadow",
+        "opacity",
+        "border"
+      ],
+      "classes": ["btnDemo", "btnDemo svg", "btn", "btnSm", "tbActs"]
+    },
+    {
+      "reason": "No AI row in the settings card (D1)",
+      "properties": ["missing", "height"],
+      "classes": ["miniMeter", "stack", "row3", "content"]
+    },
+    {
+      "reason": "Another element comes first: the logo's dot, and an arc hidden in the prototype",
+      "properties": ["width", "height", "border", "opacity"],
+      "classes": ["d", "tSeg"]
+    },
+    {
+      "reason": "The inner ring exists only when the draft differs from the saved targets",
+      "properties": ["missing"],
+      "classes": ["tGhost"]
+    },
+    {
+      "reason": "“20%” without a space, as on the other pages",
+      "properties": ["width"],
+      "classes": ["tleg", "isOff"]
+    }
+  ],
+  "settings-preview": [
+    {
+      "reason": "The macros are 0.3% over: no arc for so little, and the prototype hides its mark",
+      "properties": ["missing"],
+      "classes": ["tOver", "tMark"]
+    }
+  ],
+  "settings-draft": [
+    {
+      "reason": "“±10%” without a space fits on one line at 1280 px",
+      "properties": ["height"],
+      "classes": ["imGrid", "imk"]
+    }
+  ],
+  "settings-draft-impact": [
+    {
+      "reason": "“±10%” without a space fits on one line at 1280 px",
+      "properties": ["height"],
+      "classes": ["imGrid", "imk"]
+    }
   ]
 }

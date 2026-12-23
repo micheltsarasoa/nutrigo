@@ -9,7 +9,7 @@ import { IngredientsPage } from "./pages/ingredients/IngredientsPage.tsx";
 import { CurrentPlan, PlanPage } from "./pages/plan/PlanPage.tsx";
 import { RecipesPage } from "./pages/recipes/RecipesPage.tsx";
 import { TodayPage } from "./pages/today/TodayPage.tsx";
-import { TargetsPage } from "./pages/TargetsPage.tsx";
+import { TargetsPage } from "./pages/settings/TargetsPage.tsx";
 import { Shell } from "./shell/Shell.tsx";
 import { LocaleProvider } from "./locale.tsx";
 import { useSettings } from "./use-settings.ts";
@@ -26,7 +26,6 @@ type Context = {
   targets?: Targets | null;
   setTargets: (targets: Targets | null) => void;
   onSettings: () => void;
-  settingsOpen: boolean;
 };
 type Route = {
   path: RegExp;
@@ -88,12 +87,8 @@ const ROUTES: Route[] = [
   {
     path: /^\/targets$/,
     nav: "/targets",
-    page: (_, { setTargets, onSettings, settingsOpen }) => (
-      <TargetsPage
-        onTargetsChange={setTargets}
-        onSettings={onSettings}
-        settingsOpen={settingsOpen}
-      />
+    page: (_, { setTargets, onSettings }) => (
+      <TargetsPage onTargetsChange={setTargets} onSettings={onSettings} />
     ),
   },
 ];
@@ -113,7 +108,7 @@ export function App({ path, wide }: { path: string; wide: boolean }) {
 }
 
 function ProductApp({ path, wide }: { path: string; wide: boolean }) {
-  const { locale, open, onSettings, dialogProps } = useSettings();
+  const { locale, onSettings, dialogProps } = useSettings();
   const [targets, setTargets] = useState<Targets | null>();
   useEffect(() => {
     void fetch("/api/targets")
@@ -130,7 +125,6 @@ function ProductApp({ path, wide }: { path: string; wide: boolean }) {
     targets,
     setTargets,
     onSettings,
-    settingsOpen: open,
   };
   return (
     <LocaleProvider value={locale ?? null}>

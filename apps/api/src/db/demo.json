@@ -800,5 +800,12 @@
 {"listId":8,"ingredientId":16,"label":"Huile d’olive","category":"others","quantity":1169.9,"unit":"g","estCostCents":null,"actualCostCents":null,"purchasedAt":null,"atHome":true,"updatedAt":"2026-09-21T18:05:00.000Z","planQuantity":1169.9},
 {"listId":8,"ingredientId":1,"label":"Skyr nature","category":"dairy","quantity":8509.1,"unit":"g","estCostCents":null,"actualCostCents":null,"purchasedAt":null,"atHome":true,"updatedAt":"2026-09-21T18:05:00.000Z","planQuantity":8509.1}
 ],
-"targets": {"kcal":2200,"carbsG":240,"proteinG":160,"fatG":75}
+"targets": {"kcal":2200,"carbsG":240,"proteinG":160,"fatG":75},
+"targetVersions": [
+{"savedAt": "2026-07-27T20:30:00.000Z", "kcal": 2300, "carbsG": 280, "proteinG": 110, "fatG": 80},
+{"savedAt": "2026-08-10T12:02:00.000Z", "kcal": 2000, "carbsG": 220, "proteinG": 120, "fatG": 70},
+{"savedAt": "2026-08-31T19:40:00.000Z", "kcal": 2400, "carbsG": 300, "proteinG": 130, "fatG": 80},
+{"savedAt": "2026-09-28T21:05:00.000Z", "kcal": 2100, "carbsG": 250, "proteinG": 140, "fatG": 70},
+{"savedAt": "2026-10-20T08:14:00.000Z", "kcal": 2200, "carbsG": 240, "proteinG": 160, "fatG": 75}
+]
 }

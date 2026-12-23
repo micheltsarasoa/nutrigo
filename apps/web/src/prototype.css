@@ -260,6 +260,35 @@
   --heat-2: rgb(142 188 46 / 0.11);
   --heat-4: rgb(255 162 87 / 0.16);
   --ing-sheet-w: 840px;
+
+  /* settings.html */
+  --hero-danger: #ff9d8f;
+  --hero-warn: #ffca65;
+  --hero-unset: rgb(241 245 231 / 0.16);
+  --cov-ok: rgb(142 188 46 / 0.2);
+  --cov-hi: rgb(255 162 87 / 0.2);
+  --cov-hi2: rgb(255 162 87 / 0.42);
+  --cov-lo: rgb(255 202 101 / 0.2);
+  --cov-lo2: rgb(255 202 101 / 0.44);
+  --band: rgb(142 188 46 / 0.11);
+
+  --pz-low: var(--n-150);
+  --pz-base: var(--green-100);
+  --pz-act: var(--green-200);
+  --pz-hi: var(--green-300);
+  --pz-max: var(--orange-100);
+  --skel: var(--n-100);
+  --skel-hi: var(--n-25);
+  --hero-focus-bg: rgb(241 245 231 / 0.1);
+  --hero-shimmer: rgb(241 245 231 / 0.08);
+  --thumb-ring: rgb(18 27 6 / 0.35);
+  --band-hero: rgb(201 236 120 / 0.14);
+  --band-hero-line: rgb(201 236 120 / 0.3);
+  --on-hero-chip: rgb(18 27 6 / 0.07);
+  --on-hero-line: rgb(18 27 6 / 0.2);
+  --on-hero-hover: rgb(18 27 6 / 0.06);
+  --on-hero-kbd: rgb(18 27 6 / 0.08);
+  --hero-danger-soft: rgb(255 157 143 / 0.14);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -372,6 +401,20 @@
     --star: #ffc95c;
     --sel-ring: #cdeb86;
     --hs-track: #2a3121;
+    --cov-ok: rgb(194 230 110 / 0.14);
+    --cov-hi: rgb(255 162 87 / 0.16);
+    --cov-hi2: rgb(255 162 87 / 0.34);
+    --cov-lo: rgb(255 202 101 / 0.13);
+    --cov-lo2: rgb(255 202 101 / 0.3);
+    --band: rgb(194 230 110 / 0.08);
+
+    --pz-low: #252b1d;
+    --pz-base: #1f2a10;
+    --pz-act: #2c3b14;
+    --pz-hi: #43591a;
+    --pz-max: #2e1e11;
+    --skel: #1c2216;
+    --skel-hi: #252c1d;
   }
 }
 :root[data-theme="dark"] {
@@ -484,6 +527,20 @@
   --star: #ffc95c;
   --sel-ring: #cdeb86;
   --hs-track: #2a3121;
+  --cov-ok: rgb(194 230 110 / 0.14);
+  --cov-hi: rgb(255 162 87 / 0.16);
+  --cov-hi2: rgb(255 162 87 / 0.34);
+  --cov-lo: rgb(255 202 101 / 0.13);
+  --cov-lo2: rgb(255 202 101 / 0.3);
+  --band: rgb(194 230 110 / 0.08);
+
+  --pz-low: #252b1d;
+  --pz-base: #1f2a10;
+  --pz-act: #2c3b14;
+  --pz-hi: #43591a;
+  --pz-max: #2e1e11;
+  --skel: #1c2216;
+  --skel-hi: #252c1d;
 }
 
 @media (prefers-reduced-motion: reduce) {

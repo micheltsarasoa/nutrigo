@@ -1,0 +1,201 @@
+/* Copied from design/proposals/settings.html. */
+.spark {
+  position: relative;
+  margin: -4px 0 12px;
+}
+
+.spark svg {
+  display: block;
+  width: 100%;
+  height: 84px;
+  overflow: visible;
+}
+
+.spArea {
+  fill: var(--kcal-soft);
+}
+
+.spLine {
+  fill: none;
+  stroke: var(--kcal-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.spDot {
+  fill: var(--surface);
+  stroke: var(--kcal-ink);
+  stroke-width: 2;
+  cursor: pointer;
+  transition: r var(--dur-2);
+}
+
+.spLbl {
+  fill: var(--ink-3);
+  font: 500 10.5px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.spNow {
+  stroke: var(--ink-3);
+  stroke-dasharray: 2 3;
+}
+
+.tl {
+  display: grid;
+  gap: 0;
+  position: relative;
+}
+
+.tlIt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 12px 8px 12px 6px;
+  border-radius: var(--r-lg);
+  transition: background var(--dur-2);
+}
+
+.tlIt::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.tlIt:first-child::before {
+  top: 22px;
+}
+
+.tlIt:last-child::before {
+  bottom: calc(100% - 22px);
+}
+
+.tlIt:hover,
+.tlDot {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin: 4px 0 0 4px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2.5px var(--kcal-ink);
+}
+
+.tlIt.isCurrent .tlDot {
+  background: var(--kcal);
+  box-shadow:
+    0 0 0 4px var(--kcal-soft),
+    inset 0 0 0 2.5px var(--kcal-ink);
+}
+
+.tlB {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tlTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tlTop b {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.tlTop small {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tlNote {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tlVals {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.tlVals > b {
+  font: 700 var(--text-md)/1 var(--font-display);
+  color: var(--ink);
+}
+
+.tlVals > b small {
+  font: 500 var(--text-2xs) var(--font-ui);
+  color: var(--ink-2);
+  margin-left: 2px;
+}
+
+.dk2 {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dk2.up {
+  color: var(--over-ink);
+}
+.dk2.down {
+  color: var(--kcal-ink);
+}
+.dk2.eq {
+  color: var(--ink-3);
+}
+
+.tlActs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  align-self: center;
+}
+
+.tlActs .btn {
+  opacity: 0.85;
+}
+
+.tlIt:hover .tlActs .btn,
+.tlIt:focus-within .tlActs .btn {
+  opacity: 1;
+}
+
+.tlEmpty {
+  padding: 14px 12px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+@media (width <= 640px) {
+  .tlIt {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .tlActs {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
+  }
+}
+.tlVals .split {
+  width: 84px;
+  height: 5px;
+}

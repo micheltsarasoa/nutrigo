@@ -14,7 +14,7 @@ test("SPEC-008 AC-1: Settings opens with fr-FR and shows 1 240 kcal · 57,40 €
   page,
 }) => {
   await page.goto("/targets");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
 
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog).toBeVisible();
@@ -30,7 +30,7 @@ test("SPEC-008 AC-2: saving en-IE closes Settings and survives a reload", async 
   page,
 }) => {
   await page.goto("/targets");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
 
   await dialog
@@ -40,7 +40,7 @@ test("SPEC-008 AC-2: saving en-IE closes Settings and survives a reload", async 
   await expect(dialog).toBeHidden();
 
   await page.reload();
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(
     dialog.getByRole("combobox", { name: "Number and money format" }),
   ).toHaveValue("en-IE");
@@ -51,7 +51,7 @@ test("SPEC-008 AC-3: Esc and Cancel close Settings without saving", async ({
   page,
 }) => {
   await page.goto("/targets");
-  const button = page.getByRole("button", { name: "Settings" });
+  const button = page.getByRole("button", { name: "Settings", exact: true });
   const dialog = page.getByRole("dialog", { name: "Settings" });
   const select = () =>
     dialog.getByRole("combobox", { name: "Number and money format" });
@@ -77,7 +77,7 @@ test("SPEC-008 AC-11: at 390 px Settings is a full-screen sheet, focus stays ins
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/targets");
-  const button = page.getByRole("button", { name: "Settings" });
+  const button = page.getByRole("button", { name: "Settings", exact: true });
   await button.click();
 
   const dialog = page.getByRole("dialog", { name: "Settings" });
