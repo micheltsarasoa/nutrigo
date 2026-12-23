@@ -47,15 +47,17 @@ export function RecipeDrawer({
   const [meal, setMeal] = useState<MealType | null>(null);
   const [highProtein, setHighProtein] = useState(false);
   const [quick, setQuick] = useState(false);
+  const [veggie, setVeggie] = useState(false);
   const words = fold(query).split(/\s+/);
   const byMeal = MealType.options.flatMap((option) =>
-    recipes.filter((recipe) => recipe.mealType === option),
+    recipes.filter((recipe) => recipe.mealTypes[0] === option),
   );
   const found = byMeal.filter(
     (recipe) =>
-      (!meal || recipe.mealType === meal) &&
+      (!meal || recipe.mealTypes.includes(meal)) &&
       (!highProtein || isHighProtein(recipe)) &&
       (!quick || isQuick(recipe)) &&
+      (!veggie || recipe.isVeggie) &&
       words.every((word) => fold(recipe.name).includes(word)),
   );
   return (
@@ -120,6 +122,15 @@ export function RecipeDrawer({
             <Icon name="bolt" />
             Under 20 min
           </button>
+          <button
+            type="button"
+            className={styles.fchip}
+            aria-pressed={veggie}
+            onClick={() => setVeggie(!veggie)}
+          >
+            <Icon name="ingredients" />
+            Veggie
+          </button>
         </div>
         <p className={styles.dockHint}>
           Drag a recipe onto a slot, or press Enter on it, then pick a slot.
@@ -127,12 +138,13 @@ export function RecipeDrawer({
       </div>
       <ul className={styles.tiles} aria-label="Recipes">
         {found.map((recipe) => {
-          const { id, name, mealType, kcalPerServing, totalMin } = recipe;
+          const { id, name, kcalPerServing, totalMin } = recipe;
+          const colour = meal ?? recipe.mealTypes[0]!;
           const armed = placing?.id === id;
           return (
             <li
               key={id}
-              className={`${styles.rt} ${MEAL_COLOUR[mealType]} ${armed ? styles.isArmed : ""}`}
+              className={`${styles.rt} ${MEAL_COLOUR[colour]} ${armed ? styles.isArmed : ""}`}
               draggable
               onDragStart={(event) => {
                 event.dataTransfer.effectAllowed = "copy";
@@ -146,7 +158,7 @@ export function RecipeDrawer({
                 onClick={() => onPlace(armed ? null : recipe)}
               >
                 <span className={styles.rtArt}>
-                  <DishDrawing drawing={recipe.drawing} meal={mealType} />
+                  <DishDrawing drawing={recipe.drawing} meal={colour} />
                 </span>
                 <span className={styles.rtBody}>
                   <span className={styles.rtName}>
@@ -160,6 +172,11 @@ export function RecipeDrawer({
                     {isHighProtein(recipe) && (
                       <span className={styles.tHp} title="High protein">
                         <Icon name="food-protein" />
+                      </span>
+                    )}
+                    {recipe.isVeggie && (
+                      <span className={styles.tVeg} title="Veggie">
+                        <Icon name="ingredients" />
                       </span>
                     )}
                     {isQuick(recipe) && (

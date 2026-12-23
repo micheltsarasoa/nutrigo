@@ -66,7 +66,13 @@ export const recipe = sqliteTable(
     id: integer("id").primaryKey(),
     name: text("name").notNull(),
     description: text("description"),
-    mealType: text("meal_type").$type<MealType>().notNull(),
+    // The first one gives the colour.
+    mealTypes: text("meal_types", { mode: "json" })
+      .$type<MealType[]>()
+      .notNull(),
+    isVeggie: integer("is_veggie", { mode: "boolean" })
+      .notNull()
+      .default(false),
     servings: integer("servings").notNull(),
     difficulty: text("difficulty").$type<Difficulty>(),
     prepMin: integer("prep_min"),
@@ -75,6 +81,8 @@ export const recipe = sqliteTable(
     notesMd: text("notes_md"),
     photoPath: text("photo_path"),
     drawing: text("drawing"),
+    // "Mark cooked", when the meal wasn't planned.
+    lastCooked: text("last_cooked"),
     archivedAt: text("archived_at"),
     favourite: integer("favourite", { mode: "boolean" })
       .notNull()

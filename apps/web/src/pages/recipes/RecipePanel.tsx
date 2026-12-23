@@ -215,8 +215,8 @@ type HeadProps = Pick<BodyProps, "recipe" | "own" | "today"> &
   Omit<BodyProps, "recipe" | "own" | "today" | "foods" | "targets">;
 
 function Head({ recipe, own, today, ...on }: HeadProps) {
-  const meals = own?.mealTypes ?? [recipe.mealType];
-  const cooked = own?.lastCooked;
+  const meals = recipe.mealTypes;
+  const cooked = recipe.lastCooked;
   const cookedToday = cooked === today;
   const has = (tag: keyof typeof TAGS) => own !== null && TAGS[tag].has(own);
   return (

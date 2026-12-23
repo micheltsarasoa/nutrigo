@@ -218,11 +218,6 @@
       "classes": ["isFresh", "isBoot"]
     },
     {
-      "reason": "Owner's decision D2: the veggie filter and its tag come with the Recipes page",
-      "properties": ["missing"],
-      "classes": ["tVeg", "tVeg svg"]
-    },
-    {
       "reason": "Off screen until a drag starts: step 4",
       "properties": ["missing"],
       "classes": ["dragghost"]

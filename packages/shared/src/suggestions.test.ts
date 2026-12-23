@@ -6,19 +6,19 @@ it("fills compatible future slots against the remaining target and leaves popula
     {
       id: 1,
       name: "Rice",
-      mealType: "lunch",
+      mealTypes: ["lunch"],
       nutritionPerServing: { kcal: 400, protein: 5 },
     },
     {
       id: 2,
       name: "Beans",
-      mealType: "lunch",
+      mealTypes: ["dinner", "lunch"],
       nutritionPerServing: { kcal: 400, protein: 30 },
     },
     {
       id: 3,
       name: "Soup",
-      mealType: "dinner",
+      mealTypes: ["dinner"],
       nutritionPerServing: { kcal: 300, protein: 20 },
     },
   ] as const;
@@ -43,11 +43,11 @@ it("fills compatible future slots against the remaining target and leaves popula
 });
 
 it("gives each meal its share of the kcal, with a cap, and says what it aims at", () => {
-  const recipe = (id: number, mealType: "breakfast" | "snack") =>
+  const recipe = (id: number, meal: "breakfast" | "snack") =>
     ({
       id,
-      name: mealType,
-      mealType,
+      name: meal,
+      mealTypes: [meal],
       nutritionPerServing: { kcal: 400, protein: 20 },
     }) as const;
   const recipes = [recipe(1, "breakfast"), recipe(2, "snack")];

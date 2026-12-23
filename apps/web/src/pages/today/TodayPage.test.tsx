@@ -39,7 +39,7 @@ const macrosOf = (kcal: number) => ({
 const summaries = Object.entries(recipes).map(([id, { name, kcal }]) => ({
   id: Number(id),
   name,
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   rating: null,
   photoPath: null,
   kcalPerServing: kcal,

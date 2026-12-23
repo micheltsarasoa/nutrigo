@@ -141,7 +141,7 @@ export function mealsByFood(db: Db, meals: PlannedMeal[]) {
             id: dish.id,
             name: dish.name,
             drawing: dish.drawing,
-            mealType: dish.mealType,
+            mealType: dish.mealTypes[0]!,
             servings: dish.servings,
           },
           quantity: (line.quantity * servings) / dish.servings,

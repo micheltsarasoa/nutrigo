@@ -48,13 +48,16 @@ export function RecipeEditPage({ id }: { id?: string }) {
   }, []);
 
   async function onSave(input: RecipeInput) {
+    // Until the new editor (step 4 of Recipes): this one only changes the first meal type.
+    const others = data?.recipe?.mealTypes.slice(1) ?? [];
+    const mealTypes = [...new Set([...input.mealTypes, ...others])];
     setSaving(true);
     setError(null);
     try {
       const res = await fetch(id ? `/api/recipes/${id}` : "/api/recipes", {
         method: id ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, mealTypes }),
       });
       if (!res.ok) throw new Error();
       const saved: Recipe = await res.json();

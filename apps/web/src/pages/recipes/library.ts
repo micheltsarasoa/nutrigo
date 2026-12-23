@@ -2,15 +2,8 @@ import type { MealEntry, MealType, RecipeSummary } from "@nutrigo/shared";
 import { fold } from "../../shell/fold.ts";
 import { MEAL_NAMES } from "../shared/day.ts";
 import { shortDate, weekday } from "../shared/dates.ts";
-import { demoOf } from "./demo.ts";
 
-/** A recipe with what its card shows and what the filters need. */
 export type LibraryRecipe = RecipeSummary & {
-  /** The first one gives the colour. */
-  mealTypes: MealType[];
-  isVeggie: boolean;
-  /** "2026-10-18", or null. */
-  lastCooked: string | null;
   /** Its meals this week, in order. */
   uses: MealEntry[];
 };
@@ -27,22 +20,10 @@ export const inOrder = (entries: MealEntry[]) =>
 
 export function libraryOf(recipes: RecipeSummary[], week: MealEntry[]) {
   const meals = inOrder(week);
-  return recipes.map((recipe): LibraryRecipe => {
-    const uses = meals.filter((entry) => entry.recipeId === recipe.id);
-    const demo = demoOf(recipe.name);
-    const cooked = [demo?.lastCooked, ...eaten(uses).map(({ date }) => date)];
-    return {
-      ...recipe,
-      mealTypes: demo?.mealTypes ?? [recipe.mealType],
-      isVeggie: demo?.isVeggie ?? false,
-      lastCooked:
-        cooked
-          .filter((date) => date != null)
-          .sort()
-          .at(-1) ?? null,
-      uses,
-    };
-  });
+  return recipes.map((recipe): LibraryRecipe => ({
+    ...recipe,
+    uses: meals.filter((entry) => entry.recipeId === recipe.id),
+  }));
 }
 
 export const planned = (uses: MealEntry[]) => uses.filter((e) => !e.eatenAt);
@@ -73,7 +54,7 @@ export const TAGS = {
     word: "under 20 min",
     has: ({ totalMin }) => totalMin !== null && totalMin < 20,
   },
-  veggie: { name: "Veggie", word: "veggie", has: (r) => r.isVeggie },
+  veggie: { name: "Veggie", word: "veggie", has: (r) => r.isVeggie === true },
   favourite: {
     name: "Favourites",
     word: "favourites",
@@ -197,7 +178,8 @@ export function ago(date: string, today: string) {
 }
 
 /** "Sun 18 Oct" */
-export const cookedOn = (date: string | null) => (date ? shortDate(date) : "–");
+export const cookedOn = (date: string | null | undefined) =>
+  date ? shortDate(date) : "–";
 
 /** "25 min", "1 h 15" */
 export const duration = (minutes: number) =>

@@ -128,7 +128,7 @@ describe("IngredientPatch", () => {
 
 const recipe = {
   name: "Turkey rice bowl",
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   servings: 2,
   ingredients: [
     { ingredientId: 1, quantity: 200, unit: "g" },
@@ -163,9 +163,21 @@ describe("RecipeInput", () => {
   it("rejects servings of 0 and an unknown meal type", () => {
     expect(
       fields(
-        RecipeInput.safeParse({ ...recipe, servings: 0, mealType: "brunch" }),
+        RecipeInput.safeParse({
+          ...recipe,
+          servings: 0,
+          mealTypes: ["brunch"],
+        }),
       ),
-    ).toEqual(["mealType", "servings"]);
+    ).toEqual(["mealTypes.0", "servings"]);
+  });
+
+  it("takes several meal types, at least one, each once", () => {
+    const mealTypes = (list: string[]) =>
+      fields(RecipeInput.safeParse({ ...recipe, mealTypes: list }));
+    expect(mealTypes(["lunch", "dinner"])).toBeUndefined();
+    expect(mealTypes([])).toEqual(["mealTypes"]);
+    expect(mealTypes(["lunch", "lunch"])).toEqual(["mealTypes"]);
   });
 
   it("rejects a quantity of 0, a rating out of 1–5 and negative minutes", () => {

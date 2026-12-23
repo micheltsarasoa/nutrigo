@@ -8,7 +8,7 @@ import styles from "./DishThumb.module.css";
 type Props = {
   food: Food;
   size: "sm" | "lg";
-  /** Its colour behind a recipe. The recipe's own meal by default. */
+  /** Its colour behind a recipe. The recipe's first meal by default. */
   meal?: MealType;
 };
 
@@ -16,14 +16,14 @@ type Props = {
 export const DishThumb = ({
   food,
   size,
-  meal = food.meal ?? "dinner",
+  meal = food.meals?.[0] ?? "dinner",
 }: Props) =>
   isRecipe(food) ? (
     <span
       className={`${size === "lg" ? styles.artLg : styles.artSm} ${MEAL_COLOUR[meal]}`}
       aria-hidden="true"
     >
-      <DishDrawing drawing={food.drawing} meal={food.meal ?? meal} />
+      <DishDrawing drawing={food.drawing} meal={food.meals?.[0] ?? meal} />
     </span>
   ) : (
     <FoodThumb category={food.category} size={size} />

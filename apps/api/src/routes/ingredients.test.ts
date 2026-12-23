@@ -174,7 +174,7 @@ describe("GET, PATCH and DELETE /api/ingredients/:id", () => {
     ] as const) {
       db.$client
         .prepare(
-          "insert into recipe (id, name, meal_type, servings, updated_at) values (?, ?, 'breakfast', 1, 'x')",
+          "insert into recipe (id, name, meal_types, servings, updated_at) values (?, ?, '[\"breakfast\"]', 1, 'x')",
         )
         .run(rid, name);
       db.$client
@@ -211,7 +211,7 @@ it("previews and merges a replacement with an existing recipe line", async () =>
   const dish = await json<{ id: number }>(
     await send("POST", "/api/recipes", {
       name: "Porridge",
-      mealType: "breakfast",
+      mealTypes: ["breakfast"],
       servings: 1,
       tools: [],
       steps: [],

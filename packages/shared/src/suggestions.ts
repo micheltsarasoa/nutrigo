@@ -6,7 +6,7 @@ import type { Targets } from "./diary.ts";
 type Choice = {
   id: number;
   name: string;
-  mealType: MealType;
+  mealTypes: readonly MealType[];
   nutritionPerServing: { kcal: number; protein: number };
 };
 type Existing = {
@@ -85,7 +85,7 @@ export function suggestMeals(
       let best: { score: number; meal: SuggestedMeal } | undefined;
       for (const recipe of recipes) {
         if (
-          recipe.mealType !== slot ||
+          !recipe.mealTypes.includes(slot) ||
           used.has(recipe.id) ||
           recipe.nutritionPerServing.kcal <= 0
         )

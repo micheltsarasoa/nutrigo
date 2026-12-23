@@ -65,7 +65,7 @@ async function recipe(
     await request.post("/api/recipes", {
       data: {
         name,
-        mealType: "dinner",
+        mealTypes: ["dinner"],
         servings: 1,
         ingredients: lines.map(([ingredientId, quantity]) => ({
           ingredientId,

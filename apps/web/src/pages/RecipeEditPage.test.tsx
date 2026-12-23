@@ -73,7 +73,7 @@ const porridge: Recipe = {
   id: 5,
   name: "Porridge",
   description: null,
-  mealType: "breakfast",
+  mealTypes: ["breakfast", "snack"],
   servings: 2,
   difficulty: null,
   prepMin: 5,
@@ -163,7 +163,7 @@ describe("RecipeEditPage /recipes/new", () => {
     const body = JSON.parse(String(init?.body));
     expect(body).toMatchObject({
       name: "Omelette",
-      mealType: "breakfast",
+      mealTypes: ["breakfast"],
       servings: 1,
       // The Egg's default unit comes with it.
       ingredients: [{ ingredientId: 7, quantity: 2, unit: "piece" }],
@@ -269,6 +269,7 @@ describe("RecipeEditPage /recipes/:id/edit", () => {
     expect(init?.method).toBe("PATCH");
     expect(JSON.parse(String(init?.body))).toMatchObject({
       name: "Oat porridge",
+      mealTypes: ["breakfast", "snack"],
       servings: 2,
       rating: 4,
       ingredients: [{ ingredientId: 42, quantity: 80, unit: "g" }],

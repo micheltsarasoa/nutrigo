@@ -26,7 +26,7 @@ test.beforeAll(async ({ request }) => {
     await request.post("/api/recipes", {
       data: {
         name: "Axe porridge",
-        mealType: "breakfast",
+        mealTypes: ["breakfast"],
         servings: 1,
         ingredients: [{ ingredientId: oats.id, quantity: 60, unit: "g" }],
         steps: [{ title: "Cook", body: "" }],

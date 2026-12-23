@@ -91,7 +91,7 @@ it("says which filters are on", () => {
   );
 });
 
-it("gives each recipe its meals in order, and the last day it was eaten", () => {
+it("gives each recipe its meals in order", () => {
   const [porridge] = libraryOf(
     [summary()],
     [
@@ -102,7 +102,6 @@ it("gives each recipe its meals in order, and the last day it was eaten", () => 
     ],
   );
   expect(porridge!.uses.map(({ id }) => id)).toEqual([3, 2, 1]);
-  expect(porridge!.lastCooked).toBe("2026-10-23");
 });
 
 it("writes dates and times in words", () => {

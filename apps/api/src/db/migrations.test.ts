@@ -85,8 +85,8 @@ describe("recipe tables (data-model.md)", () => {
       .run();
     sqlite
       .prepare(
-        `insert into recipe (id, name, meal_type, servings, updated_at)
-         values (1, 'Porridge', 'breakfast', 2, '2026-09-25T00:00:00Z')`,
+        `insert into recipe (id, name, meal_types, servings, updated_at)
+         values (1, 'Porridge', '["breakfast"]', 2, '2026-09-25T00:00:00Z')`,
       )
       .run();
     sqlite
@@ -147,8 +147,8 @@ describe("recipe tables (data-model.md)", () => {
 describe("meal plan tables (SPEC-003 §6)", () => {
   const setup = () => {
     const { $client: sqlite } = freshDb();
-    sqlite.exec(`insert into recipe (id, name, meal_type, servings, updated_at)
-      values (1, 'Bowl', 'lunch', 2, 'x');
+    sqlite.exec(`insert into recipe (id, name, meal_types, servings, updated_at)
+      values (1, 'Bowl', '["lunch"]', 2, 'x');
       insert into plan_week (iso_week) values ('2026-W40');`);
     return sqlite;
   };
@@ -308,6 +308,9 @@ describe("0005 ingredient columns", () => {
     expect(
       db.prepare("select count(*) n from recipe_ingredient").get(),
     ).toEqual({ n: 1 });
+    expect(
+      db.prepare("select meal_types, is_veggie from recipe").all(),
+    ).toEqual([{ meal_types: '["lunch"]', is_veggie: 0 }]);
     expect(db.pragma("foreign_key_check")).toEqual([]);
   });
 });

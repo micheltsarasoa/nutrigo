@@ -76,7 +76,7 @@ The owner took the four advices on 22 Dec 2026.
 | 27 | Drawer docked at the bottom, open at start on a tall screen | 🟡 on the side | Keep |
 | 28 | Search and one filter per meal | 🟡 search only | Keep |
 | 29 | Filters "High protein" (25% of the kcal) and "Under 20 min" | ❌ | Keep |
-| 30 | Filter "Veggie" | ❌ | Later, see D2 |
+| 30 | Filter "Veggie" | ❌ | Later, see D2. Done with Recipes |
 | 31 | Drag a recipe onto a slot | ✅ | Keep |
 | 32 | Without a mouse: Enter on a recipe, then pick a slot | ❌ | Keep |
 

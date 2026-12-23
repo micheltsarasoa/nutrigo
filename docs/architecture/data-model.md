@@ -69,7 +69,8 @@ erDiagram
         integer id PK
         text name
         text description "optional"
-        text meal_type
+        text meal_types
+        integer is_veggie
         integer servings
         text difficulty "optional"
         integer prep_min "optional"
@@ -78,6 +79,7 @@ erDiagram
         text notes_md "optional"
         text photo_path "optional"
         text drawing "optional"
+        text last_cooked "optional"
         text archived_at "optional"
         integer favourite
         text updated_at

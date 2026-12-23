@@ -52,7 +52,7 @@ async function seed(request: APIRequestContext) {
         await request.post("/api/recipes", {
           data: {
             name,
-            mealType,
+            mealTypes: [mealType],
             servings: 2,
             ingredients: [{ ingredientId: oats.id, quantity, unit: "g" }],
             steps: [{ title: "Cook", body: "" }],

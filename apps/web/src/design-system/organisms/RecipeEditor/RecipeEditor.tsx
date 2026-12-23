@@ -42,7 +42,7 @@ const UNITS = [
 // By the last key of the Zod issue path; custom issues keep their own message.
 const MESSAGES: Record<string, string> = {
   name: "Enter a name, up to 100 characters.",
-  mealType: "Choose a meal type.",
+  mealTypes: "Choose a meal type.",
   description: "Up to 2000 characters.",
   prepMin: "Enter whole minutes, 0 or more.",
   cookMin: "Enter whole minutes, 0 or more.",
@@ -81,7 +81,7 @@ function toDraft(r: RecipeInput | undefined): Draft {
   return {
     name: r?.name ?? "",
     description: r?.description ?? "",
-    mealType: r?.mealType ?? "",
+    mealType: r?.mealTypes[0] ?? "",
     servings: r?.servings ?? 1,
     difficulty: r?.difficulty ?? "",
     prepMin: text(r?.prepMin),
@@ -107,7 +107,7 @@ function toInput(d: Draft) {
   return {
     name: d.name,
     description: orNull(d.description),
-    mealType: d.mealType || undefined,
+    mealTypes: d.mealType ? [d.mealType] : [],
     servings: d.servings,
     difficulty: d.difficulty || null,
     prepMin: numOrNull(d.prepMin),
@@ -239,7 +239,7 @@ export function RecipeEditor({
             placeholder="Choose…"
             options={MEALS}
             value={draft.mealType}
-            error={errors.mealType}
+            error={errors.mealTypes}
             onChange={(e) => set({ mealType: e.target.value as MealType })}
           />
           <Select

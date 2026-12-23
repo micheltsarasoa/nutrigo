@@ -120,10 +120,17 @@ const RecipeIngredientInput = z.object({
 const Step = z.object({ title: name, body: z.string().trim().max(2000) });
 const Tool = z.object({ name });
 
+/** The first one gives the recipe its colour. */
+const MealTypes = z
+  .array(MealType)
+  .min(1)
+  .refine((types) => new Set(types).size === types.length, "Listed twice");
+
 export const RecipeInput = z.object({
   name,
   description: z.string().trim().max(2000).nullish(),
-  mealType: MealType,
+  mealTypes: MealTypes,
+  isVeggie: z.boolean().optional(),
   drawing: Drawing.nullish(),
   servings: z.number().int().positive(),
   difficulty: Difficulty.nullish(),
@@ -147,10 +154,14 @@ export const RecipeInput = z.object({
 });
 export type RecipeInput = z.infer<typeof RecipeInput>;
 
+/** The day of the last meal eaten, or marked cooked by hand if it is later. */
+const LastCooked = z.string().nullish();
+
 export const Recipe = RecipeInput.extend({
   id: z.number().int(),
   photoPath: z.string().nullable(),
   favourite: z.boolean().optional(),
+  lastCooked: LastCooked,
   archivedAt: z.string().nullish(),
   updatedAt: z.string(),
   ingredients: z.array(
@@ -167,7 +178,9 @@ export const RecipeSummary = z.object({
   foods: z
     .array(z.object({ name: z.string(), secondName: z.string().nullish() }))
     .optional(),
-  mealType: MealType,
+  mealTypes: MealTypes,
+  isVeggie: z.boolean().optional(),
+  lastCooked: LastCooked,
   rating: z.number().int().nullable(),
   photoPath: z.string().nullable(),
   drawing: Drawing.nullish(),

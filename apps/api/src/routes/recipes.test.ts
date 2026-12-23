@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import {
+  mealEntry,
+  planWeek,
   ingredient,
   recipe,
   recipeIngredient,
@@ -17,6 +19,7 @@ type Summary = {
   kcalPerServing: number;
   healthScore: number;
   totalMin: number | null;
+  lastCooked: string | null;
 };
 
 const now = "2026-09-25T00:00:00Z";
@@ -84,7 +87,7 @@ const setup = () => {
       .values({
         id,
         name,
-        mealType: "lunch",
+        mealTypes: ["lunch"],
         servings: 1,
         updatedAt: now,
         ...more,
@@ -103,14 +106,49 @@ const setup = () => {
 };
 
 describe("GET /api/recipes", () => {
+  it("says when a recipe was last cooked: marked by hand, or eaten", async () => {
+    const { db, seed, get } = setup();
+    db.insert(planWeek).values({ isoWeek: "2026-W40" }).run();
+    const eat = (recipeId: number, date: string, eatenAt: string | null) =>
+      db
+        .insert(mealEntry)
+        .values({
+          isoWeek: "2026-W40",
+          date,
+          slot: "lunch",
+          recipeId,
+          servings: 1,
+          position: 0,
+          eatenAt,
+        })
+        .run();
+    seed("Eaten later", { lastCooked: "2026-09-01" });
+    seed("Marked later", { lastCooked: "2026-10-03" });
+    seed("Never");
+    eat(1, "2026-09-28", "x");
+    eat(1, "2026-09-30", "x");
+    eat(2, "2026-09-28", "x");
+    eat(3, "2026-10-01", null);
+    const list = await json<Summary[]>(await get("/api/recipes"));
+    expect(list.map((r) => r.lastCooked)).toEqual([
+      "2026-09-30",
+      "2026-10-03",
+      null,
+    ]);
+    const detail = await json<{ lastCooked: string }>(
+      await get("/api/recipes/1"),
+    );
+    expect(detail.lastCooked).toBe("2026-09-30");
+  });
+
   it("lists summaries with kcal per serving, health score and total time, sorted by name", async () => {
     const { seed, get } = setup();
     seed("Bowl", { servings: 2, prepMin: 10, cookMin: 15 }, [[1, 200, "g"]]);
-    seed("Apple eggs", { mealType: "breakfast" }, [[4, 2, "piece"]]);
+    seed("Apple eggs", { mealTypes: ["breakfast"] }, [[4, 2, "piece"]]);
     const list = await json<Summary[]>(await get("/api/recipes"));
     expect(list.map((r) => r.name)).toEqual(["Apple eggs", "Bowl"]);
     expect(list[1]).toMatchObject({
-      mealType: "lunch",
+      mealTypes: ["lunch"],
       kcalPerServing: 135,
       healthScore: 7,
       totalMin: 25,
@@ -138,9 +176,9 @@ describe("GET /api/recipes", () => {
 
   it("SPEC-002 AC-5: '?mealType=lunch' keeps only lunch recipes", async () => {
     const { seed, get } = setup();
-    seed("Porridge", { mealType: "breakfast" });
-    seed("Salad", { mealType: "lunch" });
-    seed("Soup", { mealType: "dinner" });
+    seed("Porridge", { mealTypes: ["breakfast"] });
+    seed("Salad", { mealTypes: ["dinner", "lunch"] });
+    seed("Soup", { mealTypes: ["dinner"] });
     const list = await json<Summary[]>(
       await get("/api/recipes?mealType=lunch"),
     );
@@ -213,7 +251,7 @@ describe("GET /api/recipes/:id", () => {
       id,
       name: "Turkey rice bowl",
       description: "Quick",
-      mealType: "lunch",
+      mealTypes: ["lunch"],
       servings: 2,
       difficulty: "easy",
       prepMin: 10,

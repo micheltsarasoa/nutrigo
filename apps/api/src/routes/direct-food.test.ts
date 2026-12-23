@@ -86,7 +86,7 @@ it("suggests a recipe for an empty slot, until something is planned there", asyn
   ).json()) as { id: number };
   await send("POST", "/api/recipes", {
     name: "Beans",
-    mealType: "dinner",
+    mealTypes: ["dinner"],
     servings: 1,
     steps: [],
     tools: [],

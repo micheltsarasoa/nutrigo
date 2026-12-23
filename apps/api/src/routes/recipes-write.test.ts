@@ -19,7 +19,7 @@ type Detail = {
 const now = "2026-09-25T00:00:00Z";
 const bowl = {
   name: "Turkey rice bowl",
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   servings: 2,
   ingredients: [
     { ingredientId: 1, quantity: 200, unit: "g" },
@@ -191,8 +191,12 @@ describe("PATCH /api/recipes/:id", () => {
   it("returns 400 for an invalid body and 404 for an unknown id", async () => {
     const { send } = setup();
     expect(
-      (await send("PATCH", "/api/recipes/1", { ...bowl, mealType: "brunch" }))
-        .status,
+      (
+        await send("PATCH", "/api/recipes/1", {
+          ...bowl,
+          mealTypes: ["brunch"],
+        })
+      ).status,
     ).toBe(400);
     expect((await send("PATCH", "/api/recipes/999", bowl)).status).toBe(404);
     expect((await send("PATCH", "/api/recipes/abc", bowl)).status).toBe(404);

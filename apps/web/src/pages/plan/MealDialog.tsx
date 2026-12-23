@@ -62,9 +62,13 @@ export function MealDialog({
   const { entry } = draft;
   const number = useNumber();
   const quantity = useRef<HTMLInputElement>(null);
-  const firstEmpty = week
-    .find((day) => day.date === draft.date)
-    ?.meals.find((meal) => !meal.entries.length)?.slot;
+  const emptyOn = (date: string) =>
+    (week.find((day) => day.date === date)?.meals ?? [])
+      .filter((meal) => !meal.entries.length)
+      .map((meal) => meal.slot);
+  /** The first empty meal of the day that suits the food. */
+  const slotFor = (date: string, { meals = [] }: Partial<Food> = {}) =>
+    emptyOn(date).find((slot) => meals.includes(slot)) ?? meals[0];
 
   const [food, setFood] = useState(draft.food);
   const [amount, setAmount] = useState(
@@ -72,7 +76,10 @@ export function MealDialog({
   );
   const [date, setDate] = useState(draft.date);
   const [slot, setSlot] = useState(
-    draft.slot ?? draft.food?.meal ?? firstEmpty ?? "dinner",
+    draft.slot ??
+      slotFor(draft.date, draft.food) ??
+      emptyOn(draft.date)[0] ??
+      "dinner",
   );
   const [slotChosen, setSlotChosen] = useState(draft.slot !== undefined);
   const [removing, setRemoving] = useState(false);
@@ -88,7 +95,8 @@ export function MealDialog({
     // Swapping a recipe for another one keeps the servings.
     const keeps = entry && food && isRecipe(food) === isRecipe(next);
     if (next.key !== food?.key && !keeps) setAmount(String(next.usual));
-    if (!slotChosen && next.meal) setSlot(next.meal);
+    if (!slotChosen && !next.meals?.includes(slot))
+      setSlot(slotFor(date, next) ?? slot);
     setFood(next);
     focusQuantity();
   }
@@ -142,11 +150,11 @@ export function MealDialog({
             return [
               {
                 title: `For ${MEAL_NAMES[slot].toLowerCase()}`,
-                foods: recipes.filter((f) => f.meal === slot),
+                foods: recipes.filter((f) => f.meals!.includes(slot)),
               },
               {
                 title: "Other recipes",
-                foods: recipes.filter((f) => f.meal !== slot),
+                foods: recipes.filter((f) => !f.meals!.includes(slot)),
               },
               ingredients,
             ];

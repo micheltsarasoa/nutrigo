@@ -20,7 +20,7 @@ import { RecipesPage } from "./RecipesPage.tsx";
 const BOWL = summary({
   id: 5,
   name: "Turkey rice bowl",
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   rating: 4,
   kcalPerServing: 232.5,
   proteinPerServing: 32,
@@ -34,7 +34,7 @@ const DETAIL: RecipeDetail = {
   id: 5,
   name: "Turkey rice bowl",
   description: "Lean and quick.",
-  mealType: "lunch",
+  mealTypes: ["lunch"],
   servings: 2,
   difficulty: "easy",
   prepMin: 10,

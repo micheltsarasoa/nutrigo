@@ -5,8 +5,8 @@ Prototype: [`recipes.html`](../../design/proposals/recipes.html). Code: `apps/we
 | Step | Status |
 |---|---|
 | 1 Scope | Approved on 23 Dec 2026, as advised below |
-| 2 Look | Measured at 0 open differences, waits for the owner |
-| 3 Data | To do |
+| 2 Look | Approved on 23 Dec 2026 |
+| 3 Data | Done |
 | 4 Interactions | To do |
 | 5 Lock | To do |
 
@@ -111,11 +111,11 @@ Already decided with Meal plan (its D1 and D2): the drawing is chosen in the edi
 
 | Step | What |
 |---|---|
-| 3 | Meal types, veggie and "last cooked" come from [`demo.ts`](../../apps/web/src/pages/recipes/demo.ts), for the demo's recipes only |
-| 4 | "Add to plan" opens Meal plan. "Duplicate" and "Mark cooked" do nothing yet. Delete still uses the browser's window. The editor is still the old page |
+| 4 | "Add to plan" opens Meal plan. "Duplicate" and "Mark cooked" do nothing yet. Delete still uses the browser's window. The editor is still the old page: it changes the first meal type only, and has no "Veggie" box |
 
 ## Differences with the prototype
 
+- "Last cooked" is the last meal eaten, or the day marked by hand when it is later.
 - "Lunches", not "Lunchs", in the advice line.
 - In the list, the titles of the columns stand just above the rows.
 - Below 1200 px the page holds, without a layout of its own (ADR-0013).

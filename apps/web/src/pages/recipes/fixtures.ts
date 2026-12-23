@@ -4,7 +4,7 @@ import { libraryOf, type LibraryRecipe } from "./library.ts";
 export const summary = (over: Partial<RecipeSummary> = {}): RecipeSummary => ({
   id: 1,
   name: "Porridge",
-  mealType: "breakfast",
+  mealTypes: ["breakfast"],
   rating: null,
   photoPath: null,
   kcalPerServing: 400,

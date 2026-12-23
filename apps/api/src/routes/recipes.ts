@@ -8,7 +8,18 @@ import {
   type RecipeDetail,
   type RecipeSort,
 } from "@nutrigo/shared";
-import { and, asc, eq, inArray, isNull, like, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  max,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.ts";
@@ -45,6 +56,17 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
     .where(inArray(recipeTool.recipeId, ids))
     .orderBy(asc(recipeTool.position))
     .all();
+  const eaten = new Map(
+    db
+      .select({ id: mealEntry.recipeId, date: max(mealEntry.date) })
+      .from(mealEntry)
+      .where(
+        and(inArray(mealEntry.recipeId, ids), isNotNull(mealEntry.eatenAt)),
+      )
+      .groupBy(mealEntry.recipeId)
+      .all()
+      .map(({ id, date }) => [id, date]),
+  );
 
   return rows.map(({ notesMd, ...r }) => {
     const own = lines.filter((l) => l.line.recipeId === r.id);
@@ -56,6 +78,8 @@ export function loadRecipes(db: Db, where?: SQL): RecipeDetail[] {
     return {
       ...r,
       notes: notesMd,
+      lastCooked:
+        [r.lastCooked ?? "", eaten.get(r.id) ?? ""].sort().at(-1) || null,
       ingredients: own.map(({ line, ingredient: i }) => ({
         ingredientId: i.id,
         name: i.name,
@@ -187,15 +211,16 @@ export function recipeRoutes(db: Db) {
                 ),
               )
             : undefined,
-          mealType ? eq(recipe.mealType, mealType) : undefined,
         ),
-      ).sort((a, b) => {
-        const [x, y] = [key(a), key(b)];
-        if (x === y) return 0;
-        if (x === null) return 1;
-        if (y === null) return -1;
-        return x < y ? -1 : 1;
-      });
+      )
+        .filter((r) => !mealType || r.mealTypes.includes(mealType))
+        .sort((a, b) => {
+          const [x, y] = [key(a), key(b)];
+          if (x === y) return 0;
+          if (x === null) return 1;
+          if (y === null) return -1;
+          return x < y ? -1 : 1;
+        });
       return c.json(
         list.map((r) => ({
           id: r.id,
@@ -205,7 +230,9 @@ export function recipeRoutes(db: Db) {
             name,
             secondName,
           })),
-          mealType: r.mealType,
+          mealTypes: r.mealTypes,
+          isVeggie: r.isVeggie,
+          lastCooked: r.lastCooked,
           rating: r.rating,
           photoPath: r.photoPath,
           drawing: r.drawing,

@@ -66,7 +66,7 @@ const setup = (now?: () => Date) => {
       .values({
         id,
         name: `R${id}`,
-        mealType: "lunch",
+        mealTypes: ["lunch"],
         servings: 1,
         updatedAt: "x",
       })

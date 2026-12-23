@@ -22,8 +22,8 @@ export type Food = {
   usual: number;
   /** Where it comes from. */
   tag: string;
-  /** Only for a recipe: its meal and its drawing. */
-  meal?: MealType;
+  /** Only for a recipe: its meals and its drawing. */
+  meals?: MealType[];
   drawing?: string | null;
 };
 
@@ -50,7 +50,7 @@ export const foodOf = (entry: MealEntry): Food => ({
   nutrition: entry.nutrition,
   usual: quantityOf(entry),
   tag: entry.ingredientId ? "" : "RECIPE",
-  meal: entry.slot,
+  meals: [entry.slot],
   drawing: entry.drawing,
 });
 
@@ -90,7 +90,7 @@ export function foodsOf(
         },
         usual: last.get(key) ?? 1,
         tag: "RECIPE",
-        meal: r.mealType,
+        meals: r.mealTypes,
         drawing: r.drawing,
       };
     }),

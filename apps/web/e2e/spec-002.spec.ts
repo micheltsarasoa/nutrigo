@@ -94,7 +94,7 @@ test("SPEC-002 AC-9: an ingredient used by a recipe can't be deleted", async ({
   const recipeRes = await request.post("/api/recipes", {
     data: {
       name: "Porridge",
-      mealType: "breakfast",
+      mealTypes: ["breakfast"],
       servings: 2,
       ingredients: [{ ingredientId: created.id, quantity: 200, unit: "g" }],
       steps: [{ title: "Cook", body: "" }],
@@ -237,7 +237,7 @@ test("SPEC-002 AC-10 (recipe editor): no horizontal scroll, 44 px tap targets, n
     await request.post("/api/recipes", {
       data: {
         name: "Porridge",
-        mealType: "breakfast",
+        mealTypes: ["breakfast"],
         servings: 2,
         ingredients: [{ ingredientId: oats.id, quantity: 80, unit: "g" }],
         steps: [{ title: "Cook", body: "Simmer 5 min" }],
@@ -280,7 +280,7 @@ const seedLibrary = async (request: APIRequestContext) => {
     const res = await request.post("/api/recipes", {
       data: {
         name,
-        mealType,
+        mealTypes: [mealType],
         servings: 1,
         ingredients: [],
         steps: [],
@@ -383,7 +383,7 @@ const seedTurkey = async (request: APIRequestContext) => {
   const res = await request.post("/api/recipes", {
     data: {
       name: "Grilled turkey",
-      mealType: "lunch",
+      mealTypes: ["lunch"],
       servings: 2,
       rating: 4,
       ingredients: [{ ingredientId: turkey.id, quantity: 200, unit: "g" }],

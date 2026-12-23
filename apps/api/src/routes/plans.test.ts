@@ -52,7 +52,7 @@ const setup = () => {
     [2, "Soup", 50],
   ] as const) {
     db.insert(recipe)
-      .values({ id, name, mealType: "lunch", servings: 2, updatedAt: "x" })
+      .values({ id, name, mealTypes: ["lunch"], servings: 2, updatedAt: "x" })
       .run();
     db.insert(recipeIngredient)
       .values({

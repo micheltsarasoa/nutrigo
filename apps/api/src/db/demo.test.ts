@@ -26,6 +26,11 @@ it("gives the figures shown on the prototype", async () => {
   expect(recipes.find((r) => r.name === "Shakshuka")!.drawing).toBe(
     "pan tomato yolk herb",
   );
+  expect(recipes.find((r) => r.name === "Shakshuka")).toMatchObject({
+    mealTypes: ["breakfast", "lunch", "dinner"],
+    isVeggie: true,
+    lastCooked: "2026-10-11",
+  });
   expect(kcal("Bœuf bourguignon")).toBe(505);
   expect(kcal("Bol skyr, avoine & myrtilles")).toBe(340);
 

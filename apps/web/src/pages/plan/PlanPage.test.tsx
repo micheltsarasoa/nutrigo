@@ -47,8 +47,15 @@ beforeAll(() => {
 
 const SLOTS: MealType[] = ["breakfast", "lunch", "snack", "dinner"];
 const recipes = [
-  { id: 1, name: "Porridge", mealType: "breakfast", kcalPerServing: 300 },
-  { id: 2, name: "Chicken curry", mealType: "dinner", kcalPerServing: 640 },
+  { id: 1, name: "Porridge", mealTypes: ["breakfast"], kcalPerServing: 300 },
+  { id: 2, name: "Chicken curry", mealTypes: ["dinner"], kcalPerServing: 640 },
+  {
+    id: 3,
+    name: "Dahl",
+    mealTypes: ["lunch", "dinner"],
+    kcalPerServing: 450,
+    isVeggie: true,
+  },
 ].map((r) => ({
   ...r,
   rating: null,
@@ -242,6 +249,43 @@ describe("PlanPage", () => {
       slot: "dinner",
     });
     expect(changes[0]!.put[0]!.eatenAt).toBeUndefined();
+  });
+
+  it("a recipe with several meals goes to the first empty one", async () => {
+    fakeApi([{ ...CURRY, date: "2026-10-02", slot: "lunch" }]);
+    open();
+    fireEvent.click(await findButton("Fri 2: add a meal"));
+    fireEvent.click(
+      await within(screen.getByRole("dialog")).findByRole("option", {
+        name: /Dahl/,
+      }),
+    );
+    expect(button("Add to Fri dinner")).toBeTruthy();
+  });
+
+  it("the drawer finds a recipe at each of its meals, and the veggie ones", async () => {
+    fakeApi();
+    open();
+    await findButton(/^Porridge/);
+    const drawer = within(
+      screen.getByRole("complementary", {
+        name: "Recipe drawer",
+        hidden: true,
+      }),
+    );
+    const names = () =>
+      drawer
+        .getAllByRole("button", { name: /with options/, hidden: true })
+        .map((add) => add.getAttribute("aria-label"));
+    const filter = (name: string) =>
+      fireEvent.click(drawer.getByRole("button", { name, hidden: true }));
+    filter("Dinner");
+    expect(names()).toEqual([
+      "Add Dahl with options",
+      "Add Chicken curry with options",
+    ]);
+    filter("Veggie");
+    expect(names()).toEqual(["Add Dahl with options"]);
   });
 
   it("a recipe of the drawer goes to the slot picked next", async () => {

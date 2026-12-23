@@ -221,6 +221,10 @@
   background: var(--protein-soft);
   color: var(--protein-ink);
 }
+.rtTags .tVeg {
+  background: var(--kcal-soft);
+  color: var(--kcal-ink);
+}
 .rtTags .tQuick {
   background: var(--carbs-soft);
   color: var(--carbs-ink);
