@@ -8,7 +8,7 @@ Prototype: [`groceries.html`](../../design/proposals/groceries.html). Code: `app
 | 2 Look | Approved on 22 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
 | 4 Interactions | Done on 23 Dec 2026 |
-| 5 Lock | Done on 23 Dec 2026, waits for the owner |
+| 5 Lock | Accepted on 23 Dec 2026 |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
