@@ -8,7 +8,7 @@ Prototype: [`settings.html`](../../design/proposals/settings.html). Code: `apps/
 | 2 Look | Approved on 23 Dec 2026 |
 | 3 Data | Done on 23 Dec 2026 |
 | 4 Interactions | Done on 23 Dec 2026 |
-| 5 Lock | Ready on 23 Dec 2026, to accept |
+| 5 Lock | Accepted on 23 Dec 2026 |
 
 "App today" is the app before this work: ✅ works, 🟡 partly, ❌ missing.
 
@@ -133,8 +133,8 @@ The owner took the six advices on 23 Dec 2026.
 
 **Branch:** `feat/settings`, on top of `feat/ingredients`. No PR.
 
-The page is done, and waits for the owner. Then: one week of real use, and v1.0.0 (see [plan.md](../plan.md)).
+The page is done. Next: one week of real use, and v1.0.0 (see [plan.md](../plan.md)).
 
-**Same as the prototype, to decide:** in "Protein per kg", the mark of the scale can cover the sentence above it ("160 g of protein at 72 kg").
+**Same as the prototype, left as is:** in "Protein per kg", the mark of the scale can cover the sentence above it ("160 g of protein at 72 kg").
 
 **The old `SettingsDialog`** of the design system is only in the playground now.
